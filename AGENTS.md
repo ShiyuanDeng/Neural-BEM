@@ -68,6 +68,12 @@ docs/iterations/
   them without asking. Ask before leaving its topic or exceeding the user's
   limits. Stop once the question is answered.
 
+# Handoffs
+
+Session handoff notes live in `handoffs/<agent-name>/`, one file per
+session, not in `docs/`. Follow `handoffs/README.md` when your context is
+nearly full, when asked to hand off, or when resuming from a note.
+
 # Code and evidence
 
 - `solvers/bem_inverse/` is the maintained inverse (see its README). It must
