@@ -1,4 +1,4 @@
-"""Equal-density transmission, dimensionless k, plane waves, full aperture."""
+"""Equal-density transmission at dimensionless k for point sources and plane waves."""
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from contextlib import contextmanager, nullcontext
@@ -17,6 +17,7 @@ from ordered_boundary import OrderedBoundary2D
 from ordered_boundary.validation_cache import current_validation_cache, validation_cache
 from .geometry_runtime import geometry_validated
 from gpr_bem_kress.multicomponent import (
+    MultiComponentKressSolveConfig,
     build_multicomponent_muller_system,
     build_multicomponent_exterior_receiver_operator,
     multicomponent_incident_trace_on_boundary,
@@ -25,8 +26,9 @@ from gpr_bem_kress.multicomponent import (
 
 def _operators(curve):
     if isinstance(curve, OrderedBoundary2D):
+        clearance = MultiComponentKressSolveConfig().field_point_clearance(curve)
         return (build_multicomponent_muller_system,
-                build_multicomponent_exterior_receiver_operator,
+                partial(build_multicomponent_exterior_receiver_operator, minimum_clearance=clearance),
                 multicomponent_incident_trace_on_boundary)
     return build_muller_system, build_exterior_receiver_operator, kress_incident_trace_on_boundary
 
@@ -120,6 +122,15 @@ def measurement_mask(mask, shape):
     return value
 
 
+def select_measurements(table, acquisition):
+    """Select measured illumination–receiver pairs, keeping any trailing parameter axes."""
+    if isinstance(acquisition, PointSourceAcquisition) and acquisition.paired:
+        indices = np.arange(len(acquisition.sources))
+        return table[indices, indices]
+    mask = getattr(acquisition, 'mask', None)
+    return table if mask is None else table[mask]
+
+
 def same_acquisition(first, second):
     if type(first) is not type(second):
         return False
@@ -180,7 +191,7 @@ class ForwardState:
     matrix: np.ndarray
     factors: tuple
     traces: np.ndarray
-    prediction: np.ndarray  # (illumination, receiver)
+    prediction: np.ndarray  # acquisition.data_shape
     system_residual: float
     backend: str = "cpu"  # "cuda", "cpu", or "cpu-fallback" after device out-of-memory
 
@@ -220,11 +231,22 @@ def _solve(matrix, factors, rhs):
     return solution, float(residual)
 
 
+def incident_rhs(curve, acquisition, k, incident):
+    """Stack incident field and outward normal derivative, one column per illumination."""
+    if isinstance(acquisition, PointSourceAcquisition):
+        if isinstance(curve, OrderedBoundary2D):
+            clearance = MultiComponentKressSolveConfig().field_point_clearance(curve)
+            incident = partial(incident, minimum_clearance=clearance)
+        field, normal = incident(curve, acquisition.sources, k, acquisition.strength)
+        return np.vstack((field.T, normal.T))
+    field = np.exp(1j * k * (curve.points @ acquisition.directions.T))
+    normal = 1j * k * (curve.normals @ acquisition.directions.T) * field
+    return np.vstack((field, normal))
+
+
 @geometry_validated
 def solve(shape, wavenumber, contrast, acquisition, nodes, *, execution_backend=None):
     """contrast=ki²/k²; geometry and all lengths are in one declared unit."""
-    if getattr(acquisition, 'mask', None) is not None:
-        raise ValueError('Masked tables require the explicit modal_muller table mode.')
     if not np.isfinite(wavenumber) or wavenumber <= 0 or not np.isfinite(contrast) or contrast <= 0:
         raise ValueError("Wavenumber and contrast must be positive.")
     curve = shape.nodes(nodes)
@@ -251,18 +273,9 @@ def solve(shape, wavenumber, contrast, acquisition, nodes, *, execution_backend=
             backend = "cpu-fallback"
             matrix, factors = _dense_system(curve, wavenumber, ki, assemble, False, False)
         receiver = receivers(curve, acquisition.receivers, wavenumber)
-        if isinstance(acquisition, PointSourceAcquisition):
-            field, normal = incident(
-                curve, acquisition.sources, wavenumber, acquisition.strength)
-            field, normal = field.T, normal.T
-        else:
-            field = np.exp(1j * wavenumber * (curve.points @ acquisition.directions.T))
-            normal = 1j * wavenumber * (curve.normals @ acquisition.directions.T) * field
-        rhs = np.vstack((field, normal))
+        rhs = incident_rhs(curve, acquisition, wavenumber, incident)
         traces, residual = _solve(matrix, factors, rhs)
-        prediction = receiver.apply_state(traces)
-        if isinstance(acquisition, PointSourceAcquisition) and acquisition.paired:
-            prediction = np.diag(prediction).copy()
+        prediction = select_measurements(receiver.apply_state(traces), acquisition)
     if not np.isfinite(prediction).all():
         raise FloatingPointError("Nonfinite scattered field.")
     return ForwardState(curve, wavenumber, ki, acquisition, matrix,
@@ -297,9 +310,7 @@ def shape_jacobian(state, normal_displacements):
         product = receivers @ weighted.reshape(count, -1)
         value[:, :, start:stop] = product.reshape(receivers.shape[0], stop-start, sources.shape[1]).transpose(2, 0, 1)
     value *= state.interior_wavenumber ** 2 - state.wavenumber ** 2
-    if isinstance(state.acquisition, PointSourceAcquisition) and state.acquisition.paired:
-        indices = np.arange(len(state.acquisition.sources))
-        value = value[indices, indices, :]
+    value = select_measurements(value, state.acquisition)
     if not np.isfinite(value).all():
         raise FloatingPointError("Nonfinite shape Jacobian.")
     return value

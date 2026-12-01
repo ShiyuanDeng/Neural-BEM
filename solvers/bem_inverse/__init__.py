@@ -1,5 +1,5 @@
 """Maintained SC/MA inverse API, independent of experiment drivers and saved results."""
-from .continuation.geometry import FourierCurve
+from .continuation.geometry import FourierCurve, SeparatedCurves
 from .continuation.forward import PointSourceAcquisition, Acquisition as PlaneWaveAcquisition
 from .problem import Observation, Problem
 from .physics import Execution, make_backend, register_backend
@@ -8,6 +8,6 @@ from .policy import CumulativePolicy
 from .runner import fit
 
 __all__ = [
-    "FourierCurve", "PointSourceAcquisition", "PlaneWaveAcquisition", "Observation", "Problem",
+    "FourierCurve", "SeparatedCurves", "PointSourceAcquisition", "PlaneWaveAcquisition", "Observation", "Problem",
     "Execution", "make_backend", "register_backend", "CumulativePolicy", "fit",
 ]

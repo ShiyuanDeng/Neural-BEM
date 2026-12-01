@@ -1288,12 +1288,19 @@ def multicomponent_incident_trace_on_boundary(
     source_points,
     k_exterior: complex,
     source_strength=1.0,
+    *,
+    minimum_clearance: float | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Evaluate unweighted line-source traces on all component nodes."""
+    """Evaluate line-source traces, checking exterior sources when a clearance is supplied."""
 
     if not isinstance(boundary, OrderedBoundary2D):
         raise TypeError("boundary must be an OrderedBoundary2D object.")
     sources = _real_points(source_points, name="source_points")
+    if minimum_clearance is not None:
+        _validate_exterior_points(
+            sources, boundary, name="source_points",
+            minimum_clearance=_nonnegative_finite(minimum_clearance, name="minimum_clearance"),
+        )
     strengths = _source_strengths(source_strength, sources.shape[0])
     wave = validate_wavenumber(k_exterior, name="k_exterior")
     displacement = boundary.points[None, :, :] - sources[:, None, :]
@@ -1582,6 +1589,10 @@ class MultiComponentKressSolveConfig:
             ),
         )
 
+    def field_point_clearance(self, boundary: OrderedBoundary2D) -> float:
+        """Minimum exterior source and receiver distance on this boundary grid."""
+        return self.minimum_field_point_clearance_in_weights * float(np.max(boundary.arc_length_weights))
+
 
 @dataclass(frozen=True)
 class MultiComponentKressForwardResult:
@@ -1785,9 +1796,7 @@ def solve_multicomponent_kress_tmz_total_field_batch(
     sources = _real_points(source_points, name="source_points")
     receivers = _real_points(receiver_points, name="receiver_points")
     strengths = _source_strengths(source_strength, sources.shape[0])
-    clearance = settings.minimum_field_point_clearance_in_weights * float(
-        np.max(boundary.arc_length_weights)
-    )
+    clearance = settings.field_point_clearance(boundary)
     minimum_source_distance = _validate_exterior_points(
         sources,
         boundary,

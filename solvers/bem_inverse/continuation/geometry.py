@@ -6,7 +6,7 @@ import operator
 import numpy as np
 from scipy.interpolate import CubicSpline
 
-from ordered_boundary import PeriodicCurve2D
+from ordered_boundary import OrderedBoundary2D, PeriodicCurve2D
 
 
 def integer(value, name, minimum=1):
@@ -96,10 +96,10 @@ class FourierCurve:
         spectrum[self.modes % count] = self.coefficients * (1j * self.modes) ** derivative
         return np.fft.ifft(spectrum) * count
 
-    def nodes(self, count):
+    def nodes(self, count, *, component_id="continuation-boundary"):
         jets = [self.values(count, j) for j in range(4)]
         return PeriodicCurve2D(
-            "continuation-boundary", 2 * np.pi * np.arange(count) / count,
+            component_id, 2 * np.pi * np.arange(count) / count,
             *[np.column_stack((v.real, v.imag)) for v in jets],
         )
 
@@ -108,6 +108,31 @@ class FourierCurve:
         curve = self.nodes(grid_size(self.band))
         checks.require_sampled_stored_curve(curve)
         return curve
+
+
+@dataclass(frozen=True)
+class SeparatedCurves:
+    """Prescribed disjoint Fourier interfaces with one shared interior material.
+
+    For real-frequency nodal forward solves, resolution is the number of nodes
+    on each curve. Component order determines the order of the boundary traces.
+    Kress checks separation and rejects nesting at the requested resolution.
+    """
+    curves: tuple[FourierCurve, ...]
+
+    def __post_init__(self):
+        curves = tuple(self.curves)
+        if not curves:
+            raise ValueError("At least one Fourier curve is required.")
+        if not all(isinstance(curve, FourierCurve) for curve in curves):
+            raise TypeError("SeparatedCurves requires FourierCurve components.")
+        object.__setattr__(self, "curves", curves)
+
+    def nodes(self, count):
+        return OrderedBoundary2D(tuple(
+            curve.nodes(count, component_id=f"component-{i}")
+            for i, curve in enumerate(self.curves)
+        ))
 
 
 def arclength_angles(curve):

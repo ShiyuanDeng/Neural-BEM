@@ -11,24 +11,31 @@ from scipy.linalg import lu_factor
 from .. import checks
 from ..physics import Counters, Execution, Prediction, register_backend
 from ..continuation import forward as F
-from ..continuation.geometry import FourierCurve
+from ..continuation.geometry import FourierCurve, SeparatedCurves
 from ..continuation.geometry_runtime import geometry_validated
 from ..nodal_geometry import GeometryCache
 from gpr_bem_kress import cuda_assembly as CA
 from gpr_bem_kress.execution import execution
+from ordered_boundary import OrderedBoundary2D
 
 
 @geometry_validated
 def forward_solve(curve, observation, contrast, resolution, *, context=None):
-    """Nodal forward fields for one frequency, with reusable factors for B7."""
-    if getattr(observation.acquisition, 'mask', None) is not None:
-        raise ValueError('Masked tables require the explicit modal_muller table mode.')
+    """Predict scattered fields, retaining the coupled factors for B7.
+
+    Real-frequency point-source and plane-wave tables accept a measured-pair
+    mask in illumination-by-receiver order. A SeparatedCurves scene uses one
+    shared contrast and the same node count per curve. Its assembly bypasses
+    the single-curve geometry cache for both CPU and CUDA.
+    """
     if context is None:
         context = NodalKress(Execution())
     started = perf_counter()
     context.counters.record('evaluation_attempts')
     try:
-        if complex(observation.wavenumber).imag == 0 and context.execution.nodal_geometry_reuse == 'off':
+        scene = isinstance(curve, SeparatedCurves)
+        real_frequency = complex(observation.wavenumber).imag == 0
+        if real_frequency and (scene or context.execution.nodal_geometry_reuse == 'off'):
             state = F.solve(curve, float(np.real(observation.wavenumber)), contrast,
                             observation.acquisition, resolution, execution_backend=context.execution.device)
             fallback = 'real CUDA OOM' if state.backend == 'cpu-fallback' else None
@@ -37,17 +44,23 @@ def forward_solve(curve, observation, contrast, resolution, *, context=None):
         context.counters.record('evaluations', perf_counter()-started, state.backend, fallback)
         if getattr(state.factors, 'fallback_count', 0):
             context.counters.record('factor_fallbacks', fallback='forward device solve OOM; retained host LU')
-        return Prediction(state.prediction, dict(solver=context.name, device=state.backend,
-            resolution=resolution, system_residual=state.system_residual, fallback=fallback), state)
+        diagnostics = dict(solver=context.name, device=state.backend, resolution=resolution,
+                           system_residual=state.system_residual, fallback=fallback)
+        if scene:
+            diagnostics.update(components=state.curve.num_components,
+                               total_nodes=state.curve.num_nodes, nodal_geometry_reuse='off')
+        return Prediction(state.prediction, diagnostics, state)
     except Exception:
         context.counters.record('failed_evaluations', perf_counter()-started)
         raise
 
 
 def damped_forward_solve(shape, observation, contrast, nodes, *, context):
-    if getattr(observation.acquisition, 'mask', None) is not None:
-        raise ValueError('Masked tables require the explicit modal_muller table mode.')
     k = complex(observation.wavenumber)
+    if isinstance(shape, SeparatedCurves):
+        raise ValueError('SeparatedCurves requires a real-frequency nodal solve.')
+    if k.imag and getattr(observation.acquisition, 'mask', None) is not None:
+        raise ValueError('Masked nodal tables require a real frequency.')
     if checks.invalid_nodal_material(k, contrast):
         raise ValueError('Invalid damped material/wavenumber')
     curve, adapter, prepared = context._geometry_cache.get(shape, nodes, context.execution.device,
@@ -95,11 +108,8 @@ def damped_forward_solve(shape, observation, contrast, nodes, *, context):
             matrix = np.asarray(assemble(curve, k, ki).system_matrix)
             factors = lu_factor(matrix)
         receiver = receivers(curve, acquisition.receivers, k)
-        field, normal = incident(curve, acquisition.sources, k, acquisition.strength)
-        traces, residual = F._solve(matrix, factors, np.vstack((field.T, normal.T)))
-        prediction = receiver.apply_state(traces)
-        if acquisition.paired:
-            prediction = np.diag(prediction).copy()
+        traces, residual = F._solve(matrix, factors, F.incident_rhs(curve, acquisition, k, incident))
+        prediction = F.select_measurements(receiver.apply_state(traces), acquisition)
     if checks.nonfinite_prediction(prediction):
         raise FloatingPointError('Nonfinite damped prediction')
     state = F.ForwardState(curve, k, ki, acquisition, matrix, factors, traces,
@@ -152,11 +162,15 @@ class NodalKress:
 
     @geometry_validated
     def derivative(self, prediction, update, space):
+        """B7 uses nodal normal velocities in the forward state's component order."""
         started = perf_counter()
         self.counters.record('derivative_attempts')
         state = prediction._handle
         before = getattr(state.factors, 'fallback_count', 0)
         try:
+            if (isinstance(state.curve, OrderedBoundary2D)
+                    and isinstance(getattr(space, 'curve', None), FourierCurve)):
+                raise ValueError('A single-curve update cannot supply displacements for a separated scene.')
             result = F.shape_jacobian(state, update.velocities(space, state.curve))
         except Exception:
             self.counters.record('failed_derivatives', perf_counter()-started)
@@ -171,6 +185,8 @@ class NodalKress:
         """Highest normal mode whose paired Jacobian column passes ``threshold``, from a forward solve."""
         from ..normal_basis import orthonormal_normal_basis
         state = prediction._handle
+        if isinstance(state.curve, OrderedBoundary2D):
+            raise ValueError('The nodal observable frontier requires a single periodic curve.')
         started = perf_counter()
         self.counters.record('derivative_attempts')
         before = getattr(state.factors, 'fallback_count', 0)
