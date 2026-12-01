@@ -16,6 +16,13 @@ FRESH_INPUTS = BASE / "inputs"
 DRAW = FRESH_INPUTS / "draw.json"
 DRAW_COMMIT = "94033088012cf0c1a788ed14c181a77485795d48"
 DRAW_SHA = "07150f72de144765f29ce383154b492aed1d55312b0f8903de0ab50738e4c14d"
+EXPORT_COMMIT = "13de7b270641ea7d93fb9699fcc9636fd05f192c"
+NEUTRAL_SHA = {
+    ("original16","clean"): "6dcc5ddb3f07c911dbe910ab2e137174b82683fa951ca177d031060215414bfb",
+    ("original16","noise05"): "1ac69c516859f0038fe04b4214b01b973805892fc22a8b122500d93f8c2cfa54",
+    ("fresh24","clean"): "27959552e519eb36cc468a5895bdf59429ba9686962d5db68e7745b226e03eb6",
+    ("fresh24","noise05"): "dc4feca3aebbca7f4e918fb18cd38d512733cf59d1681c8734245f9aff016a0f",
+}
 SOURCE_TREE = ("experiments/reconstruct_single_view/correct_prior.py",
                "experiments/reconstruct_single_view/prior_correction.py",
                "experiments/reconstruct_single_view/prior_constituents.py")
@@ -178,6 +185,7 @@ def load_condition(cohort, condition, ref):
             ("singletx-prior-correction-freeze/1",cohort,condition,"."), "Wrong freeze identity")
     require(tuple(f["cases"]) == cases and arms in (ARMS, ARMS[:-1]), "Case order or arms differ from the plan")
     require(ROOT/f["neutral_manifest"] == input_manifest, "Unexpected neutral manifest path")
+    require(f["neutral_manifest_sha256"]==NEUTRAL_SHA[cohort,condition], "Freeze differs from custodian input digest")
     neutral = json.loads(checked_published(input_manifest,f["neutral_manifest_sha256"],ref))
     require(neutral["schema"]=="singletx-observation/1" and neutral["transmitter_index"]==0
             and neutral["noise_level"]==(0. if condition=="clean" else .05), "Unexpected neutral acquisition")
@@ -190,6 +198,8 @@ def load_condition(cohort, condition, ref):
     require(set(SOURCE_TREE) <= set(paths) and tree_digest(f["method_reference_commit"],paths)==f["method_tree_sha256"],
             "Method tree does not match its freeze")
     require(ROOT/f["method_manifest"]==BASE/"method.json", "Unexpected pre-run method manifest path")
+    require(f["method_manifest_sha256"]=="5cd5a4d4b6c233932d31e7da2b8a324c65bc69836cf37991ba5e946e7be13d77",
+            "Freeze differs from the published pre-run method at cf150d01d")
     method = json.loads(checked_published(BASE/"method.json",f["method_manifest_sha256"],ref))
     require(method["method_reference_commit"]==f["method_reference_commit"]
             and method["method_tree_sha256"]==f["method_tree_sha256"], "Freeze differs from pre-run method")

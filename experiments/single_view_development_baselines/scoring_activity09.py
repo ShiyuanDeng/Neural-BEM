@@ -16,7 +16,7 @@ from scipy import ndimage
 from classical_geometry import NativeOperator
 from classical_io import NEW, OLD, ROOT, file_sha, sha, write_json
 from scoring import METRICS as RELEASE_CODE, relative_error, release, support
-from scoring_activity09_freezes import BASE, COHORTS, DRAW_COMMIT, DRAW_SHA, FRESH_INPUTS, load_condition, require
+from scoring_activity09_freezes import BASE, COHORTS, DRAW_COMMIT, DRAW_SHA, EXPORT_COMMIT, FRESH_INPUTS, load_condition, require
 from scoring_activity09_pairs import CONDITIONS, compare, stats
 from scoring_pairs import table
 from scoring_freezes import published
@@ -33,7 +33,10 @@ def truth_manifest(cohort, inputs, ref):
         directory = OLD/"truth_scoring_only/development"
     else:
         path = FRESH_INPUTS/"truth_scoring_only/fresh_development_manifest.json"
-        source = json.loads(published(path,ref))
+        raw = published(path,ref)
+        require(sha(raw)=="c42e001381eee5c2d0feb9aa18a209d72f752f62f291e83f6ec9b49773f7613c"
+                and raw==published(path,EXPORT_COMMIT), "Truth manifest differs from custodian export")
+        source = json.loads(raw)
         require(source["schema"]=="singletx-scoring-truth/1" and source["draw_sha256"]==DRAW_SHA
                 and source["draw_commit"]==DRAW_COMMIT and tuple(source["ordered_case_ids"])==inputs,
                 "Fresh scoring truth does not match the custodian's locked order")
@@ -97,7 +100,8 @@ def accounting(receipt, suite):
                 work=costs.get("work"),correction_phase_seconds=receipt.get("correction",{}).get("phase_seconds"),
                 constituent_costs={name:{k:value[k] for k in ("wall_seconds","peak_memory_gib","work","device",
                     "cpu_threads","origin","work_is_lower_bound","prediction_sha256","settings_sha256","method_commit",
-                    "checkpoint_sha256","operator_asset_sha256","setup_seconds","inference_seconds") if k in value}
+                    "checkpoint_sha256","operator_asset_sha256","setup_seconds","observation_to_image_seconds",
+                    "model_and_conversion_seconds","process_start_to_image_seconds") if k in value}
                     for name,value in constituents.items()})
 
 

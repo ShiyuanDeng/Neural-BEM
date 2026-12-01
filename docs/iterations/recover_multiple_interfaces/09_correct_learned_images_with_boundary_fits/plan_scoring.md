@@ -36,3 +36,5 @@ $PY -B "$SCORER" score --cohort COHORT --clean-freeze CLEAN_COMMIT --noisy-freez
 ```
 
 Run score only after the cohort-specific release. The two-condition cache checks can run without truth. Record actual commands and manifest locations in the report as the owners publish them. Store raw scores under results/multiple_interfaces/2026-12-01_correct_learned_images_with_boundary_fits/scores/ and write results_scoring.md here. Publish each completed or failed scoring run by its own paths under /tmp/singletx06_publish_codex.lock.
+
+The custodian published the fresh draw at `940330880` and the neutral/scorer exports at `13de7b270`. The scorer pins the reported clean, noisy and scoring-only manifest SHA-256 values. The two release commands use cohort labels `original16` and `fresh24` and conditions `clean` and `noise05`. The eight frozen labels include `regional_april`, which uses April intensity bins to partition the same two constituent images.
