@@ -71,13 +71,15 @@ The ten scenes are the next ten qualifying zeros in archive order. They are not 
 | 6 | Clean: more gains than losses; noisy: gains at least equal losses; exact test above 0.05 | An observed improvement on these ten scenes. Not evidence for a wider advantage |
 | 7 | As row 6, with the exact test at or below 0.05 | An improvement on these ten scenes, with exact paired evidence against equal success of the two arms on this pairing |
 
-Every spurious hole of the fine mesh is listed by observation, whatever the row. Rows 6 and 7 report an outcome. Whether to adopt the fine mesh at its cost stays the user's decision.
+Support for the fine mesh needs zero spurious holes of its own, not merely no more than the original. Every spurious hole of either arm is listed by observation, whatever the row; if a safety row applies, the gains and losses are given as description only.
+
+In rows 6 and 7 a noisy tie counts as no deterioration. It is not evidence of a gain under noise. With no discordant scene the exact test is reported as 1. Rows 6 and 7 report an outcome. Whether to adopt the fine mesh at its cost stays the user's decision.
 
 **Reported with the verdict.**
 
 - The 2 × 2 table of scene successes per condition, every gain and loss by scene, and every miss, misplaced hole, spurious hole and failed selection.
 - Hole overlap, air and wall values, and the contrast error of the selected map, paired by observation, with the always-outer map of each arm.
-- **Costs, beside each result:** summed fit time and work units per arm, fits ending at a cap, the held-back replay time, the training replays, and the ratio between arms. One CPU thread per fit.
+- **Costs, beside each result and whatever the verdict:** summed fit time and work units per arm, fits ending at a cap, the held-back replay time, the training replays, and the ratio between arms. One CPU thread per fit.
 - The frozen margins of every call, and my pixel replay of both endpoints.
 - For the fine mesh: every call that differs between clearance at 128 and at 64 nodes, with the gap and both requirements.
 
