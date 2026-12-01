@@ -76,12 +76,15 @@ class PointSourceAcquisition:
     Strength multiplies the outgoing Green function i H0^(1)(k r)/4.
     Coordinates and wavenumber must use the same length unit. A paired scan
     exposes only its diagonal to the inverse, never unmeasured cross pairs.
+    Set allow_coincident_scattered=True for scattered-field measurements at a
+    source position. The direct incident field is singular there.
     """
     sources: np.ndarray
     receivers: np.ndarray
     strength: complex = 1.0
     paired: bool = True
     mask: object = None  # explicit unpaired table only; paired behavior is unchanged
+    allow_coincident_scattered: bool = False
 
     def __post_init__(self):
         for name in ("sources", "receivers"):
@@ -98,9 +101,19 @@ class PointSourceAcquisition:
             raise ValueError('A measured-pair mask requires paired=False.')
         mask = measurement_mask(self.mask, (len(self.sources), len(self.receivers)))
         object.__setattr__(self, 'mask', mask)
-        coincident = np.linalg.norm(self.sources[:, None] - self.receivers[None, :], axis=-1) == 0
-        if np.any(coincident if mask is None else coincident & mask):
-            raise ValueError("Sources and receivers must be distinct.")
+        if not isinstance(self.allow_coincident_scattered, (bool, np.bool_)):
+            raise ValueError("allow_coincident_scattered must be a boolean.")
+        if not self.allow_coincident_scattered:
+            coincident = np.linalg.norm(self.sources[:, None] - self.receivers[None, :], axis=-1) == 0
+            if np.any(coincident if mask is None else coincident & mask):
+                raise ValueError("Sources and receivers must be distinct.")
+
+    def __getstate__(self):
+        # Stage checkpoints hash pickled acquisitions. Preserve the prior default representation.
+        state = vars(self).copy()
+        if not self.allow_coincident_scattered:
+            state.pop('allow_coincident_scattered', None)
+        return state
 
     @property
     def data_shape(self):
@@ -142,7 +155,8 @@ def same_acquisition(first, second):
             return False
     if isinstance(first, PointSourceAcquisition):
         return (np.array_equal(first.sources, second.sources)
-                and first.strength == second.strength and first.paired == second.paired)
+                and first.strength == second.strength and first.paired == second.paired
+                and first.allow_coincident_scattered == second.allow_coincident_scattered)
     return np.array_equal(first.directions, second.directions)
 
 

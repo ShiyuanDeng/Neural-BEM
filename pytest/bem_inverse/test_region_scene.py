@@ -7,6 +7,7 @@ import pytest
 from bem_inverse import (Execution, FourierCurve, Observation, PlaneWaveAcquisition,
                          PointSourceAcquisition, RegionInterface, RegionScene,
                          SeparatedCurves, make_backend)
+from bem_inverse.mie_localize import paired_data
 
 
 @pytest.fixture
@@ -25,6 +26,23 @@ def coated(host_eps, core_eps, center=.13-.06j):
     return RegionScene(interfaces=(outer, inner), exterior='outside',
                        regions={'outside': 'air', 'host': 'shell', 'core': core_material},
                        materials={'shell': host_eps, 'air': 1., core_material: core_eps})
+
+
+def test_coincident_source_receiver_scattered_disk_matches_exact_series(forward):
+    points = np.array([[2., .3]])
+    with pytest.raises(ValueError, match="distinct"):
+        PointSourceAcquisition(points, points)
+    acquisition = PointSourceAcquisition(points, points, allow_coincident_scattered=True,
+                                         strength=.6-.4j)
+    measured = observation(acquisition)
+    radius, center, eps = .7, .13-.06j, 2.5
+    disk = RegionScene((RegionInterface('wall', FourierCurve.circle(radius, center), 'disk', 'air'),),
+                       {'disk': 'solid', 'air': 'air'}, {'solid': eps, 'air': 1.})
+    expected = acquisition.strength * paired_data(measured.wavenumber, eps, [center], [radius],
+                                                  points, points, cutoff=24)[0, 0]
+    actual = forward(disk, measured, contrast=None, resolution=64).prediction
+    assert actual.shape == (1,)
+    np.testing.assert_allclose(actual, expected, rtol=1e-10, atol=0.)
 
 
 def test_siblings_reproduce_separated_rods_on_measured_pairs(forward):

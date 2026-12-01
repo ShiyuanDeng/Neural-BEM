@@ -40,6 +40,8 @@ def _signature(settings, observations):
     for obs in observations:
         acquisition = obs.acquisition
         digest.update(type(acquisition).__name__.encode())
+        if getattr(acquisition, 'allow_coincident_scattered', False):
+            digest.update(b'allow_coincident_scattered')
         for value in (obs.frequency_hz, obs.wavenumber, obs.sigma_real_imag, obs.scattered,
                       getattr(acquisition, 'sources', None), getattr(acquisition, 'directions', None),
                       acquisition.receivers, getattr(acquisition, 'strength', None),
