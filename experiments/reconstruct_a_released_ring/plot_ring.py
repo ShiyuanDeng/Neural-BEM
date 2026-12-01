@@ -22,7 +22,7 @@ TITLES = dict(bounded_raw='Fourier-boundary solver', modal_muller_slider='Modal 
 def note(s):
     r = s['truth_level']
     hole = (f'hole seen: {r["overlap_pixels"]} of {s["true_level_hole_pixels"]} pixels shared' if r['hole_seen']
-            else 'hole missed' if s['map_max'] > 1. else 'empty map')
+            else 'hole missed: one filled region' if s['map_max'] > 1. else 'empty map')
     return (f'{hole}\nair {s["mean_permittivity_in_true_hole"]:.2f}, wall {s["mean_permittivity_in_true_wall"]:.2f}; '
             f'error {s["contrast_error"]:.2f}')
 
@@ -45,8 +45,8 @@ def draw(figure):
                 image = np.asarray(z['relative_permittivity'], float)
         panels.append((image, TITLES.get(entry['arm'], entry['arm']), note(summary['maps'][entry['arm']])))
     high = max(2.5, max(float(p[0].max()) for p in panels))
-    fig, axes = plt.subplots(1, len(panels), figsize=(4.3*len(panels), 5.5), facecolor=SURFACE)
-    fig.subplots_adjust(left=.06, right=.985, top=.78, bottom=.2, wspace=.12)
+    fig, axes = plt.subplots(1, len(panels), figsize=(4.3*len(panels), 5.9), facecolor=SURFACE)
+    fig.subplots_adjust(left=.06, right=.985, top=.79, bottom=.25, wspace=.12)
     for j, (ax, (image, title, text)) in enumerate(zip(axes, panels)):
         shown = ax.imshow(image, cmap=RAMP, vmin=1., vmax=high, extent=(-1, 1, -1, 1), interpolation='nearest')
         ax.contour(x, y, air.astype(float), levels=[.5], colors=ORANGE, linewidths=1.1, linestyles='--')
@@ -59,7 +59,7 @@ def draw(figure):
             side.set_color(SPINE)
         ax.set_title(title, loc='left', fontsize=10.5, fontweight='bold', color=INK, pad=32)
         ax.text(0, 1.03, text, transform=ax.transAxes, fontsize=8.5, color=MUTED, va='bottom', linespacing=1.25)
-    bar = fig.colorbar(shown, cax=fig.add_axes([.06, .1, .925, .018]), orientation='horizontal')
+    bar = fig.colorbar(shown, cax=fig.add_axes([.06, .15, .925, .018]), orientation='horizontal')
     bar.set_label('Relative permittivity, one scale for all maps', color=MUTED, fontsize=9)
     bar.ax.tick_params(colors=MUTED, labelsize=8)
     bar.outline.set_edgecolor(SPINE)
@@ -67,7 +67,7 @@ def draw(figure):
     fig.text(.06, .945, 'One released ring, one transmitter', fontsize=13, fontweight='bold', color=INK)
     fig.text(.06, .9, f'SingleTX-EISP MNIST test scene {specimen["index"]}, a zero. Orange dashes: the true air region. '
              'Dots: the true wall at half its peak. Metres.', fontsize=9, color=MUTED)
-    fig.text(.06, .018, f'Released clean row of transmitter 0 at (3, 0) m, 32 receivers, 0.4 GHz; material bounds 1 to 2.5. '
+    fig.text(.06, .025, f'Released clean row of transmitter 0 at (3, 0) m, 32 receivers, 0.4 GHz; material bounds 1 to 2.5. '
              f'Maps frozen at {summary["freeze_commit"][:9]} before the truth was opened. One scene, one run each; not a rate.',
              fontsize=8, color=MUTED)
     figure.parent.mkdir(parents=True, exist_ok=True)
