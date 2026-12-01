@@ -11,6 +11,7 @@ import argparse
 import csv
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -25,26 +26,39 @@ for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "BLIS
 from experiments.validate_ring_schedule import blind_batch as B  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-RUN = ROOT/"results/multiple_interfaces/2026-12-01_test_the_air_core_fit_blind"
-OPEN = ROOT/"results/multiple_interfaces/2026-12-01_compare_cavity_methods"          # where the BIM setting was chosen, on open rows
-AIR27 = ROOT/"results/multiple_interfaces/2026-12-01_test_the_air_core_fit"
+RESULTS = ROOT/"results/multiple_interfaces"
+RUN = RESULTS/"2026-12-01_test_the_air_core_fit_blind"
+OPEN = RESULTS/"2026-12-01_compare_cavity_methods"          # where the BIM setting and the comparator readings were chosen, on open rows
+AIR27 = RESULTS/"2026-12-01_test_the_air_core_fit"
+BASELINES = RESULTS/"2026-12-01_single_view_development_baselines"
 START, SCENES, FIRST_ID = 306, 20, 2901
 REHEARSAL = os.environ.get("CAVITY_BLIND_REHEARSAL") == "1"          # the whole pipeline on two open activity 19 scenes; never evidence
 if REHEARSAL:
     RUN, START, SCENES, FIRST_ID = RUN.with_name(RUN.name+"_rehearsal"), 158, 2, 9901
 B.RUN, B.SCHEDULES = RUN, ("original",)                              # every command of this module works on this run folder
 PRIOR = (3, 10, 13, 25, 28, 55, 69, 71, 101, 126, 136, 148, 157, 183, 188, 192, 194, 215, 246, 269, 271, 294, 296, 297, 305)
-COMPARATORS = ("two_fit", "bim", "learned")
-CODE = B.CODE+("experiments/validate_ring_schedule/validation.py", "experiments/test_seeded_hole/seeded_hole.py",
-               "experiments/test_air_core_fit/air_core_fit.py", "experiments/compare_cavity_methods/pixel_methods.py",
-               "experiments/compare_cavity_methods/compare.py", "experiments/test_air_core_fit_blind/blind.py")
+EXTERNAL = ("learned", "bim")                    # the comparators an outside advantage is judged against
+COMPARATORS = (*EXTERNAL, "two_fit")             # the free two-fit rule is our own earlier version: the internal comparison
+READINGS = ("truth_level/any", "truth_level/ring_sized", "own_half_peak/any", "own_half_peak/ring_sized")
+CODE = B.CODE+tuple("experiments/"+p for p in (
+    "validate_ring_schedule/validation.py", "test_seeded_hole/seeded_hole.py", "test_air_core_fit/air_core_fit.py",
+    "compare_cavity_methods/pixel_methods.py", "compare_cavity_methods/compare.py", "test_air_core_fit_blind/blind.py",
+    "single_view_development_baselines/october.py", "single_view_development_baselines/classical.py",
+    "single_view_development_baselines/classical_geometry.py", "single_view_development_baselines/classical_io.py",
+    "reconstruct_single_view/neutral_inputs.py", "reconstruct_single_view/run.py", "reconstruct_a_released_ring/released_ring.py",
+    "diagnose_ring_recovery/ring_diagnostic.py", "replicate_ring_recovery/replication.py", "score_topology_cases/topology.py"))
+PINNED = (BASELINES/"october/retrieval.json", BASELINES/"classical/settings.json", BASELINES/"classical/scene_free_geometry.npz",
+          OPEN/"scores/summary.json")
 VERDICT = ("A scene succeeds when its ring is found and its filled copy has no hole. The air-core fit is read at the truth's wall level. "
-           "Each comparator is read in whichever way gives it the most scenes succeeding over both conditions of this cohort. "
-           "Against each comparator, on the 20 clean scenes, gains are scenes where only the air-core fit succeeds and losses the reverse. "
-           "Rows tried in order: (1) clean gains <= clean losses: no advantage; (2) noisy gains < noisy losses: mixed; "
-           "(3) exact two-sided sign test on the clean gains and losses > 0.05: an observed advantage on these scenes; "
-           "(4) that test <= 0.05: an advantage on these scenes with exact paired evidence. "
-           "Overall: an advantage is shown only if row 4 holds against every comparator. The scenes are the next twenty qualifying zeros, not a random draw.")
+           "Each pixel comparator is read by the reading locked from activity 28; the other three readings are reported as sensitivity. "
+           "A scene with a missing comparator output counts as a comparator success. Against each comparator, on the 20 clean scenes, "
+           "gains are scenes where only the air-core fit succeeds and losses the reverse. Rows tried in order: (1) clean gains <= clean losses: "
+           "no advantage; (2) noisy gains < noisy losses: mixed; (3) exact two-sided sign test on the clean gains and losses > 0.05: an observed "
+           "advantage on these scenes; (4) that test <= 0.05: an advantage on these scenes with exact paired evidence. "
+           "External verdict: the lower row of the learned model and BIM; BIM is weak evidence, since it found no ring on the open rows. "
+           "Internal verdict: the row against the free two-fit rule. The lowest row of all three is reported beside them. "
+           "Copy holes of the air-core fit are reported separately; zero false holes is claimed only if none is observed. "
+           "The scenes are the next twenty qualifying zeros, not a random draw.")
 
 
 def configure():
@@ -52,7 +66,6 @@ def configure():
     from experiments.compare_cavity_methods import compare as C
     from experiments.test_air_core_fit import air_core_fit as A
     from experiments.test_seeded_hole import seeded_hole as S
-    B.RUN, B.SCHEDULES = RUN, ("original",)
     S.SOURCE = A.SOURCE = C.SOURCE = C.RUN = RUN
     A.RUN = C.AIR_CORE = RUN/"air_core"
     return S, A, C
@@ -66,35 +79,63 @@ def digest(path):
     return B.sha(path) if Path(path).is_file() else None
 
 
+def outside():
+    """The comparator sources kept outside this repository: the eispy2d modules activity 07 froze."""
+    return list(json.loads((BASELINES/"classical/settings.json").read_text())["settings"]["external_source_sha256"])
+
+
 def lock():
-    """Freeze the methods before any input exists: code, settings hashes, the BIM setting chosen on open rows, the verdict rule."""
-    best = json.loads((OPEN/"scores/summary.json").read_text())["best_bim"]              # for example bim_u30_c0.1
+    """Freeze the methods before any input exists: code, settings, the BIM setting and the readings chosen on open rows, the verdict rule."""
+    chosen = json.loads((OPEN/"scores/summary.json").read_text())
+    best = chosen["best_bim"]                                                             # for example bim_u30_c0.1
     updates, cutoff = int(best.split("_")[1][1:]), float(best.split("_")[2][1:])
+    readings = dict(bim=chosen["methods"][best]["most_favourable_reading"], learned=chosen["methods"]["learned"]["most_favourable_reading"])
     air = {json.loads(p.read_text())["settings_sha256"] for p in sorted((AIR27/"cases").glob("*/result.json"))}
-    if len(air) != 1:
-        raise SystemExit("The activity 27 fits do not share one settings hash.")
-    record = dict(schema="air-core-blind-method-lock/1", written_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    if len(air) != 1 or not set(readings.values()) <= set(READINGS):
+        raise SystemExit("The activity 27 fits do not share one settings hash, or a locked reading is unknown.")
+    record = dict(schema="air-core-blind-method-lock/2", written_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                   methods=dict(air_core="activity 27: centred circles, core held at 1, host refitted alone between curve stages, the pinned call",
                                two_fit="activity 19 original: free nested fit and the pinned call",
                                bim=f"eispy2d Born iterative, {updates} updates, cutoff {cutoff:g}, contrast 0 to 1.5: its best showing in activity 28",
                                learned="October 2026 SingleTX-EISP network, one transmitter, the authors' MNIST recipe"),
                   settings_sha256=dict(original=dict(B.SETTINGS["original"]), air_core=air.pop()), bim=dict(updates=updates, cutoff=cutoff, label=best),
-                  cavity_rule=B.RULE+" For the air-core fit the core is 1 by construction, so the two core tests always pass.",
+                  primary_reading=dict(air_core="truth_level/any", two_fit="truth_level/any", **readings),
+                  cavity_rule=B.RULE+" For the air-core fit the core is 1 by construction, so the two core tests always pass. Both gain thresholds stay fixed.",
                   verdict_rule=VERDICT,
                   failure_policy="A fit whose settings hash differs, or that failed, is unusable. A failed nested or air-core fit gives NO with the outer map. "
                                  "A failed outer fit gives NO with a failed selection: the ring counts as missed and the copy as not kept solid. "
-                                 "A missing comparator map counts as no hole shown. No retry for a scientific failure.",
-                  code_sha256={path: B.sha(ROOT/path) for path in CODE})
+                                 "Only the map named by the signed call is scored, and its hash must match. A missing comparator output is counted "
+                                 "separately, and its scene counts as a comparator success in the verdict. No retry for a scientific failure.",
+                  code_sha256={path: B.sha(ROOT/path) for path in CODE},
+                  pinned_sha256={str(path.relative_to(ROOT)): B.sha(path) for path in PINNED},
+                  external_sha256={path: B.sha(path) for path in outside()})
     RUN.mkdir(parents=True, exist_ok=True)
     (RUN/"method_lock.json").write_text(json.dumps(record, indent=1)+"\n")
-    print("BIM setting", best, "\nmethod lock sha256", B.sha(RUN/"method_lock.json"))
+    print("BIM setting", best, "readings", readings, "\nmethod lock sha256", B.sha(RUN/"method_lock.json"))
 
 
 def locked():
     record = json.loads((RUN/"method_lock.json").read_text())
-    if any(B.sha(ROOT/path) != value for path, value in record["code_sha256"].items()):
-        raise SystemExit("The code differs from the method lock.")
+    changed = [p for p, v in record["code_sha256"].items() if B.sha(ROOT/p) != v]+[p for p, v in record["pinned_sha256"].items() if B.sha(ROOT/p) != v]
+    changed += [p for p, v in record["external_sha256"].items() if B.sha(p) != v]
+    if changed:
+        raise SystemExit(f"These files differ from the method lock: {changed}")
     return record
+
+
+def pushed(name):
+    """The commit of a run file, required to be committed unchanged and on origin."""
+    path = str((RUN/name).relative_to(ROOT))
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    if git("ls-files", "--error-unmatch", path).returncode or git("status", "--porcelain", "--", path).stdout.strip():
+        raise PermissionError(f"{name} is not committed unchanged.")
+    commit = git("log", "-1", "--format=%H", "--", path).stdout.strip()
+    git("fetch", "--quiet", "origin", "organised")
+    if git("merge-base", "--is-ancestor", commit, "origin/organised").returncode:
+        raise PermissionError(f"The commit of {name} is not pushed.")
+    return commit
 
 
 def one(case):
@@ -149,7 +190,7 @@ def other_outputs():
 
 def endpoints():
     """Hashes of every fit and map, to be pushed before any held-back receiver is replayed."""
-    configure()
+    locked()
     B.endpoints()
     record = json.loads((RUN/"endpoint_freeze.json").read_text())
     record["other_methods"] = other_outputs()
@@ -159,13 +200,14 @@ def endpoints():
 
 
 def call():
-    """The pinned rule for both of our methods, after the endpoint freeze. No truth is read."""
+    """The pinned rule for both of our methods, only after the endpoint freeze is on origin. No truth is read."""
     import numpy as np
     from experiments.reconstruct_single_view.run import read_observation
     from experiments.replicate_ring_recovery.cavity_call import make_call
     from experiments.revise_ring_schedule.evaluate import endpoint
     record = locked()
     S, _, _ = configure()
+    commit = None if REHEARSAL else pushed("endpoint_freeze.json")
     frozen = json.loads((RUN/"endpoint_freeze.json").read_text())
     if frozen["other_methods"] != other_outputs():
         raise SystemExit("An air-core fit or a comparator map differs from the endpoint freeze.")
@@ -185,7 +227,8 @@ def call():
             if end.get("usable") and end.get("settings_sha256") != wanted[key]:
                 end.update(usable=False, reason="settings hash differs from the method lock")
         calls[case] = dict(primary=B.plain(make_call(ends["outer_only"], ends["air_core"])), air_core=B.plain(ends["air_core"]))
-    (RUN/"calls_air_core.json").write_text(json.dumps(dict(schema="air-core-blind-calls/1", rule=record["cavity_rule"], calls=calls), indent=1)+"\n")
+    (RUN/"calls_air_core.json").write_text(json.dumps(dict(schema="air-core-blind-calls/2", rule=record["cavity_rule"], endpoint_freeze_commit=commit,
+                                                           endpoint_freeze_sha256=B.sha(RUN/"endpoint_freeze.json"), calls=calls), indent=1)+"\n")
     print("air-core YES calls:", sum(c["primary"]["cavity"] for c in calls.values()), "of", len(calls), "\ncalls sha256", B.sha(RUN/"calls_air_core.json"))
 
 
@@ -198,41 +241,60 @@ def custodian():
 
 
 def build(sealed):
+    """Draw and seal the cohort. The noise seed and scale stay in the sealed file: an input says only its noise level."""
     import numpy as np
     V = custodian()
-    if not (RUN/"method_lock.json").is_file():
-        raise SystemExit("Lock the methods before any input is released.")
+    locked()
     archive = V.RR.load_archive()
     chosen, _ = V.P.next_rings(archive["data"]["epsilon_gt"], np.asarray(archive["params"]["label"]), start=START, count=SCENES)
     del archive
     if not REHEARSAL and (len(chosen) != SCENES or min(chosen) <= max(PRIOR) or set(chosen) & set(PRIOR)):
         raise SystemExit("The cohort is not twenty fresh scenes disjoint from the earlier cohorts. Nothing is released.")
-    V.build(sealed)
+    draw, write, offset = V.N.noisy, np.savez, secrets.randbelow(2**31)
+
+    def sealed_noise(block, index, level):                 # the seed is not derivable from the file name
+        return draw(block, offset+int(index), level)
+
+    def redacted(file, **fields):                          # the input keeps the level only; seed and scale would pair the files
+        level = json.loads(fields["noise"])["level"]
+        fields["noise"] = json.dumps(dict(kind="none" if level == 0 else "additive complex Gaussian", level=level,
+                                          note="the seed and the scale are sealed with the cohort"))
+        return write(file, **fields)
+    V.N.noisy, np.savez = sealed_noise, redacted
+    try:
+        V.build(sealed)
+    finally:
+        V.N.noisy, np.savez = draw, write
     manifest = json.loads((RUN/"release_manifest.json").read_text())
     manifest.update(disjoint_from_prior_cohorts=not REHEARSAL, prior_cohort_indices_excluded=list(PRIOR), first_index_scanned=START,
-                    method_lock_sha256=B.sha(RUN/"method_lock.json"),
+                    method_lock_sha256=B.sha(RUN/"method_lock.json"), noise_details="sealed: each input states its noise level only",
                     layout="cases/original/<ID>/<topology>/, air_core/cases/<ID>/, maps/<bim|learned>/<ID>.npz")
     (RUN/"release_manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
-    print("disjoint from the earlier cohorts: checked\nmanifest sha256", B.sha(RUN/"release_manifest.json"))
+    for case, entry in manifest["files"].items():          # no released file may carry a seed or a scale
+        with np.load(ROOT/entry["file"], allow_pickle=False) as z:
+            if set(json.loads(z["noise"].item())) != {"kind", "level", "note"}:
+                raise SystemExit(f"{case}: the noise field is not redacted.")
+    print("disjoint from the earlier cohorts: checked; noise fields redacted: checked\nmanifest sha256", B.sha(RUN/"release_manifest.json"))
 
 
 def freeze():
     """List every blind output with its hash. No truth is read."""
     V = custodian()
-    configure()
+    locked()
     V.freeze()
     record = json.loads((RUN/"freeze.json").read_text())
     record["other_methods"] = other_outputs()
     record["calls_air_core_sha256"] = digest(RUN/"calls_air_core.json")
-    ends = json.loads((RUN/"endpoint_freeze.json").read_text())["other_methods"]
-    if record["other_methods"] != ends:
+    if record["other_methods"] != json.loads((RUN/"endpoint_freeze.json").read_text())["other_methods"]:
         record["problems"].append("an air-core fit or a comparator map differs from the endpoint freeze")
     if record["calls_air_core_sha256"] is None:
         record["problems"].append("calls_air_core.json is missing")
     calls = json.loads((RUN/"calls_air_core.json").read_text())["calls"] if record["calls_air_core_sha256"] else {}
     record["yes_calls"]["air_core"] = sum(c["primary"]["cavity"] for c in calls.values())
+    record["missing_comparator_maps"] = sorted(k for k, v in record["other_methods"].items() if v is None)
     (RUN/"freeze.json").write_text(json.dumps(record, indent=1)+"\n")
-    print(f"{len(record['problems'])} problems; YES calls {record['yes_calls']}\nfreeze sha256 {B.sha(RUN/'freeze.json')}")
+    print(f"{len(record['problems'])} problems; YES calls {record['yes_calls']}; missing comparator maps {len(record['missing_comparator_maps'])}"
+          f"\nfreeze sha256 {B.sha(RUN/'freeze.json')}")
 
 
 def sign_test(gains, losses):
@@ -251,10 +313,22 @@ def verdict(clean, noisy):
     return 4, "an advantage on these scenes, with exact paired evidence"
 
 
+def compare_pair(ours, theirs):
+    """Gains, losses, the exact test and the verdict row of the air-core fit against one reading of one comparator."""
+    paired = {}
+    for tag in ("clean", "noisy"):
+        gains = sorted(s for s, ok in ours[tag].items() if ok and not theirs[tag][s])
+        losses = sorted(s for s, ok in ours[tag].items() if not ok and theirs[tag][s])
+        paired[tag] = dict(gains=len(gains), losses=len(losses), gain_scenes=gains, loss_scenes=losses, exact_two_sided_p=sign_test(len(gains), len(losses)))
+    row, text = verdict(paired["clean"], paired["noisy"])
+    return dict(paired=paired, verdict_row=row, verdict=text)
+
+
 def score(freeze_sha, sealed):
     import numpy as np
     V = custodian()
     S, _, C = configure()
+    lock_record = locked()
     if REHEARSAL:
         if B.sha(RUN/"freeze.json") != freeze_sha:
             raise SystemExit("freeze.json is not the expected file.")
@@ -274,9 +348,9 @@ def score(freeze_sha, sealed):
         raise ValueError("The cohort file is not the sealed one.")
     rows_in = S.observations()
     truths, grid_x, grid_y = S.truth_of(sorted({r["scene"] for r in rows_in.values()}))
-    calls = dict(two_fit={c: v["primary"]["cavity"] for c, v in json.loads((RUN/"calls_original.json").read_text())["calls"].items()},
-                 air_core={c: v["primary"]["cavity"] for c, v in json.loads((RUN/"calls_air_core.json").read_text())["calls"].items()})
-    nested = dict(two_fit=lambda c: RUN/"cases/original"/c/"outer_plus_nested/prediction.npz", air_core=lambda c: RUN/"air_core/cases"/c/"prediction.npz")
+    signed = dict(two_fit={c: v["primary"] for c, v in json.loads((RUN/"calls_original.json").read_text())["calls"].items()},
+                  air_core={c: v["primary"] for c, v in json.loads((RUN/"calls_air_core.json").read_text())["calls"].items()})
+    nested = dict(two_fit=lambda c: RUN/"cases/original"/c/"outer_plus_nested", air_core=lambda c: RUN/"air_core/cases"/c)
     table = []
 
     def load(path):
@@ -290,26 +364,30 @@ def score(freeze_sha, sealed):
     for case, o in rows_in.items():
         is_ring, truth = o["object"] == "ring", truths[o["scene"]]
         base = dict(case=case, scene=o["scene"], object=o["object"], noise_level=o["noise_level"])
-        solid = seconds(RUN/"cases/original"/case/"outer_only")
+        solid = RUN/"cases/original"/case/"outer_only"
         for method in ("two_fit", "air_core"):
-            call = bool(calls[method][case])
-            path = nested[method](case) if call else RUN/"cases/original"/case/"outer_only/prediction.npz"
-            own = seconds(nested[method](case).parent)
-            cost = None if solid is None or own is None else solid+own     # the solid fit and this method's nested fit
-            if not path.is_file():                                    # a failed selection: the ring is missed, the copy is not kept solid
-                table += [dict(**base, method=method, reading=r, size="any", call=call, ring_found=False, copy_hole=not is_ring, failed_selection=True,
-                               seconds=cost) for r in C.READINGS]
+            call = signed[method][case]
+            margins = {f"margin_{k}": v for k, v in (call.get("margins") or {}).items()}
+            cost = [seconds(solid), seconds(nested[method](case))]
+            common = dict(**base, method=method, size="any", call=bool(call["cavity"]), reason=call["reason"], selection_status=call["selection_status"],
+                          outer_held=call.get("outer_held"), nested_held=call.get("nested_held"), gain=call.get("gain"), host=call.get("host"),
+                          inner_radius_m=call.get("inner_equal_area_radius_m"), seconds=None if None in cost else sum(cost), **margins)
+            if call["selection_status"] != "selected":            # the signed call selected nothing: the ring is missed, the copy is not kept solid
+                table += [dict(common, reading=r, ring_found=False, copy_hole=not is_ring, failed_selection=True) for r in C.READINGS]
                 continue
+            path = (nested[method](case) if call["selected_topology"] == "outer_plus_nested" else solid)/"prediction.npz"
+            if digest(path) != call["selected_map_sha256"]:
+                raise SystemExit(f"{method} {case}: the selected map is not the one the call signed. Scoring stops.")
             seen = C.read_map(load(path)[0], is_ring, truth, grid_x, grid_y)
             for r in C.READINGS:
                 shows = seen[r]["shows_hole"] if is_ring else seen[r]["holes"] > 0
-                table.append(dict(**base, method=method, reading=r, size="any", call=call, ring_found=bool(is_ring and call and shows),
-                                  copy_hole=bool((not is_ring) and (call or shows)), hole_iou=seen[r].get("hole_iou"),
-                                  contrast_error=seen["contrast_error"], seconds=cost))
+                table.append(dict(common, reading=r, ring_found=bool(is_ring and call["cavity"] and shows),
+                                  copy_hole=bool((not is_ring) and (call["cavity"] or shows)), hole_iou=seen[r].get("hole_iou"),
+                                  contrast_error=seen["contrast_error"]))
         for method in ("bim", "learned"):
             path = RUN/"maps"/method/f"{case}.npz"
-            if not path.is_file():                                    # a missing comparator map counts as no hole shown
-                table += [dict(**base, method=method, reading=r, size=s, call=None, ring_found=False, copy_hole=False, missing_map=True)
+            if not path.is_file():                                    # counted separately; never scored as a result
+                table += [dict(**base, method=method, reading=r, size=s, ring_found=False, copy_hole=False, missing_output=True)
                           for r in C.READINGS for s in C.SIZES]
                 continue
             image, receipt = load(path)
@@ -317,64 +395,73 @@ def score(freeze_sha, sealed):
             for r in C.READINGS:
                 for s in C.SIZES:
                     hole = (seen[r]["holes"] if s == "any" else seen[r]["ring_sized_holes"]) > 0 if not is_ring else False
-                    table.append(dict(**base, method=method, reading=r, size=s, call=None, ring_found=bool(is_ring and seen[r]["shows_hole"]),
+                    table.append(dict(**base, method=method, reading=r, size=s, ring_found=bool(is_ring and seen[r]["shows_hole"]),
                                       copy_hole=bool(hole), hole_iou=seen[r].get("hole_iou"), contrast_error=seen["contrast_error"],
-                                      data_misfit=receipt.get("final_relative_row_residual"), seconds=receipt.get("wall_seconds")))
+                                      data_misfit=receipt.get("final_relative_row_residual"), seconds=receipt.get("wall_seconds"), missing_output=False))
     (RUN/"scores").mkdir(exist_ok=True)
     with (RUN/"scores/per_observation.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(dict.fromkeys(k for r in table for k in r)))
         writer.writeheader()
         writer.writerows(table)
 
-    def success(method, reading, size):
-        """Per condition and scene: whether the ring is found and the copy has no hole."""
-        mine = [r for r in table if (r["method"], r["reading"], r["size"]) == (method, reading, size)]
-        out = {}
+    def read(method, reading):
+        """Per condition: scene successes, counts, and the scenes with a missing output (counted as successes of a comparator)."""
+        level, size = reading.split("/")
+        mine = [r for r in table if (r["method"], r["reading"], r["size"]) == (method, level, size)]
+        out = dict(success={}, counted={})
         for tag, noisy in (("clean", False), ("noisy", True)):
             part = [r for r in mine if (r["noise_level"] > 0) == noisy]
             rings = {r["scene"]: r["ring_found"] for r in part if r["object"] == "ring"}
             holes = {r["scene"]: r["copy_hole"] for r in part if r["object"] == "copy"}
-            out[tag] = dict(scenes={s: bool(rings[s] and not holes[s]) for s in rings}, rings_found=sum(rings.values()), copy_holes=sum(holes.values()))
+            gone = {s: any(r.get("missing_output") for r in part if r["scene"] == s) for s in rings}
+            out["success"][tag] = {s: bool(gone[s] or (rings[s] and not holes[s])) for s in rings}
+            out["counted"][tag] = dict(rings_found=sum(rings.values()), copy_holes=sum(holes.values()), scenes_succeeding=sum(out["success"][tag].values()),
+                                       scenes_with_a_missing_output=sum(gone.values()))
+        out["scenes_succeeding_of_40"] = sum(v["scenes_succeeding"] for v in out["counted"].values())
         return out
 
-    def total(s):
-        return sum(sum(s[tag]["scenes"].values()) for tag in ("clean", "noisy"))
+    def mean(method, key):
+        values = [r[key] for r in table if r["method"] == method and r.get(key) is not None and r["reading"] == "truth_level" and r["size"] == "any"]
+        return float(np.mean(values)) if values else None
 
-    ours = success("air_core", "truth_level", "any")
-    summary = dict(schema="air-core-blind-score/1", freeze_commit=V.RR.git("log", "-1", "--format=%H", "--", str((RUN/"freeze.json").relative_to(ROOT))).stdout.strip(),
-                   scenes=SCENES, air_core=dict(reading="truth_level/any", scenes_succeeding_of_40=total(ours),
-                                                **{tag: dict(rings_found=ours[tag]["rings_found"], copy_holes=ours[tag]["copy_holes"],
-                                                             scenes_succeeding=sum(ours[tag]["scenes"].values())) for tag in ("clean", "noisy")}),
+    ours = read("air_core", "truth_level/any")
+    holes = sum(v["copy_holes"] for v in ours["counted"].values())
+    summary = dict(schema="air-core-blind-score/2", scenes=SCENES,
+                   freeze_commit=V.RR.git("log", "-1", "--format=%H", "--", str((RUN/"freeze.json").relative_to(ROOT))).stdout.strip(),
+                   air_core=dict(reading="truth_level/any", scenes_succeeding_of_40=ours["scenes_succeeding_of_40"], **ours["counted"],
+                                 copy_holes_of_40=holes, zero_false_holes_observed=holes == 0,
+                                 failed_selections=sum(bool(r.get("failed_selection")) for r in table if r["method"] == "air_core" and r["reading"] == "truth_level"),
+                                 mean_contrast_error=mean("air_core", "contrast_error"), mean_seconds=mean("air_core", "seconds")),
                    comparators={}, verdict_rule=VERDICT)
     for method in COMPARATORS:
-        variants = {"truth_level/any": success(method, "truth_level", "any")} if method == "two_fit" else \
-                   {f"{r}/{s}": success(method, r, s) for r in C.READINGS for s in C.SIZES}
-        best = max(variants, key=lambda k: total(variants[k]))
-        theirs, paired = variants[best], {}
-        for tag in ("clean", "noisy"):
-            gains = sorted(s for s, ok in ours[tag]["scenes"].items() if ok and not theirs[tag]["scenes"][s])
-            losses = sorted(s for s, ok in ours[tag]["scenes"].items() if not ok and theirs[tag]["scenes"][s])
-            paired[tag] = dict(gains=len(gains), losses=len(losses), gain_scenes=gains, loss_scenes=losses, exact_two_sided_p=sign_test(len(gains), len(losses)))
-        row, text = verdict(paired["clean"], paired["noisy"])
-        errors = [r["contrast_error"] for r in table if r["method"] == method and r.get("contrast_error") is not None and r["reading"] == "truth_level" and r["size"] == "any"]
-        times = [r["seconds"] for r in table if r["method"] == method and r.get("seconds") is not None and r["reading"] == "truth_level" and r["size"] == "any"]
-        summary["comparators"][method] = dict(
-            most_favourable_reading=best, scenes_succeeding_of_40=total(theirs),
-            **{tag: dict(rings_found=theirs[tag]["rings_found"], copy_holes=theirs[tag]["copy_holes"], scenes_succeeding=sum(theirs[tag]["scenes"].values()))
-               for tag in ("clean", "noisy")},
-            all_readings={k: dict(scenes_succeeding_of_40=total(v), rings_found=[v["clean"]["rings_found"], v["noisy"]["rings_found"]],
-                                  copy_holes=[v["clean"]["copy_holes"], v["noisy"]["copy_holes"]]) for k, v in variants.items()},
-            paired=paired, verdict_row=row, verdict=text, mean_contrast_error=float(np.mean(errors)) if errors else None,
-            mean_seconds=float(np.mean(times)) if times else None)
-    mine = [r for r in table if r["method"] == "air_core" and r["reading"] == "truth_level"]
-    summary["air_core"].update(mean_contrast_error=float(np.mean([r["contrast_error"] for r in mine if r.get("contrast_error") is not None])),
-                               mean_seconds=float(np.mean([r["seconds"] for r in mine if r.get("seconds") is not None])))
-    rows = [c["verdict_row"] for c in summary["comparators"].values()]
-    summary["overall"] = ("an advantage on these scenes over every named comparator, with exact paired evidence" if min(rows) == 4 else
-                          "an observed advantage over every named comparator, without exact paired evidence against all of them" if min(rows) == 3 else
-                          "no advantage over at least one named comparator")
+        primary = lock_record["primary_reading"][method]
+        theirs = read(method, primary)
+        entry = dict(primary_reading=primary, scenes_succeeding_of_40=theirs["scenes_succeeding_of_40"], **theirs["counted"],
+                     **compare_pair(ours["success"], theirs["success"]), mean_contrast_error=mean(method, "contrast_error"), mean_seconds=mean(method, "seconds"))
+        if method != "two_fit":                                       # the other readings: sensitivity only
+            entry["sensitivity"] = {}
+            for reading in READINGS:
+                other = read(method, reading)
+                entry["sensitivity"][reading] = dict(scenes_succeeding_of_40=other["scenes_succeeding_of_40"], **other["counted"],
+                                                     **compare_pair(ours["success"], other["success"]))
+            entry["verdict_holds_under_every_reading"] = min(v["verdict_row"] for v in entry["sensitivity"].values()) >= entry["verdict_row"]
+            entry["missing_outputs"] = sum(bool(r.get("missing_output")) for r in table if r["method"] == method and r["reading"] == "truth_level" and r["size"] == "any")
+        summary["comparators"][method] = entry
+    rows = {m: summary["comparators"][m]["verdict_row"] for m in COMPARATORS}
+
+    def words(row):
+        return {4: "an advantage on these scenes, with exact paired evidence", 3: "an observed advantage on these scenes, without exact paired evidence",
+                2: "mixed", 1: "no advantage"}[row]
+    summary["verdicts"] = dict(external=dict(against=list(EXTERNAL), row=min(rows[m] for m in EXTERNAL), text=words(min(rows[m] for m in EXTERNAL)),
+                                             note="BIM is weak evidence: it found no ring on the open rows"),
+                               internal=dict(against="two_fit", row=rows["two_fit"], text=words(rows["two_fit"])),
+                               all_three=dict(row=min(rows.values()), text=words(min(rows.values()))),
+                               false_holes=f"the air-core fit drew a hole in {holes} of 40 copy rows"
+                                           + ("; zero false holes observed" if holes == 0 else "; zero false holes is NOT claimed"))
     (RUN/"scores/summary.json").write_text(json.dumps(summary, indent=1)+"\n")
-    print(json.dumps({k: v for k, v in summary.items() if k != "verdict_rule"}, indent=1))
+    brief = dict(air_core=summary["air_core"], verdicts=summary["verdicts"],
+                 comparators={m: {k: v for k, v in e.items() if k not in ("sensitivity",)} for m, e in summary["comparators"].items()})
+    print(json.dumps(brief, indent=1))
 
 
 if __name__ == "__main__":
@@ -393,7 +480,6 @@ if __name__ == "__main__":
     if args.command == "one":
         raise SystemExit(int(one(args.case)["status"] == "failed"))
     if args.command == "fit-original":
-        configure()
         locked()
         B.fit("original")
     elif args.command == "build":

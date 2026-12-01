@@ -1,6 +1,6 @@
 {
- "schema": "air-core-blind-method-lock/1",
- "written_utc": "2026-12-01T20:41:48+00:00",
+ "schema": "air-core-blind-method-lock/2",
+ "written_utc": "2026-12-01T21:21:20+00:00",
  "methods": {
   "air_core": "activity 27: centred circles, core held at 1, host refitted alone between curve stages, the pinned call",
   "two_fit": "activity 19 original: free nested fit and the pinned call",
@@ -19,9 +19,15 @@
   "cutoff": 0.1,
   "label": "bim_u30_c0.1"
  },
- "cavity_rule": "YES only if both endpoints and their held-back replays are usable; core <= 1.15 and (core-1) < 0.5*(host-1) with host > 1; inner curve validly enclosed with positive clearance slack at 64 nodes and equal-area radius >= 0.10 m; held-back gain > 0.02 and > 0.10 of the outer-only misfit. Selected map: nested on YES, outer-only on NO. For the air-core fit the core is 1 by construction, so the two core tests always pass.",
- "verdict_rule": "A scene succeeds when its ring is found and its filled copy has no hole. The air-core fit is read at the truth's wall level. Each comparator is read in whichever way gives it the most scenes succeeding over both conditions of this cohort. Against each comparator, on the 20 clean scenes, gains are scenes where only the air-core fit succeeds and losses the reverse. Rows tried in order: (1) clean gains <= clean losses: no advantage; (2) noisy gains < noisy losses: mixed; (3) exact two-sided sign test on the clean gains and losses > 0.05: an observed advantage on these scenes; (4) that test <= 0.05: an advantage on these scenes with exact paired evidence. Overall: an advantage is shown only if row 4 holds against every comparator. The scenes are the next twenty qualifying zeros, not a random draw.",
- "failure_policy": "A fit whose settings hash differs, or that failed, is unusable. A failed nested or air-core fit gives NO with the outer map. A failed outer fit gives NO with a failed selection: the ring counts as missed and the copy as not kept solid. A missing comparator map counts as no hole shown. No retry for a scientific failure.",
+ "primary_reading": {
+  "air_core": "truth_level/any",
+  "two_fit": "truth_level/any",
+  "bim": "truth_level/any",
+  "learned": "truth_level/ring_sized"
+ },
+ "cavity_rule": "YES only if both endpoints and their held-back replays are usable; core <= 1.15 and (core-1) < 0.5*(host-1) with host > 1; inner curve validly enclosed with positive clearance slack at 64 nodes and equal-area radius >= 0.10 m; held-back gain > 0.02 and > 0.10 of the outer-only misfit. Selected map: nested on YES, outer-only on NO. For the air-core fit the core is 1 by construction, so the two core tests always pass. Both gain thresholds stay fixed.",
+ "verdict_rule": "A scene succeeds when its ring is found and its filled copy has no hole. The air-core fit is read at the truth's wall level. Each pixel comparator is read by the reading locked from activity 28; the other three readings are reported as sensitivity. A scene with a missing comparator output counts as a comparator success. Against each comparator, on the 20 clean scenes, gains are scenes where only the air-core fit succeeds and losses the reverse. Rows tried in order: (1) clean gains <= clean losses: no advantage; (2) noisy gains < noisy losses: mixed; (3) exact two-sided sign test on the clean gains and losses > 0.05: an observed advantage on these scenes; (4) that test <= 0.05: an advantage on these scenes with exact paired evidence. External verdict: the lower row of the learned model and BIM; BIM is weak evidence, since it found no ring on the open rows. Internal verdict: the row against the free two-fit rule. The lowest row of all three is reported beside them. Copy holes of the air-core fit are reported separately; zero false holes is claimed only if none is observed. The scenes are the next twenty qualifying zeros, not a random draw.",
+ "failure_policy": "A fit whose settings hash differs, or that failed, is unusable. A failed nested or air-core fit gives NO with the outer map. A failed outer fit gives NO with a failed selection: the ring counts as missed and the copy as not kept solid. Only the map named by the signed call is scored, and its hash must match. A missing comparator output is counted separately, and its scene counts as a comparator success in the verdict. No retry for a scientific failure.",
  "code_sha256": {
   "experiments/diagnose_ring_recovery/fit_hypothesis.py": "c6a32b70468ed2b6c0fde394127f471481d69904d1d7fef927d143c291fcf1c3",
   "experiments/revise_ring_schedule/schedule_fit.py": "db0074a75910320542664e07cddc03b992caa6cef6bbb45567c68ec08d40bca5",
@@ -33,6 +39,36 @@
   "experiments/test_air_core_fit/air_core_fit.py": "9859e1a7102f02fa3db9952d98c765b0e40c96a1ce47bbe3ae3d56369fa18d50",
   "experiments/compare_cavity_methods/pixel_methods.py": "52abe53aab725ec9834b9c2d5da7852ec6ac35310d07fecc76770771f00f8b81",
   "experiments/compare_cavity_methods/compare.py": "cbc95ff77fccdffc8927180f79a3cf096615f9526b27a2a47b6cf9a42d645429",
-  "experiments/test_air_core_fit_blind/blind.py": "d9e4a7d78dda3647b2d5de47906f8047849e00ffa758ae053a109a67f961e85d"
+  "experiments/test_air_core_fit_blind/blind.py": "34417df7525925a4d92fb1a292cfdb21f2ed7836baa14ec009358d813ae14e74",
+  "experiments/single_view_development_baselines/october.py": "35419946444367b0e8e65f618ec0b11b72d6772685ef26187ec346ce81543551",
+  "experiments/single_view_development_baselines/classical.py": "5c7ae1b180247880681e7a66ff87eabb6bb38ed86f36b0a260210d28f50c705b",
+  "experiments/single_view_development_baselines/classical_geometry.py": "8a415aba73242e396bb7207cce34996e00ff261a12ead1661884b3ebff21eb9d",
+  "experiments/single_view_development_baselines/classical_io.py": "bfb44ba2b5d0466f43d6bd7f65d278d01563535f8e543ad02e90755e1e54dd0e",
+  "experiments/reconstruct_single_view/neutral_inputs.py": "35239a44f72e9d02c4c0dcfe8dde5719a918c05e7c67952a2158ef3577087464",
+  "experiments/reconstruct_single_view/run.py": "1ed74b648595e4daa4f5ccd67c21a47f682246d1586c95f4a834148c28910562",
+  "experiments/reconstruct_a_released_ring/released_ring.py": "6e1b8bd37c16019d1d965d2b52fa258b1cdd43eaf983f6e1b31d50a51853ed72",
+  "experiments/diagnose_ring_recovery/ring_diagnostic.py": "d8a494839a492e68947718a418c6a3d0796942af78f39006c0ce14db81a9560f",
+  "experiments/replicate_ring_recovery/replication.py": "f182cd07ae2a0b126a45755be3c81bcbf81beb0f203062eb7ba8823053d57533",
+  "experiments/score_topology_cases/topology.py": "1621be37ccf595d4196eb797f6a91203d53d320ee7606a42fdc54ab25ff7b0e3"
+ },
+ "pinned_sha256": {
+  "results/multiple_interfaces/2026-12-01_single_view_development_baselines/october/retrieval.json": "8dc8f9f5d769aa3278ff3e40578155f170457da7714f0906a032e4912f6583a0",
+  "results/multiple_interfaces/2026-12-01_single_view_development_baselines/classical/settings.json": "51411b63d5e01a01a596bfdc0963d457d3d63237ef292ec510bc2c24bc6b7397",
+  "results/multiple_interfaces/2026-12-01_single_view_development_baselines/classical/scene_free_geometry.npz": "03a9a6d29bd52f1434eac3d4e7af7ac8ba5a60024fcf51bee4decd6e52e2cfb9",
+  "results/multiple_interfaces/2026-12-01_compare_cavity_methods/scores/summary.json": "d5778bd503c7f195aa5bf8480e42899a1db002d5015c2d618064b5e522eb6cdc"
+ },
+ "external_sha256": {
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/bim.py": "36a20727d8ea90943039ad8d918ac4d94786246da0e4f2ad84486f608a76120b",
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/collocation.py": "4e34c3241750d43868e93bfa510ad9bb1b98dd60e41f14445fa77f6a7737fe03",
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/configuration.py": "2ac3c2a9af3938282836ccfeeb1d527800b9766308ea30ba61eae6867e73c296",
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/deterministic.py": "71a0334487d69d23d166d4cc48af6a01760241e36b546bdde2122318d445e996",
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/discretization.py": "9d9f9bcc709a965ffab761c3e4311e452a81ab5d13e0ff2c8b51e25e23230f10",
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/error.py": "2c80c1511c43722a27a44d1b086474925092be04d1f15a5bc9fba7862197324b",
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/inputdata.py": "ffbfca3dc24ba7718d9034f330bba2263e3da937aaf3c38938302b802482fef8",
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/inverse.py": "366522c20e54a3d5f689c0d0a266ee372e05ec997d0cd47fcd392ebed3b5152d",
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/regularization.py": "0c0ac4c87c67c0da7edf067e71c8c992237fa9e47fcf2a542f29a4c82dd7872b",
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/result.py": "3c5216f24f9ac5f34036f90e2b90704224f28e61dca15682e316a12406d31c9c",
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/richmond.py": "d7bcfcc7ced90bbc128717a8230bab56a51a4e0a90777bc62790b5c52e0ee1e7",
+  "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/stopcriteria.py": "30b07a6141eeb3dca2b0ebbed30eaad139875f20f67f04ff7693de702e5bdc9b"
  }
 }

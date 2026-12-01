@@ -1,59 +1,54 @@
 {
- "schema": "air-core-blind-score/1",
- "freeze_commit": "",
+ "schema": "air-core-blind-score/2",
  "scenes": 2,
+ "freeze_commit": "",
  "air_core": {
   "reading": "truth_level/any",
   "scenes_succeeding_of_40": 4,
   "clean": {
    "rings_found": 2,
    "copy_holes": 0,
-   "scenes_succeeding": 2
+   "scenes_succeeding": 2,
+   "scenes_with_a_missing_output": 0
   },
   "noisy": {
    "rings_found": 2,
    "copy_holes": 0,
-   "scenes_succeeding": 2
+   "scenes_succeeding": 2,
+   "scenes_with_a_missing_output": 0
   },
-  "mean_contrast_error": 0.7150832624454937,
-  "mean_seconds": 4.476829643943347
+  "copy_holes_of_40": 0,
+  "zero_false_holes_observed": true,
+  "failed_selections": 0,
+  "mean_contrast_error": 0.7170555457654786,
+  "mean_seconds": 4.386597271077335
  },
  "comparators": {
-  "two_fit": {
-   "most_favourable_reading": "truth_level/any",
-   "scenes_succeeding_of_40": 2,
+  "learned": {
+   "primary_reading": "truth_level/ring_sized",
+   "scenes_succeeding_of_40": 1,
    "clean": {
-    "rings_found": 1,
-    "copy_holes": 0,
-    "scenes_succeeding": 1
+    "rings_found": 2,
+    "copy_holes": 2,
+    "scenes_succeeding": 0,
+    "scenes_with_a_missing_output": 0
    },
    "noisy": {
-    "rings_found": 1,
-    "copy_holes": 0,
-    "scenes_succeeding": 1
-   },
-   "all_readings": {
-    "truth_level/any": {
-     "scenes_succeeding_of_40": 2,
-     "rings_found": [
-      1,
-      1
-     ],
-     "copy_holes": [
-      0,
-      0
-     ]
-    }
+    "rings_found": 2,
+    "copy_holes": 1,
+    "scenes_succeeding": 1,
+    "scenes_with_a_missing_output": 0
    },
    "paired": {
     "clean": {
-     "gains": 1,
+     "gains": 2,
      "losses": 0,
      "gain_scenes": [
-      183
+      183,
+      188
      ],
      "loss_scenes": [],
-     "exact_two_sided_p": 1.0
+     "exact_two_sided_p": 0.5
     },
     "noisy": {
      "gains": 1,
@@ -67,67 +62,179 @@
    },
    "verdict_row": 3,
    "verdict": "an observed advantage on these scenes; not evidence of a wider one",
-   "mean_contrast_error": 0.7005467929944649,
-   "mean_seconds": 6.357213930692524
+   "mean_contrast_error": 0.33547891376947647,
+   "mean_seconds": 0.7878443717490882,
+   "sensitivity": {
+    "truth_level/any": {
+     "scenes_succeeding_of_40": 0,
+     "clean": {
+      "rings_found": 2,
+      "copy_holes": 2,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "noisy": {
+      "rings_found": 2,
+      "copy_holes": 2,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "paired": {
+      "clean": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      },
+      "noisy": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      }
+     },
+     "verdict_row": 3,
+     "verdict": "an observed advantage on these scenes; not evidence of a wider one"
+    },
+    "truth_level/ring_sized": {
+     "scenes_succeeding_of_40": 1,
+     "clean": {
+      "rings_found": 2,
+      "copy_holes": 2,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "noisy": {
+      "rings_found": 2,
+      "copy_holes": 1,
+      "scenes_succeeding": 1,
+      "scenes_with_a_missing_output": 0
+     },
+     "paired": {
+      "clean": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      },
+      "noisy": {
+       "gains": 1,
+       "losses": 0,
+       "gain_scenes": [
+        183
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 1.0
+      }
+     },
+     "verdict_row": 3,
+     "verdict": "an observed advantage on these scenes; not evidence of a wider one"
+    },
+    "own_half_peak/any": {
+     "scenes_succeeding_of_40": 1,
+     "clean": {
+      "rings_found": 2,
+      "copy_holes": 1,
+      "scenes_succeeding": 1,
+      "scenes_with_a_missing_output": 0
+     },
+     "noisy": {
+      "rings_found": 2,
+      "copy_holes": 2,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "paired": {
+      "clean": {
+       "gains": 1,
+       "losses": 0,
+       "gain_scenes": [
+        183
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 1.0
+      },
+      "noisy": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      }
+     },
+     "verdict_row": 3,
+     "verdict": "an observed advantage on these scenes; not evidence of a wider one"
+    },
+    "own_half_peak/ring_sized": {
+     "scenes_succeeding_of_40": 2,
+     "clean": {
+      "rings_found": 2,
+      "copy_holes": 1,
+      "scenes_succeeding": 1,
+      "scenes_with_a_missing_output": 0
+     },
+     "noisy": {
+      "rings_found": 2,
+      "copy_holes": 1,
+      "scenes_succeeding": 1,
+      "scenes_with_a_missing_output": 0
+     },
+     "paired": {
+      "clean": {
+       "gains": 1,
+       "losses": 0,
+       "gain_scenes": [
+        183
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 1.0
+      },
+      "noisy": {
+       "gains": 1,
+       "losses": 0,
+       "gain_scenes": [
+        183
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 1.0
+      }
+     },
+     "verdict_row": 3,
+     "verdict": "an observed advantage on these scenes; not evidence of a wider one"
+    }
+   },
+   "verdict_holds_under_every_reading": true,
+   "missing_outputs": 0
   },
   "bim": {
-   "most_favourable_reading": "truth_level/any",
+   "primary_reading": "truth_level/any",
    "scenes_succeeding_of_40": 0,
    "clean": {
     "rings_found": 0,
     "copy_holes": 0,
-    "scenes_succeeding": 0
+    "scenes_succeeding": 0,
+    "scenes_with_a_missing_output": 0
    },
    "noisy": {
     "rings_found": 0,
     "copy_holes": 0,
-    "scenes_succeeding": 0
-   },
-   "all_readings": {
-    "truth_level/any": {
-     "scenes_succeeding_of_40": 0,
-     "rings_found": [
-      0,
-      0
-     ],
-     "copy_holes": [
-      0,
-      0
-     ]
-    },
-    "truth_level/ring_sized": {
-     "scenes_succeeding_of_40": 0,
-     "rings_found": [
-      0,
-      0
-     ],
-     "copy_holes": [
-      0,
-      0
-     ]
-    },
-    "own_half_peak/any": {
-     "scenes_succeeding_of_40": 0,
-     "rings_found": [
-      0,
-      0
-     ],
-     "copy_holes": [
-      0,
-      0
-     ]
-    },
-    "own_half_peak/ring_sized": {
-     "scenes_succeeding_of_40": 0,
-     "rings_found": [
-      0,
-      0
-     ],
-     "copy_holes": [
-      0,
-      0
-     ]
-    }
+    "scenes_succeeding": 0,
+    "scenes_with_a_missing_output": 0
    },
    "paired": {
     "clean": {
@@ -153,67 +260,183 @@
    },
    "verdict_row": 3,
    "verdict": "an observed advantage on these scenes; not evidence of a wider one",
-   "mean_contrast_error": 1.0154081776923531,
-   "mean_seconds": 1.0510011475998908
-  },
-  "learned": {
-   "most_favourable_reading": "own_half_peak/any",
-   "scenes_succeeding_of_40": 1,
-   "clean": {
-    "rings_found": 2,
-    "copy_holes": 1,
-    "scenes_succeeding": 1
-   },
-   "noisy": {
-    "rings_found": 2,
-    "copy_holes": 2,
-    "scenes_succeeding": 0
-   },
-   "all_readings": {
+   "mean_contrast_error": 1.0145390241314869,
+   "mean_seconds": 1.0509874616982415,
+   "sensitivity": {
     "truth_level/any": {
      "scenes_succeeding_of_40": 0,
-     "rings_found": [
-      2,
-      2
-     ],
-     "copy_holes": [
-      2,
-      2
-     ]
+     "clean": {
+      "rings_found": 0,
+      "copy_holes": 0,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "noisy": {
+      "rings_found": 0,
+      "copy_holes": 0,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "paired": {
+      "clean": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      },
+      "noisy": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      }
+     },
+     "verdict_row": 3,
+     "verdict": "an observed advantage on these scenes; not evidence of a wider one"
     },
     "truth_level/ring_sized": {
      "scenes_succeeding_of_40": 0,
-     "rings_found": [
-      2,
-      2
-     ],
-     "copy_holes": [
-      2,
-      2
-     ]
+     "clean": {
+      "rings_found": 0,
+      "copy_holes": 0,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "noisy": {
+      "rings_found": 0,
+      "copy_holes": 0,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "paired": {
+      "clean": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      },
+      "noisy": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      }
+     },
+     "verdict_row": 3,
+     "verdict": "an observed advantage on these scenes; not evidence of a wider one"
     },
     "own_half_peak/any": {
-     "scenes_succeeding_of_40": 1,
-     "rings_found": [
-      2,
-      2
-     ],
-     "copy_holes": [
-      1,
-      2
-     ]
+     "scenes_succeeding_of_40": 0,
+     "clean": {
+      "rings_found": 0,
+      "copy_holes": 0,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "noisy": {
+      "rings_found": 0,
+      "copy_holes": 0,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "paired": {
+      "clean": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      },
+      "noisy": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      }
+     },
+     "verdict_row": 3,
+     "verdict": "an observed advantage on these scenes; not evidence of a wider one"
     },
     "own_half_peak/ring_sized": {
-     "scenes_succeeding_of_40": 1,
-     "rings_found": [
-      2,
-      2
-     ],
-     "copy_holes": [
-      1,
-      2
-     ]
+     "scenes_succeeding_of_40": 0,
+     "clean": {
+      "rings_found": 0,
+      "copy_holes": 0,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "noisy": {
+      "rings_found": 0,
+      "copy_holes": 0,
+      "scenes_succeeding": 0,
+      "scenes_with_a_missing_output": 0
+     },
+     "paired": {
+      "clean": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      },
+      "noisy": {
+       "gains": 2,
+       "losses": 0,
+       "gain_scenes": [
+        183,
+        188
+       ],
+       "loss_scenes": [],
+       "exact_two_sided_p": 0.5
+      }
+     },
+     "verdict_row": 3,
+     "verdict": "an observed advantage on these scenes; not evidence of a wider one"
     }
+   },
+   "verdict_holds_under_every_reading": true,
+   "missing_outputs": 0
+  },
+  "two_fit": {
+   "primary_reading": "truth_level/any",
+   "scenes_succeeding_of_40": 1,
+   "clean": {
+    "rings_found": 1,
+    "copy_holes": 0,
+    "scenes_succeeding": 1,
+    "scenes_with_a_missing_output": 0
+   },
+   "noisy": {
+    "rings_found": 0,
+    "copy_holes": 0,
+    "scenes_succeeding": 0,
+    "scenes_with_a_missing_output": 0
    },
    "paired": {
     "clean": {
@@ -238,10 +461,30 @@
    },
    "verdict_row": 3,
    "verdict": "an observed advantage on these scenes; not evidence of a wider one",
-   "mean_contrast_error": 0.3394489400571229,
-   "mean_seconds": 0.7758071001153439
+   "mean_contrast_error": 0.7135539157620012,
+   "mean_seconds": 6.3124779427889735
   }
  },
- "verdict_rule": "A scene succeeds when its ring is found and its filled copy has no hole. The air-core fit is read at the truth's wall level. Each comparator is read in whichever way gives it the most scenes succeeding over both conditions of this cohort. Against each comparator, on the 20 clean scenes, gains are scenes where only the air-core fit succeeds and losses the reverse. Rows tried in order: (1) clean gains <= clean losses: no advantage; (2) noisy gains < noisy losses: mixed; (3) exact two-sided sign test on the clean gains and losses > 0.05: an observed advantage on these scenes; (4) that test <= 0.05: an advantage on these scenes with exact paired evidence. Overall: an advantage is shown only if row 4 holds against every comparator. The scenes are the next twenty qualifying zeros, not a random draw.",
- "overall": "an observed advantage over every named comparator, without exact paired evidence against all of them"
+ "verdict_rule": "A scene succeeds when its ring is found and its filled copy has no hole. The air-core fit is read at the truth's wall level. Each pixel comparator is read by the reading locked from activity 28; the other three readings are reported as sensitivity. A scene with a missing comparator output counts as a comparator success. Against each comparator, on the 20 clean scenes, gains are scenes where only the air-core fit succeeds and losses the reverse. Rows tried in order: (1) clean gains <= clean losses: no advantage; (2) noisy gains < noisy losses: mixed; (3) exact two-sided sign test on the clean gains and losses > 0.05: an observed advantage on these scenes; (4) that test <= 0.05: an advantage on these scenes with exact paired evidence. External verdict: the lower row of the learned model and BIM; BIM is weak evidence, since it found no ring on the open rows. Internal verdict: the row against the free two-fit rule. The lowest row of all three is reported beside them. Copy holes of the air-core fit are reported separately; zero false holes is claimed only if none is observed. The scenes are the next twenty qualifying zeros, not a random draw.",
+ "verdicts": {
+  "external": {
+   "against": [
+    "learned",
+    "bim"
+   ],
+   "row": 3,
+   "text": "an observed advantage on these scenes, without exact paired evidence",
+   "note": "BIM is weak evidence: it found no ring on the open rows"
+  },
+  "internal": {
+   "against": "two_fit",
+   "row": 3,
+   "text": "an observed advantage on these scenes, without exact paired evidence"
+  },
+  "all_three": {
+   "row": 3,
+   "text": "an observed advantage on these scenes, without exact paired evidence"
+  },
+  "false_holes": "the air-core fit drew a hole in 0 of 40 copy rows; zero false holes observed"
+ }
 }
