@@ -35,8 +35,8 @@ It needs the extracted `maps.tar.gz` of activity 19 and the released MNIST archi
 
 | | Files | Size |
 |---|---:|---:|
-| Page | 1 | 23 kB |
-| Panels, PNG, 256 × 256 | 60 | about 0.34 MB |
+| Page | 1 | 29 kB |
+| Panels, PNG, 256 × 256 | 60 | 0.33 MB |
 | Videos, H.264, 720 × 380, 10 s or less each | 4 | 0.24 MB |
 | **All** | **65** | **0.60 MB** |
 
