@@ -1,0 +1,325 @@
+{
+  "method": "candidate_selector_april_bim_october",
+  "case_id": "c0353",
+  "input_sha256": "40c91c7ada4998f9065700b71c900147abd66d426572cc3fbb613764812937dc",
+  "candidates": {
+    "april_clipped": {
+      "file": "/home/drdeng/Neural_SDF_BEM_AD_organised/results/multiple_interfaces/2026-12-01_single_view_development_baselines/april/development_noise05/c0353.npz",
+      "prediction_sha256": "88eb656747f957e72f4bcd66780739a7387115d774faad57b4e57df18569fcc9",
+      "raw_map_sha256": "90118ac9ede8028a46a10730972b18846f092e3ace9414cdd7ed757746b116c8",
+      "raw_dtype": "float32",
+      "map_sha256": "fb0112ee720349fbbf8acc5ec3f26ad483c494a7b1c5ed45d34c422ca2137fcc",
+      "method": "singletx_april_cylinder_noise05_tx0",
+      "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+      "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+      "input_sha256": "40c91c7ada4998f9065700b71c900147abd66d426572cc3fbb613764812937dc",
+      "preparation_recipe": "np.clip(np.asarray(raw, dtype=np.float64), 1.0, 1.5), native [y,x], no transpose",
+      "preparation_seconds": 2.775155007839203e-05,
+      "standalone_seconds": 0.10721358750015497,
+      "endpoint_seconds": 0.10718583595007658,
+      "endpoint_work": {
+        "network_passes": 1,
+        "phi_matvecs": 1,
+        "pixels": 4096
+      },
+      "endpoint_receipt": {
+        "checkpoint_sha256": "5f6d7adf1dd72a6fbf3349ffeacd69d063a8e2cb4c11ce747e13adfe11ab8d46",
+        "cpu_model": "Intel(R) Core(TM) Ultra 9 285K",
+        "cpu_threads": 1,
+        "device": "cpu",
+        "gpu": null,
+        "input_sha256": "40c91c7ada4998f9065700b71c900147abd66d426572cc3fbb613764812937dc",
+        "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+        "model_and_conversion_seconds": 0.04337681736797094,
+        "notes": "Fresh process per case. wall_seconds includes model and operator setup, input and prediction. CPU peak RSS includes imported runtime. File serialization and Git publication are outside wall_seconds.",
+        "numpy": "2.0.2",
+        "observation_to_image_seconds": 0.04444175772368908,
+        "operator_asset_sha256": "03a9a6d29bd52f1434eac3d4e7af7ac8ba5a60024fcf51bee4decd6e52e2cfb9",
+        "peak_memory_gib": 0.6342506408691406,
+        "process_start_to_image_seconds": 0.6753396075218916,
+        "python": "3.9.25",
+        "runner_sha256": "ae2de10ced0ee82b0b2ea8561f20a76eb70541af34835648f36a3f238993e0f4",
+        "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+        "setup_seconds": 0.06274300906807184,
+        "stop_reason": "complete",
+        "torch": "2.8.0+cu128",
+        "work": {
+          "network_passes": 1,
+          "phi_matvecs": 1,
+          "pixels": 4096
+        }
+      },
+      "errors": {
+        "fit": 0.11195503876629487,
+        "confirmation": [
+          0.3618777688675324,
+          0.07605966435916096
+        ],
+        "all": 0.10766413098258766
+      },
+      "replay_seconds": 0.005291995592415333,
+      "replay_work": {
+        "forward_solves": 1,
+        "tangent_solves": 0,
+        "forward_gmres_iterations": 17,
+        "tangent_gmres_iterations": 0
+      }
+    },
+    "bim": {
+      "file": "/home/drdeng/Neural_SDF_BEM_AD_organised/results/multiple_interfaces/2026-12-01_single_view_development_baselines/classical/development_noise05/c0353/prediction.npz",
+      "prediction_sha256": "c9597038ffe89fb7218b986d2c7547d178e3f959fadca122553476ff0a81897c",
+      "raw_map_sha256": "8de307bbffdaf1493b2396c0536c9321288dd5e64ae3b596ce1c2c9cc7f8f7d5",
+      "raw_dtype": "float64",
+      "map_sha256": "8de307bbffdaf1493b2396c0536c9321288dd5e64ae3b596ce1c2c9cc7f8f7d5",
+      "method": "eispy2d_bim",
+      "method_commit": "c63cb9255a88331e5ecb4216ac021ae6f6d900cd",
+      "settings_sha256": "51411b63d5e01a01a596bfdc0963d457d3d63237ef292ec510bc2c24bc6b7397",
+      "input_sha256": "40c91c7ada4998f9065700b71c900147abd66d426572cc3fbb613764812937dc",
+      "preparation_recipe": "native BIM values as float64",
+      "preparation_seconds": 1.2296251952648163e-05,
+      "standalone_seconds": 0.1330075552687049,
+      "endpoint_seconds": 0.13299525901675224,
+      "endpoint_work": {
+        "outer": 10,
+        "forward_gmres_inner": [
+          23,
+          18,
+          17,
+          16,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "endpoint_receipt": {
+        "case_id": "c0353",
+        "condition": "development_noise05",
+        "method": "eispy2d_bim",
+        "source_commit": "c63cb9255a88331e5ecb4216ac021ae6f6d900cd",
+        "settings_sha256": "51411b63d5e01a01a596bfdc0963d457d3d63237ef292ec510bc2c24bc6b7397",
+        "utc": "2026-12-01T04:13:18.514408+00:00",
+        "cpu_threads": 1,
+        "gpu": null,
+        "input_sha256": "40c91c7ada4998f9065700b71c900147abd66d426572cc3fbb613764812937dc",
+        "status": "ok",
+        "stop_reason": "fixed_10_updates",
+        "work": {
+          "outer": 10,
+          "forward_gmres_inner": [
+            23,
+            18,
+            17,
+            16,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15
+          ]
+        },
+        "relative_row_residual_per_update": [
+          0.9318327209859074,
+          0.4625588548241918,
+          0.32041516055804026,
+          0.25535202966402304,
+          0.21188277851882018,
+          0.19273762168281455,
+          0.18085403761889143,
+          0.16812912303366742,
+          0.1552654846057597,
+          0.14393413063133598
+        ],
+        "wall_seconds": 0.13299525901675224,
+        "peak_memory_gib": 0.22257232666015625,
+        "notes": "Time includes reading/checking observation, building operators and solving. Fresh CPU process."
+      },
+      "errors": {
+        "fit": 0.154224236805915,
+        "confirmation": [
+          0.6079451230834491,
+          0.05433334826200288
+        ],
+        "all": 0.14393413063133598
+      },
+      "replay_seconds": 0.004154142923653126,
+      "replay_work": {
+        "forward_solves": 1,
+        "tangent_solves": 0,
+        "forward_gmres_iterations": 15,
+        "tangent_gmres_iterations": 0
+      }
+    },
+    "october_clipped": {
+      "file": "/home/drdeng/Neural_SDF_BEM_AD_organised/results/multiple_interfaces/2026-12-01_single_view_development_baselines/october/development_noise05/c0353.npz",
+      "prediction_sha256": "15407059d84d4901ffd2179650965f60848449b47be2002a4d7e8a950741f645",
+      "raw_map_sha256": "309a79d7129a37582432e2182ddf02207df20f74a02ea249259335598b57d2f8",
+      "raw_dtype": "float32",
+      "map_sha256": "f141f116aa7c60eeab2356140c08d9efb137386df4c5368c8d74e250993c16aa",
+      "method": "singletx_october_2026_cylinder_noise05_N1",
+      "method_commit": "a37bb61efc6636496dfb58af05a3430938e4ffa0",
+      "settings_sha256": "0a57f5bde738b0dfa1a5763ab64ef398256fcf65b71af22d9899a432a8d8f069",
+      "input_sha256": "40c91c7ada4998f9065700b71c900147abd66d426572cc3fbb613764812937dc",
+      "preparation_recipe": "np.clip(np.asarray(raw, dtype=np.float64), 1.0, 1.5), native [y,x], no transpose",
+      "preparation_seconds": 8.393079042434692e-06,
+      "standalone_seconds": 0.11464512348175049,
+      "endpoint_seconds": 0.11463673040270805,
+      "endpoint_work": {
+        "forward_passes": 1,
+        "pixel_queries": 4096
+      },
+      "endpoint_receipt": {
+        "input_sha256": "40c91c7ada4998f9065700b71c900147abd66d426572cc3fbb613764812937dc",
+        "settings_sha256": "0a57f5bde738b0dfa1a5763ab64ef398256fcf65b71af22d9899a432a8d8f069",
+        "stop_reason": "completed",
+        "work": {
+          "forward_passes": 1,
+          "pixel_queries": 4096
+        },
+        "cpu_threads": 1,
+        "gpu": null,
+        "peak_memory_gib": 0.4836883544921875,
+        "checkpoint_sha256": "ddee4482f057e9cf41ea6c17fd171915b7e02413a2aacc5d7c69645d181e96c5",
+        "notes": "CPU process high-water RSS through this case. Elapsed time includes input read, hash check, feature construction and prediction. Shared setup is timed separately."
+      },
+      "errors": {
+        "fit": 0.18415452665459436,
+        "confirmation": [
+          0.6541129305604267,
+          0.17832117731697222
+        ],
+        "all": 0.19103239587001963
+      },
+      "replay_seconds": 0.004646134562790394,
+      "replay_work": {
+        "forward_solves": 1,
+        "tangent_solves": 0,
+        "forward_gmres_iterations": 17,
+        "tangent_gmres_iterations": 0
+      }
+    }
+  },
+  "settings": {
+    "order": [
+      "april_clipped",
+      "bim",
+      "october_clipped"
+    ],
+    "material_bounds": [
+      1.0,
+      1.5
+    ],
+    "metric": "NativeTX0.replay.errors.all",
+    "fallback": "lowest_successful_or_first_when_all_replays_fail",
+    "replay_source_sha256": {
+      "experiments/reconstruct_single_view/prior_correction.py": "18f5b609b93f3c7105ac1a55ff4446bc33dc78b5cd76064378d9baa009cdc17d",
+      "experiments/single_view_development_baselines/classical_geometry.py": "8a415aba73242e396bb7207cce34996e00ff261a12ead1661884b3ebff21eb9d",
+      "2D-MOM-ESI/src/mom_esi/solver.py": "f2af816e149a07369d5e1a42504c7616ee892ef297a5ba2f944025fa4c81c197"
+    },
+    "selector_sha256": "db2c63ea8f540e0f4d622f4923b504160a80f8ca7ac163715d00d7f5f4c75afc",
+    "candidate_methods": {
+      "april_clipped": {
+        "singletx_april_cylinder_noise05_tx0": [
+          "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+          "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e"
+        ],
+        "prior_correction_april_clipped": [
+          "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+          null
+        ],
+        "prior_correction_april": [
+          "9dd4e14abf8f82f24803401184addf98541b740977f4236dcf1e3288b64e6563",
+          null
+        ]
+      },
+      "bim": {
+        "eispy2d_bim": [
+          "51411b63d5e01a01a596bfdc0963d457d3d63237ef292ec510bc2c24bc6b7397",
+          "c63cb9255a88331e5ecb4216ac021ae6f6d900cd"
+        ]
+      },
+      "october_clipped": {
+        "singletx_october_2026_cylinder_noise05_N1": [
+          "0a57f5bde738b0dfa1a5763ab64ef398256fcf65b71af22d9899a432a8d8f069",
+          "a37bb61efc6636496dfb58af05a3430938e4ffa0"
+        ]
+      }
+    },
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "cpu_threads": 1
+  },
+  "settings_sha256": "15c79651ef002578351addcb93c0262ba4379d378e374ebc8ba9deff9ec27a2c",
+  "source_commit": "d371b997f93fb781000232c682927ddcc600ee1f",
+  "operator_setup_seconds": 0.022022822871804237,
+  "status": "complete",
+  "chosen": "april_clipped",
+  "fallback": null,
+  "stop_reason": "lower_replay_or_tie",
+  "row_errors": {
+    "fit": 0.11195503876629487,
+    "confirmation": [
+      0.3618777688675324,
+      0.07605966435916096
+    ],
+    "all": 0.10766413098258766
+  },
+  "map_sha256": "fb0112ee720349fbbf8acc5ec3f26ad483c494a7b1c5ed45d34c422ca2137fcc",
+  "wall_seconds": 0.41158822923898697,
+  "peak_memory_gib": 0.6342506408691406,
+  "notes": "Endpoint NPZ clocks plus elapsed selection through the decision, including checks, map preparation, operator setup and all attempted replays. Peak RSS is the maximum across the selector and endpoints.",
+  "cpu_threads": 1,
+  "gpu": false,
+  "work": {
+    "endpoints": {
+      "april_clipped": {
+        "network_passes": 1,
+        "phi_matvecs": 1,
+        "pixels": 4096
+      },
+      "bim": {
+        "outer": 10,
+        "forward_gmres_inner": [
+          23,
+          18,
+          17,
+          16,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "october_clipped": {
+        "forward_passes": 1,
+        "pixel_queries": 4096
+      }
+    },
+    "replay": {
+      "forward_solves": 3,
+      "tangent_solves": 0,
+      "forward_gmres_iterations": 49,
+      "tangent_gmres_iterations": 0
+    }
+  },
+  "costs": {
+    "endpoint_seconds": {
+      "april_clipped": 0.10718583595007658,
+      "bim": 0.13299525901675224,
+      "october_clipped": 0.11463673040270805
+    },
+    "selector_seconds": 0.05677040386945009,
+    "total_seconds": 0.41158822923898697,
+    "replay_seconds": 0.014092273078858852
+  },
+  "clipped_october_file": {
+    "file": "october_clipped.npz",
+    "sha256": "346eeb01c83ae6ed86609d91941d1e3c1246ed3653e7a7590446c95176bbca7c"
+  },
+  "prediction_sha256": "b60364a723eb712edf52e7ad717853b94cbd6244f690d0f1bc271b92dd878f36"
+}
