@@ -1,0 +1,52 @@
+{
+ "schema": "cavity-decision-cold-check/1",
+ "source_commit": "cad430f5cc71600b1aa89965dd5c871933bd5cff",
+ "copy": "git archive of solvers, experiments and the activity 19 inputs, maps, calls and original receipts; inputs.tar.gz and maps.tar.gz extracted; a throwaway git repository initialised in the copy because the pinned fit caller records git rev-parse HEAD",
+ "copy_commit": "f881d44d632476d114b49473fc926d11090364c9",
+ "command": "PYTHONPATH=solvers:. python -B -m experiments.decide_cavity.decide --input results/multiple_interfaces/2026-12-01_test_the_fine_mesh/inputs/<file>.npz --output cold/<file>",
+ "files": {
+  "v1938": "scene 188, clean ring, frozen call YES",
+  "v1914": "scene 183, clean ring, frozen call NO",
+  "v1907": "scene 183, filled copy with stored 5% noise, frozen call NO"
+ },
+ "unit_tests": "6 passed, no fit",
+ "parity_all_match": true,
+ "largest_numeric_difference": 0.0,
+ "refusal": {
+  "input": "v1938 with its material range field set to [1.0, 1.5]",
+  "decision": "unsupported_input",
+  "exit_code": 2,
+  "files_written": [
+   "decision.json"
+  ]
+ },
+ "existing_output_folder": "refused with FileExistsError; nothing overwritten",
+ "decision_sha256": {
+  "v1938": "af21a471dab1ac91361a5ae97bcd7a6845cd5cb738210ee3fd8d78269cb330ac",
+  "v1914": "b0c1a5f04cb74f9161510426402606dab2055b3f040c0ec92a45690d636c64f8",
+  "v1907": "6409f8c869c1b96197ad4423681a28ba9e487aa3260556fd600f99d8107e7262"
+ },
+ "costs": {
+  "v1907": {
+   "work_units": 138,
+   "fit_seconds": 4.0056651728227735,
+   "replay_and_checks_seconds": 0.05772784166038036,
+   "wall_seconds": 4.806734416633844,
+   "cpu_threads": 1
+  },
+  "v1914": {
+   "work_units": 312,
+   "fit_seconds": 8.142390325665474,
+   "replay_and_checks_seconds": 0.05631153844296932,
+   "wall_seconds": 8.938760700635612,
+   "cpu_threads": 1
+  },
+  "v1938": {
+   "work_units": 221,
+   "fit_seconds": 5.976347967982292,
+   "replay_and_checks_seconds": 0.05850081890821457,
+   "wall_seconds": 6.774538811296225,
+   "cpu_threads": 1
+  }
+ }
+}

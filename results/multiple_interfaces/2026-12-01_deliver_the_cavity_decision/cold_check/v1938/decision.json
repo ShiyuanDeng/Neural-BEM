@@ -1,0 +1,106 @@
+{
+ "decision": "cavity",
+ "meaning": "Every test of the cavity rule passed. The nested map is selected.",
+ "failed_tests": [],
+ "unusable_fits": {},
+ "selected_topology": "outer_plus_nested",
+ "selected_map": "selected_map.npz",
+ "selected_map_sha256": "7216ebf60f3c7608f41ed18d87ef97e7bc2ebf4f3815e1408981966275140269",
+ "case_id": "v1938",
+ "input_file": "v1938.npz",
+ "input_sha256": "eef5745d43a713ad232659bb507e5d8a0596473317a3f7f2bbe7b397bfe0f2ee",
+ "method": "original 64-node schedule and the activity 16 cavity rule, as run in activity 19; clearance at 64 nodes; air ceiling 1.15",
+ "receivers": {
+  "fit": "the 24 receivers whose index is not 3 modulo 4",
+  "held_back": [
+   3,
+   7,
+   11,
+   15,
+   19,
+   23,
+   27,
+   31
+  ]
+ },
+ "misfit": {
+  "outer_only": {
+   "training_24": 0.4819171354737208,
+   "held_back_8": 0.6854968146609126
+  },
+  "outer_plus_nested": {
+   "training_24": 0.32309090437618854,
+   "held_back_8": 0.3706864404000511
+  }
+ },
+ "fitted": {
+  "core": 1.0961637825830315,
+  "host": 2.212320332586143,
+  "core_to_host_contrast_ratio": 0.07932209004355574,
+  "inner_equal_area_radius_m": 0.36593945216561474,
+  "clearance_at_64_nodes": {
+   "nodes_per_interface": 64,
+   "distance_m": 0.11861472580528591,
+   "required_m": 0.11860909550151046,
+   "slack_m": 5.630303775455703e-06,
+   "intersects": false,
+   "nested": true,
+   "scene_valid": true,
+   "reason": null
+  },
+  "outer_only_host": 1.663641423629181
+ },
+ "held_back_gain": 0.3148103742608615,
+ "rule_margins": {
+  "core_ceiling": 0.053836217416968424,
+  "host_above_background": 1.2123203325861431,
+  "half_host_minus_core_contrast": 0.5099963837100401,
+  "positive_inner_area_m2": 0.4206959584470783,
+  "minimum_inner_radius_m": 0.26593945216561476,
+  "clearance_slack_m": 5.630303775455703e-06,
+  "absolute_held_back_gain": 0.2948103742608615,
+  "relative_held_back_gain": 0.24626069279477025
+ },
+ "rule_reason": "all cavity criteria passed",
+ "fits": {
+  "outer_only": {
+   "usable": true,
+   "reason": null,
+   "status": "completed",
+   "stop_reason": "completed",
+   "accepted_moves": 22,
+   "work_units": 69,
+   "fit_seconds": 0.8041821857914329,
+   "geometry_refusals": 0,
+   "stage_reasons": [
+    "maximum_iterations",
+    "maximum_iterations"
+   ],
+   "settings_sha256": "78c2d66e7f21a8a65e801ca783c2d71c18e0fd7eb8e16e47f2674c5bdf6843a9",
+   "map_sha256": "de0a47f02eb26c90c225aeaa4c9c6975f09fe6cfda62e06a9e1f0182dfb3b98a"
+  },
+  "outer_plus_nested": {
+   "usable": true,
+   "reason": null,
+   "status": "completed",
+   "stop_reason": "completed",
+   "accepted_moves": 22,
+   "work_units": 152,
+   "fit_seconds": 5.172165782190859,
+   "geometry_refusals": 32,
+   "stage_reasons": [
+    "maximum_iterations",
+    "maximum_iterations"
+   ],
+   "settings_sha256": "fb1033aeca96dffb3f8989f017f5c31fbe11a372913414ecaa89b153a7b84e2e",
+   "map_sha256": "7216ebf60f3c7608f41ed18d87ef97e7bc2ebf4f3815e1408981966275140269"
+  }
+ },
+ "cost": {
+  "work_units": 221,
+  "fit_seconds": 5.976347967982292,
+  "replay_and_checks_seconds": 0.05850081890821457,
+  "wall_seconds": 6.774538811296225,
+  "cpu_threads": 1
+ }
+}
