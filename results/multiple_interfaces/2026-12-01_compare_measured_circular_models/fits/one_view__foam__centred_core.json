@@ -1,0 +1,204 @@
+{
+  "activity": "recover_multiple_interfaces/05_compare_held_out_views, measured circular models",
+  "step": "2: training fit",
+  "plan": "docs/iterations/recover_multiple_interfaces/05_compare_held_out_views/plan_measured_circular_models.md",
+  "name": "one_view__foam__centred_core",
+  "objective": "one_view",
+  "target": "foam",
+  "model": "centred_core",
+  "status": "completed",
+  "acquisition": "FoamDielIntTM",
+  "layout_rule": "cc_csi",
+  "training_views": [
+    1
+  ],
+  "heldout_views_closed": [
+    3,
+    6
+  ],
+  "frequency_ghz": 5.0,
+  "stage_frequencies_ghz": [
+    5.0
+  ],
+  "parameters": [
+    "centre_x_mm",
+    "centre_y_mm",
+    "radius_mm",
+    "permittivity",
+    "core_radius_fraction",
+    "core_permittivity"
+  ],
+  "bounds": {
+    "centre_x_mm": [
+      -45.0,
+      45.0
+    ],
+    "centre_y_mm": [
+      -45.0,
+      45.0
+    ],
+    "radius_mm": [
+      8.0,
+      55.0
+    ],
+    "permittivity": [
+      1.0,
+      6.0
+    ],
+    "core_radius_fraction": [
+      0.1,
+      0.6
+    ],
+    "core_permittivity": [
+      1.0,
+      6.0
+    ]
+  },
+  "solver": {
+    "call": "scipy.optimize.least_squares(method='trf', jac='2-point', bounds=..., x_scale='jac', max_nfev=60)",
+    "residual": "stacked real and imaginary parts of (prediction - data)/||data||, training rows of one frequency",
+    "stage_iteration_cap": 60,
+    "work_cap_tables": 1500
+  },
+  "start_from": "the endpoint of one_view__foam__disk",
+  "start": {
+    "centre_x_mm": -2.73737322777816,
+    "centre_y_mm": -0.46239944654858905,
+    "radius_mm": 27.142973049859982,
+    "permittivity": 2.5416865849900336,
+    "core_radius_fraction": 0.35,
+    "core_permittivity": 2.5416865849900336
+  },
+  "endpoint": {
+    "centre_x_mm": -5.940126342806759,
+    "centre_y_mm": -0.474240910766077,
+    "radius_mm": 40.04077419728177,
+    "permittivity": 1.4163210110614302,
+    "core_radius_fraction": 0.3887445592253229,
+    "core_permittivity": 3.252593326966363
+  },
+  "endpoint_circles_mm": {
+    "centre": [
+      -5.940126342806759,
+      -0.474240910766077
+    ],
+    "radius": 40.04077419728177,
+    "permittivity": 1.4163210110614302,
+    "core_centre": [
+      -5.940126342806759,
+      -0.474240910766077
+    ],
+    "core_radius": 15.565633116362983,
+    "core_permittivity": 3.252593326966363
+  },
+  "stages": [
+    {
+      "frequency_ghz": 5.0,
+      "views": [
+        1
+      ],
+      "n_rows": 241,
+      "file_rows_sha256": "333ec4c3de830a861616e6c1482b79b7b79e4fe6590a864d93823003b210f75d",
+      "start": {
+        "centre_x_mm": -2.73737322777816,
+        "centre_y_mm": -0.46239944654858905,
+        "radius_mm": 27.142973049859982,
+        "permittivity": 2.5416865849900336,
+        "core_radius_fraction": 0.35,
+        "core_permittivity": 2.5416865849900336
+      },
+      "solver_status": 2,
+      "solver_message": "`ftol` termination condition is satisfied.",
+      "nfev": 23,
+      "njev": 23,
+      "cost": 0.003293392771230603,
+      "optimality": 3.641893284482317e-06,
+      "end": {
+        "centre_x_mm": -5.940126342806759,
+        "centre_y_mm": -0.474240910766077,
+        "radius_mm": 40.04077419728177,
+        "permittivity": 1.4163210110614302,
+        "core_radius_fraction": 0.3887445592253229,
+        "core_permittivity": 3.252593326966363
+      },
+      "relative_residual_start": 0.31639052120947847,
+      "relative_residual_end": 0.0811590139322873,
+      "tables": 161
+    }
+  ],
+  "tables_evaluated": {
+    "optimizer": 161,
+    "checks": 4,
+    "work_cap": 1500,
+    "work_cap_met": false
+  },
+  "training_relative_residual": {
+    "frequency_ghz": 5.0,
+    "start": 0.31639052120947847,
+    "end": 0.0811590139322873
+  },
+  "extends": "disk",
+  "extends_training_relative_residual": 0.31639052120947847,
+  "no_larger_than_extended_model": true,
+  "rounding_allowance": 1e-09,
+  "collapse": {
+    "core_as_host": 0.678890518679235,
+    "core_centred": null,
+    "limit": 0.01,
+    "meaning": "relative change of the training prediction when the core gets the host material (core_as_host) and when it is centred (core_centred)"
+  },
+  "bound_margins": {
+    "centre_x_mm": 0.43399859619103603,
+    "centre_y_mm": 0.49473065654704357,
+    "radius_mm": 0.3182814000578347,
+    "permittivity": 0.08326420221228603,
+    "core_radius_fraction": 0.4225108815493541,
+    "core_permittivity": 0.45051866539327257,
+    "limit": 0.01,
+    "checked_for_bounds_ok": [
+      "centre_x_mm",
+      "centre_y_mm",
+      "radius_mm",
+      "permittivity",
+      "core_radius_fraction",
+      "core_permittivity"
+    ],
+    "meaning": "distance to the nearest bound over the range; a collapsed model is checked on the numbers of the family it collapsed to"
+  },
+  "fit_checks": {
+    "fit_ok": true,
+    "bounds_ok": true,
+    "adequate": true,
+    "effective_family": "centred_core"
+  },
+  "inputs": {
+    "table": "/home/drdeng/neural_bem_external/CC-CSI/FresnelData/The_second_opus/FoamDielIntTM.txt",
+    "table_sha256": "fc12518b4ecdac3baa183717d8bc14bf9f464ce05744d2ae842bd50cc89b3a6b",
+    "incident_summary": {
+      "path": "results/multiple_interfaces/2026-12-01_compare_measured_circular_models/incident/summary.json",
+      "sha256": "3093f5d71b1efdadb03de8d00b71e57d58f3d57315aa29b39893ac46e11bfe3e"
+    }
+  },
+  "timing": {
+    "seconds": 0.7619378278031945,
+    "stage_seconds": [
+      0.7434952519834042
+    ]
+  },
+  "provenance": {
+    "utc": "2026-12-01T02:54:38+00:00",
+    "commit": "c7d7d09bb2b09728ddc97ab345cd7ba9cc4a759b",
+    "solver_source": "checkout solvers/",
+    "solver_snapshot_commit": null,
+    "checkout_solver_dirty": false,
+    "solver_used_dirty": false,
+    "command": "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/compare_measured_circular_models/fit_training_views.py --incident results/multiple_interfaces/2026-12-01_compare_measured_circular_models/incident --output results/multiple_interfaces/2026-12-01_compare_measured_circular_models/fits",
+    "memory_available_gib": 46.23632049560547,
+    "load_average": [
+      1.345703125,
+      1.26025390625,
+      1.23583984375
+    ],
+    "matlab_processes": 0
+  }
+}

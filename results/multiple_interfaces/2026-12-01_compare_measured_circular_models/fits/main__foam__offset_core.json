@@ -1,0 +1,236 @@
+{
+  "activity": "recover_multiple_interfaces/05_compare_held_out_views, measured circular models",
+  "step": "2: training fit",
+  "plan": "docs/iterations/recover_multiple_interfaces/05_compare_held_out_views/plan_measured_circular_models.md",
+  "name": "main__foam__offset_core",
+  "objective": "main",
+  "target": "foam",
+  "model": "offset_core",
+  "status": "completed",
+  "acquisition": "FoamDielIntTM",
+  "layout_rule": "cc_csi",
+  "training_views": [
+    1,
+    2,
+    4,
+    5,
+    7,
+    8
+  ],
+  "heldout_views_closed": [
+    3,
+    6
+  ],
+  "frequency_ghz": 5.0,
+  "stage_frequencies_ghz": [
+    5.0
+  ],
+  "parameters": [
+    "centre_x_mm",
+    "centre_y_mm",
+    "radius_mm",
+    "permittivity",
+    "core_radius_fraction",
+    "core_permittivity",
+    "core_offset_x_fraction",
+    "core_offset_y_fraction"
+  ],
+  "bounds": {
+    "centre_x_mm": [
+      -45.0,
+      45.0
+    ],
+    "centre_y_mm": [
+      -45.0,
+      45.0
+    ],
+    "radius_mm": [
+      8.0,
+      55.0
+    ],
+    "permittivity": [
+      1.0,
+      6.0
+    ],
+    "core_radius_fraction": [
+      0.1,
+      0.6
+    ],
+    "core_permittivity": [
+      1.0,
+      6.0
+    ],
+    "core_offset_x_fraction": [
+      -0.2,
+      0.2
+    ],
+    "core_offset_y_fraction": [
+      -0.2,
+      0.2
+    ]
+  },
+  "solver": {
+    "call": "scipy.optimize.least_squares(method='trf', jac='2-point', bounds=..., x_scale='jac', max_nfev=60)",
+    "residual": "stacked real and imaginary parts of (prediction - data)/||data||, training rows of one frequency",
+    "stage_iteration_cap": 60,
+    "work_cap_tables": 1500
+  },
+  "start_from": "the endpoint of main__foam__centred_core",
+  "start": {
+    "centre_x_mm": -5.400767312042184,
+    "centre_y_mm": -0.4636297575117109,
+    "radius_mm": 40.232064725595045,
+    "permittivity": 1.4192105091216751,
+    "core_radius_fraction": 0.3932797558030376,
+    "core_permittivity": 3.264592764254637,
+    "core_offset_x_fraction": 0.0,
+    "core_offset_y_fraction": 0.0
+  },
+  "endpoint": {
+    "centre_x_mm": -2.6779803437334673,
+    "centre_y_mm": -0.5598107365605149,
+    "radius_mm": 39.8017830181348,
+    "permittivity": 1.433644801790329,
+    "core_radius_fraction": 0.3913782373423793,
+    "core_permittivity": 3.2907764342897408,
+    "core_offset_x_fraction": -0.10518935339546816,
+    "core_offset_y_fraction": 0.003937010699841992
+  },
+  "endpoint_circles_mm": {
+    "centre": [
+      -2.6779803437334673,
+      -0.5598107365605149
+    ],
+    "radius": 39.8017830181348,
+    "permittivity": 1.433644801790329,
+    "core_centre": [
+      -6.864704163397793,
+      -0.403110690945329
+    ],
+    "core_radius": 15.577551680721443,
+    "core_permittivity": 3.2907764342897408
+  },
+  "stages": [
+    {
+      "frequency_ghz": 5.0,
+      "views": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "n_rows": 1446,
+      "file_rows_sha256": "26203adc00f9236a159f5558805e6222318dc5b31cb5189642e3c50d87bbab81",
+      "start": {
+        "centre_x_mm": -5.400767312042184,
+        "centre_y_mm": -0.4636297575117109,
+        "radius_mm": 40.232064725595045,
+        "permittivity": 1.4192105091216751,
+        "core_radius_fraction": 0.3932797558030376,
+        "core_permittivity": 3.264592764254637,
+        "core_offset_x_fraction": 0.0,
+        "core_offset_y_fraction": 0.0
+      },
+      "solver_status": 2,
+      "solver_message": "`ftol` termination condition is satisfied.",
+      "nfev": 9,
+      "njev": 9,
+      "cost": 0.003660429410319443,
+      "optimality": 1.017444336142633e-06,
+      "end": {
+        "centre_x_mm": -2.6779803437334673,
+        "centre_y_mm": -0.5598107365605149,
+        "radius_mm": 39.8017830181348,
+        "permittivity": 1.433644801790329,
+        "core_radius_fraction": 0.3913782373423793,
+        "core_permittivity": 3.2907764342897408,
+        "core_offset_x_fraction": -0.10518935339546816,
+        "core_offset_y_fraction": 0.003937010699841992
+      },
+      "relative_residual_start": 0.1077676391536559,
+      "relative_residual_end": 0.08556201739462953,
+      "tables": 81
+    }
+  ],
+  "tables_evaluated": {
+    "optimizer": 81,
+    "checks": 5,
+    "work_cap": 1500,
+    "work_cap_met": false
+  },
+  "training_relative_residual": {
+    "frequency_ghz": 5.0,
+    "start": 0.10776763915365593,
+    "end": 0.08556201739462954
+  },
+  "extends": "centred_core",
+  "extends_training_relative_residual": 0.10776763915365593,
+  "no_larger_than_extended_model": true,
+  "rounding_allowance": 1e-09,
+  "collapse": {
+    "core_as_host": 0.6770000126160847,
+    "core_centred": 0.12271753843204489,
+    "limit": 0.01,
+    "meaning": "relative change of the training prediction when the core gets the host material (core_as_host) and when it is centred (core_centred)"
+  },
+  "bound_margins": {
+    "centre_x_mm": 0.4702446628474059,
+    "centre_y_mm": 0.49377988070488316,
+    "radius_mm": 0.3233663187630894,
+    "permittivity": 0.0867289603580658,
+    "core_radius_fraction": 0.41724352531524134,
+    "core_permittivity": 0.45815528685794815,
+    "core_offset_x_fraction": 0.2370266165113296,
+    "core_offset_y_fraction": 0.49015747325039505,
+    "limit": 0.01,
+    "checked_for_bounds_ok": [
+      "centre_x_mm",
+      "centre_y_mm",
+      "radius_mm",
+      "permittivity",
+      "core_radius_fraction",
+      "core_permittivity",
+      "core_offset_x_fraction",
+      "core_offset_y_fraction"
+    ],
+    "meaning": "distance to the nearest bound over the range; a collapsed model is checked on the numbers of the family it collapsed to"
+  },
+  "fit_checks": {
+    "fit_ok": true,
+    "bounds_ok": true,
+    "adequate": true,
+    "effective_family": "offset_core"
+  },
+  "inputs": {
+    "table": "/home/drdeng/neural_bem_external/CC-CSI/FresnelData/The_second_opus/FoamDielIntTM.txt",
+    "table_sha256": "fc12518b4ecdac3baa183717d8bc14bf9f464ce05744d2ae842bd50cc89b3a6b",
+    "incident_summary": {
+      "path": "results/multiple_interfaces/2026-12-01_compare_measured_circular_models/incident/summary.json",
+      "sha256": "3093f5d71b1efdadb03de8d00b71e57d58f3d57315aa29b39893ac46e11bfe3e"
+    }
+  },
+  "timing": {
+    "seconds": 0.5995256900787354,
+    "stage_seconds": [
+      0.5656616510823369
+    ]
+  },
+  "provenance": {
+    "utc": "2026-12-01T02:54:38+00:00",
+    "commit": "c7d7d09bb2b09728ddc97ab345cd7ba9cc4a759b",
+    "solver_source": "checkout solvers/",
+    "solver_snapshot_commit": null,
+    "checkout_solver_dirty": false,
+    "solver_used_dirty": false,
+    "command": "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/compare_measured_circular_models/fit_training_views.py --incident results/multiple_interfaces/2026-12-01_compare_measured_circular_models/incident --output results/multiple_interfaces/2026-12-01_compare_measured_circular_models/fits",
+    "memory_available_gib": 46.23632049560547,
+    "load_average": [
+      1.345703125,
+      1.26025390625,
+      1.23583984375
+    ],
+    "matlab_processes": 0
+  }
+}

@@ -1,0 +1,433 @@
+{
+  "activity": "recover_multiple_interfaces/05_compare_held_out_views, measured circular models",
+  "step": "2 and 3: training fits and freeze",
+  "plan": "docs/iterations/recover_multiple_interfaces/05_compare_held_out_views/plan_measured_circular_models.md",
+  "status": "frozen",
+  "provenance": {
+    "utc": "2026-12-01T02:54:38+00:00",
+    "commit": "c7d7d09bb2b09728ddc97ab345cd7ba9cc4a759b",
+    "solver_source": "checkout solvers/",
+    "solver_snapshot_commit": null,
+    "checkout_solver_dirty": false,
+    "solver_used_dirty": false,
+    "command": "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/compare_measured_circular_models/fit_training_views.py --incident results/multiple_interfaces/2026-12-01_compare_measured_circular_models/incident --output results/multiple_interfaces/2026-12-01_compare_measured_circular_models/fits",
+    "memory_available_gib": 46.23632049560547,
+    "load_average": [
+      1.345703125,
+      1.26025390625,
+      1.23583984375
+    ],
+    "matlab_processes": 0
+  },
+  "versions": {
+    "python": "3.9.25",
+    "numpy": "2.0.2",
+    "scipy": "1.13.1"
+  },
+  "incident_summary": {
+    "path": "results/multiple_interfaces/2026-12-01_compare_measured_circular_models/incident/summary.json",
+    "sha256": "3093f5d71b1efdadb03de8d00b71e57d58f3d57315aa29b39893ac46e11bfe3e"
+  },
+  "tables": {
+    "foam": {
+      "path": "/home/drdeng/neural_bem_external/CC-CSI/FresnelData/The_second_opus/FoamDielIntTM.txt",
+      "sha256": "fc12518b4ecdac3baa183717d8bc14bf9f464ce05744d2ae842bd50cc89b3a6b"
+    },
+    "rod": {
+      "path": "/home/drdeng/neural_bem_external/CC-CSI/FresnelData/The_first_opus/dielTM_dec8f.txt",
+      "sha256": "e5c56f595f28e674fe93793587dc4c53af0b5c4ee2571043d61f88e6218f0acd"
+    }
+  },
+  "layout_rules": {
+    "foam": "cc_csi",
+    "rod": "cc_csi"
+  },
+  "calibration_factors_recomputed": {
+    "foam": {
+      "largest_relative_difference": 0.0,
+      "tolerance": 1e-12
+    },
+    "rod": {
+      "largest_relative_difference": 0.0,
+      "tolerance": 1e-12
+    }
+  },
+  "settings": {
+    "solver": {
+      "call": "scipy.optimize.least_squares(method='trf', jac='2-point', bounds=..., x_scale='jac', max_nfev=60)",
+      "residual": "stacked real and imaginary parts of (prediction - data)/||data||, training rows of one frequency",
+      "stage_iteration_cap": 60,
+      "work_cap_tables": 1500
+    },
+    "models": [
+      "disk",
+      "centred_core",
+      "offset_core"
+    ],
+    "parameters": {
+      "disk": [
+        "centre_x_mm",
+        "centre_y_mm",
+        "radius_mm",
+        "permittivity"
+      ],
+      "centred_core": [
+        "centre_x_mm",
+        "centre_y_mm",
+        "radius_mm",
+        "permittivity",
+        "core_radius_fraction",
+        "core_permittivity"
+      ],
+      "offset_core": [
+        "centre_x_mm",
+        "centre_y_mm",
+        "radius_mm",
+        "permittivity",
+        "core_radius_fraction",
+        "core_permittivity",
+        "core_offset_x_fraction",
+        "core_offset_y_fraction"
+      ]
+    },
+    "bounds": {
+      "centre_x_mm": [
+        -45.0,
+        45.0
+      ],
+      "centre_y_mm": [
+        -45.0,
+        45.0
+      ],
+      "radius_mm": [
+        8.0,
+        55.0
+      ],
+      "permittivity": [
+        1.0,
+        6.0
+      ],
+      "core_radius_fraction": [
+        0.1,
+        0.6
+      ],
+      "core_permittivity": [
+        1.0,
+        6.0
+      ],
+      "core_offset_x_fraction": [
+        -0.2,
+        0.2
+      ],
+      "core_offset_y_fraction": [
+        -0.2,
+        0.2
+      ]
+    },
+    "centred_start": {
+      "centre_x_mm": 0.0,
+      "centre_y_mm": 0.0,
+      "radius_mm": 30.0,
+      "permittivity": 2.0
+    },
+    "core_start_fraction": 0.35,
+    "bound_margin": 0.01,
+    "collapse_limit": 0.01,
+    "rounding_allowance": 1e-09
+  },
+  "fits": {
+    "main__foam__disk": {
+      "objective": "main",
+      "target": "foam",
+      "model": "disk",
+      "status": "completed",
+      "record": "main__foam__disk.json",
+      "record_sha256": "d765af8ad317ba8492c31603e4a2a40579f9d8e6767b78eefa96059f7947067b",
+      "endpoint": {
+        "centre_x_mm": -5.065866681238792,
+        "centre_y_mm": -0.47442991233612103,
+        "radius_mm": 26.76741763757445,
+        "permittivity": 2.5779766860115996
+      },
+      "fit_checks": {
+        "fit_ok": true,
+        "bounds_ok": true,
+        "adequate": true,
+        "effective_family": "disk"
+      },
+      "training_relative_residual": {
+        "frequency_ghz": 5.0,
+        "start": 0.4545359924884601,
+        "end": 0.3115891798234861
+      }
+    },
+    "main__foam__centred_core": {
+      "objective": "main",
+      "target": "foam",
+      "model": "centred_core",
+      "status": "completed",
+      "record": "main__foam__centred_core.json",
+      "record_sha256": "95d6e13cb357565d261c90e415e881f5d38c15424de546c064b515c9e075cddc",
+      "endpoint": {
+        "centre_x_mm": -5.400767312042184,
+        "centre_y_mm": -0.4636297575117109,
+        "radius_mm": 40.232064725595045,
+        "permittivity": 1.4192105091216751,
+        "core_radius_fraction": 0.3932797558030376,
+        "core_permittivity": 3.264592764254637
+      },
+      "fit_checks": {
+        "fit_ok": true,
+        "bounds_ok": true,
+        "adequate": true,
+        "effective_family": "centred_core"
+      },
+      "training_relative_residual": {
+        "frequency_ghz": 5.0,
+        "start": 0.3115891798234861,
+        "end": 0.10776763915365593
+      }
+    },
+    "main__foam__offset_core": {
+      "objective": "main",
+      "target": "foam",
+      "model": "offset_core",
+      "status": "completed",
+      "record": "main__foam__offset_core.json",
+      "record_sha256": "5b1118389c4fd711e6493641f9254f5d98c13d11ec596fbc6c958c728b352737",
+      "endpoint": {
+        "centre_x_mm": -2.6779803437334673,
+        "centre_y_mm": -0.5598107365605149,
+        "radius_mm": 39.8017830181348,
+        "permittivity": 1.433644801790329,
+        "core_radius_fraction": 0.3913782373423793,
+        "core_permittivity": 3.2907764342897408,
+        "core_offset_x_fraction": -0.10518935339546816,
+        "core_offset_y_fraction": 0.003937010699841992
+      },
+      "fit_checks": {
+        "fit_ok": true,
+        "bounds_ok": true,
+        "adequate": true,
+        "effective_family": "offset_core"
+      },
+      "training_relative_residual": {
+        "frequency_ghz": 5.0,
+        "start": 0.10776763915365593,
+        "end": 0.08556201739462954
+      }
+    },
+    "main__rod__disk": {
+      "objective": "main",
+      "target": "rod",
+      "model": "disk",
+      "status": "completed",
+      "record": "main__rod__disk.json",
+      "record_sha256": "21e3c9d4b63aaf4a50a3c570e8c6962b05526906b752319a5b6c1718fe9d31a5",
+      "endpoint": {
+        "centre_x_mm": 1.5408577495461215,
+        "centre_y_mm": 25.65775941024661,
+        "radius_mm": 8.902020930740349,
+        "permittivity": 5.99999999999997
+      },
+      "fit_checks": {
+        "fit_ok": true,
+        "bounds_ok": false,
+        "adequate": false,
+        "effective_family": "disk"
+      },
+      "training_relative_residual": {
+        "frequency_ghz": 5.0,
+        "start": 1.1817729360612244,
+        "end": 0.2584037897103595
+      }
+    },
+    "main__rod__centred_core": {
+      "objective": "main",
+      "target": "rod",
+      "model": "centred_core",
+      "status": "completed",
+      "record": "main__rod__centred_core.json",
+      "record_sha256": "c4356c6abea8a6d6e25ba2de8473fd0ea2edb6c0482e746be1c079ba042e9dc1",
+      "endpoint": {
+        "centre_x_mm": 1.5408790119946942,
+        "centre_y_mm": 25.657720546995918,
+        "radius_mm": 8.902022309892143,
+        "permittivity": 5.999999991805673,
+        "core_radius_fraction": 0.35,
+        "core_permittivity": 5.999999999999992
+      },
+      "fit_checks": {
+        "fit_ok": true,
+        "bounds_ok": false,
+        "adequate": false,
+        "effective_family": "disk"
+      },
+      "training_relative_residual": {
+        "frequency_ghz": 5.0,
+        "start": 0.2584037897103595,
+        "end": 0.2584037896936142
+      }
+    },
+    "main__rod__offset_core": {
+      "objective": "main",
+      "target": "rod",
+      "model": "offset_core",
+      "status": "completed",
+      "record": "main__rod__offset_core.json",
+      "record_sha256": "e1c1bcf7704307415b65757e1621ee0cf804dede194e4d54d7bc9001f3d54a11",
+      "endpoint": {
+        "centre_x_mm": 1.5087667760766734,
+        "centre_y_mm": 25.64328954639999,
+        "radius_mm": 8.91862153897568,
+        "permittivity": 5.999999999999999,
+        "core_radius_fraction": 0.44268749555766435,
+        "core_permittivity": 5.864206787471763,
+        "core_offset_x_fraction": -0.19999999999999998,
+        "core_offset_y_fraction": -0.19999999999999998
+      },
+      "fit_checks": {
+        "fit_ok": true,
+        "bounds_ok": false,
+        "adequate": false,
+        "effective_family": "disk"
+      },
+      "training_relative_residual": {
+        "frequency_ghz": 5.0,
+        "start": 0.2584037896936142,
+        "end": 0.2583899282354435
+      }
+    },
+    "one_view__foam__disk": {
+      "objective": "one_view",
+      "target": "foam",
+      "model": "disk",
+      "status": "completed",
+      "record": "one_view__foam__disk.json",
+      "record_sha256": "8e954de6c25b5308b6232045b207304d177de6b102a9aab114d3fc499c638b1a",
+      "endpoint": {
+        "centre_x_mm": -2.73737322777816,
+        "centre_y_mm": -0.46239944654858905,
+        "radius_mm": 27.142973049859982,
+        "permittivity": 2.5416865849900336
+      },
+      "fit_checks": {
+        "fit_ok": true,
+        "bounds_ok": true,
+        "adequate": true,
+        "effective_family": "disk"
+      },
+      "training_relative_residual": {
+        "frequency_ghz": 5.0,
+        "start": 0.45127437265981585,
+        "end": 0.31639052120947847
+      }
+    },
+    "one_view__foam__centred_core": {
+      "objective": "one_view",
+      "target": "foam",
+      "model": "centred_core",
+      "status": "completed",
+      "record": "one_view__foam__centred_core.json",
+      "record_sha256": "7fba717fa9b2f81e8b3490528ddded5ecb72821448f542e15e2d82bac633173f",
+      "endpoint": {
+        "centre_x_mm": -5.940126342806759,
+        "centre_y_mm": -0.474240910766077,
+        "radius_mm": 40.04077419728177,
+        "permittivity": 1.4163210110614302,
+        "core_radius_fraction": 0.3887445592253229,
+        "core_permittivity": 3.252593326966363
+      },
+      "fit_checks": {
+        "fit_ok": true,
+        "bounds_ok": true,
+        "adequate": true,
+        "effective_family": "centred_core"
+      },
+      "training_relative_residual": {
+        "frequency_ghz": 5.0,
+        "start": 0.31639052120947847,
+        "end": 0.0811590139322873
+      }
+    },
+    "one_view__foam__offset_core": {
+      "objective": "one_view",
+      "target": "foam",
+      "model": "offset_core",
+      "status": "completed",
+      "record": "one_view__foam__offset_core.json",
+      "record_sha256": "3901ff8b5cc10287e76168a3897d6d49422d0794310b6fd0b7d941411c0b4ec5",
+      "endpoint": {
+        "centre_x_mm": -5.61330752058077,
+        "centre_y_mm": -0.6833743545605181,
+        "radius_mm": 39.94975656503254,
+        "permittivity": 1.416652264945192,
+        "core_radius_fraction": 0.38839662421439675,
+        "core_permittivity": 3.237309786363363,
+        "core_offset_x_fraction": -0.023859331418067,
+        "core_offset_y_fraction": 0.007660280663899359
+      },
+      "fit_checks": {
+        "fit_ok": true,
+        "bounds_ok": true,
+        "adequate": true,
+        "effective_family": "offset_core"
+      },
+      "training_relative_residual": {
+        "frequency_ghz": 5.0,
+        "start": 0.0811590139322873,
+        "end": 0.08035579912307352
+      }
+    }
+  },
+  "field_values_parsed": {
+    "foam": {
+      "total_field_views": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "incident_field_views": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "heldout_views": [
+        3,
+        6
+      ],
+      "heldout_field_values_parsed": false
+    },
+    "rod": {
+      "total_field_views": [
+        1,
+        5,
+        14,
+        19,
+        28,
+        32
+      ],
+      "incident_field_views": [
+        1,
+        5,
+        14,
+        19,
+        28,
+        32
+      ],
+      "heldout_views": [
+        10,
+        23
+      ],
+      "heldout_field_values_parsed": false
+    }
+  },
+  "elapsed_seconds": 4.42136450484395,
+  "peak_memory_gib": 0.07308578491210938
+}
