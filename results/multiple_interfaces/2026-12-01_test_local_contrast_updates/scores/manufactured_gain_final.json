@@ -1,0 +1,66 @@
+{
+  "final_numerical_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+  "published_source_sha256": {
+    "experiments/reconstruct_single_view/local_correction.py": "f875837cc2396d03a9db22554416187c1f53b14b0a76f43262e1c9a70c3065ac",
+    "experiments/reconstruct_single_view/test_local_correction.py": "19d7417d032141c6c0881fd8331ffe149fdf61296efb34ff9361edd1c30b3d7e",
+    "experiments/reconstruct_single_view/test_prior_correction.py": "aba69c16292d5c912f9d085d73e77dc5f829a8cea566d49aaa3e377e0c6ec962"
+  },
+  "test": "experiments/reconstruct_single_view/test_local_correction.py::test_april_gain_uses_correct_one_sided_column_and_full_clipped_trials",
+  "solver_fixture": "manufactured native geometry; dense volume forward reference",
+  "targets": [
+    0.82,
+    1.22
+  ],
+  "checks": [
+    {
+      "direction": "shrink",
+      "step": -1e-06,
+      "expected_contrast_derivative": [
+        [
+          0.0,
+          0.125,
+          0.4,
+          0.0
+        ]
+      ],
+      "finite_difference": [
+        [
+          -0.0,
+          0.12499999990644994,
+          0.40000000001150227,
+          -0.0
+        ]
+      ],
+      "max_abs_error": 9.355005659017479e-11
+    },
+    {
+      "direction": "grow",
+      "step": 1e-06,
+      "expected_contrast_derivative": [
+        [
+          0.0,
+          0.125,
+          0.0,
+          0.0
+        ]
+      ],
+      "finite_difference": [
+        [
+          0.0,
+          0.12499999990644994,
+          0.0,
+          0.0
+        ]
+      ],
+      "max_abs_error": 9.355005659017479e-11
+    }
+  ],
+  "pytest_returncode": 0,
+  "pytest_output": "..                                                                       [100%]\n2 passed in 0.83s\n",
+  "source_sha256": {
+    "experiments/single_view_development_baselines/scoring_activity10_manufactured.py": "ae284939fa5341ba8d305470e8d65fbbc64c984c664b94594dc74755f1acf48f",
+    "experiments/reconstruct_single_view/local_correction.py": "f875837cc2396d03a9db22554416187c1f53b14b0a76f43262e1c9a70c3065ac",
+    "experiments/reconstruct_single_view/test_local_correction.py": "19d7417d032141c6c0881fd8331ffe149fdf61296efb34ff9361edd1c30b3d7e",
+    "experiments/reconstruct_single_view/test_prior_correction.py": "aba69c16292d5c912f9d085d73e77dc5f829a8cea566d49aaa3e377e0c6ec962"
+  }
+}

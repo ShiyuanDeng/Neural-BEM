@@ -61,6 +61,11 @@ def load(cohort, condition, freeze_ref, expected_sha):
     method = json.loads(checked_published(method_path, f["method_manifest_sha256"], ref))
     require(method["prior_freezes"][f"{cohort}/{condition}"]["sha256"] == prior_sha,
             "Pre-run method differs from the prescribed base freeze")
+    expected_sources = {
+        "experiments/reconstruct_single_view/local_prior.py":"a74ecfa79fd2e56dd6497f0e65581d242e44caa2352a2c07d16172572ed8b3f4",
+        "experiments/reconstruct_single_view/local_correction.py":"f875837cc2396d03a9db22554416187c1f53b14b0a76f43262e1c9a70c3065ac",
+        "experiments/single_view_development_baselines/portable_april.py":"682cefe521fbc89035f542d39884e91f2952949513287dc4644b104bade0c88a",
+    }
     paths = tuple(f["method_tree_paths"])
     required = {f"experiments/reconstruct_single_view/{n}.py" for n in ("local_prior", "local_correction")}
     require(required <= set(paths) and method["method_reference_commit"] == f["method_reference_commit"]
@@ -93,7 +98,7 @@ def load(cohort, condition, freeze_ref, expected_sha):
             if row["prediction_available"]:
                 settings = receipt["settings"]
                 cfg = settings["numerical_settings"]
-                require(settings["arm"] == arm and settings["material_bounds"] == [1.,1.5]
+                require(settings["source_sha256"] == expected_sources and settings["arm"] == arm and settings["material_bounds"] == [1.,1.5]
                         and settings["prior_method_manifest_sha256"] == prior["method_manifest_sha256"]
                         and all(cfg[k] == v for k,v in {
                             "gain_bounds":[.5,1.5],"gain_start":1.,"gain_rounds":3,"gain_tangents":3,

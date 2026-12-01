@@ -110,7 +110,8 @@ def local_receipts(case, arm, predictions, bundle):
     if co["opportunities"]:
         require(inc["adjoint_solves"] == 24, "Full ranking missing its 24 receiver adjoints")
         key = "projected" if arm == "local_projected" else "raw"
-        require(co["selected"] == co["opportunities"][key], "Chosen ranking changed")
+        winner = co["opportunities"][key]
+        require(co["selected"] == (winner if winner["eligible_directions"] else None), "Chosen ranking changed")
     gain = co["gain"]
     if arm == "april_gain_local":
         require(gain["start_gain"] == 1. and .5 <= gain["gain"] <= 1.5 and len(gain["iterations"]) <= 3,
@@ -132,11 +133,21 @@ def local_receipts(case, arm, predictions, bundle):
         require(gain is None and inc["gain_trial_replays"] == inc["tangent_solves"] == 0, "Unplanned gain work")
     require(inc["forward_solves"] == 1 + inc["gain_trial_replays"] + inc["local_trial_replays"],
             "Incremental native forward count differs from base and charged trials")
+    gain_work = gain["work"] if gain else {}
+    local_work = co["local_work"]
+    require(all(inc[k] == local_work[k] + gain_work.get(k,0) for k in inc)
+            and local_work["local_trial_replays"] == inc["local_trial_replays"]
+            and local_work["adjoint_solves"] == inc["adjoint_solves"]
+            and gain_work.get("forward_solves",0) == (1+inc["gain_trial_replays"] if gain else 0)
+            and gain_work.get("tangent_solves",0) == inc["tangent_solves"],
+            "Gain and local stage counts differ from actual attempts")
+    require(co["local_base_replay_reused"] == (gain is not None and co["verification"]["initial_errors"] is not None),
+            "Gain base reuse differs from retained replay")
     gap = verify_map(image, base, co, bundle["observations"][case])
     paid["stage_counts"] = dict(
         base_forward=1, gain_trial_forward=inc["gain_trial_replays"], gain_tangent=inc["tangent_solves"],
         gain_base_and_trial_forward=(1+inc["gain_trial_replays"]) if arm=="april_gain_local" else 0,
-        gain_to_local_reused=(arm=="april_gain_local" and co["verification"]["initial_errors"] is not None),
+        gain_to_local_reused=co["local_base_replay_reused"],
         local_trial_forward=inc["local_trial_replays"], local_adjoint_rhs=inc["adjoint_solves"],
         inherited_forward=base_work["forward_solves"], inherited_tangent=base_work["tangent_solves"],
         total_correction_forward=combined["forward_solves"], total_correction_tangent=combined["tangent_solves"],
