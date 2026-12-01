@@ -93,7 +93,14 @@ def run():
 
         try:
             found = minimize(objective, [saved_core], jac=slope, method="L-BFGS-B", bounds=[BOUNDS], options=dict(maxiter=MAX_ITERATIONS))
-            core, failure = float(np.clip(found.x[0], *BOUNDS)), None
+            core, failure = float(found.x[0]), None
+            if not np.isfinite(core):                   # a non-finite estimate is never forwarded as a scene
+                core, failure = saved_core, "the search returned a non-finite core"
+            elif not found.success:
+                failure = f"the search did not converge: {found.message}"
+            elif not np.isfinite(found.jac).all():
+                failure = "the search returned a non-finite slope"
+            core = float(np.clip(core, *BOUNDS))
         except Exception as error:                      # a failed search is kept; the saved core stands in and is flagged
             found, core, failure = None, saved_core, f"{type(error).__name__}: {error}"
         seconds, search_forwards = perf_counter()-started, counter["forwards"]-before
@@ -151,7 +158,7 @@ def method():
                   reading=f"difference = fitted minus air held-back misfit; tie if the fitted core is within {SAME_MODEL} of 1 or |difference| <= {TIE}; "
                           "air helps if above, air hurts if below; a follow-up is supported only if, on the clean rows, air ties or helps on at least "
                           "two of three rings and hurts on all three filled copies. The held-back receivers are read only after the training-only search "
-                          "is fixed. A row with a failed search, a non-finite value, a saved endpoint that is not reproduced, or a fitted training misfit above "
+                          "is fixed. A row with a failed or unconverged search, a non-finite value or slope, a saved endpoint that is not reproduced, or a fitted training misfit above "
                           "the saved start's or air's gets no sign; if a clean row is unresolved the aggregate reading is withheld",
                   code_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
     RUN.mkdir(parents=True, exist_ok=True)

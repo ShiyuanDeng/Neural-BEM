@@ -54,7 +54,7 @@ The number compared is the held-back misfit: the norm of the error on the eight 
 | **Tie** | The fitted core is within 1e-6 of 1.00, a numerical tie; or the difference is within ±0.02. Only a fitted core of exactly 1.0 is the same model as air |
 | **Air helps** | Difference above +0.02 |
 | **Air hurts** | Difference below −0.02 |
-| **Unresolved** | The search failed, a value is not finite, the saved endpoint is not reproduced, or the fitted core ends with a training misfit above the saved start's or air's. The row keeps its raw values and gets no sign |
+| **Unresolved** | The search failed or did not report convergence, a value or the slope is not finite, the saved endpoint is not reproduced, or the fitted core ends with a training misfit above the saved start's or air's. The row keeps its raw values and gets no sign |
 
 The 0.02 width is the diagnostic threshold used since activity 15. The raw differences are listed whatever the label.
 
