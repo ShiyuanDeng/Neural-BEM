@@ -36,15 +36,16 @@ def expected_image(fields):
             + 2 * np.array(fields["grid_y_m"])[:, None])
 
 
-def test_run_preserves_native_rows_and_writes_neutral_image(tmp_path, monkeypatch):
+@pytest.mark.parametrize("policy", ["completed_only", "last_accepted"])
+def test_run_preserves_native_rows_and_writes_neutral_image(tmp_path, monkeypatch, policy):
     path = tmp_path / "case.npz"
     fields = fabricated_export()
     np.savez(path, **fields)
     output = tmp_path / "result"
 
-    def reconstruct(obs, *, bounds_m, background, arm, output):
+    def reconstruct(obs, *, bounds_m, background, arm, budget_endpoint, output):
         check_native_observation(obs, bounds_m, background, fields)
-        assert arm == "projected"
+        assert arm == "projected" and budget_endpoint == policy
         return dict(scene=None, attempts=[], work_units=0, status="background")
 
     def rasterize(scene, x_grid_m, y_grid_m, background):
@@ -54,21 +55,26 @@ def test_run_preserves_native_rows_and_writes_neutral_image(tmp_path, monkeypatc
 
     monkeypatch.setattr(runner, "reconstruct_single_view", reconstruct)
     monkeypatch.setattr(runner, "rasterize_scene", rasterize)
-    runner.run(path, output, "projected")
+    options = {} if policy == "completed_only" else {"budget_endpoint": policy}
+    runner.run(path, output, "projected", **options)
+    method = "single_view_projected" if policy == "completed_only" else "single_view_projected_last_accepted"
     with np.load(output / "prediction.npz", allow_pickle=False) as image:
         assert set(image.files) == {"schema", "case_id", "method", "method_commit", "relative_permittivity",
                                     "wall_seconds", "receipts_json"}
-        assert image["case_id"].item() == "c0001"
+        assert image["case_id"].item() == "c0001" and image["method"].item() == method
         assert image["schema"].item() == "singletx-reconstruction/1"
         metadata = json.loads(image["receipts_json"].item())
         assert metadata["work"] == 0 and metadata["peak_memory_gib"] > 0
+        assert metadata["budget_endpoint"] == policy and policy in metadata["notes"]
         np.testing.assert_allclose(image["relative_permittivity"], expected_image(fields))
     receipt = json.loads((output / "result.json").read_text())
     assert receipt["input_sha256"] == sha256(path.read_bytes()).hexdigest()
     assert len(receipt["source_commit"]) == 40 and receipt["status"] == "background"
     assert receipt["arm"] == "projected" and receipt["elapsed_seconds"] >= receipt["wall_seconds"] >= 0.
     assert receipt["prediction_shape"] == [64, 64] and receipt["case_id"] == "c0001"
-    assert receipt["reconstruction_receipts"] == metadata
+    assert receipt["reconstruction_receipts"] == metadata and receipt["method"] == method
+    assert receipt["budget_endpoint"] == receipt["settings"]["budget_endpoint"] == policy
+    assert metadata["settings_sha256"] == sha256(json.dumps(receipt["settings"], sort_keys=True).encode()).hexdigest()
     with pytest.raises(FileExistsError):
         runner.run(path, output, "raw")
 

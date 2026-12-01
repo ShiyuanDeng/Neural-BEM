@@ -17,6 +17,7 @@ from experiments.reconstruct_single_view.run import METHOD_MODULES
 
 ROOT = Path(__file__).resolve().parents[2]
 ARMS = ("one", "raw", "projected")
+BUDGET_ENDPOINTS = ("completed_only", "last_accepted")
 METHOD_PATHS = ("experiments/reconstruct_single_view/run.py", "solvers/bem_inverse",
                 "solvers/gpr_bem_kress", "solvers/ordered_boundary")
 
@@ -30,6 +31,16 @@ def _commit(commit):
     return commit
 
 
+def _declared_policy(receipt):
+    """The original completed-only protocol omitted this field."""
+    if "budget_endpoint" not in receipt:
+        return None
+    policy = receipt["budget_endpoint"]
+    if policy not in BUDGET_ENDPOINTS:
+        raise ValueError(f"Unknown budget endpoint policy {policy!r}.")
+    return policy
+
+
 def _endpoint(run, case, arm):
     receipt_bytes = (run / "result.json").read_bytes()
     receipt = json.loads(receipt_bytes)
@@ -40,10 +51,19 @@ def _endpoint(run, case, arm):
     record = dict(case_id=case, arm=arm, status=receipt["status"], source_commit=_commit(receipt["source_commit"]),
                   input_sha256=receipt["input_sha256"], prediction_available=False,
                   files={f"{case}/{arm}/result.json": sha256(receipt_bytes).hexdigest()})
+    policy = _declared_policy(receipt)
+    if policy is not None:
+        record["budget_endpoint"] = policy
+    method = f"single_view_{arm}"
+    if policy == "last_accepted":
+        method += "_last_accepted"
+    if "method" in receipt and receipt["method"] != method:
+        raise ValueError("Method disagrees with arm or budget endpoint policy.")
     if receipt["status"] != "failed" or "settings" in receipt:
         settings = receipt["settings"]
         encoded = json.dumps(settings, sort_keys=True).encode()
-        if (settings["arm"] != arm or set(settings["source_sha256"]) != set(METHOD_MODULES)
+        if (settings["arm"] != arm or _declared_policy(settings) != policy
+                or set(settings["source_sha256"]) != set(METHOD_MODULES)
                 or sha256(encoded).hexdigest() != receipt["settings_sha256"]):
             raise ValueError("Invalid method settings or source list.")
         for path, expected_hash in settings["source_sha256"].items():
@@ -65,8 +85,6 @@ def _endpoint(run, case, arm):
     seconds = receipt["wall_seconds"]
     if type(seconds) not in (float, int) or not np.isfinite(seconds) or seconds < 0:
         raise ValueError("Invalid wall time.")
-    if receipt["method"] != f"single_view_{arm}":
-        raise ValueError("Method disagrees with requested arm.")
     image_bytes = prediction.read_bytes()
     shape = receipt["prediction_shape"]
     labels = dict(schema="singletx-reconstruction/1", case_id=case, method=receipt["method"],
@@ -87,6 +105,7 @@ def _endpoint(run, case, arm):
     if (not isinstance(summary, dict) or not {"input_sha256", "settings_sha256", "stop_reason", "work",
             "cpu_threads", "gpu", "peak_memory_gib", "notes"}.issubset(summary)
             or summary["input_sha256"] != receipt["input_sha256"]
+            or _declared_policy(summary) != policy
             or summary != receipt["reconstruction_receipts"]
             or summary["settings_sha256"] != receipt["settings_sha256"]
             or summary["stop_reason"] != receipt["status"] or summary["work"] != receipt["work_units"]):
@@ -104,7 +123,7 @@ def _endpoint(run, case, arm):
     return record
 
 
-def freeze(run_root, output, cases, arms, *, source_commit=None, input_hashes=None):
+def freeze(run_root, output, cases, arms, *, source_commit=None, input_hashes=None, budget_endpoint=None):
     """Pin a cohort in the supplied order. Every hash and path is portable with the run tree."""
     run_root, output = Path(run_root), Path(output)
     cases, arms = list(cases), list(arms)
@@ -115,6 +134,8 @@ def freeze(run_root, output, cases, arms, *, source_commit=None, input_hashes=No
         raise ValueError("Supply distinct known method arms.")
     if input_hashes is not None and set(input_hashes) != set(cases):
         raise ValueError("Supply a trusted input SHA-256 for each requested case.")
+    if budget_endpoint is not None and budget_endpoint not in BUDGET_ENDPOINTS:
+        raise ValueError(f"Unknown budget endpoint policy {budget_endpoint!r}.")
     reference = None if source_commit is None else _commit(source_commit)
     commits = set()
     records = []
@@ -127,6 +148,11 @@ def freeze(run_root, output, cases, arms, *, source_commit=None, input_hashes=No
                 record = _endpoint(run, case, arm)
             except (KeyError, OSError, TypeError, ValueError) as exc:
                 raise ValueError(f"Cannot freeze {case}/{arm}: {exc}") from exc
+            policy = record.get("budget_endpoint", "completed_only")
+            if budget_endpoint is None:
+                budget_endpoint = policy
+            if policy != budget_endpoint:
+                raise ValueError(f"Budget endpoint policy disagrees for {case}/{arm}.")
             if expected_input is None:
                 expected_input = record["input_sha256"]
             if expected_input != record["input_sha256"]:
@@ -149,6 +175,8 @@ def freeze(run_root, output, cases, arms, *, source_commit=None, input_hashes=No
     bundle = dict(version=1, run_root=os.path.relpath(run_root, output.parent),
                   method_reference_commit=reference, cases=cases, arms=arms,
                   failed_count=sum(not r["prediction_available"] for r in records), endpoints=records)
+    if any("budget_endpoint" in record for record in records):
+        bundle["budget_endpoint"] = budget_endpoint
     output.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile("w", dir=output.parent, delete=False) as tmp:
         temporary = Path(tmp.name)
@@ -172,6 +200,8 @@ def main():
     parser.add_argument("--cases", required=True, nargs="+")
     parser.add_argument("--arms", required=True, nargs="+", choices=ARMS)
     parser.add_argument("--source-commit", help="Full commit of the expected reconstruction code")
+    parser.add_argument("--budget-endpoint", choices=BUDGET_ENDPOINTS,
+                        help="Expected budget endpoint policy for every case and arm")
     pins = parser.add_mutually_exclusive_group()
     pins.add_argument("--input-manifest", type=Path, help="The released observation-only set manifest")
     pins.add_argument("--input-sha256", nargs="+", metavar="CASE=SHA256",
@@ -189,7 +219,7 @@ def main():
                 parser.error(f"Invalid or duplicate input hash: {pin}")
             hashes[case] = digest
     freeze(args.run_root, args.output, args.cases, args.arms, source_commit=args.source_commit,
-           input_hashes=hashes)
+           input_hashes=hashes, budget_endpoint=args.budget_endpoint)
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@ import numpy as np
 
 from .continuation.forward import PointSourceAcquisition
 from .continuation.geometry import FourierCurve
+from .errors import TrialSolveCap
 from .geometry_selection import make_update
 from .inclusion_geometry import admissible_birth_sites, endpoint_bounds, rasterize_scene
 from .inclusion_score import inclusion_score
@@ -111,18 +112,40 @@ def _proposal(scene, train, forward, context, grid, bounds, wavelength, radius, 
     return proposed, record
 
 
-def _refine(scene, observation, bounds, wavelength, output):
+def _improved_accepted_endpoint(fit, observation):
+    """Both stages use the same measured rows and frequency in a single-view fit."""
+    if not fit.accepted:
+        return False
+    first, last = fit.accepted[0], fit.accepted[-1]
+    last_move = next((row for row in reversed(fit.accepted) if row.get("status") == "accepted"
+                      and row.get("step_length", 0.) > 0), None)
+    if last_move is None or first.get("status") != "initial" or last.get("status") not in ("initial", "accepted"):
+        return False
+    scene = fit.scene.to_record()
+    if last_move.get("scene") != scene or last.get("scene") != scene:
+        return False
+    for row in (first, last_move, last):
+        if (row.get("frequencies_hz") != [observation.frequency_hz] or row.get("residual_status") != "evaluated"
+                or row.get("loss") is None or not 0. <= row["loss"] < np.inf):
+            return False
+    return last["loss"] < first["loss"]
+
+
+def _refine(scene, observation, bounds, wavelength, output, budget_endpoint):
+    policy = dict(budget_endpoint=budget_endpoint, capped_endpoint_offered=False, capped_endpoint_accepted=False)
     try:
         fit = fit_regions(initial=scene, observations=(observation,), free_materials=_materials(scene),
                           update_modes=BAND, resolution=NODES, length_unit_m=1., origin_m=0j,
                           bounds_m=bounds, execution=EXECUTION, max_iterations=16, max_work=160,
                           output=output)
     except (ValueError, FloatingPointError, np.linalg.LinAlgError) as error:
-        return scene, dict(ok=False, stop_reason="fit_error", detail=str(error),
+        return scene, dict(**policy, ok=False, stop_reason="fit_error", detail=str(error),
                            work_units=None, scene=scene.to_record())
     geometry = endpoint_bounds(fit.scene, bounds_m=bounds, wavelength_m=wavelength, resolution=NODES)
-    ok = fit.stop_reason == "completed" and geometry["ok"]
-    record = dict(ok=bool(ok), stop_reason=fit.stop_reason, detail=fit.detail, bounds=geometry,
+    if budget_endpoint == "last_accepted" and fit.stop_reason == TrialSolveCap.code and geometry["ok"]:
+        policy["capped_endpoint_offered"] = bool(_improved_accepted_endpoint(fit, observation))
+    ok = geometry["ok"] and (fit.stop_reason == "completed" or policy["capped_endpoint_offered"])
+    record = dict(**policy, ok=bool(ok), stop_reason=fit.stop_reason, detail=fit.detail, bounds=geometry,
                   work_units=fit.work["work_units"], scene=fit.scene.to_record())
     return fit.scene, record
 
@@ -139,16 +162,21 @@ def _errors(scene, rows, forward):
     return result
 
 
-def reconstruct_single_view(observation, *, bounds_m, background=1., arm="projected", output=None):
+def reconstruct_single_view(observation, *, bounds_m, background=1., arm="projected", output=None,
+                            budget_endpoint="completed_only"):
     """Recover a permittivity scene in metres from exactly one transmitter.
 
     A centred homogeneous box is the initial image. After each deterministic field-map
     update, one nonlinear region fit is permitted. Receiver indices refer to the native
     measured row order, including a collocated scattered-field receiver when present.
     A rejected update returns the last accepted reconstruction with an explicit reason.
+    With budget_endpoint="last_accepted", a work-limited fit may offer its last
+    accepted scene when it has reduced the measured loss and passes the geometry checks.
     """
     if arm not in ("projected", "raw", "one"):
         raise ValueError("Unknown arm. Choose projected, raw or one.")
+    if budget_endpoint not in ("completed_only", "last_accepted"):
+        raise ValueError("Unknown budget_endpoint. Choose completed_only or last_accepted.")
     bounds = np.asarray(bounds_m, float)
     if (bounds.shape != (2, 2) or not np.all(np.isfinite(bounds)) or np.any(bounds[1] <= bounds[0])
             or not np.isfinite(background) or background <= 0):
@@ -173,7 +201,7 @@ def reconstruct_single_view(observation, *, bounds_m, background=1., arm="projec
         if any(target.iterdir()):
             raise FileExistsError(f"Refusing to replace single-view receipts in {target}.")
     context, forward = make_backend("nodal_kress", EXECUTION)
-    result = dict(arm=arm, start="centred_homogeneous_box", background=float(background),
+    result = dict(arm=arm, budget_endpoint=budget_endpoint, start="centred_homogeneous_box", background=float(background),
                   training_rows=train_rows.tolist(), selection_rows=select_rows.tolist(),
                   attempts=[], refit=None, scene=None, work_units=0, status="interface_limit")
     scene = None
@@ -188,7 +216,7 @@ def reconstruct_single_view(observation, *, bounds_m, background=1., arm="projec
                 result["status"] = row["proposal"]["reason"]
                 break
             fit_dir = None if target is None else target/f"update_{index+1}"
-            candidate, row["fit"] = _refine(proposed, train, bounds, wavelength, fit_dir)
+            candidate, row["fit"] = _refine(proposed, train, bounds, wavelength, fit_dir, budget_endpoint)
             if not row["fit"]["ok"]:
                 result["status"] = "ineligible_update"
                 break
@@ -199,11 +227,13 @@ def reconstruct_single_view(observation, *, bounds_m, background=1., arm="projec
                 result["status"] = "insufficient_receiver_gain"
                 break
             row["accepted"] = True
+            row["fit"]["capped_endpoint_accepted"] = row["fit"]["capped_endpoint_offered"]
             scene, previous = candidate, errors
         if scene is not None:
             fit_dir = None if target is None else target/"all_rows"
-            refined, result["refit"] = _refine(scene, observation, bounds, wavelength, fit_dir)
+            refined, result["refit"] = _refine(scene, observation, bounds, wavelength, fit_dir, budget_endpoint)
             if result["refit"]["ok"]:
+                result["refit"]["capped_endpoint_accepted"] = result["refit"]["capped_endpoint_offered"]
                 scene = refined
             result["scene"] = scene.to_record()
     finally:

@@ -106,15 +106,15 @@ def read_observation(archive):
     return case_id, obs, bounds, background, x_grid, y_grid
 
 
-def run(input_path, output, arm):
+def run(input_path, output, arm, *, budget_endpoint="completed_only"):
     output.mkdir(parents=True, exist_ok=False)
     started = perf_counter()
-    receipt = dict(arm=arm, input_file=input_path.name, case_id=input_path.stem)
+    receipt = dict(arm=arm, budget_endpoint=budget_endpoint, input_file=input_path.name, case_id=input_path.stem)
     try:
         receipt["source_commit"] = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-        settings = dict(arm=arm, source_sha256={name: sha256((ROOT / name).read_bytes()).hexdigest()
-                                                for name in METHOD_MODULES})
+        settings = dict(arm=arm, budget_endpoint=budget_endpoint,
+                        source_sha256={name: sha256((ROOT / name).read_bytes()).hexdigest() for name in METHOD_MODULES})
         receipt["settings"] = settings
         receipt["settings_sha256"] = sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
         content = input_path.read_bytes()
@@ -125,7 +125,7 @@ def run(input_path, output, arm):
                        n_receivers=len(obs.acquisition.receivers), bounds_m=bounds,
                        prediction_shape=x_grid.shape)
         result = reconstruct_single_view(obs, bounds_m=bounds, background=background, arm=arm,
-                                         output=output / "trajectory")
+                                         budget_endpoint=budget_endpoint, output=output / "trajectory")
         receipt.update(result)
         scene = None if result["scene"] is None else RegionScene.from_record(result["scene"])
         image = np.asarray(rasterize_scene(scene, x_grid, y_grid, background))
@@ -133,12 +133,16 @@ def run(input_path, output, arm):
                 or not np.all(np.isfinite(image) & (image > 0))):
             raise ValueError("Reconstruction must return a positive finite permittivity at every pixel.")
         temporary = output / "prediction.tmp.npz"
-        receipt.update(method=f"single_view_{arm}", wall_seconds=perf_counter()-started)
-        notes = "work counts charged nonlinear fit units; wall_seconds includes maps and rasterization."
+        method = f"single_view_{arm}"
+        if budget_endpoint == "last_accepted":
+            method += "_last_accepted"
+        receipt.update(method=method, wall_seconds=perf_counter()-started)
+        notes = (f"Budget endpoint policy is {budget_endpoint}. Work counts charged nonlinear fit units. "
+                 "Wall time includes maps and rasterization.")
         if result.get("work_is_lower_bound"):
             notes += " A failed fit makes the charged-unit total a lower bound."
         metadata = dict(input_sha256=receipt["input_sha256"], settings_sha256=receipt["settings_sha256"],
-                        stop_reason=result["status"], work=result["work_units"], cpu_threads=1,
+                        budget_endpoint=budget_endpoint, stop_reason=result["status"], work=result["work_units"], cpu_threads=1,
                         gpu=False, peak_memory_gib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20,
                         notes=notes)
         receipt["reconstruction_receipts"] = metadata
@@ -160,8 +164,9 @@ def main():
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--arm", choices=("projected", "raw", "one"), required=True)
+    parser.add_argument("--budget-endpoint", choices=("completed_only", "last_accepted"), default="completed_only")
     args = parser.parse_args()
-    run(args.input, args.output, args.arm)
+    run(args.input, args.output, args.arm, budget_endpoint=args.budget_endpoint)
 
 
 if __name__ == "__main__":
