@@ -10,6 +10,8 @@ from classical_io import CASES, CLASSICAL, CONDITIONS, NEW, OLD, ROOT, RUNS, fil
 
 V2 = RUNS/"2026-12-01_compare_budgeted_endpoints"
 ARMS = ("one","raw","projected")
+ARM_SETS = {"v1": ARMS, "v2": ARMS, "v3": ("bounded_raw","feasible_point","feasible_disk")}
+METHOD_ROOTS = {"v1": OLD, "v2": V2, "v3": RUNS/"2026-12-01_bound_material_and_inclusion_updates"}
 
 
 def published(path, commit):
@@ -44,16 +46,17 @@ def freeze_classical():
 
 def endpoints(method, condition, ref):
     """Load both baseline and method manifests in their original formats and check every receipt hash."""
-    if method in ("v1","v2"):
-        folder = (OLD if method=="v1" else V2)/f"{condition}_{method}"
+    if method in ARM_SETS:
+        arms = ARM_SETS[method]
+        folder = METHOD_ROOTS[method]/f"{condition}_{method}"
         path = folder/"frozen.json"
         contents = published(path, ref)
         manifest = json.loads(contents)
-        assert tuple(manifest["cases"]) == CASES and tuple(manifest["arms"]) == ARMS
+        assert tuple(manifest["cases"]) == CASES and set(manifest["arms"]) == set(arms) and len(manifest["arms"]) == len(arms)
         records = {}
         for row in manifest["endpoints"]:
             case, arm = row["case_id"], row["arm"]
-            assert case in CASES and arm in ARMS
+            assert case in CASES and arm in arms
             base = f"{case}/{arm}"
             result = folder/base/"result.json"
             assert file_sha(result) == row["files"][base+"/result.json"]
@@ -64,7 +67,7 @@ def endpoints(method, condition, ref):
                 failed=not row["prediction_available"], input_sha256=row["input_sha256"],
                 settings_sha256=row.get("settings_sha256"), wall_seconds=receipt.get("wall_seconds"),
                 status=row["status"], interface_count=row.get("interface_count"), extra={})
-        assert set(records)=={(c,a) for c in CASES for a in ARMS}
+        assert set(records)=={(c,a) for c in CASES for a in arms}
     else:
         folder = NEW/method/condition
         path = folder/"manifest.json"

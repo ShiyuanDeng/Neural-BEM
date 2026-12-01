@@ -5,7 +5,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
-import sys
+from time import perf_counter_ns
 
 for key in ("OMP_NUM_THREADS","MKL_NUM_THREADS","OPENBLAS_NUM_THREADS","BLIS_NUM_THREADS"):
     os.environ[key] = "1"
@@ -13,8 +13,8 @@ for key in ("OMP_NUM_THREADS","MKL_NUM_THREADS","OPENBLAS_NUM_THREADS","BLIS_NUM
 import numpy as np
 from scipy import ndimage
 from classical_geometry import NativeOperator
-from classical_io import CASES, CONDITIONS, NEW, OLD, ROOT, file_sha, observation, write_json
-from scoring_freezes import ARMS, endpoints, image_for, revision
+from classical_io import CASES, CONDITIONS, NEW, OLD, ROOT, file_sha, observation, sha, write_json
+from scoring_freezes import ARMS, ARM_SETS, endpoints, image_for, revision
 
 METRICS = Path("/home/drdeng/Gau-Gal/src/gaugal/paper2d/metrics.py")
 spec = importlib.util.spec_from_file_location("retained_release_metrics", METRICS)
@@ -50,7 +50,23 @@ def truth_for(case):
     return truth, field, sources, release_hash, file_sha(path)
 
 
-def run(method, ref):
+def score_clipped_image(image, seconds):
+    low, high = 1., 1.5
+    start = perf_counter_ns()
+    clipped = np.clip(image, low, high)
+    elapsed = (perf_counter_ns()-start)*1e-9
+    return clipped, dict(postprocess="numpy.clip to the public [1, 1.5] interval",
+                         source_wall_seconds=seconds, postprocess_seconds=elapsed,
+                         below_lower_pixels=int(np.count_nonzero(image<low)),
+                         above_upper_pixels=int(np.count_nonzero(image>high)),
+                         scored_f64le_map_sha256=sha(clipped.astype("<f8",copy=False).tobytes()))
+
+
+def run(method, ref, clip=False):
+    if clip and method not in ("april","october"):
+        raise ValueError("Postprocessing was planned for the two learned comparators")
+    label = method+"_clipped" if clip else method
+    out = SCORES/"activity08" if clip or method=="v3" else SCORES
     ref = revision(ref)
     rows, checks, manifests = [], [], {}
     frozen = {}
@@ -73,10 +89,15 @@ def run(method, ref):
         fields = {}
         for condition in CONDITIONS:
             obs, obs_hash = observation(condition,case)
-            groups = ARMS if method in ("v1","v2") else (method,)
+            groups = ARM_SETS.get(method,(method,))
             for arm in groups:
                 record = frozen[condition][case,arm]
                 image, costs = image_for(case,record,obs_hash)
+                seconds = record["wall_seconds"]
+                post = {}
+                if clip:
+                    image, post = score_clipped_image(image,seconds)
+                    seconds += post["postprocess_seconds"]
                 key = image.tobytes()
                 if key not in fields:
                     fields[key] = operator.predict(image-1.)[1]
@@ -84,9 +105,10 @@ def run(method, ref):
                 tp, pp = support(truth), support(image)
                 release_metrics = release.single_tx_metrics(image,truth)
                 truth_count, pred_count = int(ndimage.label(tp)[1]), int(ndimage.label(pp)[1])
-                rows.append(dict(case=case, condition=condition, method=(f"{method}_{arm}" if method in ("v1","v2") else method),
+                rows.append(dict(case=case, condition=condition, method=(f"{method}_{arm}" if method in ARM_SETS else label),
                     input_sha256=obs_hash, prediction_sha256=record["sha256"], failed=record["failed"],
-                    reconstruction_status=record["status"], wall_seconds=record["wall_seconds"], **costs,
+                    reconstruction_status=record["status"], wall_seconds=seconds, **costs, **post,
+                    map_min=float(image.min()), map_max=float(image.max()), background_only=bool(np.all(image==1.)),
                     contrast_error=relative_error(image-1.,truth-1.),
                     field_measured=relative_error(pred[:,0],obs["scattered"]),
                     field_tx0_clean=relative_error(pred[:,0],field[:,0]),
@@ -104,19 +126,20 @@ def run(method, ref):
         parity = {k:max(abs(by_key[r["case_id"],"v1_"+r["arm"]][k]-r[k]) for r in first) for k in metrics}
         if max(parity.values())>1e-10:
             raise ValueError(f"First-four score mismatch: {parity}")
-    SCORES.mkdir(exist_ok=True)
+    out.mkdir(exist_ok=True,parents=True)
     files = [Path(__file__), Path(__file__).with_name("scoring_freezes.py"), Path(__file__).with_name("classical_io.py"),
              Path(__file__).with_name("classical_geometry.py"), ROOT/"2D-MOM-ESI/src/mom_esi/solver.py", METRICS]
-    write_json(SCORES/f"{method}.json",dict(manifests=manifests, source_sha256={str(p):file_sha(p) for p in files},
+    write_json(out/f"{label}.json",dict(manifests=manifests, source_sha256={str(p):file_sha(p) for p in files},
         first_four_max_abs_difference=parity, truth_forward=checks, rows=rows))
     print(method,len(rows),max(r["worst_tx"] for r in checks),parity,flush=True)
 
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("method",choices=("v1","v2","classical","april","october"))
+    parser.add_argument("method",choices=(*ARM_SETS,"classical","april","october"))
     parser.add_argument("--freeze-commit",help="Published tree containing both cohort manifests")
+    parser.add_argument("--clip-to-public-range",action="store_true")
     args = parser.parse_args()
-    if args.method=="v2" and not args.freeze_commit:
-        parser.error("v2 requires its owner-published freeze commit")
-    run(args.method,args.freeze_commit or "origin/organised")
+    if args.method in ("v2","v3") and not args.freeze_commit:
+        parser.error("This version requires its owner-published freeze commit")
+    run(args.method,args.freeze_commit or "origin/organised",args.clip_to_public_range)
