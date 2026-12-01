@@ -1,0 +1,364 @@
+{
+  "hypothesis": "nested",
+  "input_file": "v1907.npz",
+  "expected_input_sha256": "d24772ddb032528d7e096c80672a542bbef3fe9d79c57e62c7af58b6975a1dc6",
+  "solver": "nodal_kress",
+  "geometry_update": "slider",
+  "status": "completed",
+  "input_sha256": "d24772ddb032528d7e096c80672a542bbef3fe9d79c57e62c7af58b6975a1dc6",
+  "case_id": "v1907",
+  "training_rows": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    24,
+    25,
+    26,
+    28,
+    29,
+    30
+  ],
+  "initial_scene": {
+    "interfaces": [
+      {
+        "id": "outer",
+        "inside": "host",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            0.0,
+            0.0,
+            0.5
+          ],
+          "imag": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "id": "inner",
+        "inside": "core",
+        "outside": "host",
+        "coefficients": {
+          "real": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "imag": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "exterior": "background",
+      "host": "host",
+      "core": "core"
+    },
+    "materials": {
+      "background": 1.0,
+      "host": 1.75,
+      "core": 1.375
+    },
+    "exterior": "exterior"
+  },
+  "settings": {
+    "update_modes": 2,
+    "resolution": 128,
+    "material_bounds": [
+      1.0,
+      2.5
+    ],
+    "free_materials": [
+      "host",
+      "core"
+    ],
+    "free_interfaces": [
+      "outer",
+      "inner"
+    ],
+    "max_work": 160,
+    "max_iterations": 11,
+    "max_seconds": null,
+    "length_unit_m": 1.0,
+    "origin_m": {
+      "real": 0.0,
+      "imag": 0.0
+    },
+    "bounds_m": [
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ]
+  },
+  "max_total_accepted_moves": 22,
+  "cpu_threads": 1,
+  "fit_work": {
+    "work_units": 57,
+    "stage": "full_real",
+    "stage_units": 12,
+    "stage_quota": null,
+    "cap": 160,
+    "solves": {
+      "warmup_real:initial": 1,
+      "warmup_real:material_derivative/host": 11,
+      "warmup_real:material_derivative/core": 11,
+      "warmup_real:trial": 11,
+      "full_real:initial": 1,
+      "full_real:material_derivative/host": 3,
+      "full_real:material_derivative/core": 3,
+      "full_real:trial": 2
+    },
+    "reciprocal_batches": {
+      "warmup_real:shape_derivative": 11,
+      "full_real:shape_derivative": 3
+    },
+    "failed": {},
+    "seconds": 6.422658235765994
+  },
+  "source_commit": "cb0e3d73d891978e038b67f3e64db001b03c8088",
+  "settings_sha256": "b738e7722d83c1d3196ff039861d4966b398150c4e3f98c16cb57072e66ff540",
+  "stop_reason": "completed",
+  "detail": "",
+  "geometry_refusals": 59,
+  "trial_evidence": "trajectory/result.json",
+  "stages": [
+    {
+      "stage": "warmup_real",
+      "frequencies_hz": [
+        400000000.0
+      ],
+      "update_modes": {
+        "outer": 1,
+        "inner": 1
+      },
+      "reason": "maximum_iterations",
+      "loss": 0.5664059514924783,
+      "work": {
+        "work_units": 45,
+        "stage": "warmup_real",
+        "stage_units": 45,
+        "stage_quota": null,
+        "cap": 160,
+        "solves": {
+          "warmup_real:initial": 1,
+          "warmup_real:material_derivative/host": 11,
+          "warmup_real:material_derivative/core": 11,
+          "warmup_real:trial": 11
+        },
+        "reciprocal_batches": {
+          "warmup_real:shape_derivative": 11
+        },
+        "failed": {},
+        "seconds": 4.698433676734567
+      }
+    },
+    {
+      "stage": "full_real",
+      "frequencies_hz": [
+        400000000.0
+      ],
+      "update_modes": {
+        "outer": 2,
+        "inner": 2
+      },
+      "reason": "no_decreasing_step",
+      "loss": 0.5646037655357936,
+      "work": {
+        "work_units": 57,
+        "stage": "full_real",
+        "stage_units": 12,
+        "stage_quota": null,
+        "cap": 160,
+        "solves": {
+          "warmup_real:initial": 1,
+          "warmup_real:material_derivative/host": 11,
+          "warmup_real:material_derivative/core": 11,
+          "warmup_real:trial": 11,
+          "full_real:initial": 1,
+          "full_real:material_derivative/host": 3,
+          "full_real:material_derivative/core": 3,
+          "full_real:trial": 2
+        },
+        "reciprocal_batches": {
+          "warmup_real:shape_derivative": 11,
+          "full_real:shape_derivative": 3
+        },
+        "failed": {},
+        "seconds": 6.411713269539177
+      }
+    }
+  ],
+  "endpoint_kind": "last_accepted",
+  "accepted_moves": 13,
+  "scene": {
+    "interfaces": [
+      {
+        "id": "outer",
+        "inside": "host",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            2.159047441865762e-15,
+            -3.800266158063265e-13,
+            0.0002109374914687078,
+            0.10661404697133672,
+            0.49441042279723685,
+            1.1054369449286652e-12,
+            7.03125047407124e-05
+          ],
+          "imag": [
+            -2.6657836944018e-08,
+            -9.71887903764731e-10,
+            0.00021093750285172783,
+            0.14959894109069127,
+            3.9265319490246184e-15,
+            -1.1056238151602662e-12,
+            -7.031250853505597e-05
+          ]
+        }
+      },
+      {
+        "id": "inner",
+        "inside": "core",
+        "outside": "host",
+        "coefficients": {
+          "real": [
+            1.9165062884092457e-14,
+            -4.710225201221503e-10,
+            0.0002109374633108583,
+            0.08690625024295513,
+            0.23852970042638538,
+            1.1108173909121305e-12,
+            7.031252035441131e-05
+          ],
+          "imag": [
+            -5.5313347223638306e-08,
+            -3.81891819756804e-13,
+            0.00021093751211018435,
+            -0.05675092854035804,
+            4.124220701169027e-14,
+            1.1111219884057823e-12,
+            -7.03125366208628e-05
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "exterior": "background",
+      "host": "host",
+      "core": "core"
+    },
+    "materials": {
+      "background": 1.0,
+      "host": 2.4893850486372093,
+      "core": 1.0
+    },
+    "exterior": "exterior"
+  },
+  "endpoint_at_material_bound": {
+    "host": false,
+    "core": true
+  },
+  "prediction_sha256": "03b11458d487fc4f23dd48c48ed823869e2bc005232404175bc2e02d4cc72a36",
+  "training_replay": {
+    "status": "completed",
+    "real": [
+      -13.149161747566708,
+      -7.947960640180941,
+      4.69884736199319,
+      10.511731608275955,
+      -8.861452101591613,
+      -31.20352240105976,
+      -30.88606136072988,
+      -9.099554811233594,
+      4.339918107113425,
+      -32.40202297737464,
+      -44.204729318807395,
+      -19.466216873674753,
+      60.42877947734566,
+      51.37496260293502,
+      10.373006580858192,
+      -49.04111687080071,
+      -36.85322083526911,
+      -6.3844083400495695,
+      43.880023653256266,
+      42.310730426145454,
+      23.193026641654853,
+      -18.01108629362747,
+      -20.207508871793586,
+      -15.243124180229643
+    ],
+    "imag": [
+      4.628700616008974,
+      14.083389132508458,
+      24.083726072542426,
+      18.86618903161467,
+      9.641994960841764,
+      1.3549807499081528,
+      -9.876247382391806,
+      -6.340953434564825,
+      3.535350264220191,
+      -22.886872402900906,
+      -78.80595486959494,
+      -131.30088779018723,
+      -101.53429595996519,
+      -39.20080549592144,
+      8.823008118894178,
+      24.636918760821608,
+      17.455142896913415,
+      14.294722787730208,
+      10.305670444607973,
+      3.643794842829233,
+      -1.1004780675875963,
+      10.578939971570016,
+      16.14776326481671,
+      12.36939569606746
+    ],
+    "relative_residual": 1.0626417698695958,
+    "wall_seconds": 0.1280319755896926,
+    "counts": {
+      "evaluation_attempts": 1,
+      "evaluations": 1,
+      "failed_evaluations": 0,
+      "derivative_attempts": 0,
+      "derivatives": 0,
+      "failed_derivatives": 0,
+      "disk_batches": 0
+    },
+    "devices": {
+      "cpu": 1
+    },
+    "fallback_reasons": {},
+    "seconds": {
+      "evaluation_attempts": 0.0,
+      "evaluations": 0.12796277832239866
+    }
+  },
+  "elapsed_seconds": 6.583502464927733
+}
