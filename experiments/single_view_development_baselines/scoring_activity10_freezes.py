@@ -57,7 +57,9 @@ def load(cohort, condition, freeze_ref, expected_sha):
     require(tuple(prior["cases"]) == cases and prior["neutral_manifest_sha256"] == f["neutral_manifest_sha256"],
             "Prior and local observations differ")
     method_path = BASE/"method.json"
-    require(ROOT/f["method_manifest"] == method_path, "Unexpected method manifest")
+    require(ROOT/f["method_manifest"] == method_path and
+            f["method_manifest_sha256"] == "71f8ffa05bae7ff5b1668de4c70e5cfbb15a345eb187a4a35b5b582c1eef84e7",
+            "Method manifest differs from pre-run commit 3d0301175")
     method = json.loads(checked_published(method_path, f["method_manifest_sha256"], ref))
     require(method["prior_freezes"][f"{cohort}/{condition}"]["sha256"] == prior_sha,
             "Pre-run method differs from the prescribed base freeze")

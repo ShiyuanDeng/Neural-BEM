@@ -106,7 +106,7 @@ def score(cohort, bundles, output):
          ROOT/"2D-MOM-ESI/src/mom_esi/solver.py", RELEASE_CODE]
     write_json(output/"summary.json", dict(cohort=cohort, cases=cases,
         freezes={co:b["provenance"] for co,b in bundles.items()},
-        source_sha256={str(p.relative_to(ROOT)):file_sha(p) for p in sorted(sources)},
+        source_sha256={str(p.relative_to(ROOT) if ROOT in p.parents else p):file_sha(p) for p in sorted(sources)},
         prior_scores=dict(commit=PRIOR_SCORE_COMMIT, per_case_sha256=old_sha),
         bootstrap=dict(draws=10000, seed=20261201, percentiles=[2.5,97.5]),
         summaries=summaries, paired=paired, decision=decision(paired) if cohort=="fresh24" else None,
