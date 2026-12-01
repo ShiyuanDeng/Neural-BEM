@@ -23,8 +23,14 @@ A scene succeeds when its ring is found and its filled copy has no hole. There a
 | All three | | | | no advantage |
 
 - **"No false hole" is not claimed for the air-core fit.** It drew a hole in 3 of 40 filled copies: scene 346 clean, and scenes 498 and 608 with noise.
-- **The free two-fit rule drew none**, in all 40 copies, as in every earlier blind cohort.
+- **The free two-fit rule drew none**, in all 40 copies, as in every earlier blind cohort: 80 of 80 filled copies kept solid over activities 16, 18, 19 and this one. It found 25 of 40 clean rings and 22 of 40 noisy ones over the same four.
 - **The learned model found 39 of 40 rings** and its image is much closer to the truth. It drew a ring-sized hole in 9 of 40 copies.
+
+![Scenes 1 to 10, clean rows: truth, the air-core selection, the two-fit selection and the learned map](figures/blind_test_1.png)
+
+![Scenes 11 to 20, and the two noisy copies where the air-core fit drew a hole](figures/blind_test_2.png)
+
+*Each panel is marked at its method's locked reading. Dashes mark the ring's air region, which is filled in the copy. The three false holes of the air-core fit are framed in orange. Figures and an independent recount by `opus-diagnostic`: [recount.json](../../../../results/multiple_interfaces/2026-12-01_test_the_air_core_fit_blind/scores/recount.json) agrees with the score on every number. The coordinator recounted the scenes and sign tests as well.*
 
 ## What ran, and in what order
 
