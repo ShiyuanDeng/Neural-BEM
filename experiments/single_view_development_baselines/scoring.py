@@ -62,16 +62,17 @@ def score_clipped_image(image, seconds):
                          scored_f64le_map_sha256=sha(clipped.astype("<f8",copy=False).tobytes()))
 
 
-def run(method, ref, clip=False):
+def run(method, ref, clip=False, noisy_ref=None):
     if clip and method not in ("april","october"):
         raise ValueError("Postprocessing was planned for the two learned comparators")
     label = method+"_clipped" if clip else method
     out = SCORES/"activity08" if clip or method=="v3" else SCORES
     ref = revision(ref)
+    refs = {CONDITIONS[0]:ref, CONDITIONS[1]:revision(noisy_ref) if noisy_ref else ref}
     rows, checks, manifests = [], [], {}
     frozen = {}
     for condition in CONDITIONS:
-        frozen[condition], manifests[condition] = endpoints(method, condition, ref)
+        frozen[condition], manifests[condition] = endpoints(method, condition, refs[condition])
     for case in CASES:
         truth, field, sources, archive_hash, truth_hash = truth_for(case)
         obs, _ = observation("development", case)
@@ -138,8 +139,9 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("method",choices=(*ARM_SETS,"classical","april","october"))
     parser.add_argument("--freeze-commit",help="Published tree containing both cohort manifests")
+    parser.add_argument("--noise-freeze-commit",help="Exact published noisy-only freeze commit, when provided")
     parser.add_argument("--clip-to-public-range",action="store_true")
     args = parser.parse_args()
     if args.method in ("v2","v3") and not args.freeze_commit:
         parser.error("This version requires its owner-published freeze commit")
-    run(args.method,args.freeze_commit or "origin/organised",args.clip_to_public_range)
+    run(args.method,args.freeze_commit or "origin/organised",args.clip_to_public_range,args.noise_freeze_commit)
