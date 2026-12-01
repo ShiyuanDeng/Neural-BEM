@@ -41,7 +41,7 @@ Every true scene replays its released fields to 2.0e-6 or better; every copy agr
 | Signed calls, receipts and my freeze of every hash | `70518876e`, [freeze](../../../../results/multiple_interfaces/2026-12-01_validate_the_revised_schedule/freeze.json), SHA-256 `05940657…4498f3` |
 | Cohort opened and scored | [Cohort](../../../../results/multiple_interfaces/2026-12-01_validate_the_revised_schedule/cohort_source.json) · [Per observation](../../../../results/multiple_interfaces/2026-12-01_validate_the_revised_schedule/scores/per_observation.csv) · [Summary](../../../../results/multiple_interfaces/2026-12-01_validate_the_revised_schedule/scores/summary.json) |
 
-All 120 fits returned a usable scene; none failed and none was rerun. The blind process read the manifest and the twenty files only. I did not open the sealed file or match rows before the call freeze was pushed. W7 verified the lock, the release, both freezes and all 80 primary decisions.
+All 120 fits returned a usable scene; none failed and none was rerun. The blind process read the manifest and the twenty files only. I did not open the sealed file or match rows before the call freeze was pushed. W7 verified the lock, the release and both freezes, and recomputed all 80 decisions: 40 primary, and 40 secondary readings on the one set of 40 secondary fits.
 
 ```bash
 export PYTHONPATH=solvers:. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
@@ -111,7 +111,7 @@ The same 128-node endpoints and held-back replays, called twice. Only the cleara
 | The same replayed at 256 nodes | 0.733 → 0.586 | 0.739 → 0.568 |
 | Hole overlap of the nested map | 0.66 | 0.67 |
 
-- The hole is real and in place. The fit ended exactly at its own closeness limit, which is half the 64-node one. Replaying at 256 nodes changes the misfit by less than 1e-13, so the solve is resolved.
+- The hole is real and in place. The fit ended just above its own closeness limit, which is half the 64-node one; both slacks are strictly positive. Replaying at 256 nodes changes the held-back misfit by less than 1e-13. That shows this eight-receiver misfit is stable for these scenes; it is not a general convergence statement for the whole solve.
 - Under the frozen rule this ring is refused, although the original 64-node fit found the same ring with a wider gap.
 - **Scene 101, noisy, is found only by the 128-node fit**, under both readings: overlap 0.90, contrast error 0.43 against 0.90 for the outer map. Clean, its core stays at 1.20 and it is missed.
 - Three 128-node copy fits ended closer than the 64-node requirement. None has an air core, so none is a false call under either reading.
@@ -131,8 +131,8 @@ One CPU thread per fit, four fits at a time. The ledger totals are W7's recount 
 ## Numerical validity
 
 - All 120 saved scenes reproduce their maps exactly, by W7's check.
-- The boundary solver's held-back misfit and my pixel replay of the same map differ by at most 0.045 over the 120 maps.
-- Every 128-node endpoint replayed at 256 nodes: no failure, and no change above 1e-13 where the call changed.
+- The boundary solver's held-back misfit and my pixel replay of the same map differ by about 0.045 at most over the 120 maps.
+- Every 128-node endpoint replayed at 256 nodes: no failure, and no change above 1e-13 in the held-back misfit where the call changed.
 
 ## Reading it
 
@@ -164,3 +164,4 @@ One CPU thread per fit, four fits at a time. The ledger totals are W7's recount 
 
 - Code: [blind side](../../../../experiments/validate_ring_schedule/blind_batch.py), [custodian side](../../../../experiments/validate_ring_schedule/validation.py), [figure](../../../../experiments/validate_ring_schedule/plot_validation.py), [schedule wrapper](../../../../experiments/revise_ring_schedule/schedule_fit.py).
 - Calls with every margin: `calls_original.json`, `calls_moves33.json`, `calls_nodes128.json` under `results/multiple_interfaces/2026-12-01_validate_the_revised_schedule/`. Fit receipts and accepted moves: `cases/` there.
+- Each receipt holds the fitted scene, which reproduces its map exactly through the solver's rasteriser. The original map files, whose bytes also carry the run time and commit and are the ones the freeze hashes, are in `maps.tar.gz`. The full trial histories are in `trial_histories.tar.gz`. Both are committed.
