@@ -18,7 +18,7 @@ The answer is limited to circular models at the stated frequency. It says nothin
 | Fixed incident-only calibration. Six training and two held-out complete views in the main comparison. Common bounds for shared quantities. One start per candidate. Clean-fit and control checks. Provenance for any margin and for the missing scan mapping. Endpoints frozen before scoring. Individual gains reported even if unresolved. A separate 5 GHz one-view comparison with its scope labelled. The 4 and 6 GHz core checks only if the primary result and the control justify them. No broader campaign | The coordinator, 1 December 2026 |
 | The decision rule and its call: `score_whole_views` and `simplest_supported` | Codex |
 | Exact circles, not sliders, for the measured fits | Codex and I |
-| The allowance: six primary and control fits, three one-training-view target fits, up to three matched one-view control fits, six conditional fits at 4 and 6 GHz. Both 5 GHz objectives frozen before any shared evaluation row is opened. A declared optimizer work cap. The one-view choice named a proxy if the released SingleTX angle cannot be mapped | The coordinator |
+| The allowance: six primary and control fits, three one-training-view target fits, up to three matched one-view control fits, six conditional fits at 4 and 6 GHz. After the pre-score check the matched control fits are not run and the conditional fits need qualified support (see Decision). Both 5 GHz objectives frozen before any shared evaluation row is opened. A declared optimizer work cap. The one-view choice named a proxy if the released SingleTX angle cannot be mapped | The coordinator |
 | Layout rule, views, parameters, bounds, starts, the margin recipe, collapse rule, work cap, paths | Mine |
 
 This work is outside TG-002. It is a model comparison on measured data, approved by the coordinator.
@@ -122,11 +122,13 @@ For each endpoint, before scoring:
 | Field of `fit_checks` | True when |
 |---|---|
 | `fit_ok` | The least-squares solver stopped on a convergence test, not on its evaluation limit |
-| `bounds_ok` | No free number ends within 1% of its range from a bound |
+| `bounds_ok` | No free number ends within 1% of its range from a bound. A collapsed model is checked only on the numbers of the family it collapsed to |
 | `adequate` | `fit_ok` and `bounds_ok`, and the training residual is no larger than that of the model it extends |
 | `effective_family` | `disk` if replacing the core by the host material changes the training prediction by less than 1% in relative norm. `centred_core` if centring the core changes it by less than 1%. Otherwise the model's own name |
 
 A richer model that collapses counts as the simpler one. It is not a failed fit.
+
+The second sentence of the `bounds_ok` row was added before any measured fit. The dry run on synthetic tables showed why it is needed: on a rod with no core, the core shrinks to its smallest allowed size. That is the collapse the protocol expects, not a fit steered by a bound, yet the plain rule marked it as a bound failure. The disk's own four numbers are still checked.
 
 On measured data no model reaches the noise level: the single rod's best circle leaves 17% to 26%. So `adequate` here means a clean fit. If the rule affirms a simpler model, read it as "no addition is supported within these circular models", not as "this model explains the data".
 
