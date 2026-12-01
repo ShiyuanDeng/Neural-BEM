@@ -6,7 +6,7 @@ Run on 1 December 2026 by `investigator-claude`, following the [plan](plan.md). 
 
 ![Paired differences with intervals, every case, and the first case of the cohort on one colour scale](figures/final_single_view_comparison.png)
 
-[Working command](../11_prepare_final_replay_controls/run_final_comparison.md) · [Prior-art comparison](../09_correct_learned_images_with_boundary_fits/prior_art.md) and [its earlier note](../06_reconstruct_single_view/prior_art.md) · [Paired evidence](../../../../results/multiple_interfaces/2026-12-01_run_final_single_view_comparison/scores/summary.json). Codex is adding a literature memo as `research_contribution.md` in this folder.
+[Working command](../11_prepare_final_replay_controls/run_final_comparison.md) · [Prior-art comparison](../09_correct_learned_images_with_boundary_fits/prior_art.md) and [its earlier note](../06_reconstruct_single_view/prior_art.md) · [Paired evidence](../../../../results/multiple_interfaces/2026-12-01_run_final_single_view_comparison/scores/summary.json). · [Finalist literature and matched controls](research_contribution.md)
 
 ## What the finalist is
 
@@ -27,7 +27,7 @@ It is a selector, not a single reconstruction. For each case it makes two maps f
 3. A control showing the gain is not the selection rule: the same rule over candidates without a boundary fit does worse than April alone.
 4. A sealed, hash-checked protocol: cohort fixed by a rule, inputs released by hash, all 432 maps frozen before truth was read.
 
-It does not show that the method is new in the literature; that is the subject of the prior-art notes linked above.
+It does not show that the method is new in the literature. The contribution is the pairing and the matched comparison on this cohort; Codex's targeted search of primary sources leaves priority open. [Finalist literature and matched controls](research_contribution.md)
 
 ## What ran, in order
 
