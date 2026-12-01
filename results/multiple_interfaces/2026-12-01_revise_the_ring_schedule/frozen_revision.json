@@ -1,0 +1,57 @@
+{
+ "schema": "ring-schedule-revision/1",
+ "name": "moves33",
+ "status": "experimental challenger: development did not establish an improvement over the original schedule",
+ "chosen_by": "the fixed ranking of the activity 17 plan: fewest false holes, most scenes succeeding, fewest changes, table order",
+ "schedule": {
+  "nodes_per_curve": 64,
+  "accepted_moves_per_stage": 33,
+  "work_cap": 480,
+  "inner_start_fraction_of_outer": 0.5,
+  "start": "box centre, outer radius 0.50 m, inner 0.25 m, host 1.75, core 1.375",
+  "bands": [
+   1,
+   2
+  ],
+  "receivers": "24 fit rows, rows 3 mod 4 held back"
+ },
+ "original_schedule": {
+  "nodes_per_curve": 64,
+  "accepted_moves_per_stage": 11,
+  "work_cap": 160,
+  "inner_start_fraction_of_outer": 0.5
+ },
+ "settings_sha256": {
+  "outer_only": [
+   "02212e7be0ff322d27e45517d82a0f50ebdcf2cb68ba5218c3d59db57c0fb065"
+  ],
+  "outer_plus_nested": [
+   "3a766caf473ca9a45909216507da2fce2d147b32cc149059933f12680aad50de"
+  ],
+  "original_outer_only": "78c2d66e7f21a8a65e801ca783c2d71c18e0fd7eb8e16e47f2674c5bdf6843a9",
+  "original_outer_plus_nested": "fb1033aeca96dffb3f8989f017f5c31fbe11a372913414ecaa89b153a7b84e2e"
+ },
+ "cavity_rule": "activity 16 rule unchanged, clearance at 64 nodes: experiments/replicate_ring_recovery/cavity_call.py",
+ "code_sha256": {
+  "experiments/revise_ring_schedule/schedule_fit.py": "db0074a75910320542664e07cddc03b992caa6cef6bbb45567c68ec08d40bca5",
+  "experiments/diagnose_ring_recovery/fit_hypothesis.py": "c6a32b70468ed2b6c0fde394127f471481d69904d1d7fef927d143c291fcf1c3",
+  "experiments/replicate_ring_recovery/cavity_call.py": "e566a3f1e28a2eff52696e6eccf2ff249f5e30ce7841472ffb8b786b2c2c2bbe",
+  "experiments/revise_ring_schedule/evaluate.py": "ec16790d2a472a705a749c78b2f1752ce602ffac30dffa7537394fe4a3b65ad4",
+  "experiments/revise_ring_schedule/run_arm.py": "f16f5180b4086617a9de5835674f85abde471bc896d8ae6909be6c1cd50a36db"
+ },
+ "development": {
+  "scenes_succeeding_clean": {
+   "original": 3,
+   "moves33": 3,
+   "nodes128": 2,
+   "inner375": 1
+  },
+  "false_holes": 0,
+  "noisy_check": {
+   "original": "2 of 5",
+   "moves33": "2 of 5"
+  },
+  "secondary_not_used_for_the_choice": "nodes128 with clearance at the fitted resolution: 5 of 6"
+ },
+ "invocation": "PYTHONPATH=solvers:. python -B -m experiments.revise_ring_schedule.schedule_fit --schedule moves33 --input OBS --input-sha256 SHA --hypothesis outer_only|nested --output OUT"
+}

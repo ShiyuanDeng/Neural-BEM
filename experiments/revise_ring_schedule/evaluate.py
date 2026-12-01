@@ -129,6 +129,16 @@ def evaluate(arm, noise_level, truths, operator, x, y):
                 with np.load(e["map"], allow_pickle=False) as z:
                     row[f"{t}_pixel_replay_held_back"] = D.relative(operator.predict(np.asarray(z["relative_permittivity"], float)-1.)[1][HELD, 0],
                                                                     given[HELD])
+        other = ends[secondary["selected_topology"]]        # secondary: the outcome if clearance were tested at the fitted resolution
+        if not other.get("usable"):
+            row.update(outcome_at_fit_resolution="failed_selection")
+        else:
+            with np.load(other["map"], allow_pickle=False) as z:
+                image = np.asarray(z["relative_permittivity"], float)
+            level = (RR.score_map(image, truth, x, y) if is_ring else D.score_control(image, control, air, hole, strong))["truth_level"]
+            row.update(outcome_at_fit_resolution=P.outcome(is_ring, secondary["cavity"], bool(level.get("hole_seen")) if is_ring else False,
+                                                           bool(level["false_holes"]) if not is_ring else False),
+                       hole_iou_at_fit_resolution=level.get("hole_iou"))
         if not chosen.get("usable"):
             row.update(outcome="failed_selection")
         else:
@@ -152,7 +162,13 @@ def summarise(rows):
     for scene in sorted({r["scene"] for r in rows}):
         pair = {r["object"]: r["outcome"] for r in rows if r["scene"] == scene}
         scenes[str(scene)] = dict(ring=pair.get("ring"), copy=pair.get("copy"), success=pair.get("ring") == "found" and pair.get("copy") == "kept_solid")
+    secondary = {}
+    for scene in sorted({r["scene"] for r in rows}):
+        pair = {r["object"]: r["outcome_at_fit_resolution"] for r in rows if r["scene"] == scene}
+        secondary[str(scene)] = dict(ring=pair.get("ring"), copy=pair.get("copy"), success=pair.get("ring") == "found" and pair.get("copy") == "kept_solid")
     return dict(scenes=scenes, scenes_succeeding=sum(s["success"] for s in scenes.values()),
+                secondary_at_fit_resolution=dict(scenes=secondary, scenes_succeeding=sum(s["success"] for s in secondary.values()),
+                                                 false_holes=sum(r["outcome_at_fit_resolution"] == "false_hole" for r in rows)),
                 false_holes=sum(r["outcome"] == "false_hole" for r in rows), failed_selections=sum(r["outcome"] == "failed_selection" for r in rows),
                 calls_that_differ_at_fit_resolution=[r["observation"] for r in rows if r["call"] != r["call_at_fit_resolution"]])
 
