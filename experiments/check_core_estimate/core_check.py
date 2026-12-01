@@ -83,14 +83,22 @@ def run():
         def objective(x):
             return misfit(x[0], "train")**2
 
-        def slope(x):                                   # central difference, kept inside the bounds
+        def slope(x):                                   # central difference; one-sided at a bound, over the actual step
             low, high = max(BOUNDS[0], x[0]-SLOPE_STEP), min(BOUNDS[1], x[0]+SLOPE_STEP)
             return np.array([(misfit(high, "train")**2-misfit(low, "train")**2)/(high-low)])
 
-        found = minimize(objective, [saved_core], jac=slope, method="L-BFGS-B", bounds=[BOUNDS], options=dict(maxiter=MAX_ITERATIONS))
-        core = float(np.clip(found.x[0], *BOUNDS))
+        try:
+            found = minimize(objective, [saved_core], jac=slope, method="L-BFGS-B", bounds=[BOUNDS], options=dict(maxiter=MAX_ITERATIONS))
+            core, failure = float(np.clip(found.x[0], *BOUNDS)), None
+        except Exception as error:                      # a failed search is kept; the saved core stands in and is flagged
+            found, core, failure = None, saved_core, f"{type(error).__name__}: {error}"
         seconds, search_forwards = perf_counter()-started, counter["forwards"]-before
         fitted = dict(train=misfit(core, "train"), held=misfit(core, "held"))
+        at_low, at_high = core <= BOUNDS[0]+SAME_MODEL, core >= BOUNDS[1]-SAME_MODEL
+        inward = None                                   # one-sided slope of the training loss into the interval, at a bound
+        if at_low or at_high:
+            inside = core+SLOPE_STEP if at_low else core-SLOPE_STEP
+            inward = (misfit(inside, "train")**2-fitted["train"]**2)/SLOPE_STEP
         difference = fitted["held"]-air["held"]
         rows.append(dict(case=case, scene=observation["scene"], object=observation["object"], noise_level=observation["noise_level"],
                          host=host, saved_core=saved_core, fitted_core=core, fitted_core_at_or_below_ceiling=bool(core <= CEILING),
@@ -99,12 +107,16 @@ def run():
                          air_train=air["train"], air_held=air["held"], fitted_train=fitted["train"], fitted_held=fitted["held"],
                          held_difference_fitted_minus_air=difference, label=label(core, difference),
                          train_difference_fitted_minus_air=fitted["train"]-air["train"],
-                         optimiser_message=str(found.message), optimiser_success=bool(found.success), iterations=int(found.nit),
-                         final_slope=float(found.jac[0]), on_lower_bound=bool(core <= BOUNDS[0]+SAME_MODEL), on_upper_bound=bool(core >= BOUNDS[1]-SAME_MODEL),
+                         fitted_core_exactly_air=bool(core == 1.), search_failure=failure,
+                         fitted_train_worse_than_saved_start=bool(fitted["train"] > saved["train"]+1e-9),
+                         fitted_train_worse_than_air=bool(fitted["train"] > air["train"]+1e-9),
+                         optimiser_message=None if found is None else str(found.message), optimiser_success=None if found is None else bool(found.success),
+                         iterations=None if found is None else int(found.nit), final_slope=None if found is None else float(found.jac[0]),
+                         on_lower_bound=bool(at_low), on_upper_bound=bool(at_high), inward_slope_of_training_loss_at_bound=inward,
                          search_forwards=search_forwards, search_seconds=seconds, total_forwards=counter["forwards"]))
         print(f"{case} s{observation['scene']} {observation['object']:4s} n{observation['noise_level']:<4} host {host:.3f} saved {saved_core:.3f} fitted {core:.3f} "
               f"held: saved {saved['held']:.3f} air {air['held']:.3f} fitted {fitted['held']:.3f} diff {difference:+.3f} {rows[-1]['label']} "
-              f"| reproduced {rows[-1]['saved_reproduced']} | {found.nit} it, {search_forwards} forwards, {seconds:.1f}s")
+              f"| reproduced {rows[-1]['saved_reproduced']} | {rows[-1]['iterations']} it, {search_forwards} forwards, {seconds:.1f}s")
     RUN.mkdir(parents=True, exist_ok=True)
     with (RUN/"per_observation.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
@@ -123,7 +135,8 @@ def method():
     """The frozen method and reading, written before any forward solve."""
     record = dict(schema="core-estimate-method/1", scenes=SCENES, observations=sorted(observations()), nodes_per_curve=NODES, core_bounds=BOUNDS,
                   optimiser="scipy L-BFGS-B on the squared relative misfit of the 24 training receivers; one start at the saved core; "
-                            f"central-difference slope with step {SLOPE_STEP}; at most {MAX_ITERATIONS} iterations",
+                            f"central-difference slope with step {SLOPE_STEP}, one-sided over the actual step at a bound; at most {MAX_ITERATIONS} iterations; "
+                            "a one-start estimate, with the inward slope checked when it stops on a bound and flags if it ends worse on training than its start or than air",
                   fixed="outer curve, inner curve and host of each observation's saved activity 19 original nested endpoint",
                   training_receivers=TRAIN.tolist(), held_back_receivers=HELD.tolist(),
                   reading=f"difference = fitted minus air held-back misfit; tie if the fitted core is within {SAME_MODEL} of 1 or |difference| <= {TIE}; "

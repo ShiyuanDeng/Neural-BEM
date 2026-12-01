@@ -37,11 +37,11 @@ The outer curve, the inner curve and the host value are those of the saved endpo
 |---|---|---|
 | **Saved** | The saved fitted core | One forward. Its training and held-back misfits must reproduce the saved ones to 1e-9. A check, not a hypothesis |
 | **Air** | Fixed at 1.00 | One forward. Nothing is fitted |
-| **Fitted** | One free number in 1 to 2.5 | A bounded quasi-Newton search (L-BFGS-B) on the squared relative misfit of the 24 training receivers, started once at the saved core, with a central-difference slope of step 1e-4. At most 50 iterations. Then one forward at the result |
+| **Fitted** | One free number in 1 to 2.5 | A bounded quasi-Newton search (L-BFGS-B) on the squared relative misfit of the 24 training receivers, started once at the saved core. The slope is a central difference of step 1e-4, one-sided over the actual step at a bound. At most 50 iterations. Then one forward at the result. It is a one-start estimate |
 
 The held-back receivers enter no search and no stopping rule.
 
-**Recorded for the fitted arm:** the estimate, the start, the optimiser's stop message, iterations, forward solves, the final slope, whether the estimate sits on a bound, and time.
+**Recorded for the fitted arm:** the estimate, the start, the optimiser's stop message, iterations, forward solves, the final slope, whether the estimate sits on a bound and the inward slope of the training misfit there, any failure, whether it ends worse on training than its start or than air, and time.
 
 ## Reading, fixed now
 
@@ -51,7 +51,7 @@ The number compared is the held-back misfit: the norm of the error on the eight 
 
 | Label | Condition |
 |---|---|
-| **Tie** | The fitted core is 1.00 to within 1e-6, so the two are the same model; or the difference is within ±0.02 |
+| **Tie** | The fitted core is within 1e-6 of 1.00, a numerical tie; or the difference is within ±0.02. Only a fitted core of exactly 1.0 is the same model as air |
 | **Air helps** | Difference above +0.02 |
 | **Air hurts** | Difference below −0.02 |
 

@@ -24,7 +24,7 @@
   1.0,
   2.5
  ],
- "optimiser": "scipy L-BFGS-B on the squared relative misfit of the 24 training receivers; one start at the saved core; central-difference slope with step 0.0001; at most 50 iterations",
+ "optimiser": "scipy L-BFGS-B on the squared relative misfit of the 24 training receivers; one start at the saved core; central-difference slope with step 0.0001, one-sided over the actual step at a bound; at most 50 iterations; a one-start estimate, with the inward slope checked when it stops on a bound and flags if it ends worse on training than its start or than air",
  "fixed": "outer curve, inner curve and host of each observation's saved activity 19 original nested endpoint",
  "training_receivers": [
   0,
@@ -63,5 +63,5 @@
   31
  ],
  "reading": "difference = fitted minus air held-back misfit; tie if the fitted core is within 1e-06 of 1 or |difference| <= 0.02; air helps if above, air hurts if below; a follow-up is supported only if, on the clean rows, air ties or helps on at least two of three rings and hurts on all three filled copies",
- "code_sha256": "ecd209631c575913593e938215b7f2161658b80f07ba5e3f3f4d186a46f037c4"
+ "code_sha256": "544e269810b1dcd2edb2bbedec2a75be350fa5c002661ac091e2d53bdcfbc7ad"
 }
