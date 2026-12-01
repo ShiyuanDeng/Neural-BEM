@@ -6,7 +6,7 @@ Run on 1 December 2026 by `investigator-claude` (scoring, inputs, report) and W7
 
 **Several cylinders.** The 24 scored scenes hold 14 with one object and 10 with two. None has three or more. On the two-object scenes the finalist drew the right number of objects in 7 of 10 clean and 8 of 10 at 5% noise, and found 18 of the 20 objects. Its mean contrast error there is 0.316 clean and 0.319 noisy, against 0.190 and 0.215 on one-object scenes. It is better than either of its parts on the two-object scenes.
 
-**Cavities.** The scored scenes hold no cavity, so I tested two made-up ones. The finalist did not recover an enclosed air cavity in either, clean or noisy. It drew the host and filled most of the cavity: the map averages 1.19 to 1.25 where the truth is 1.00. It invented no hole in the two solid controls.
+**Cavities.** The scored scenes hold no cavity, and the whole test archive holds none larger than one pixel, so I tested two made-up ones. The finalist did not recover an enclosed air cavity in either, clean or noisy. It drew the host and filled most of the cavity: the map averages 1.19 to 1.25 where the truth is 1.00. It invented no hole in the two solid controls.
 
 These are four made-up scenes, one run each. They show what the locked method does there. They are not a rate.
 
@@ -157,7 +157,7 @@ The half-peak reading gives the same verdicts: no enclosed hole in any map, both
 - Four made-up scenes, one material value, one host size, one noise draw each. A different size, contrast or position could give another outcome.
 - The scenes use the release's pixel forward model, as the release does. A smooth physical cylinder differs by about 2% in the field.
 - The 0.15 level and the half-weakest-material level are scoring-only: they use the truth.
-- Which scenes trained the April network was not available to me. Its published generator draws cylinders in the background, and the corpus I can see holds no cavity: these 24 maps and the coordinator's check of the archive. A cavity is outside that known corpus.
+- Which scenes trained the April network was not available to me. Its published generator draws cylinders in the background. The known corpus holds no air cavity larger than one pixel: the [activity 01 inventory](../01_design_pipeline_extensions/dataset.md) of the 1,200-scene test archive found three enclosed background regions of one pixel each, in cases 353, 543 and 1008, and none larger under its connectivity rule. The 24 scored maps have none at all. A cavity of the size tested here is outside that known corpus.
 - Part A groups hold 8 to 16 cases. The numbers describe these cases; no interval is claimed. There is no held-out scene with three or more objects.
 - Nothing here changes the method, its settings or the activity 12 result.
 
