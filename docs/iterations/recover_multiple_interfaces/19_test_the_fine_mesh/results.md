@@ -153,4 +153,4 @@ cd - && python experiments/validate_ring_schedule/verify_evidence.py \
     --root results/multiple_interfaces/2026-12-01_test_the_fine_mesh
 ```
 
-  I ran it on a copy made from the committed files alone; the counts and the result are in the commit message of the evidence commit.
+  I ran it on a copy made from the committed files alone: 40 inputs, 166 frozen files and 320 endpoint files checked, all 160 trial histories present, no mismatch.
