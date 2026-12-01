@@ -1,6 +1,6 @@
 # Revising the ring-fit schedule on the open scenes
 
-Run on 1 December 2026 by `investigator-claude`, who wrote the code and ran every fit. W7 reviewed read-only and recounted the scores. [Plan](plan.md), first pushed at `bf4588afb` and corrected at `db5643841`, both before any new fit.
+Run on 1 December 2026 by `investigator-claude`, who wrote the code and ran every fit. W7 reviewed read-only and recounted the scores. [Plan](plan.md), pushed at `bf4588afb` before any new fit, with the primary rule and the fallback ranking already in it. A correction at `db5643841`, pushed while the arms were running, changed the wording of the saved-history diagnosis and the evaluation code, not any fit.
 
 This is development on six open scenes. It is not blind evidence.
 
@@ -65,14 +65,14 @@ python -B -m experiments.revise_ring_schedule.schedule_fit --schedule moves33 --
 
 ## Actual work
 
-| Arm | Nested fits: mean and largest work | Nested fit time, total | Outer fits: mean work | Refusals for closeness |
+| Arm | Nested fits: mean and largest work | Nested fit time, total | Outer fits: mean work | Nested proposals refused for closeness |
 |---|---|---:|---:|---:|
 | Original | 116 and 158 of 160 | 50 s | 99 | 708 |
-| `nodes128` | 127 and 159 of 160 | 179 s | 99 | 116 |
-| `moves33` | 253 and 415 of 480 | 116 s | 226 | 1,901 nested, 393 outer |
+| `nodes128` | 127 and 159 of 160 | 179 s | 99 | 115, and 1 for touching |
+| `moves33` | 253 and 415 of 480 | 116 s | 226 | 1,901 nested |
 | `inner375` | 61 and 128 of 160 | 32 s | 99, reused | 1,564 |
 
-One CPU thread per fit, twelve fits per row. [Fit statistics](../../../../results/multiple_interfaces/2026-12-01_revise_the_ring_schedule/scores/fit_statistics_noise00.json)
+One CPU thread per fit, twelve fits per row. The outer-only fits of `moves33` also had 393 proposals refused, for leaving the allowed box, not for closeness. [Fit statistics](../../../../results/multiple_interfaces/2026-12-01_revise_the_ring_schedule/scores/fit_statistics_noise00.json)
 
 ## Numerical validity
 
@@ -98,4 +98,4 @@ One CPU thread per fit, twelve fits per row. [Fit statistics](../../../../result
 ## Evidence
 
 - Code: [schedule wrapper](../../../../experiments/revise_ring_schedule/schedule_fit.py), [arm runner](../../../../experiments/revise_ring_schedule/run_arm.py), [evaluation](../../../../experiments/revise_ring_schedule/evaluate.py), [figure](../../../../experiments/revise_ring_schedule/plot_arms.py).
-- Fits: `results/multiple_interfaces/2026-12-01_revise_the_ring_schedule/arms/`. Receipts, accepted moves and settings are committed. Maps and full trial histories stay local; the [evidence manifest](../../../../results/multiple_interfaces/2026-12-01_revise_the_ring_schedule/evidence_manifest.json) holds every file's hash.
+- Fits: `results/multiple_interfaces/2026-12-01_revise_the_ring_schedule/arms/`. Receipts, accepted moves and settings are committed. Each receipt holds the fitted scene, from which its map is rebuilt exactly by the solver's rasteriser. The full trial histories are committed as one compressed file, `trial_histories.tar.gz`. The [evidence manifest](../../../../results/multiple_interfaces/2026-12-01_revise_the_ring_schedule/evidence_manifest.json) holds every file's hash.
