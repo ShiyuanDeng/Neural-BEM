@@ -91,7 +91,8 @@ def score(cohort, bundles, output):
                                 calculated is not None and np.isclose(reported, calculated, atol=1e-10)),
                                 f"{metric} mismatch at {case}/{arm}")
                 costs.append(dict(**identity, **paid))
-                diagnostics.append(dict(**identity, **detail))
+                require(detail.get("arm",arm) == arm, "Correction arm differs from prediction")
+                diagnostics.append({**detail, **identity})
                 row_delta = compare_replay(cache[key], observation, detail.get("row_errors"))
                 require(row_delta is None or row_delta < 1e-7, f"Independent TX0 score differs at {case}/{arm}")
                 rows.append(dict(**identity, status=receipt["status"], failed=not entry["prediction_available"],

@@ -151,6 +151,9 @@ def main():
     print("The final-source manufactured gain trials passed at target gains 0.82 and 1.22. "
           "At the exact public cap a decreasing gain shrank the pixel and a growing gain left it capped. "
           f"[Final source and numerical checks]({ROOT_LINK}/manufactured_gain_final.json)\n")
+    print("The first original16 scoring pass verified the freezes and stopped while writing the first decision record. "
+          "The corrected pass used the same freezes. "
+          f"[Failed scoring attempt]({ROOT_LINK}/original16_scoring_attempt1.json)\n")
     for name in ("fresh24","original16"):
         if name in args.cohorts:
             display_cohort(name)
