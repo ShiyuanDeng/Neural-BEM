@@ -5,8 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
-from classical_io import CASES, CONDITIONS, NEW, file_sha, write_json
-from scoring_freezes import ARMS
+from classical_io import CASES, CONDITIONS, NEW, OLD, file_sha, write_json
+from scoring_freezes import ARMS, V2
 
 METRICS = ("contrast_error","field_measured","field_unseen15","field_tx0_clean","wall_seconds",
            "release_rrmse","release_psnr","release_ssim","support_iou")
@@ -73,6 +73,23 @@ def summarize(score_paths, pairs, out_dir):
         statistics=stats,paired=paired))
 
 
+def full_parity():
+    reference = {"v1": OLD/"scores/development_v1_codex_ablations.json",
+                 "v2": V2/"scores/development_v2_ablations.json"}
+    summary = {}
+    for version, path in reference.items():
+        rows = json.loads((SCORES/f"{version}.json").read_bytes())["rows"]
+        index = {(r["condition"],r["case"],r["method"]):r for r in rows}
+        original = json.loads(path.read_bytes())["rows"]
+        keys = [(r["condition"],r["case"],version+"_"+r["arm"]) for r in original]
+        if len(keys)!=96 or set(keys)!=set(index):
+            raise ValueError("Independent score comparison has different coverage")
+        differences = [abs(r["contrast_error"]-index[k]["contrast_error"]) for k,r in zip(keys,original)]
+        summary[version] = dict(rows=len(keys),maximum_absolute_contrast_difference=max(differences),
+                                reference_sha256=file_sha(path))
+    return summary
+
+
 if __name__=="__main__":
     methods = ("v1","v2","classical","april","october")
     pairs = [(f"v1_{arm}",f"v2_{arm}") for arm in ARMS]
@@ -80,3 +97,4 @@ if __name__=="__main__":
         pairs.extend([(f"{version}_raw",f"{version}_projected"),(f"{version}_one",f"{version}_projected")])
         pairs.extend((b,f"{version}_{a}") for b in ("classical","april","october") for a in ARMS)
     summarize([SCORES/f"{method}.json" for method in methods],pairs,SCORES/"paired")
+    write_json(SCORES/"paired/parity.json",full_parity())
