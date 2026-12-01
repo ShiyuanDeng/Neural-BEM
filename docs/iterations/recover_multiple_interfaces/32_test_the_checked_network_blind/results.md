@@ -26,6 +26,12 @@ A scene's score is the number of its two filled-copy rows where the network alon
 
 **So the check is not a general verifier.** It does what was hoped on the kind of object it was shaped on, centred zeros, and does harm on another kind. Neither result is a claim about a wider population.
 
+![Every zero copy row where the network alone or the checked network has a ring-sized hole](figures/zeros_copy_holes.png)
+
+*Zeros: each row shows the copy's truth with the ring's air region in dashes, the network's map with the holes the check tested, and the selected map, with the call, the gain and the margins.*
+
+**Recounts.** `opus-diagnostic` recounted both strata from the per-row tables with its own code and its own exact test: no difference from either score ([zeros](../../../../results/multiple_interfaces/2026-12-01_test_the_checked_network_blind/scores/recount.json), [transfer](../../../../results/multiple_interfaces/2026-12-01_test_the_checked_network_transfer/scores/recount.json)). The coordinator recounted the zeros score as well.
+
 ## What ran, and in what order
 
 | Step | Zeros | Transfer |
@@ -76,13 +82,43 @@ Readings at the truth's wall level. "Primary" counts only a ring-sized hole in a
 - **The reading matters here.** Under the strict reading the network alone has a hole of some size in 43 and 44 of the 44 copies, and the checked network in 27 and 25: 35 removed, none added. At the locked reading only ring-sized holes count, and a cavity call counts as a hole whatever its size. So when the check confirms a small dip in a filled copy, it turns a map with no ring-sized hole into a called cavity.
 - **Scenes succeeding:** against the network alone the held-out arm gains 7 and loses 13 on clean rows; with noise it gains 2 and loses 11, exact test 0.022 on the wrong side.
 
-## Why the strata disagree
+## Why the check added holes on sixes and nines
 
-This is my reading of the counts; the row-by-row diagnosis by `opus-diagnostic` follows below when it is pushed.
+**Post hoc, and not a claim.** Read from the frozen files after unsealing, by `opus-diagnostic`: [transfer_diagnosis.json](../../../../results/multiple_interfaces/2026-12-01_test_the_checked_network_transfer/scores/transfer_diagnosis.json), made by [diagnose.py](../../../../experiments/test_checked_network_blind/diagnose.py). Primary reading, held-out arm against the network alone.
 
-On the zeros the network alone draws a ring-sized hole in about a quarter of the copies and the check refuses most of them. On the sixes and nines the network draws some enclosed dip in nearly every copy. Most are too small to count at the locked reading, so the network alone is charged with few holes. The check then tests those dips, finds that some of them do lower the held-out misfit, and calls a cavity. The frozen rule counts that call as a hole.
+**Every added hole is a "cavity" call on a small hole.** On sixes and nines the check added 23 copy holes and removed 10.
+- In all 23 added rows the check said "cavity" on a hole the network alone did not have at ring size. In 21 of them the interpolated-input map had no ring-sized hole either, so a hole too small to be charged to the network alone was charged to the checked network once called. In the other 2 (nines 627 and 733, noisy) the network drew a ring-sized hole only with the interpolated input.
+- The holes are small: 33 to 88 pixels, median 49, every one lying wholly inside the filled region.
+- They passed thinly: gains 0.022 to 0.081, median 0.036; relative margins 0.0013 to 0.065, median 0.021.
+- All 10 removed rows are ring-sized holes the check refused.
+- On zeros the same causes ran the other way: 15 removed (14 refused by the check, 1 by the changed input) and 2 added, both on scene 750 and both a cavity call on a small hole.
 
-Activity 31 had seen this on open rows: "a cavity call on a small network hole adds copy holes", with margins of 0.012 or less. It was frozen in as it stood.
+**How the digits differ.** Medians per scene; the same rule made every copy.
+
+| | Zeros | Sixes | Nines |
+|---|---:|---:|---:|
+| True air pixels | 320 | 83 | 82.5 |
+| Hole at the wall level, pixels | 573 | 191 | 196 |
+| Air centre from the object centre, in object radii | 0.08 | 0.38 | 0.35 |
+| Same, upward | −0.04 | −0.31 | +0.32 |
+| Fill value, as a share of the peak contrast | 0.83 | 0.80 | 0.82 |
+| Copy rows called "cavity" | 3 of 76 | 6 of 20 | 28 of 68 |
+| Of those, on a hole smaller than ring-sized | 2 | 5 | 18 |
+| Median gain on a copy with a proposed hole | −0.001 | 0.011 | 0.014 |
+| Median misfit of the filled map on a copy | 0.26 | 0.18 | 0.17 |
+| Median gain on a ring | 0.68 | 0.43 | 0.33 |
+
+- **Hole size.** The holes of sixes and nines are about a quarter the size of the zeros'. The network's hole in a filled copy is then near or below the 50-pixel ring size, where the primary reading does not charge the network alone but does charge a cavity call.
+- **Position.** Nines have the hole above the object centre and sixes below it, at about a third of the object radius; zeros have it near the centre. The proposed holes still sit inside the filled region in every changed row, so the position does not mislead the proposal. It is a difference between the digits, not a shown cause.
+- **Filling.** The copies were filled the same way in all three digits, at about 0.8 of the peak contrast. Filling is not what differs.
+- **Map level.** In the added rows the network map's own half-peak, where the proposal looks, lies above the truth's wall level by a median of 0.034 (zeros 0.086). The proposal therefore sees a larger hole than the scorer does: 4 of the 23 added holes are ring-sized at the map's own level but not at the truth level.
+- **Why small holes pass on sixes and nines.** On their copies the gain of keeping the network's small hole is small but positive, while on zero copies it is near zero. The filled maps of sixes and nines also fit better (misfit 0.17 to 0.18 against 0.26), which lowers the relative threshold. One reading, not tested: filling a small loop at the surrounding wall value overshoots a copy whose true fill is about 0.8 of the peak contrast, and a small air hole partly undoes that overshoot.
+
+**In short:** the check has two answers, "air cavity" or "fill it". When it accepts a small dip in a filled copy, that dip is scored as a called cavity. On zeros the dips are large enough to be refused or were already charged to the network; on sixes and nines they are small, pass thinly, and add holes. Activity 31 had seen this on open rows, and it was frozen in as it stood.
+
+![All 44 scene scores of the transfer stratum, sixes and nines apart](figures/transfer_scene_scores.png)
+
+![A sample of transfer copy rows: nine added holes on nines, two on sixes, three removed](figures/transfer_copy_holes.png)
 
 ## Departures
 
