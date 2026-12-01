@@ -1,0 +1,492 @@
+{
+  "accounting": "Charge all required endpoints and actual clip/setup/replay work to each pool separately; preserve physical compute reuse and actual elapsed time separately.",
+  "april": {
+    "checkpoint_sha256": "5f6d7adf1dd72a6fbf3349ffeacd69d063a8e2cb4c11ce747e13adfe11ab8d46",
+    "interval_as_released": [
+      1,
+      1.6
+    ],
+    "interval_clipped": [
+      1,
+      1.5
+    ],
+    "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+    "network_training": "Supervised CYLINDER generator, 5 percent noise; training compute unknown.",
+    "operator_asset_sha256": "03a9a6d29bd52f1434eac3d4e7af7ac8ba5a60024fcf51bee4decd6e52e2cfb9",
+    "release_commit": "52b3ba739324edf39a1dbbd0a6ce06a51ef5dfa4",
+    "runner_sha256": "ae2de10ced0ee82b0b2ea8561f20a76eb70541af34835648f36a3f238993e0f4",
+    "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+    "wrapper_commit": "9155ee2aed4100a1aa08b30f48705472857879e2",
+    "wrapper_sha256": "9fe82187332e844b568f7c605478fd0981b342e1f0e45417b973bd7f45f20c81"
+  },
+  "bim": {
+    "cutoff": 0.05,
+    "environment": {
+      "executable": "/home/Haibing/miniconda3/envs/Neural_SDF_BEM_AD/bin/python",
+      "numba_jit": false,
+      "numpy": "2.4.6",
+      "python": "3.11.15",
+      "scipy": "1.17.1"
+    },
+    "native_contrast_bounds": [
+      0,
+      0.5
+    ],
+    "regularizer": "eispy2d LeastSquares",
+    "settings_sha256": "51411b63d5e01a01a596bfdc0963d457d3d63237ef292ec510bc2c24bc6b7397",
+    "source_commit": "c63cb9255a88331e5ecb4216ac021ae6f6d900cd",
+    "updates": 10
+  },
+  "code_reference_commit": "bcb162e2882c4852bed99e56be2ce44193518cdf",
+  "comparison_controls": {
+    "april_bim": {
+      "method": "candidate_selector_april_bim",
+      "settings": {
+        "candidate_methods": {
+          "april_clipped": {
+            "prior_correction_april": [
+              "9dd4e14abf8f82f24803401184addf98541b740977f4236dcf1e3288b64e6563",
+              null
+            ],
+            "prior_correction_april_clipped": [
+              "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+              null
+            ],
+            "singletx_april_cylinder_noise05_tx0": [
+              "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+              "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e"
+            ]
+          },
+          "bim": {
+            "eispy2d_bim": [
+              "51411b63d5e01a01a596bfdc0963d457d3d63237ef292ec510bc2c24bc6b7397",
+              "c63cb9255a88331e5ecb4216ac021ae6f6d900cd"
+            ]
+          }
+        },
+        "cpu_threads": 1,
+        "fallback": "lowest_successful_or_first_when_all_replays_fail",
+        "material_bounds": [
+          1.0,
+          1.5
+        ],
+        "metric": "NativeTX0.replay.errors.all",
+        "numpy": "2.0.2",
+        "order": [
+          "april_clipped",
+          "bim"
+        ],
+        "replay_source_sha256": {
+          "2D-MOM-ESI/src/mom_esi/solver.py": "f2af816e149a07369d5e1a42504c7616ee892ef297a5ba2f944025fa4c81c197",
+          "experiments/reconstruct_single_view/prior_correction.py": "18f5b609b93f3c7105ac1a55ff4446bc33dc78b5cd76064378d9baa009cdc17d",
+          "experiments/single_view_development_baselines/classical_geometry.py": "8a415aba73242e396bb7207cce34996e00ff261a12ead1661884b3ebff21eb9d"
+        },
+        "scipy": "1.13.1",
+        "selector_sha256": "db2c63ea8f540e0f4d622f4923b504160a80f8ca7ac163715d00d7f5f4c75afc"
+      },
+      "settings_sha256": "5354b11bdb17797b9fbbb94edae3f1b85cec2d633c84af65af8691fc1cbe73ac",
+      "tie_order": [
+        "april_clipped",
+        "bim"
+      ]
+    },
+    "april_bim_october": {
+      "method": "candidate_selector_april_bim_october",
+      "settings": {
+        "candidate_methods": {
+          "april_clipped": {
+            "prior_correction_april": [
+              "9dd4e14abf8f82f24803401184addf98541b740977f4236dcf1e3288b64e6563",
+              null
+            ],
+            "prior_correction_april_clipped": [
+              "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+              null
+            ],
+            "singletx_april_cylinder_noise05_tx0": [
+              "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+              "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e"
+            ]
+          },
+          "bim": {
+            "eispy2d_bim": [
+              "51411b63d5e01a01a596bfdc0963d457d3d63237ef292ec510bc2c24bc6b7397",
+              "c63cb9255a88331e5ecb4216ac021ae6f6d900cd"
+            ]
+          },
+          "october_clipped": {
+            "singletx_october_2026_cylinder_noise05_N1": [
+              "0a57f5bde738b0dfa1a5763ab64ef398256fcf65b71af22d9899a432a8d8f069",
+              "a37bb61efc6636496dfb58af05a3430938e4ffa0"
+            ]
+          }
+        },
+        "cpu_threads": 1,
+        "fallback": "lowest_successful_or_first_when_all_replays_fail",
+        "material_bounds": [
+          1.0,
+          1.5
+        ],
+        "metric": "NativeTX0.replay.errors.all",
+        "numpy": "2.0.2",
+        "order": [
+          "april_clipped",
+          "bim",
+          "october_clipped"
+        ],
+        "replay_source_sha256": {
+          "2D-MOM-ESI/src/mom_esi/solver.py": "f2af816e149a07369d5e1a42504c7616ee892ef297a5ba2f944025fa4c81c197",
+          "experiments/reconstruct_single_view/prior_correction.py": "18f5b609b93f3c7105ac1a55ff4446bc33dc78b5cd76064378d9baa009cdc17d",
+          "experiments/single_view_development_baselines/classical_geometry.py": "8a415aba73242e396bb7207cce34996e00ff261a12ead1661884b3ebff21eb9d"
+        },
+        "scipy": "1.13.1",
+        "selector_sha256": "db2c63ea8f540e0f4d622f4923b504160a80f8ca7ac163715d00d7f5f4c75afc"
+      },
+      "settings_sha256": "15c79651ef002578351addcb93c0262ba4379d378e374ebc8ba9deff9ec27a2c",
+      "tie_order": [
+        "april_clipped",
+        "bim",
+        "october_clipped"
+      ]
+    }
+  },
+  "custody": "W6 owns independent case selection, release, independent comparisons, and final scoring. No adaptation from final predictions or scores.",
+  "date_utc": "2026-12-01",
+  "eligible_inputs": "Only W6-released neutral singletx-observation/1 files and their trusted SHA-256 after this method lock; identical pipeline for both conditions.",
+  "evidence_files_sha256": {
+    "docs/iterations/recover_multiple_interfaces/10_test_local_contrast_updates/results.md": "7063f19559ccab0e649a5ef1cf9e60529085136e2208b9c02d701f20563c9705",
+    "docs/iterations/recover_multiple_interfaces/10_test_local_contrast_updates/results_scoring.md": "93bf63ff323caab8081b511e2c55a9a9887c2e9f38e99c5941a776b9839d28ac",
+    "docs/iterations/recover_multiple_interfaces/11_prepare_final_replay_controls/plan.md": "e946b5edc4f5a40ebc85ff5e9799545fef34c2a39dcafbdc4df984fe5fcc46a0",
+    "experiments/reconstruct_single_view/test_candidate_selector.py": "81f2b15cea52f23e3fe0d9a26bd0fb31745d559f5878bf7796db8bdd6def76e7",
+    "experiments/reconstruct_single_view/verify_original16_pool.py": "dab02e747eed7a25f525cdccba4374837207578c9d8ba0e0b59fb71c50dd678f",
+    "results/multiple_interfaces/2026-12-01_correct_learned_images_with_boundary_fits/neutral_comparator_parity/parity.json": "844b6b976da70372e7ecba0244bee350d683522147fb449a72a1ca3a1aedd726",
+    "results/multiple_interfaces/2026-12-01_prepare_final_replay_controls/original16/README.md": "afad586aaa8bb6f182a0aa3441b0894f0d7aa525f9b4b6a1e3de4e9430e6e628",
+    "results/multiple_interfaces/2026-12-01_prepare_final_replay_controls/original16/checks.json": "121f7c69ac9012683f02c4f9298215a5bb9a20b2f050fba9a07aefaef055d06e",
+    "results/multiple_interfaces/2026-12-01_prepare_final_replay_controls/original16/provenance.json": "acf1efc6e89006a499e9f4168adfd47ebce7655039a2ee7b63cb05cc002a3832",
+    "results/multiple_interfaces/2026-12-01_prepare_final_replay_controls/original16/summary.json": "b6d23acb62a269111639ad96829076a3556e3e73e6df89306f520626c2785a1d",
+    "results/multiple_interfaces/2026-12-01_prepare_final_replay_controls/validation/package_direct_selector.json": "ed750abb920f30ef8ed3426d6f3a1c463c79a466c5e01768edc5e74dcc59c740",
+    "results/multiple_interfaces/2026-12-01_test_local_contrast_updates/scores/fresh24/summary.json": "46aa227ba4b5fe10939c011488abc23424222f19434c081f52fae030d3d6fef7",
+    "results/multiple_interfaces/2026-12-01_test_local_contrast_updates/scores/original16/summary.json": "a6585fd38f978767526c8b573c5189e3728406ef99b5f49ef03e45da2c232e0f",
+    "results/multiple_interfaces/2026-12-01_test_local_contrast_updates/validation/cold_finalist_c0002/parity.json": "111cde7533ba92ce00c41723cb4355d3fd4faed65b1c58140b1522adc67e677b",
+    "results/multiple_interfaces/2026-12-01_test_local_contrast_updates/validation/cold_finalist_c0002/process.json": "642cd2e08751658fedd6caaebae09443d57b6c351005b65862d29f1088955855"
+  },
+  "external_assets": {
+    "april": {
+      "default_root": "/home/Haibing/projects/Gussian-scattering/baselines/SingleTX-EISP",
+      "files_sha256": {
+        "config/cylinder_noise05_N16.yaml": "668c881f9330874575c971e76cb347eab7c6ab31923aa971017e59ed46f5d082",
+        "dataset.py": "8344133ac3ad0e120901a43a2fd05f247bb65c684ba3943b002e084aed681d56",
+        "main.py": "4daad2ebb1858c95ea197efcffcba3a73c183eb4e5e1078bcdc72d12d5e88dee",
+        "model.py": "b302c4087bbd6c196b165ec1839a9809766532ba5c7eb807be9bde66737023bf",
+        "model/cylinder_noise05/cylinder_noise05_0.pth": "5f6d7adf1dd72a6fbf3349ffeacd69d063a8e2cb4c11ce747e13adfe11ab8d46",
+        "util.py": "eb3ce221ce0b33ba4a9f2d4ea47eb1ef408d39943f04d2bec7999fe70229d55a"
+      }
+    },
+    "bim": {
+      "default_root": "/",
+      "files_sha256": {
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/bim.py": "36a20727d8ea90943039ad8d918ac4d94786246da0e4f2ad84486f608a76120b",
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/collocation.py": "4e34c3241750d43868e93bfa510ad9bb1b98dd60e41f14445fa77f6a7737fe03",
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/configuration.py": "2ac3c2a9af3938282836ccfeeb1d527800b9766308ea30ba61eae6867e73c296",
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/deterministic.py": "71a0334487d69d23d166d4cc48af6a01760241e36b546bdde2122318d445e996",
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/discretization.py": "9d9f9bcc709a965ffab761c3e4311e452a81ab5d13e0ff2c8b51e25e23230f10",
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/error.py": "2c80c1511c43722a27a44d1b086474925092be04d1f15a5bc9fba7862197324b",
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/inputdata.py": "ffbfca3dc24ba7718d9034f330bba2263e3da937aaf3c38938302b802482fef8",
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/inverse.py": "366522c20e54a3d5f689c0d0a266ee372e05ec997d0cd47fcd392ebed3b5152d",
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/regularization.py": "0c0ac4c87c67c0da7edf067e71c8c992237fa9e47fcf2a542f29a4c82dd7872b",
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/result.py": "3c5216f24f9ac5f34036f90e2b90704224f28e61dca15682e316a12406d31c9c",
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/richmond.py": "d7bcfcc7ced90bbc128717a8230bab56a51a4e0a90777bc62790b5c52e0ee1e7",
+        "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/stopcriteria.py": "30b07a6141eeb3dca2b0ebbed30eaad139875f20f67f04ff7693de702e5bdc9b"
+      }
+    },
+    "october_code": {
+      "default_root": "/home/drdeng/neural_bem_external/SingleTX-EISP-release-2026-10/code",
+      "files_sha256": {
+        "README.md": "09e8e7e539cf871d6ff307fe703fe8178d0538831742c19b3487de7bf1d531c4",
+        "config.py": "6e1a50f9e5e0341f684fd9fea6715d3ae644ad9ab7f10af4494d89e3600a5a74",
+        "config/cylinder_noise05_N1.yaml": "bb8041b8299d03e9ab76150ad5fef3d5efa204fcbf973a13852d216c1851dff0",
+        "dataset.py": "ea99208631582eca91fba8d5d393a694d3ef9d336e641fd118460db92cdf74e5",
+        "engine.py": "dc9af3eebe895b0a987cccc8f01bd344eb2d1609dc6efe5ead6888170492dc2a",
+        "metrics.py": "875891607abe9b88a1178e248119384de87d1dc581cfe02c67b947e4f434d837",
+        "model.py": "44888ad19e3262df922104f41b7e32a21963e0497e682a8adbc1d7443108cd8f",
+        "pytorch_ssim/__init__.py": "d8a804edfd3a1af4436359ce69144f2d264ad014828ea5685eebd7a7173de5ea",
+        "test.py": "5abaf7f73575e101efb04dcb10d3ddd5ba05f2bdad7742440c927f15cfa29be8"
+      }
+    },
+    "october_weights": {
+      "default_root": "/home/drdeng/neural_bem_external/SingleTX-EISP-release-2026-10",
+      "files_sha256": {
+        "runs/2d_noise05_N1/last.pt": "ddee4482f057e9cf41ea6c17fd171915b7e02413a2aacc5d7c69645d181e96c5"
+      }
+    }
+  },
+  "individual_score_maps": [
+    "april_as_released",
+    "april_clipped",
+    "bounded_raw",
+    "october_as_released",
+    "october_clipped",
+    "bim"
+  ],
+  "inference_reference": {
+    "bounded_raw_clean": 7.913,
+    "bounded_raw_noise05": 9.35,
+    "cold_c0002": {
+      "charged_seconds": 16.238302019424736,
+      "peak_memory_gib": 0.6576271057128906,
+      "process_seconds": 18.064905997365713,
+      "work": {
+        "april": {
+          "network_passes": 1,
+          "phi_matvecs": 1,
+          "pixels": 4096
+        },
+        "base_correction": {
+          "forward_gmres_iterations": 14,
+          "forward_solves": 2,
+          "tangent_gmres_iterations": 0,
+          "tangent_solves": 0
+        },
+        "bem": 481,
+        "correction": {
+          "forward_gmres_iterations": 14,
+          "forward_solves": 2,
+          "tangent_gmres_iterations": 0,
+          "tangent_solves": 0
+        },
+        "local": {}
+      }
+    },
+    "development": "Activity 10 reused 24, per-case mean charged seconds, one CPU thread",
+    "original16_comparator_reference": [
+      {
+        "charged_seconds_per_case": 0.27210853883298114,
+        "condition": "clean",
+        "n": 16,
+        "native_forward_solves": 32,
+        "pool": "april_bim",
+        "selector_seconds_per_case": 0.04815310175763443
+      },
+      {
+        "charged_seconds_per_case": 0.39266889478312805,
+        "condition": "clean",
+        "n": 16,
+        "native_forward_solves": 48,
+        "pool": "april_bim_october",
+        "selector_seconds_per_case": 0.05147871619556099
+      },
+      {
+        "charged_seconds_per_case": 0.27294878737302497,
+        "condition": "noise05",
+        "n": 16,
+        "native_forward_solves": 32,
+        "pool": "april_bim",
+        "selector_seconds_per_case": 0.048594817460980266
+      },
+      {
+        "charged_seconds_per_case": 0.3940419767750427,
+        "condition": "noise05",
+        "n": 16,
+        "native_forward_solves": 48,
+        "pool": "april_bim_october",
+        "selector_seconds_per_case": 0.051508181903045624
+      }
+    ],
+    "portable_baseline_c0002_seconds": {
+      "bim": 0.6702325819060206,
+      "october": 0.7603447549045086
+    },
+    "selector_clean": 8.051,
+    "selector_noise05": 9.486
+  },
+  "lead": {
+    "arm": "selector",
+    "base_selector_settings_sha256": "41f9e7b15481d2c8a8433294489072b73ec75f5ba9c9c48744be67a43ca13bf1",
+    "direct_module": "experiments.reconstruct_single_view.local_prior",
+    "environment": {
+      "cpu_threads": 1,
+      "device": "cpu",
+      "numpy": "2.0.2",
+      "python": "3.9.25",
+      "scipy": "1.13.1",
+      "torch": "2.8.0+cu128"
+    },
+    "method": "local_prior_selector",
+    "reuse_module": "experiments.reconstruct_single_view.package_direct_selector",
+    "rule": "Lower normalized full-wave residual on all 32 measured TX0 rows. Stable order clipped April, bounded_raw.",
+    "settings_sha256": "ffcb9b732d717531a5bbcb0f3dfb8e8c24126ed6b455e504ae4979808ae53f1f",
+    "source_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+    "source_tree_sha256": "c996c0f3b0c20383b6354ac9fdf747dceabf6550fad6fe6c8ce2d3bcabfc62ab",
+    "tie_order": [
+      "april_clipped",
+      "bounded_raw"
+    ]
+  },
+  "october": {
+    "checkpoint": {
+      "byte_identical": true,
+      "matches_manifest": true,
+      "sha256": "ddee4482f057e9cf41ea6c17fd171915b7e02413a2aacc5d7c69645d181e96c5",
+      "size": 7586816,
+      "zip_member_and_extracted_path": "runs/2d_noise05_N1/last.pt"
+    },
+    "environment": {
+      "numpy": "1.26.4",
+      "python": "3.10.8",
+      "torch": "2.4.1+cu118"
+    },
+    "release_commit": "772d6eb81269353d7396c85fefa8c0a6d5091477",
+    "settings_sha256": "0a57f5bde738b0dfa1a5763ab64ef398256fcf65b71af22d9899a432a8d8f069",
+    "source_tree": "448ae960a01a87a639cb2e8459ef4a8d4af3cdd6"
+  },
+  "package_source_commit": "1f287fc6fe33b9700eafc7e2d248ad20ce8e989e",
+  "physics": {
+    "arm": "bounded_raw",
+    "budget_endpoint": "last_accepted",
+    "reference_commit": "033aedb520d57775bc8550f3871614b8c73eaede",
+    "settings_sha256": "21324e2d0cc29c51f904947f8d3666720f7aa550225c8fec751db5a25a797428",
+    "source_sha256": {
+      "experiments/reconstruct_single_view/run.py": "1ed74b648595e4daa4f5ccd67c21a47f682246d1586c95f4a834148c28910562",
+      "solvers/bem_inverse/bounded_inclusion.py": "e5c006811a9c5b55dae12d33c41c4564854c6ebe99c5090af0b7310cb7c06cd2",
+      "solvers/bem_inverse/inclusion_geometry.py": "711b7c565dc9a00dcf8786363cb8db2177e1591bc25a9d3061826ee20f1b13be",
+      "solvers/bem_inverse/inclusion_score.py": "fb283830ef8d000e05c07bac558b427f764a107f92202fb7dfb85bb34b66dd6e",
+      "solvers/bem_inverse/region_fit.py": "918960071778de9acc3070d172766b245c35b3d2776ae9dd3870bb4cda1022f2",
+      "solvers/bem_inverse/region_update.py": "504135e0a8f2b35f84d1bfbd1779edbee627ad9f57dc6a3d392b5f618cea9e6b",
+      "solvers/bem_inverse/single_view.py": "5e23de70c30e487f62b81063e8178a53e0f152c46d489e5f3ad9a88f25f410ce"
+    },
+    "work_limit": 640
+  },
+  "pool_source_commit": "d371b997f93fb781000232c682927ddcc600ee1f",
+  "primary": {
+    "bootstrap": "10000 paired scene resamples, seed 20261201, percentile 95% interval, separate noise conditions",
+    "contrast": "individual comparator or pool minus finalist; positive favors finalist",
+    "failures": "All cases; valid fallback as returned, missing prediction scored as background. Preserve failures and costs.",
+    "metric": "relative contrast error"
+  },
+  "repository_files_sha256": {
+    "2D-MOM-ESI/src/mom_esi/__init__.py": "98ce3e0e543462104c8fc4b8a8c1a26ff13adc528154f28bf67c3e2bd8907710",
+    "2D-MOM-ESI/src/mom_esi/cli.py": "bf474f77ddc6c1073d0ca95e58e866d614c4617168a58d2bb27b93be31181c06",
+    "2D-MOM-ESI/src/mom_esi/io.py": "81693804b5831dec3d6cae90c2bd0e2ffec826c5b408b397adb5d37b42af5cbb",
+    "2D-MOM-ESI/src/mom_esi/solver.py": "f2af816e149a07369d5e1a42504c7616ee892ef297a5ba2f944025fa4c81c197",
+    "docs/iterations/recover_multiple_interfaces/09_correct_learned_images_with_boundary_fits/plan_numerics.md": "2a3775d4c35b0db83cf07822c96f32cb67c9ddde66a62acf3c7591aee0bbccc6",
+    "docs/iterations/recover_multiple_interfaces/10_test_local_contrast_updates/plan_numerics.md": "756d58fe755cd34415122a17067674b06676f262c162e78d20b8d42d2d9898ed",
+    "experiments/reconstruct_single_view/candidate_selector.py": "db2c63ea8f540e0f4d622f4923b504160a80f8ca7ac163715d00d7f5f4c75afc",
+    "experiments/reconstruct_single_view/correct_prior.py": "ebb5613fb916c8df6962b0a8cc1e6965d0b4a3aca057843473f28f5d49048dd4",
+    "experiments/reconstruct_single_view/freeze_predictions.py": "f85a056628284c29e97d89a94611d2b051af9eb26bd4188f0136e98b94700c0c",
+    "experiments/reconstruct_single_view/local_correction.py": "f875837cc2396d03a9db22554416187c1f53b14b0a76f43262e1c9a70c3065ac",
+    "experiments/reconstruct_single_view/local_prior.py": "a74ecfa79fd2e56dd6497f0e65581d242e44caa2352a2c07d16172572ed8b3f4",
+    "experiments/reconstruct_single_view/package_direct_selector.py": "2d9b18a54a52d83fe69c434ccf72162601ba63a3591987a5a6d536cfcc75f647",
+    "experiments/reconstruct_single_view/prior_constituents.py": "ea707f190f7e05417eab11d540ca4822656c9bbd032d8e37216efce7b9def2eb",
+    "experiments/reconstruct_single_view/prior_correction.py": "18f5b609b93f3c7105ac1a55ff4446bc33dc78b5cd76064378d9baa009cdc17d",
+    "experiments/reconstruct_single_view/run.py": "1ed74b648595e4daa4f5ccd67c21a47f682246d1586c95f4a834148c28910562",
+    "experiments/single_view_development_baselines/april_prior.py": "9fe82187332e844b568f7c605478fd0981b342e1f0e45417b973bd7f45f20c81",
+    "experiments/single_view_development_baselines/april_run.py": "ae2de10ced0ee82b0b2ea8561f20a76eb70541af34835648f36a3f238993e0f4",
+    "experiments/single_view_development_baselines/april_settings.json": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+    "experiments/single_view_development_baselines/classical.py": "5c7ae1b180247880681e7a66ff87eabb6bb38ed86f36b0a260210d28f50c705b",
+    "experiments/single_view_development_baselines/classical_geometry.py": "8a415aba73242e396bb7207cce34996e00ff261a12ead1661884b3ebff21eb9d",
+    "experiments/single_view_development_baselines/classical_io.py": "bfb44ba2b5d0466f43d6bd7f65d278d01563535f8e543ad02e90755e1e54dd0e",
+    "experiments/single_view_development_baselines/neutral_comparators.py": "da547f021a92a6f165d9827488bcb945b13ccc829d410f112862aeb40885eb57",
+    "experiments/single_view_development_baselines/october.py": "35419946444367b0e8e65f618ec0b11b72d6772685ef26187ec346ce81543551",
+    "experiments/single_view_development_baselines/portable_april.py": "682cefe521fbc89035f542d39884e91f2952949513287dc4644b104bade0c88a",
+    "results/multiple_interfaces/2026-12-01_correct_learned_images_with_boundary_fits/method.json": "5cd5a4d4b6c233932d31e7da2b8a324c65bc69836cf37991ba5e946e7be13d77",
+    "results/multiple_interfaces/2026-12-01_single_view_development_baselines/classical/scene_free_geometry.npz": "03a9a6d29bd52f1434eac3d4e7af7ac8ba5a60024fcf51bee4decd6e52e2cfb9",
+    "results/multiple_interfaces/2026-12-01_single_view_development_baselines/classical/settings.json": "51411b63d5e01a01a596bfdc0963d457d3d63237ef292ec510bc2c24bc6b7397",
+    "results/multiple_interfaces/2026-12-01_single_view_development_baselines/october/retrieval.json": "8dc8f9f5d769aa3278ff3e40578155f170457da7714f0906a032e4912f6583a0",
+    "results/multiple_interfaces/2026-12-01_test_local_contrast_updates/method.json": "71f8ffa05bae7ff5b1668de4c70e5cfbb15a345eb187a4a35b5b582c1eef84e7",
+    "solvers/README.md": "1667f97aa7a69ca8bad2dd13a97507d8031aa53a96073ba3ee82b613a502d440",
+    "solvers/bem_inverse/README.md": "0a4d750358507e527d2500fb31562dc13b436465d4210b1ede7d0b68b7a917e5",
+    "solvers/bem_inverse/__init__.py": "de0bbaaaaa631dcd28b1d3b41f5c86db5b771b3b279235a75b741fabc1943557",
+    "solvers/bem_inverse/a1_geometry.py": "b402a2448d0d557feb2f7d62bfdd5c9c9c7dd7c11e73b9b222fc7be769239efb",
+    "solvers/bem_inverse/a2_muller.py": "e5caa5bc198db8bebac39a872df104dfe095e16a488a2bfe20bff5031886428d",
+    "solvers/bem_inverse/a3_waves.py": "9fee421adc06eb1248c3c4945dd317d0c28c4411f84a2f8ecbd5e904832f79f6",
+    "solvers/bem_inverse/a4_fields.py": "732f679ced6692fda132533a3c7940b05afe87b6118c3a6b52e6354468780795",
+    "solvers/bem_inverse/b5_residual.py": "11dbda7c7fe558a47a01dec318aa8c69fbe41c43aecea292f3e44499b69dc473",
+    "solvers/bem_inverse/b7_data_jacobian.py": "6e56264e52c886514d280df25bfc1b5072138c74ff9b6ff566c300808389ba07",
+    "solvers/bem_inverse/b8_gauss_newton.py": "de413b19b02e682fd90003bd352d231ad3f5420fe2e9124ca16eaca53f149fc9",
+    "solvers/bem_inverse/bounded_inclusion.py": "e5c006811a9c5b55dae12d33c41c4564854c6ebe99c5090af0b7310cb7c06cd2",
+    "solvers/bem_inverse/c12_iteration.py": "57ef44ba54890fccce458858e5db3485a10e4ab439812b94c8f062e75da332d2",
+    "solvers/bem_inverse/c9_lm.py": "6b11627daf8501a29a5275406874759a5add014a7cfdc74df439e86aa9b60044",
+    "solvers/bem_inverse/checks.py": "fe1eb247fa28cf62661696fad6ced92d00f947baf5a0159cadd7d59debad5635",
+    "solvers/bem_inverse/continuation/__init__.py": "86ba4f139e92f8cc8e6c4017bcf818d39fa6fc8ecc93546ac6de9682bc979a05",
+    "solvers/bem_inverse/continuation/forward.py": "59c6c736b097cb6a3e781aacd988050efff0d8b0034428d65bff93f3bb623e8d",
+    "solvers/bem_inverse/continuation/geometry.py": "fcc5b7dc0abb111da3abf012ddf0b553a27619307ee9a37f7a79b06f4575c5d5",
+    "solvers/bem_inverse/continuation/geometry_runtime.py": "cb7c7f3aeea9e0ed238f70b25527078b1101f462393920159fa7ee196ab0e1d4",
+    "solvers/bem_inverse/continuation/region_forward.py": "2008edf32a6a5a5084532de019ccd7f7dba91dec908cb8faa0836033ce2eb589",
+    "solvers/bem_inverse/continuation_policy.py": "986fb93f4f4f4bfdce4f110064511bdf0b18f6439412c923362e042519f0543c",
+    "solvers/bem_inverse/damped_cuda.py": "407013d896ddfd68ee484a8d7c9907fe90a0cc3d5c9e7c5d5c3077b9c75be09e",
+    "solvers/bem_inverse/data_blocks.py": "58547d8762d5119b947d40f5cfb7dca74317de9e674dcc08ea09de1a29c6dbdb",
+    "solvers/bem_inverse/errors.py": "a0ebbeeb129440002f420e0b458c47bd293baecb6e7905501cb143037f350151",
+    "solvers/bem_inverse/fit_stage.py": "08ba45ce438c1cfbe7a85473d38ca16946cc3e0ae1507624175e29028331cd55",
+    "solvers/bem_inverse/forward_batch.py": "62c9f4f1cffe22b9c4b7eef8329b22b23c55a8707a8c0f0e7ed37b3cb9747971",
+    "solvers/bem_inverse/forward_solvers/__init__.py": "6b0608efa2f6127c2bb7376f8d6f0f88fd6cf67a41399f23b37a3f716393140f",
+    "solvers/bem_inverse/forward_solvers/modal_muller.py": "bd8bd8566eb895a1906539beb928bc3acee03bf71aa18dbc9e55cb6a04845130",
+    "solvers/bem_inverse/forward_solvers/nodal_kress.py": "3167df51ccb78476389b6cb44247a8cd7bc454446cde11d2389ef2056ef333d9",
+    "solvers/bem_inverse/geometry_selection.py": "e82d99a508f3fdb4a4ca0181012945985399330a202f100c3a91d13a4d9b5fdb",
+    "solvers/bem_inverse/geometry_update_methods/__init__.py": "641d8487179ea3e6a920c7bb0f4250478bba03eb3116a3ad102775dccbf7682e",
+    "solvers/bem_inverse/geometry_update_methods/analytic_spectral.py": "3ec4aeca1643e839eec1bf6f599dc86e6e6d2648b9ac16b4d69ebd751859ae37",
+    "solvers/bem_inverse/geometry_update_methods/certificates.py": "f070f514c7aa965431d1bd8f0c01babc2e89d461feeb14c7b4b0f17e59d0c505",
+    "solvers/bem_inverse/geometry_update_methods/certified_spectral.py": "f208d288a94e0e3717e03ffa0dae195eb98459e24d5a7f70b8ccece46ca9b7d6",
+    "solvers/bem_inverse/geometry_update_methods/gaussian_lipschitz.py": "fe021f512ef67982359c8cb7a77e021da7088bb2969095506d598cdea3e66538",
+    "solvers/bem_inverse/geometry_update_methods/n_update.py": "1a5bd26ac7647aedff0218d4b99e2ee5e9e8869a2d05315db55b4d742b403fbb",
+    "solvers/bem_inverse/geometry_update_methods/similarity.py": "9463a73f98606cfe06b261c52cb86157a5a7618bbbeaafb5088d3234879148be",
+    "solvers/bem_inverse/geometry_update_methods/slider.py": "04fb02f1720ef759c16b9d46826c3cc35b7d54b2ba437ce23d5c0eb7ee39017f",
+    "solvers/bem_inverse/geometry_update_methods/spectral.py": "0714e8a0162a17b044adde4a2aae1233fdd4582be2f3f27963db83b1f18334d5",
+    "solvers/bem_inverse/geometry_update_methods/spline.py": "485574b991e307b40327b349369211a744def103c380f2d632bed7cae3fd7c8b",
+    "solvers/bem_inverse/geometry_update_methods/uncentred_spectral.py": "448d061c4be848bf469ee0c1a4722935c3ba92aa1587ed943ea4ea914e6ebbfa",
+    "solvers/bem_inverse/inclusion_geometry.py": "711b7c565dc9a00dcf8786363cb8db2177e1591bc25a9d3061826ee20f1b13be",
+    "solvers/bem_inverse/inclusion_score.py": "fb283830ef8d000e05c07bac558b427f764a107f92202fb7dfb85bb34b66dd6e",
+    "solvers/bem_inverse/io.py": "b9f9fd20ead7f5a40d5636e96517e1087391d73910ee1632cb94636cbcc6d9ad",
+    "solvers/bem_inverse/level_penalty.py": "e56bfc56fb9fea1aaf1a84dd3b0f2253be10f2b7933cf87cba234ffae2286036",
+    "solvers/bem_inverse/localization.py": "506b2718aa7f13d98d22584ddd95e242064f41f2de3bfb3419ed8ea3a806e78a",
+    "solvers/bem_inverse/material.py": "982d606d2d7cac5bf87026c6099feaf8e91ce8de5f12c973ffa08479a9643c67",
+    "solvers/bem_inverse/mie_grid.py": "88b1d08bea24cd80b7cbd169ab39c6fbe25c7d5a8c5b92b6b3b4b6f9613e6b9b",
+    "solvers/bem_inverse/mie_localize.py": "c32a2c2a533070a4016c7d092f212c1e5bbf3709957572c9d3193702de9b1229",
+    "solvers/bem_inverse/modal_cuda.py": "73e96af9e27719ab671cd87790de6867fda2d5c01fbcb60fca19a032b4f887b5",
+    "solvers/bem_inverse/nodal_geometry.py": "1154eb1e2b42f53d240e3ea748587ca166cda115526952528838179141d8189a",
+    "solvers/bem_inverse/normal_basis.py": "b2388c9bd74e10301910145eacf92bd8df89789ee2857f237bae60091c1a5ced",
+    "solvers/bem_inverse/physics.py": "b83adcf77ea779855f4e075c40a14a890a2b016f146f7d3cdf0d31b2a1e09034",
+    "solvers/bem_inverse/pipelines.py": "4992b38accae1a52e0a835cdb5bab5033ee048883ce43ef930a724ef74c15318",
+    "solvers/bem_inverse/policies.py": "d3f060e128683320db54b705c7d93b8654fe75f63bd370ff1c934a57edaae06c",
+    "solvers/bem_inverse/policy.py": "ff31233d68156118cc4079e17b445575a00aaaa87562942f49ed76cc897d6885",
+    "solvers/bem_inverse/problem.py": "9283eceeb1a06deff239ab0e3473ac67e134be75421f74f5623c04f79a13fb26",
+    "solvers/bem_inverse/reach.py": "ed9fcfa9746d27dd60298c57457d247709289932429ddb0c8c3c89ff63151b92",
+    "solvers/bem_inverse/real_only_policy.py": "f88aa5c376c8c9c4c77e05586c97577433954e0713b43e4b5350e8a490eb0f1e",
+    "solvers/bem_inverse/recording.py": "f55ebba403120ac51c2f579d404effcadfe4cb5e6253682d8ff9bbd30cf3daef",
+    "solvers/bem_inverse/region_fit.py": "918960071778de9acc3070d172766b245c35b3d2776ae9dd3870bb4cda1022f2",
+    "solvers/bem_inverse/region_scene.py": "7c1c06e653a5f02165e39b34e5b58e826d4fe1fa57ca959ef1c197f2734e32ed",
+    "solvers/bem_inverse/region_update.py": "504135e0a8f2b35f84d1bfbd1779edbee627ad9f57dc6a3d392b5f618cea9e6b",
+    "solvers/bem_inverse/runner.py": "1171006b699ac378481fb93536e87aa6e37df79c5dd227358e334019b9f06087",
+    "solvers/bem_inverse/single_view.py": "5e23de70c30e487f62b81063e8178a53e0f152c46d489e5f3ad9a88f25f410ce",
+    "solvers/bem_inverse/stage_types.py": "af094f0d3bdcd75ebc956b1ac45b49c19ef3c0302f34724f9f60e09c778e50fb",
+    "solvers/bem_inverse/work.py": "c8409710bf5dc5e724d8cfd08689ee494430b50e140c7562374db385b907c628",
+    "solvers/gpr_bem_kress/README.md": "09597593f8430a23f4c5bfcaf392d8dcd69cec5b34e0b3cee408ce2ab4b42efb",
+    "solvers/gpr_bem_kress/__init__.py": "2e42b910dd316eabd54a3e8d3a2bd67336b9e462a32969cb5f2e47be3dee8681",
+    "solvers/gpr_bem_kress/_kernels.py": "708a7a3dfdb8fd1f8343eb1393734dd035b8f11b3232ed3bc1777c9a4cb14961",
+    "solvers/gpr_bem_kress/conventions.py": "394ec22c5f750354b3a9d163ff5c72fe00423715da66ba6c53bafc5dcabe6799",
+    "solvers/gpr_bem_kress/cuda_assembly.py": "48645ca4ed0e7557127755e7d1a343219ede9b1d1a79883c54a2a94c99f2d77c",
+    "solvers/gpr_bem_kress/execution.py": "db6e828ad08e7eee82e266ee56dc00ef85f64b488ab2a62128193a6482f1a682",
+    "solvers/gpr_bem_kress/forward.py": "3c1cb87d89174d728e86a11278cde1ee15c11b0e85cefc122fac0d6ff7d726c9",
+    "solvers/gpr_bem_kress/geometry.py": "16df0292b6752422466a7fa0bdd9de10d18696d91a1533d90552e93797db2c45",
+    "solvers/gpr_bem_kress/geometry_pullback.py": "b4e2be345991a7d58d742fdae6c9c7055c4d4c6f72ab3a3b9de9b708cc1e71f3",
+    "solvers/gpr_bem_kress/materials.py": "2d573bae208b1b4a5e712eda41c8dad1e68f47b1e9644afb79c766a017d391a6",
+    "solvers/gpr_bem_kress/multicomponent.py": "444ae34bb3bf51d445d847e30431bf7c1f73bb1e7168965c2d0830910e27f7ae",
+    "solvers/gpr_bem_kress/operators.py": "d212790ce939a5c8b2acf3c4456fd5a0bd12a8201eaffefa8f2d672dfa93245a",
+    "solvers/gpr_bem_kress/region_transmission.py": "6708da9e1fbf978409db3796e4ae2d35feba0ecabec68738e0db2863a105c6ae",
+    "solvers/gpr_bem_kress/shape_derivative.py": "42bc0d368195424d86ae587653c54d20a441f0b822f9cef882b9f000ee1ca6a8",
+    "solvers/gpr_bem_kress/system.py": "a9ea01d58680a4656f502aa166894aa816d6f8ce3fcafa4474b89c01453df4e0",
+    "solvers/ordered_boundary/README.md": "914346acaf01ebff12b32ac1402bd2d85012d8f6cea52bdfb72e6b66ebbc29de",
+    "solvers/ordered_boundary/__init__.py": "75a5dfaa90ab61b192396e9c8ab624b253d114690e212566cb8d1bd604c95ba4",
+    "solvers/ordered_boundary/_array_utils.py": "8f90ad86f63ad44ed1d7f9db4d655b6783a67d647c5a14fa0503fc551834a4f5",
+    "solvers/ordered_boundary/analytic.py": "7a499e0e9eb07710cfee0c5f0cdb5c770e42ded214785bfddf61272d3e353cb6",
+    "solvers/ordered_boundary/boundary.py": "8f9bd3afa0978076372d3228d9f904b0b0aa87f94e4142a538695d3d87f9dffc",
+    "solvers/ordered_boundary/boundary_parameterization.py": "3883e2232cf6f9b8a8e3a12e95052e6e2791b942ff8e8b6c3fc59419197c7a2c",
+    "solvers/ordered_boundary/curve.py": "bcc1a40b445b955f6701da11bca39d4a329874bdb3830476d51375f1e99f9ced",
+    "solvers/ordered_boundary/parameterization.py": "d71628ac3dce3ba8aaf262aad28607b29ea74ed65d58850342aaa3fb4db599c8",
+    "solvers/ordered_boundary/spatial_validation.py": "f10ba86e8bcb7aef73e248756d2623a9dbcc9364405cd18f2ed3f258d2187204",
+    "solvers/ordered_boundary/validation.py": "7d7f4e82586788949da78ec0fbdf905c2d5967a3c3584b9c2f69edca289a15c7",
+    "solvers/ordered_boundary/validation_cache.py": "45f0222fc27f94cfc5d73c365be0260c2e7b4b504ef204d1269bdd91808b701e",
+    "solvers/periodic_kress/__init__.py": "170aaa97498ae490d75b14159b583d50c0734b23b5cb62085bc65479ceb5f38f",
+    "solvers/periodic_kress/weights.py": "4b5b8cf2edd21793841c29a901c2ed304e0d46e5d30f1d078ac45ea9253e8726"
+  },
+  "schema": "singletx-independent-evaluation-methods/1"
+}
