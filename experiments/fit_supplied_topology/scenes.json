@@ -1,0 +1,61 @@
+{
+  "note": "Frozen truths and starts for the independent checks of the supplied-topology fit. Lengths in mm about the ring centre; relative permittivities. Truth is read only by the experiment drivers, never by the solver. The rods are the fitted circles of activity 02; the nested scenes are those of activity 03.",
+  "length_unit_m": 0.05,
+  "box_mm": [[-75.0, -75.0], [75.0, 75.0]],
+  "scenes": {
+    "separated_rods": {
+      "layout": "2001",
+      "check_frequencies_ghz": [1, 4, 8],
+      "fit_frequencies_ghz": [1, 2, 3, 4],
+      "exterior": "outside",
+      "interfaces": [
+        {"id": "rod-0", "inside": "rod-0", "outside": "outside",
+         "truth": {"centre_mm": [-12.275586860791192, -43.0100359534781], "radius_mm": 16.260136738562625},
+         "start": {"centre_mm": [0.0, -45.0], "radius_mm": 15.0}, "band": 1},
+        {"id": "rod-1", "inside": "rod-1", "outside": "outside",
+         "truth": {"centre_mm": [-2.5720833536714647, 45.546358030689134], "radius_mm": 15.808982599444839},
+         "start": {"centre_mm": [0.0, 45.0], "radius_mm": 15.0}, "band": 1}
+      ],
+      "regions": {"outside": "air", "rod-0": "rod", "rod-1": "rod"},
+      "truth_materials": {"air": 1.0, "rod": 3.0},
+      "start_materials": {"air": 1.0, "rod": 2.0},
+      "free_materials": ["rod"]
+    },
+    "offset_core": {
+      "layout": "2005",
+      "check_frequencies_ghz": [2, 5, 10],
+      "fit_frequencies_ghz": [2, 3, 4, 5],
+      "exterior": "outside",
+      "interfaces": [
+        {"id": "host-wall", "inside": "host", "outside": "outside",
+         "truth": {"centre_mm": [0.0, 0.0], "radius_mm": 40.0},
+         "start": {"centre_mm": [0.0, 0.0], "radius_mm": 45.0}, "band": 2},
+        {"id": "core-wall", "inside": "core", "outside": "host",
+         "truth": {"centre_mm": [-3.0, 4.0], "radius_mm": 15.5},
+         "start": {"centre_mm": [0.0, 0.0], "radius_mm": 12.0}, "band": 1}
+      ],
+      "regions": {"outside": "air", "host": "foam", "core": "plastic"},
+      "truth_materials": {"air": 1.0, "foam": 1.45, "plastic": 3.0},
+      "start_materials": {"air": 1.0, "foam": 1.2, "plastic": 2.0},
+      "free_materials": ["foam", "plastic"]
+    },
+    "air_cavity": {
+      "layout": "2005",
+      "check_frequencies_ghz": [2, 5, 10],
+      "fit_frequencies_ghz": [2, 3, 4, 5],
+      "exterior": "outside",
+      "interfaces": [
+        {"id": "host-wall", "inside": "host", "outside": "outside",
+         "truth": {"centre_mm": [0.0, 0.0], "radius_mm": 40.0},
+         "start": {"centre_mm": [0.0, 0.0], "radius_mm": 45.0}, "band": 2},
+        {"id": "cavity-wall", "inside": "cavity", "outside": "host",
+         "truth": {"centre_mm": [-3.0, 4.0], "radius_mm": 15.5},
+         "start": {"centre_mm": [0.0, 0.0], "radius_mm": 12.0}, "band": 1}
+      ],
+      "regions": {"outside": "air", "host": "plastic", "cavity": "air"},
+      "truth_materials": {"air": 1.0, "plastic": 3.0},
+      "start_materials": {"air": 1.0, "plastic": 2.0},
+      "free_materials": ["plastic"]
+    }
+  }
+}
