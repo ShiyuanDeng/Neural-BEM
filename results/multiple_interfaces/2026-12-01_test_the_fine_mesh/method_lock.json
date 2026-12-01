@@ -1,0 +1,51 @@
+{
+ "schema": "fine-mesh-method-lock/1",
+ "written_utc": "2026-12-01T16:09:24+00:00",
+ "arms": {
+  "original": "64 nodes per curve; the cavity rule as frozen in activity 16, clearance at 64 nodes",
+  "nodes128": "128 nodes per curve; the same cavity rule with enclosure and clearance tested at 128 nodes"
+ },
+ "schedules": {
+  "original": {
+   "nodes": 64,
+   "moves": 11,
+   "work": 160,
+   "inner_fraction": 0.5
+  },
+  "nodes128": {
+   "nodes": 128,
+   "moves": 11,
+   "work": 160,
+   "inner_fraction": 0.5
+  }
+ },
+ "settings_sha256": {
+  "original": {
+   "outer_only": "78c2d66e7f21a8a65e801ca783c2d71c18e0fd7eb8e16e47f2674c5bdf6843a9",
+   "outer_plus_nested": "fb1033aeca96dffb3f8989f017f5c31fbe11a372913414ecaa89b153a7b84e2e"
+  },
+  "nodes128": {
+   "outer_only": "c0be32522e516893b0e01cffe73405b4794be032ab64bdd644ecf794cee5b419",
+   "outer_plus_nested": "b738e7722d83c1d3196ff039861d4966b398150c4e3f98c16cb57072e66ff540"
+  }
+ },
+ "deciding_call": {
+  "original": "primary",
+  "nodes128": "at_fit_resolution"
+ },
+ "cavity_rule": "YES only if both endpoints and their held-back replays are usable; core <= 1.15 and (core-1) < 0.5*(host-1) with host > 1; inner curve validly enclosed with positive clearance slack at 64 nodes and equal-area radius >= 0.10 m; held-back gain > 0.02 and > 0.10 of the outer-only misfit. Selected map: nested on YES, outer-only on NO.",
+ "fine_mesh_rule": "the same two endpoints and held-back replays give two calls. One uses the rule as it stands. The other differs only in testing enclosure and clearance at 128 nodes. Nothing else changes. In this activity the call with clearance at 128 nodes decides for the fine mesh; its 64-node call is context only.",
+ "refinement_protocol": "For nodes128 only: after both calls are made, each usable endpoint is replayed once on the held-back receivers at 256 nodes. The result is reported and changes no call. A failed replay is recorded and leaves the call as it was.",
+ "verdict_rule": "Rows tried in order, first that holds: (1) fine mesh has more spurious holes over both conditions: not supported; (2) fine mesh has at least one spurious hole and no more than the original: zero-spurious-hole target not met, no improvement claimed; (3) clean gains < losses: worse; (4) clean gains == losses: tie, keep the original; (5) clean gains > losses and noisy gains < losses: mixed; (6) clean gains > losses, noisy gains >= losses, two-sided exact sign test on clean gains and losses > 0.05: observed improvement on these ten scenes; (7) as (6) with the exact test <= 0.05: improvement on these ten scenes with exact paired evidence against equal success on this pairing. A scene succeeds when its ring is found and its copy is kept solid. The scenes are the next ten qualifying zeros, not a random draw.",
+ "failure_policy": "A fit whose settings hash differs, or that failed, is unusable. A failed nested fit gives NO with the outer map. A failed outer fit gives NO with a failed selection and no substitute. No retry for a scientific failure.",
+ "code_sha256": {
+  "experiments/diagnose_ring_recovery/fit_hypothesis.py": "c6a32b70468ed2b6c0fde394127f471481d69904d1d7fef927d143c291fcf1c3",
+  "experiments/revise_ring_schedule/schedule_fit.py": "db0074a75910320542664e07cddc03b992caa6cef6bbb45567c68ec08d40bca5",
+  "experiments/replicate_ring_recovery/cavity_call.py": "e566a3f1e28a2eff52696e6eccf2ff249f5e30ce7841472ffb8b786b2c2c2bbe",
+  "experiments/revise_ring_schedule/evaluate.py": "ec16790d2a472a705a749c78b2f1752ce602ffac30dffa7537394fe4a3b65ad4",
+  "experiments/validate_ring_schedule/blind_batch.py": "d9d2481744c595a7b35717b50011daf47f20fc82beb0fe40a605b128b5fdda92",
+  "experiments/validate_ring_schedule/validation.py": "c627ac9e96b3e7eca6b7316d9616b2b9dbbbf2257337c3beab72e7aa7cc3f9d0",
+  "experiments/test_fine_mesh/fine_mesh.py": "306e81790ba3b1cae996ea64a06da6375053f8b9dd0e9ca1ddbb829776020c1b"
+ },
+ "invocation": "python -B -m experiments.revise_ring_schedule.schedule_fit --schedule original|nodes128 --input OBS --input-sha256 SHA --hypothesis outer_only|nested --output OUT"
+}
