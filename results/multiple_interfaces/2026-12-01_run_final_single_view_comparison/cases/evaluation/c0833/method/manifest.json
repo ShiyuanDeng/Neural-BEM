@@ -1,0 +1,188 @@
+{
+  "schema": "singletx-direct-selector-package/1",
+  "status": "complete",
+  "input_sha256": "6549ed3d347ae01c4281e1a89d95dd5dc4913209a706fd6d293e3b3a4d4bcc23",
+  "release_directory_override": "/home/Haibing/projects/Gussian-scattering/baselines/SingleTX-EISP",
+  "package_source_sha256": "2d9b18a54a52d83fe69c434ccf72162601ba63a3591987a5a6d536cfcc75f647",
+  "selector_reference_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+  "selector_settings_sha256": "ffcb9b732d717531a5bbcb0f3dfb8e8c24126ed6b455e504ae4979808ae53f1f",
+  "prior_reference_commit": "319babd71d90cdcf218fec8d8a87ba9bfb8e110d",
+  "prior_manifest_sha256": "5cd5a4d4b6c233932d31e7da2b8a324c65bc69836cf37991ba5e946e7be13d77",
+  "prior_selector_settings_sha256": "41f9e7b15481d2c8a8433294489072b73ec75f5ba9c9c48744be67a43ca13bf1",
+  "portable_april_sha256": "682cefe521fbc89035f542d39884e91f2952949513287dc4644b104bade0c88a",
+  "endpoints": {
+    "april": {
+      "status": "complete",
+      "file": "april/prediction.npz",
+      "sha256": "3988bcd6cf6cc7718fe1816d6ab9aa1939bdc95568e5904a402afd70737d9e89",
+      "result_file": "april/result.json",
+      "result_sha256": "5195c91b130b2710a54083c22d1d8cffad6ea80bc8852c2ae1e1a3137273d89a",
+      "method": "singletx_april_cylinder_noise05_tx0",
+      "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+      "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+      "input_sha256": "6549ed3d347ae01c4281e1a89d95dd5dc4913209a706fd6d293e3b3a4d4bcc23",
+      "map_sha256": "9579bb107614f7e1a45ecb8b44843e3f252be516300bf5dce5433f3072ef5444",
+      "dtype": "float32",
+      "wall_seconds": 0.11017337813973427,
+      "work": {
+        "network_passes": 1,
+        "phi_matvecs": 1,
+        "pixels": 4096
+      },
+      "stop_reason": "complete"
+    },
+    "april_clipped": {
+      "status": "complete",
+      "file": "prior09/april_clipped/prediction.npz",
+      "sha256": "a7a6350fc9e1ac88bf4fab337e73f4aff95b395679f6bd082fd884fdb9ad4511",
+      "result_file": "prior09/april_clipped/result.json",
+      "result_sha256": "f137e54a44610687d570ceb3fa765a8a81a149bfbd92b98fee0abcaefc65f965",
+      "method": "prior_correction_april_clipped",
+      "method_commit": "319babd71d90cdcf218fec8d8a87ba9bfb8e110d",
+      "settings_sha256": "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+      "input_sha256": "6549ed3d347ae01c4281e1a89d95dd5dc4913209a706fd6d293e3b3a4d4bcc23",
+      "map_sha256": "a83145ee1b831b241b08a6a1137a513421a4632d0a3f0d27606604ec4464e6c3",
+      "dtype": "float64",
+      "wall_seconds": 0.11020779330283403,
+      "work": {
+        "april": {
+          "network_passes": 1,
+          "phi_matvecs": 1,
+          "pixels": 4096
+        },
+        "bem": null,
+        "correction": {
+          "forward_gmres_iterations": 0,
+          "forward_solves": 0,
+          "tangent_gmres_iterations": 0,
+          "tangent_solves": 0
+        }
+      },
+      "stop_reason": "direct_image"
+    },
+    "bounded_raw": {
+      "status": "complete",
+      "file": "bounded_raw/prediction.npz",
+      "sha256": "bda17deee1351958480ae98b701bf7bc75fb19fde4f98332b851172ccfde85b6",
+      "result_file": "bounded_raw/result.json",
+      "result_sha256": "f0b8509263803c093586e47368bee93f53b1d802b390d55e2b7a2de911674962",
+      "method": "single_view_bounded_raw_last_accepted",
+      "method_commit": "240dba3cf23604a0a9a014e5788450968cdbc9d6",
+      "settings_sha256": "21324e2d0cc29c51f904947f8d3666720f7aa550225c8fec751db5a25a797428",
+      "input_sha256": "6549ed3d347ae01c4281e1a89d95dd5dc4913209a706fd6d293e3b3a4d4bcc23",
+      "map_sha256": "78e508e596ea47d17c8d30d26277d78e357e5c89bcfd2b1f4c97f4c24eefa3b4",
+      "dtype": "float64",
+      "wall_seconds": 4.983237884007394,
+      "work": 209,
+      "stop_reason": "insufficient_receiver_gain"
+    },
+    "selector": {
+      "status": "complete",
+      "file": "selector/prediction.npz",
+      "sha256": "7070b64a7a2221da116d303808551cb085dc72437e188ed2e3b2d873003c9598",
+      "result_file": "selector/result.json",
+      "result_sha256": "3e083e7fa2b8f4cc288797c0d9e13180deccdea158b0dab41c863d4e045c8740",
+      "method": "local_prior_selector",
+      "method_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+      "settings_sha256": "ffcb9b732d717531a5bbcb0f3dfb8e8c24126ed6b455e504ae4979808ae53f1f",
+      "input_sha256": "6549ed3d347ae01c4281e1a89d95dd5dc4913209a706fd6d293e3b3a4d4bcc23",
+      "map_sha256": "78e508e596ea47d17c8d30d26277d78e357e5c89bcfd2b1f4c97f4c24eefa3b4",
+      "dtype": "float64",
+      "wall_seconds": 5.118683934211731,
+      "work": {
+        "april": {
+          "network_passes": 1,
+          "phi_matvecs": 1,
+          "pixels": 4096
+        },
+        "base_correction": {
+          "forward_gmres_iterations": 10,
+          "forward_solves": 2,
+          "tangent_gmres_iterations": 0,
+          "tangent_solves": 0
+        },
+        "bem": 209,
+        "correction": {
+          "forward_gmres_iterations": 10,
+          "forward_solves": 2,
+          "tangent_gmres_iterations": 0,
+          "tangent_solves": 0
+        },
+        "local": {}
+      },
+      "stop_reason": "lower_replay_or_tie"
+    }
+  },
+  "failures": {},
+  "checkout_commit": "240dba3cf23604a0a9a014e5788450968cdbc9d6",
+  "case_id": "c0833",
+  "constituent_pins": {
+    "april": {
+      "checkpoint_sha256": "5f6d7adf1dd72a6fbf3349ffeacd69d063a8e2cb4c11ce747e13adfe11ab8d46",
+      "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+      "operator_asset_sha256": "03a9a6d29bd52f1434eac3d4e7af7ac8ba5a60024fcf51bee4decd6e52e2cfb9",
+      "runner_sha256": "ae2de10ced0ee82b0b2ea8561f20a76eb70541af34835648f36a3f238993e0f4",
+      "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+      "wrapper_commit": "9155ee2aed4100a1aa08b30f48705472857879e2",
+      "wrapper_sha256": "9fe82187332e844b568f7c605478fd0981b342e1f0e45417b973bd7f45f20c81"
+    },
+    "bem": {
+      "reference_commit": "033aedb520d57775bc8550f3871614b8c73eaede",
+      "settings_sha256": "21324e2d0cc29c51f904947f8d3666720f7aa550225c8fec751db5a25a797428"
+    }
+  },
+  "selection": {
+    "arm": "selector",
+    "work": {
+      "forward_solves": 2,
+      "tangent_solves": 0,
+      "forward_gmres_iterations": 10,
+      "tangent_gmres_iterations": 0
+    },
+    "wall_seconds": 0.025272672064602375,
+    "phase_seconds": {
+      "april": 1.78460031747818e-05,
+      "april_clipped": 6.606802344322205e-06,
+      "bem": 1.010112464427948e-05,
+      "operator": 0.022079813294112682,
+      "selector": 0.003158304840326309
+    },
+    "stop_reason": "lower_replay_or_tie",
+    "fallback": null,
+    "weights": [
+      1.0
+    ],
+    "row_errors": {
+      "fit": 0.01563171343017803,
+      "confirmation": [
+        0.015078646542843578,
+        0.01616790411855585
+      ],
+      "all": 0.01562925225660923
+    },
+    "chosen": "bem",
+    "endpoints": {
+      "april_clipped": {
+        "errors": {
+          "fit": 0.3007573224017043,
+          "confirmation": [
+            0.1975653543305726,
+            0.31600742133371146
+          ],
+          "all": 0.2916331787262591
+        }
+      },
+      "bem": {
+        "errors": {
+          "fit": 0.01563171343017803,
+          "confirmation": [
+            0.015078646542843578,
+            0.01616790411855585
+          ],
+          "all": 0.01562925225660923
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 6.167627213522792
+}
