@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ARMS = ("april", "april_clipped", "bem", "fixed", "selector", "scalar", "regional", "regional_april")
 ACTIVITY = "docs/iterations/recover_multiple_interfaces/09_correct_learned_images_with_boundary_fits"
 METHOD_PATHS = (
-    "solvers", "experiments/reconstruct_single_view/run.py",
+    "solvers", "2D-MOM-ESI/src/mom_esi", "experiments/reconstruct_single_view/run.py",
     "experiments/reconstruct_single_view/correct_prior.py", "experiments/reconstruct_single_view/prior_correction.py",
     "experiments/reconstruct_single_view/prior_constituents.py",
     "experiments/single_view_development_baselines/april_prior.py",
@@ -107,6 +107,12 @@ def endpoint(run_root, case, arm, input_sha, reference, blobs):
               ((", ", ": "), (",", ":"))}
     if record["settings_sha256"] not in hashes:
         raise ValueError(f"Settings hash mismatch at {directory}")
+    costs = receipt["costs"]
+    components = [costs[key] for key in ("april_seconds", "bem_seconds", "correction_seconds")]
+    if (costs["total_seconds"] != labels["wall_seconds"]
+            or not np.isclose(sum(v for v in components if v is not None), costs["total_seconds"],
+                              rtol=1e-10, atol=1e-12)):
+        raise ValueError(f"Inconsistent constituent and correction costs at {directory}")
     record["files"][str(prediction.relative_to(run_root))] = digest(content)
     return record
 
@@ -118,7 +124,8 @@ def freeze(run_root, manifest_path, case_ids, method_commit, cohort, condition, 
     blobs = published_blobs(published, [run_root, manifest_path, *pins])
     manifest_raw = published_bytes(manifest_path, blobs)
     inputs = json.loads(manifest_raw)["cases"]
-    if len(set(case_ids)) != len(case_ids) or set(case_ids) != set(inputs):
+    expected_count = {"original16": 16, "fresh24": 24}[cohort]
+    if len(case_ids) != expected_count or len(set(case_ids)) != len(case_ids) or set(case_ids) != set(inputs):
         raise ValueError("Ordered case list must match the complete neutral manifest")
     records = [endpoint(run_root, case, arm, inputs[case]["sha256"], method_commit, blobs)
                for case in case_ids for arm in ARMS]
@@ -127,6 +134,8 @@ def freeze(run_root, manifest_path, case_ids, method_commit, cohort, condition, 
                   method_tree_paths=METHOD_PATHS, method_tree_sha256=method_digest(method_commit),
                   neutral_manifest=str(manifest_path), neutral_manifest_sha256=digest(manifest_raw),
                   constituent_manifests={str(path): digest(published_bytes(path, blobs)) for path in pins},
+                  suite_receipts={case: digest(published_bytes(run_root / case / "suite.json", blobs))
+                                  for case in case_ids},
                   published_outputs_commit=published, endpoints=records,
                   failed_count=sum(not r["prediction_available"] for r in records))
     with tempfile.NamedTemporaryFile("w", dir=run_root, delete=False) as tmp:
