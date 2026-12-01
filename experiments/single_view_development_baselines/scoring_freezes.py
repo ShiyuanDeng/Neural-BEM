@@ -65,7 +65,8 @@ def endpoints(method, condition, ref):
             assert (case,arm) not in records
             records[case,arm] = dict(path=folder/base/"prediction.npz", sha256=row["files"].get(base+"/prediction.npz"),
                 failed=not row["prediction_available"], input_sha256=row["input_sha256"],
-                settings_sha256=row.get("settings_sha256"), wall_seconds=receipt.get("wall_seconds"),
+                settings_sha256=row.get("settings_sha256"),
+                wall_seconds=receipt["wall_seconds"] if row["prediction_available"] else receipt["elapsed_seconds"],
                 status=row["status"], interface_count=row.get("interface_count"), extra={})
         assert set(records)=={(c,a) for c in CASES for a in arms}
     else:
