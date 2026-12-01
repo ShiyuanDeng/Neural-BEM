@@ -1,0 +1,67 @@
+{
+ "schema": "core-estimate-method/1",
+ "scenes": [
+  183,
+  271,
+  296
+ ],
+ "observations": [
+  "v1901",
+  "v1905",
+  "v1907",
+  "v1909",
+  "v1914",
+  "v1917",
+  "v1918",
+  "v1929",
+  "v1930",
+  "v1931",
+  "v1932",
+  "v1939"
+ ],
+ "nodes_per_curve": 64,
+ "core_bounds": [
+  1.0,
+  2.5
+ ],
+ "optimiser": "scipy L-BFGS-B on the squared relative misfit of the 24 training receivers; one start at the saved core; central-difference slope with step 0.0001; at most 50 iterations",
+ "fixed": "outer curve, inner curve and host of each observation's saved activity 19 original nested endpoint",
+ "training_receivers": [
+  0,
+  1,
+  2,
+  4,
+  5,
+  6,
+  8,
+  9,
+  10,
+  12,
+  13,
+  14,
+  16,
+  17,
+  18,
+  20,
+  21,
+  22,
+  24,
+  25,
+  26,
+  28,
+  29,
+  30
+ ],
+ "held_back_receivers": [
+  3,
+  7,
+  11,
+  15,
+  19,
+  23,
+  27,
+  31
+ ],
+ "reading": "difference = fitted minus air held-back misfit; tie if the fitted core is within 1e-06 of 1 or |difference| <= 0.02; air helps if above, air hurts if below; a follow-up is supported only if, on the clean rows, air ties or helps on at least two of three rings and hurts on all three filled copies",
+ "code_sha256": "ecd209631c575913593e938215b7f2161658b80f07ba5e3f3f4d186a46f037c4"
+}
