@@ -18,6 +18,7 @@ for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "BLIS
 import numpy as np  # noqa: E402
 
 from bem_inverse import RegionScene, make_backend  # noqa: E402
+from bem_inverse.region_scene import adapt_periodic_curve  # noqa: E402
 from bem_inverse.single_view import EXECUTION, _native_data, _subset  # noqa: E402
 from experiments.diagnose_ring_recovery.replay_frozen_endpoints import dimensions  # noqa: E402
 from experiments.reconstruct_single_view.run import read_observation  # noqa: E402
@@ -38,14 +39,24 @@ HELD = np.arange(3, 32, 4)
 
 
 def clearance(scene, nodes):
-    """Separation of the two curves against the solver's requirement at a node count; None for one curve."""
-    parts = scene.nodes(nodes).components
-    if len(parts) == 1:
+    """Separation of the two curves against the solver's requirement at a node count; None for one curve.
+
+    The numbers come from each curve's own nodes, so they exist even when the pair is too close.
+    Whether the scene is valid at this node count is the solver's own check, scene.nodes."""
+    if len(scene.interfaces) == 1:
         return None
+    parts = tuple(i.curve.nodes(nodes, component_id=i.id) for i in scene.interfaces)
+    for part in parts:
+        adapt_periodic_curve(part)
     distance, intersects, nested = _component_pair_clearance(*parts)
     required = _required_pair_clearance(*parts, MultiComponentAssemblyConfig())
+    try:
+        scene.nodes(nodes)
+        valid, why = True, None
+    except ValueError as error:
+        valid, why = False, str(error)
     return dict(nodes_per_interface=nodes, distance_m=float(distance), required_m=float(required), slack_m=float(distance-required),
-                intersects=bool(intersects), nested=bool(nested))
+                intersects=bool(intersects), nested=bool(nested), scene_valid=valid, reason=why)
 
 
 def held_back(scene, native, nodes):
@@ -68,19 +79,12 @@ def endpoint(folder, native, nodes):
         scene = RegionScene.from_record(result["scene"])
     except Exception as error:                     # a missing or failed fit stays an explicit failure
         return dict(usable=False, reason=f"{type(error).__name__}: {error}")
-    try:
-        at_fit = clearance(scene, nodes)
-    except Exception as error:
-        at_fit = dict(nodes_per_interface=nodes, slack_m=-1., nested=False, intersects=True, error=str(error))
-    try:
-        at_64 = clearance(scene, 64)
-    except Exception as error:                     # the saved scene is invalid at 64 nodes: too close for that resolution
-        at_64 = dict(nodes_per_interface=64, slack_m=None, error=str(error))
+    at_fit, at_64 = clearance(scene, nodes), clearance(scene, 64)
     order = [(i.id, i.inside, i.outside) for i in scene.interfaces]
 
     def enclosed(pair):
-        return bool(order == [("outer", "host", "exterior"), ("inner", "core", "host")] and pair and pair.get("nested")
-                    and not pair.get("intersects") and (pair.get("slack_m") or 0) > 0)
+        return bool(order == [("outer", "host", "exterior"), ("inner", "core", "host")] and pair and pair["scene_valid"]
+                    and pair["nested"] and not pair["intersects"] and pair["slack_m"] > 0)
     record = dict(usable=bool(usable), reason=None if usable else f"{result.get('status')}, {result.get('stop_reason')}",
                   materials=dict(scene.materials), interfaces=[{k: (float(v) if isinstance(v, (float, np.floating)) else v) for k, v in c.items()
                                                                 if k != "fourier_modes"} for c in dimensions(scene)],
@@ -120,6 +124,11 @@ def evaluate(arm, noise_level, truths, operator, x, y):
         for t, e in ends.items():
             row.update({f"{t}_{k}": e.get(k) for k in ("status", "stop_reason", "accepted_moves", "work_units", "geometry_refusals",
                                                        "stage_reasons", "fit_seconds", "settings_sha256")})
+        for t, e in ends.items():                # my pixel replay of each endpoint's map, on the held-back receivers
+            if e.get("usable"):
+                with np.load(e["map"], allow_pickle=False) as z:
+                    row[f"{t}_pixel_replay_held_back"] = D.relative(operator.predict(np.asarray(z["relative_permittivity"], float)-1.)[1][HELD, 0],
+                                                                    given[HELD])
         if not chosen.get("usable"):
             row.update(outcome="failed_selection")
         else:
@@ -132,7 +141,6 @@ def evaluate(arm, noise_level, truths, operator, x, y):
                        contrast_error=scored["contrast_error"], hole_iou=level.get("hole_iou"),
                        air_or_filled=scored.get("mean_permittivity_in_true_hole", scored.get("mean_permittivity_in_filled_region")),
                        wall=scored["mean_permittivity_in_true_wall"],
-                       pixel_replay_held_back=D.relative(operator.predict(image-1.)[1][HELD, 0], given[HELD]),
                        boundary_held_back=chosen["held_back_relative_residual"],
                        boundary_held_back_at_double_nodes=held_back(chosen["scene"], native, 2*chosen["fit_nodes"]))
         rows.append(row)

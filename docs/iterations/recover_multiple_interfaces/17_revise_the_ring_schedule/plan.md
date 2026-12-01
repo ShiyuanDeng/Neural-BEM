@@ -22,7 +22,7 @@ No new fit was run for this. Sources: the fit records of activities [15](../../.
 
 | Effect | Evidence |
 |---|---|
-| **Curve separation.** The solver refuses a step when the two curves come closer than twice the node spacing, about 0.11 m at 64 nodes | Scene 10: the separation reached 0.110 m at move 5 with the inner radius at 0.31 m, true 0.49 m. Every later step was refused, 98 in all, and both stages ended with no decreasing step after 44 of 160 work units. Scene 13: the same at move 5, inner radius 0.29 m against 0.43 m, 263 refusals |
+| **Curve separation.** The solver refuses a step when the two curves come closer than twice the node spacing, about 0.11 m at 64 nodes | Scene 10: the separation reached 0.110 m by move 5 with the inner radius at 0.31 m, true 0.49 m. The fit accepted 9 warm-up moves and none in the second stage, with 58 and 40 proposals refused for closeness; both stages ended with no decreasing step after 44 of 160 work units. Scene 13: the same by move 5, inner radius 0.29 m against 0.43 m; 9 and 11 moves were accepted among 62 and 201 refusals, with almost no change in loss. Closeness blocked many proposals; shorter steps still passed |
 | **Move limit.** Each stage stops after 11 accepted moves | 20 of the 24 clean fits ended at the move limit in both stages. Scene 69's nested fit was still improving, loss 0.139 to 0.094 in its last stage, and ended at 115 work units |
 | **Start and step size.** The inner curve starts at 0.25 m and a move changes a radius by about 0.012 m | No fitted inner curve passed 0.37 m. The three missed holes are 0.43 to 0.49 m |
 | **Work cap.** 160 units | Reached once in 24 fits, by a copy. Not reached in any miss |
@@ -85,7 +85,7 @@ PY=/home/drdeng/miniconda3/envs/EMNerf/bin/python
 $PY -B -m experiments.revise_ring_schedule.schedule_fit --schedule nodes128 --input "$OBS" --input-sha256 "$SHA" \
     --hypothesis nested --output "$OUT/outer_plus_nested"        # one fit
 $PY -B -m experiments.revise_ring_schedule.run_arm --arm nodes128  # all fits of an arm, four at a time
-$PY -B -m experiments.revise_ring_schedule.evaluate               # calls, scores and validity for every arm
+$PY -B -m experiments.revise_ring_schedule.evaluate --arms original nodes128 moves33 inner375   # calls, scores, validity
 ```
 
 ## Outputs
