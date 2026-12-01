@@ -37,7 +37,7 @@ EXPECTED = dict(zeros={0: 38}, transfer={6: 10, 9: 34})          # qualifying sc
 OPENED = 608                                     # every zero up to this index has been drawn or passed over; no six or nine has been used
 REHEARSAL = os.environ.get("CAVITY_BLIND_REHEARSAL") == "1"          # either pipeline on two open activity 19 zeros; never evidence
 INJECT = os.environ.get("CAVITY_INJECT_FAILURE") if REHEARSAL else None    # one check made to fail, to test that path
-ARMS = dict(checked_held_out="held_out", checked_replay="replay")
+ARMS = dict(checked_held_out="held_out", checked_replay="replay")     # the replay arm is an ablation for the zeros only; see arms()
 SIZE = dict(primary="ring_sized", strict="any")  # what counts as a hole in a copy; both at the truth's wall level
 CODE = B.CODE+tuple("experiments/"+p for p in (
     "validate_ring_schedule/validation.py", "test_seeded_hole/seeded_hole.py", "verify_learned_holes/verify.py",
@@ -69,6 +69,11 @@ def select(stratum):
     B.RUN, B.SCHEDULES = RUN, ("original",)
 
 
+def arms():
+    """The checked arms of this stratum. The transfer stratum has the held-out arm only: no replay check is run, frozen or scored."""
+    return ARMS if STRATUM == "zeros" else dict(checked_held_out="held_out")
+
+
 def configure():
     """Point the activity 26, 28 and 31 code at this run folder."""
     from experiments.compare_cavity_methods import compare as C
@@ -93,8 +98,9 @@ def lock():
     methods = dict(network="October 2026 SingleTX-EISP network, one transmitter, the authors' MNIST recipe, all 32 measured receivers",
                    network_interpolated="the same network given the 24 fit receivers and 8 interpolated values; the verifier-only baseline",
                    checked_held_out="activity 31, held-out arm: that interpolated-input map, with each proposed hole kept only if it lowers the "
-                                    "misfit on the 8 measured receivers the network never saw",
-                   checked_replay="activity 31, replay arm: network and check both use all 32 receivers; an ablation, not held-out")
+                                    "misfit on the 8 measured receivers the network never saw")
+    if "checked_replay" in arms():
+        methods["checked_replay"] = "activity 31, replay arm: network and check both use all 32 receivers; an ablation, not held-out"
     if TWO_FIT:
         methods["two_fit"] = "activity 19 original: free nested fit and the pinned cavity rule; our physics-only reference"
     record = dict(schema="checked-network-blind-method-lock/2", written_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -193,16 +199,22 @@ def check():
     from classical_geometry import NativeOperator
     calls, errors = {}, {}
     for case in files():
-        fields, _ = H.read("fresh", case)
-        measured, operator = fields["scattered"].astype(complex), None
-        with np.load(io.BytesIO((RUN/"verifier/held_out_inputs/fresh"/f"{case}.npz").read_bytes()), allow_pickle=False) as z:
-            given = z["scattered"].astype(complex)                   # after the endpoint freeze: how far the 8 interpolated values are from the measured ones
-        errors[case] = float(np.linalg.norm(given[H.HELD]-measured[H.HELD])/np.linalg.norm(measured[H.HELD]))
-        for arm, path, rows in (("replay", RUN/"maps/learned"/f"{case}.npz", np.arange(32)), ("held_out", RUN/"verifier/maps_held_out/fresh"/f"{case}.npz", H.HELD)):
-            key = f"{arm}/fresh/{case}"
+        fields, _ = H.read("fresh", case)                            # a changed released input stops the run here
+        measured, operator, unavailable = fields["scattered"].astype(complex), None, None
+        try:                                                         # after the endpoint freeze: how far the 8 interpolated values are from the measured ones
+            with np.load(io.BytesIO((RUN/"verifier/held_out_inputs/fresh"/f"{case}.npz").read_bytes()), allow_pickle=False) as z:
+                given = z["scattered"].astype(complex)
+            errors[case] = float(np.linalg.norm(given[H.HELD]-measured[H.HELD])/np.linalg.norm(measured[H.HELD]))
+        except Exception as error:                                   # an absent or unreadable derived input: this row's held-out check fails, the rest goes on
+            errors[case], unavailable = None, f"the held-out input is unavailable: {type(error).__name__}: {error}"
+        candidates = dict(replay=(RUN/"maps/learned"/f"{case}.npz", np.arange(32)), held_out=(RUN/"verifier/maps_held_out/fresh"/f"{case}.npz", H.HELD))
+        for arm in arms().values():
+            (path, rows), key = candidates[arm], f"{arm}/fresh/{case}"
             try:
                 if INJECT == key:
                     raise RuntimeError("injected failure, rehearsal only")
+                if arm == "held_out" and unavailable:
+                    raise RuntimeError(unavailable)
                 operator = operator or NativeOperator(fields)
                 with np.load(path, allow_pickle=False) as z:
                     image = np.asarray(z["relative_permittivity"], float)
@@ -217,7 +229,7 @@ def check():
                                                            calls=calls), indent=1)+"\n")
     (RUN/"verifier/interpolation_error.json").write_text(json.dumps(dict(note="computed after the endpoint freeze was on origin", rows=errors), indent=1)+"\n")
     failed = sorted(k for k, v in calls.items() if v.get("failed"))
-    for arm in ARMS.values():
+    for arm in arms().values():
         mine = [v for k, v in calls.items() if k.startswith(arm+"/") and not v.get("failed")]
         print(arm, "rows checked", len(mine), "with a proposed hole", sum(v["holes"] > 0 for v in mine), "called cavity", sum(v["cavity"] for v in mine))
     print("failed checks:", failed)
@@ -226,7 +238,7 @@ def check():
 
 def verifier_outputs():
     out = dict(calls=digest(RUN/"verifier/calls.json"), interpolation_error=digest(RUN/"verifier/interpolation_error.json"))
-    for arm in ARMS.values():
+    for arm in arms().values():
         for case in files():
             out[f"{arm}/{case}"] = digest(RUN/"verifier/selected"/arm/"fresh"/f"{case}.npz")
     return out
@@ -300,8 +312,11 @@ def build(sealed):
     finally:
         V.N.noisy, np.savez, V.P.next_rings, V.RR.LABEL = draw, write, pick, label
     manifest = json.loads((RUN/"release_manifest.json").read_text())
+    if not TWO_FIT:                                         # the transfer stratum has no fit: drop the inherited fit schedules and topologies
+        manifest.pop("schedules", None), manifest.pop("topologies", None)
     manifest.update(stratum=STRATUM, selection=STRATA[STRATUM]["selection"], fresh=not REHEARSAL, method_lock_sha256=B.sha(RUN/"method_lock.json"),
                     noise_details="sealed: each input states its noise level only",
+                    arms=["network", "network_interpolated", *arms(), *(["two_fit"] if TWO_FIT else [])],
                     layout="maps/learned/<ID>.npz, verifier/maps_held_out/fresh/<ID>.npz, verifier/selected/<arm>/fresh/<ID>.npz"
                            + (", cases/original/<ID>/<topology>/" if TWO_FIT else ""))
     (RUN/"release_manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
@@ -404,7 +419,7 @@ def score(freeze_sha, sealed):
                 says = seen is not None and shows(seen, is_ring, size)
                 table.append(dict(**base, method=method, reading=reading, missing_output=seen is None, ring_found=bool(is_ring and says),
                                   copy_hole=bool((not is_ring) and says)))
-        for method, arm in ARMS.items():
+        for method, arm in arms().items():
             path, check_ = RUN/"verifier/selected"/arm/"fresh"/f"{case}.npz", checks.get(f"{arm}/fresh/{case}")
             usable = path.is_file() and check_ is not None and not check_.get("failed")
             seen = C.read_map(image(path), is_ring, truth, grid_x, grid_y)["truth_level"] if usable else None
@@ -509,21 +524,22 @@ def score(freeze_sha, sealed):
             out[tag] = dict(gains=len(gains), losses=len(losses), gain_scenes=gains, loss_scenes=losses, exact_two_sided_p=sign_test(len(gains), len(losses)))
         return out
 
-    methods = ("network", "network_interpolated", *ARMS, *(("two_fit",) if TWO_FIT else ()))
+    methods = ("network", "network_interpolated", *arms(), *(("two_fit",) if TWO_FIT else ()))
     summary = dict(schema="checked-network-blind-score/2", stratum=STRATUM, scenes=len(scenes), scenes_per_digit={str(d): list(digit.values()).count(d) for d in sorted(set(digit.values()))},
                    freeze_commit=V.RR.git("log", "-1", "--format=%H", "--", str((RUN/"freeze.json").relative_to(ROOT))).stdout.strip(),
                    primary=verifier_test("checked_held_out", "primary"),
                    verifier_only=dict(note="the same interpolated-input network maps before and after the check: it isolates the check from the changed input",
                                       primary_reading=verifier_test("checked_held_out", "primary", baseline="network_interpolated"),
                                       strict_reading=verifier_test("checked_held_out", "strict", baseline="network_interpolated")),
-                   sensitivity=dict(strict_reading=verifier_test("checked_held_out", "strict"), replay_arm=verifier_test("checked_replay", "primary"),
-                                    replay_arm_strict_reading=verifier_test("checked_replay", "strict")),
+                   sensitivity=dict(strict_reading=verifier_test("checked_held_out", "strict"),
+                                    **(dict(replay_arm=verifier_test("checked_replay", "primary"), replay_arm_strict_reading=verifier_test("checked_replay", "strict"))
+                                       if "checked_replay" in arms() else {})),
                    by_digit={str(d): dict(against_network=verifier_test("checked_held_out", "primary", keep=d),
                                           verifier_only=verifier_test("checked_held_out", "primary", baseline="network_interpolated", keep=d))
                              for d in sorted(set(digit.values()))} if len(set(digit.values())) > 1 else {},
                    methods={m: {reading: counted(m, reading) for reading in SIZE} for m in methods},
                    scenes_succeeding_paired={f"checked_held_out_against_{other}": {r: paired("checked_held_out", other, r) for r in SIZE}
-                                             for other in methods if other not in ARMS},
+                                             for other in methods if other not in arms()},
                    interpolation_error=json.loads((RUN/"verifier/interpolation_error.json").read_text())["rows"], verdict_rule=VERDICT)
     (RUN/"scores/summary.json").write_text(json.dumps(summary, indent=1)+"\n")
 

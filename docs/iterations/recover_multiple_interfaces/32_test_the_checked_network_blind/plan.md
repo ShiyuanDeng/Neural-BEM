@@ -44,7 +44,7 @@ An input file states its noise level only. Seed and scale are sealed, and the se
 | Network alone | The October 2026 SingleTX-EISP network, one transmitter, the authors' MNIST recipe, given all 32 measured receivers |
 | **Checked network, held-out** | The network is given the 24 fit receivers and 8 interpolated values. Where its map shows an enclosed hole, the hole is kept only if it lowers the misfit on the 8 measured receivers the network never saw |
 | Verifier-only baseline | That same interpolated-input map before the check. Comparing it with the checked map isolates the check from the changed input. No extra inference |
-| Checked network, replay | Network and check both use all 32 receivers. An ablation; not held-out. Reported for the zeros only |
+| Checked network, replay | Network and check both use all 32 receivers. An ablation; not held-out. Run, frozen and scored for the zeros only; the transfer stratum has no replay arm |
 | Free two-fit rule | Activity 19 original: solid fit, free nested fit, the pinned cavity rule. Our physics-only reference, zeros only |
 
 **The pair is frozen exactly as run in activity 31**: holes found at half the map's own peak; each filled with the mean of the wall pixels within 3 pixels; the native pixel forward; a cavity only if the gain is above 0.02 and above a tenth of the filled map's misfit. The two weak points seen there are left as they are: some calls pass by a hair, and the proposal and the scorer use different levels.
@@ -97,7 +97,7 @@ Rows tried in order:
 
 **Failures and missing outputs.**
 
-- A check that raises an error is recorded for that row and arm, and the other rows and arm go on once. The failures are frozen with the outputs.
+- A check that raises an error is recorded for that row and arm, and the other rows and arm go on once. The failures are frozen with the outputs. An absent derived input fails that row's held-out check in the same way. A changed released input or a changed frozen file still stops the run.
 - A row with a missing or failed output in either arm of a verifier pair counts against the checked network: as a copy hole of its own, or as a ring it lost.
 - In the scene totals a row without an output is never counted as an observed outcome; such scenes are listed apart. In the paired scene tests they count as a failure of the checked network and a success of the other arm.
 - For the two-fit rule, only the map named by the signed call is scored, with its hash checked; a failed solid fit is a failed selection.
@@ -118,7 +118,7 @@ Rows tried in order:
 
 ## Budget
 
-No fit for the pair in either stratum: 656 network runs and 1,312 pixel forward solves in all. The two-fit reference on the zeros needs 304 fits, one start each. The rehearsals used 32. That brings the total to 704 fits, beyond the earlier 400, as the coordinator allowed for this reference.
+No fit for the pair in either stratum: 656 network runs and 960 pixel forward solves in all. The two-fit reference on the zeros needs 304 fits, one start each. The rehearsals used 32. That brings the total to 704 fits, beyond the earlier 400, as the coordinator allowed for this reference.
 
 ## Commands
 
@@ -160,3 +160,10 @@ Made on 1 December 2026 after `investigator-codex` reviewed the first plan and c
 8. The transfer stratum of sixes and nines is added, separate and never pooled.
 
 Both pipelines were rehearsed again on the two open zeros after these changes and passed.
+
+**After the recheck**, two more changes, again before any scene was drawn, with new locks:
+
+9. An absent derived input no longer stops the check. That row's interpolation error is recorded as unavailable and its held-out check fails; the other arm and rows go on. Tested in the rehearsal by withholding one derived input before the endpoint freeze.
+10. The arms are specific to each stratum throughout. The transfer stratum runs, freezes and scores three arms only, and its manifest no longer carries the fit schedules and topologies of the zeros.
+
+These needed no fit: the zeros rehearsal was rerun from the call step on its saved fits, and the transfer rehearsal from the start.
