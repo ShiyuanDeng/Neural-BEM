@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .bounded_inclusion import feasible_inclusion
 from .continuation.forward import PointSourceAcquisition
 from .continuation.geometry import FourierCurve
 from .errors import TrialSolveCap
@@ -52,7 +53,7 @@ def _measurement_tangent(context, prediction, scene):
     return jac.reshape(-1, jac.shape[-1])
 
 
-def _birth(scene, parent, center, radius, amplitude, background):
+def _birth(scene, parent, center, radius, amplitude, background, material_bounds=None, *, fitted_jump=None):
     if scene is None:
         outside = "exterior"
         regions = {outside: "background"}
@@ -68,10 +69,16 @@ def _birth(scene, parent, center, radius, amplitude, background):
     host = materials[regions[parent]]
     # A finite initial jump makes the shape observable. All materials are refitted in log coordinates.
     jump = background*amplitude/(np.pi*radius**2)
-    if jump >= 0:
+    if fitted_jump is not None:
+        epsilon = host + fitted_jump
+    elif jump >= 0:
         epsilon = host + np.clip(jump, .05*host, 1.5*host)
     else:
         epsilon = host - np.clip(-jump, .05*host, .75*host)
+    if material_bounds is not None:
+        epsilon = np.clip(epsilon, *material_bounds)
+        if epsilon == host:
+            return None
     curve = FourierCurve.circle(radius, complex(*center))
     regions[name] = material
     materials[material] = float(epsilon)
@@ -79,7 +86,8 @@ def _birth(scene, parent, center, radius, amplitude, background):
                        regions, materials, exterior=outside)
 
 
-def _proposal(scene, train, forward, context, grid, bounds, wavelength, radius, background, arm):
+def _proposal(scene, train, forward, context, grid, bounds, wavelength, radius, background, arm,
+              material_bounds=None):
     residual = train.scattered.reshape(-1)
     tangent = None
     if scene is not None:
@@ -92,23 +100,44 @@ def _proposal(scene, train, forward, context, grid, bounds, wavelength, radius, 
     indices = np.flatnonzero(admissible)
     if not len(indices):
         return None, dict(reason="no_admissible_location")
-    evidence = inclusion_score(train, grid[indices], residual, tangent)
-    projected = arm == "projected"
-    signed = evidence.projected if projected else evidence.raw
-    amplitudes = evidence.projected_amplitude if projected else evidence.raw_amplitude
     exterior = scene.exterior if scene is not None else "exterior"
-    scores = np.where(parents[indices] == exterior, signed, np.abs(signed))
-    if projected:
-        scores = np.where(evidence.identifiable_fraction >= .20, scores, -np.inf)
+    outside = parents[indices] == exterior
+    jumps = None
+    if arm in ("feasible_point", "feasible_disk"):
+        hosts = np.full(len(indices), background, dtype=float)
+        if scene is not None:
+            for parent in np.unique(parents[indices]):
+                hosts[parents[indices] == parent] = scene.materials[scene.regions[parent]]
+        scores, jumps = feasible_inclusion(train, residual, grid[indices], radii[indices], hosts,
+                                           material_bounds, background, exterior=outside, disk=arm == "feasible_disk")
+        amplitudes = jumps * np.pi*radii[indices]**2/background
+        rank = 0
+    else:
+        evidence = inclusion_score(train, grid[indices], residual, tangent)
+        projected = arm == "projected"
+        signed = evidence.projected if projected else evidence.raw
+        amplitudes = evidence.projected_amplitude if projected else evidence.raw_amplitude
+        scores = np.where(outside, signed, np.abs(signed))
+        if projected:
+            scores = np.where(evidence.identifiable_fraction >= .20, scores, -np.inf)
+        rank = evidence.tangent_rank
     best = int(np.argmax(scores))
     if scores[best] <= 0:
-        return None, dict(reason="no_observable_inclusion", tangent_rank=evidence.tangent_rank)
+        return None, dict(reason="no_observable_inclusion", tangent_rank=rank)
     site = indices[best]
     record = dict(center_m=grid[site].tolist(), radius_m=float(radii[site]), parent=str(parents[site]),
                   signed_amplitude_m2=float(amplitudes[best]), score=float(scores[best]),
-                  identifiable_fraction=float(evidence.identifiable_fraction[best]),
-                  tangent_rank=evidence.tangent_rank, admissible_sites=int(len(indices)))
-    proposed = _birth(scene, parents[site], grid[site], radii[site], amplitudes[best], background)
+                  tangent_rank=rank, admissible_sites=int(len(indices)))
+    fitted_jump = None
+    if jumps is None:
+        record["identifiable_fraction"] = float(evidence.identifiable_fraction[best])
+    else:
+        fitted_jump = float(jumps[best])
+        record.update(feasible_material_jump=fitted_jump, predicted_fractional_loss_decrease=float(scores[best]))
+    proposed = _birth(scene, parents[site], grid[site], radii[site], amplitudes[best], background,
+                      material_bounds, fitted_jump=fitted_jump)
+    if proposed is None:
+        record["reason"] = "no_feasible_material_jump"
     return proposed, record
 
 
@@ -131,13 +160,13 @@ def _improved_accepted_endpoint(fit, observation):
     return last["loss"] < first["loss"]
 
 
-def _refine(scene, observation, bounds, wavelength, output, budget_endpoint):
+def _refine(scene, observation, bounds, wavelength, output, budget_endpoint, material_bounds=None):
     policy = dict(budget_endpoint=budget_endpoint, capped_endpoint_offered=False, capped_endpoint_accepted=False)
     try:
         fit = fit_regions(initial=scene, observations=(observation,), free_materials=_materials(scene),
                           update_modes=BAND, resolution=NODES, length_unit_m=1., origin_m=0j,
                           bounds_m=bounds, execution=EXECUTION, max_iterations=16, max_work=160,
-                          output=output)
+                          output=output, material_bounds=material_bounds)
     except (ValueError, FloatingPointError, np.linalg.LinAlgError) as error:
         return scene, dict(**policy, ok=False, stop_reason="fit_error", detail=str(error),
                            work_units=None, scene=scene.to_record())
@@ -163,7 +192,7 @@ def _errors(scene, rows, forward):
 
 
 def reconstruct_single_view(observation, *, bounds_m, background=1., arm="projected", output=None,
-                            budget_endpoint="completed_only"):
+                            budget_endpoint="completed_only", material_bounds=None):
     """Recover a permittivity scene in metres from exactly one transmitter.
 
     A centred homogeneous box is the initial image. After each deterministic field-map
@@ -173,8 +202,17 @@ def reconstruct_single_view(observation, *, bounds_m, background=1., arm="projec
     With budget_endpoint="last_accepted", a work-limited fit may offer its last
     accepted scene when it has reduced the measured loss and passes the geometry checks.
     """
-    if arm not in ("projected", "raw", "one"):
-        raise ValueError("Unknown arm. Choose projected, raw or one.")
+    bounded = arm in ("bounded_raw", "feasible_point", "feasible_disk")
+    if not bounded and arm not in ("projected", "raw", "one"):
+        raise ValueError("Unknown single-view reconstruction arm.")
+    if bounded:
+        interval = np.asarray(material_bounds, dtype=float)
+        if (budget_endpoint != "last_accepted" or interval.shape != (2,) or not np.isfinite(interval).all()
+                or not 0 < interval[0] < interval[1] or not interval[0] <= background <= interval[1]):
+            raise ValueError("Bounded arms require last_accepted and a positive material interval containing background.")
+        material_bounds = tuple(map(float, interval))
+    elif material_bounds is not None:
+        raise ValueError("Choose a bounded arm to use material_bounds.")
     if budget_endpoint not in ("completed_only", "last_accepted"):
         raise ValueError("Unknown budget_endpoint. Choose completed_only or last_accepted.")
     bounds = np.asarray(bounds_m, float)
@@ -204,6 +242,8 @@ def reconstruct_single_view(observation, *, bounds_m, background=1., arm="projec
     result = dict(arm=arm, budget_endpoint=budget_endpoint, start="centred_homogeneous_box", background=float(background),
                   training_rows=train_rows.tolist(), selection_rows=select_rows.tolist(),
                   attempts=[], refit=None, scene=None, work_units=0, status="interface_limit")
+    if bounded:
+        result["material_bounds"] = list(material_bounds)
     scene = None
     previous = [1., 1.]
     try:
@@ -211,12 +251,12 @@ def reconstruct_single_view(observation, *, bounds_m, background=1., arm="projec
             row = dict(update=index+1, accepted=False, previous_selection_errors=previous)
             result["attempts"].append(row)
             proposed, row["proposal"] = _proposal(scene, train, forward, context, grid, bounds,
-                                                  wavelength, radius, background, arm)
+                                                  wavelength, radius, background, arm, material_bounds)
             if proposed is None:
                 result["status"] = row["proposal"]["reason"]
                 break
             fit_dir = None if target is None else target/f"update_{index+1}"
-            candidate, row["fit"] = _refine(proposed, train, bounds, wavelength, fit_dir, budget_endpoint)
+            candidate, row["fit"] = _refine(proposed, train, bounds, wavelength, fit_dir, budget_endpoint, material_bounds)
             if not row["fit"]["ok"]:
                 result["status"] = "ineligible_update"
                 break
@@ -231,7 +271,7 @@ def reconstruct_single_view(observation, *, bounds_m, background=1., arm="projec
             scene, previous = candidate, errors
         if scene is not None:
             fit_dir = None if target is None else target/"all_rows"
-            refined, result["refit"] = _refine(scene, observation, bounds, wavelength, fit_dir, budget_endpoint)
+            refined, result["refit"] = _refine(scene, observation, bounds, wavelength, fit_dir, budget_endpoint, material_bounds)
             if result["refit"]["ok"]:
                 result["refit"]["capped_endpoint_accepted"] = result["refit"]["capped_endpoint_offered"]
                 scene = refined

@@ -1,6 +1,8 @@
 """B6 slider directions and C10 finite trials for a prescribed region topology."""
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+from numbers import Real
+from typing import NamedTuple
 
 import numpy as np
 
@@ -47,6 +49,64 @@ def normalize_selection(scene, free_interfaces, free_materials, update_modes):
     return free, materials, bands
 
 
+def _log_ratio(value, base):
+    # Nearby endpoints can have identical rounded logs. Distant ratios can overflow.
+    if abs(value - base) <= .5 * base:
+        return np.log1p((value - base) / base)
+    return np.log(value) - np.log(base)
+
+
+class MaterialBounds(NamedTuple):
+    low: float
+    high: float
+
+    def check_start(self, scene, free_materials):
+        for key in free_materials:
+            if not self.low <= scene.materials[key] <= self.high:
+                raise ValueError(f"Free material {key!r} starts outside material_bounds.")
+
+    def log_limits(self, base):
+        return _log_ratio(self.low, base), _log_ratio(self.high, base)
+
+    def trial(self, base, step):
+        lower, upper = self.log_limits(base)
+        if step <= lower:
+            return self.low
+        if step >= upper:
+            return self.high
+        return float(np.clip(base * np.exp(step), self.low, self.high))
+
+    def derivative_trial(self, base, step):
+        """Prefer the usual forward difference, or take an inward difference near a limit."""
+        with np.errstate(over="ignore"):
+            forward = base * np.exp(step)
+        if base < forward <= self.high:
+            return forward, step
+        lower, upper = self.log_limits(base)
+        if upper < step and -lower > upper:
+            step = -step
+        value = self.trial(base, step)
+        if value == base:
+            value = np.nextafter(base, self.high if step > 0 else self.low)
+        return value, _log_ratio(value, base)
+
+
+def normalize_material_bounds(bounds, scene, free_materials):
+    if bounds is None:
+        return None
+    pair = np.asarray(bounds, dtype=object)
+    if pair.shape != (2,) or not all(isinstance(x, Real) and not isinstance(x, bool) for x in pair):
+        raise ValueError("material_bounds requires two real permittivities.")
+    try:
+        bounds = MaterialBounds(*map(float, pair))
+    except OverflowError as exc:
+        raise ValueError("material_bounds exceeds the finite permittivity range.") from exc
+    if not np.isfinite(bounds).all() or not 0 < bounds.low < bounds.high:
+        raise ValueError("material_bounds must be finite, positive and strictly increasing.")
+    bounds.check_start(scene, free_materials)
+    return bounds
+
+
 def prepare_storage(scene, free_interfaces, bands):
     """Extend each free curve once for the requested slider band; preserve every stored mode."""
     selected = set(free_interfaces)
@@ -67,6 +127,7 @@ class PreparedRegionUpdate:
     slices: dict
     free_materials: tuple
     shape_count: int
+    material_bounds: MaterialBounds = None
 
     @property
     def directions(self):
@@ -84,6 +145,16 @@ class PreparedRegionUpdate:
             raise ValueError("Expected one finite update per active shape and material coordinate.")
         return step
 
+    def proposal_bounds(self):
+        """Only the physical material interval constrains the joint LM solve."""
+        if self.material_bounds is None or not self.free_materials:
+            return None
+        lower = np.full(self.shape_count + len(self.free_materials), -np.inf)
+        upper = np.full_like(lower, np.inf)
+        for column, key in enumerate(self.free_materials, self.shape_count):
+            lower[column], upper[column] = self.material_bounds.log_limits(self.scene.materials[key])
+        return lower, upper
+
     def bound(self, step, config, material=MaterialUnknown()):
         """Apply existing harmonic or physical bounds, followed by the log-material limits."""
         bounded = self.checked(step).copy()
@@ -100,12 +171,15 @@ class PreparedRegionUpdate:
                 shape *= config.physical_step_bound_m / largest
         else:
             raise ValueError(f"Unknown shape step control {config.step_control!r}.")
-        for column in range(self.shape_count, len(bounded)):
+        for column, key in enumerate(self.free_materials, self.shape_count):
             bounded[column] = material.bound(bounded[column])
+            if self.material_bounds is not None:
+                limits = self.material_bounds.log_limits(self.scene.materials[key])
+                bounded[column] = np.clip(bounded[column], *limits)
         return bounded
 
 
-def prepare_update(scene, free_interfaces, free_materials, bands, slider):
+def prepare_update(scene, free_interfaces, free_materials, bands, slider, material_bounds=None):
     """B6. Prepare the achieved slider directions on each observable free interface."""
     by_id = {interface.id: interface for interface in scene.interfaces}
     spaces, slices = {}, {}
@@ -120,7 +194,7 @@ def prepare_update(scene, free_interfaces, free_materials, bands, slider):
         spaces[key] = space
         slices[key] = slice(offset, offset + len(space.orders))
         offset += len(space.orders)
-    return PreparedRegionUpdate(scene, slider, spaces, slices, tuple(free_materials), offset)
+    return PreparedRegionUpdate(scene, slider, spaces, slices, tuple(free_materials), offset, material_bounds)
 
 
 def validate_scene(scene, *, resolution, observations, domain_box=None):
@@ -164,7 +238,10 @@ def build_trial(prepared, step, *, resolution, observations, domain_box=None):
 
     for key, increment in zip(prepared.free_materials, step[prepared.shape_count:]):
         with np.errstate(over="ignore", under="ignore"):
-            epsilon = float(base.materials[key] * np.exp(increment))
+            if prepared.material_bounds is None:
+                epsilon = float(base.materials[key] * np.exp(increment))
+            else:
+                epsilon = prepared.material_bounds.trial(base.materials[key], increment)
         record["materials"][key] = epsilon
         if not np.isfinite(epsilon) or epsilon <= 0:
             refusals.append(f"Material {key!r} has invalid trial permittivity.")

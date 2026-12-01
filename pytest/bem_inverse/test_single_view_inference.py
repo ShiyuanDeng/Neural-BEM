@@ -179,3 +179,18 @@ def test_work_cap_all_row_refit_needs_its_own_measured_improvement(monkeypatch):
     assert retained["capped_endpoint_accepted"] and result["scene"] == retained["scene"]
     assert result["refit"]["stop_reason"] == "TRIAL_SOLVE_CAP"
     assert not result["refit"]["capped_endpoint_offered"] and not result["refit"]["capped_endpoint_accepted"]
+
+
+@pytest.mark.parametrize("arm", ["bounded_raw", "feasible_point", "feasible_disk"])
+def test_bounded_single_view_keeps_every_fitted_material_in_range(arm):
+    observation = disk_observation()
+    result = single_view.reconstruct_single_view(observation, bounds_m=BOUNDS, arm=arm,
+                                                  budget_endpoint="last_accepted", material_bounds=(1., 1.5))
+    assert result["scene"] is not None
+    fits = [attempt["fit"] for attempt in result["attempts"] if "fit" in attempt]
+    for fit in [*fits, result["refit"]]:
+        assert all(1. <= value <= 1.5 for value in fit["scene"]["materials"].values())
+    if arm != "bounded_raw":
+        proposal = result["attempts"][0]["proposal"]
+        assert 0 < proposal["predicted_fractional_loss_decrease"] <= 1.
+        assert 0 < proposal["feasible_material_jump"] <= .5

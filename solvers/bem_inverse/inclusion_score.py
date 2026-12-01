@@ -60,6 +60,19 @@ def _matched(atoms, residual, norms):
     return np.clip(score, -1., 1.), amplitude
 
 
+def point_response(k, source, strength, receivers, centers):
+    """Homogeneous Born fields per square metre of relative contrast, in metres."""
+    source_distances = np.linalg.norm(centers - source, axis=-1)
+    distances = np.linalg.norm(receivers[:, None, :] - centers[None, :, :], axis=-1)
+    if np.any(source_distances == 0) or np.any(distances == 0):
+        raise ValueError('Candidate centres must stay clear of measured antennas.')
+    incident = strength * .25j * hankel1(0, k*source_distances)
+    response = (k*k*.25j * hankel1(0, k*distances)) * incident
+    if not np.isfinite(response).all():
+        raise ValueError('The Born field is nonfinite at a candidate centre.')
+    return response
+
+
 def inclusion_score(observation, points_m, residual, tangent=None, *, contrast=1., length_unit_m=1.):
     """Score a grid of candidate centres using a single-transmitter scattered-field residual.
 
@@ -112,14 +125,7 @@ def inclusion_score(observation, points_m, residual, tangent=None, *, contrast=1
     block_size = max(1, 131072 // rows)
     for start in range(0, len(centers), block_size):
         block = slice(start, start + block_size)
-        source_distances = np.linalg.norm(centers[block] - source, axis=-1)
-        distances = np.linalg.norm(receivers[:, None, :] - centers[None, block, :], axis=-1)
-        if np.any(source_distances == 0) or np.any(distances == 0):
-            raise ValueError('Candidate centres must stay clear of measured antennas.')
-        incident = acquisition.strength * .25j * hankel1(0, k*source_distances)
-        response = (k*k*.25j * hankel1(0, k*distances)) * incident
-        if not np.isfinite(response).all():
-            raise ValueError('The Born field is nonfinite at a candidate centre.')
+        response = point_response(k, source, acquisition.strength, receivers, centers[block])
         atoms = np.concatenate((response.real, response.imag), axis=0)
         norms = np.linalg.norm(atoms, axis=0)
         raw[block], raw_amplitude[block] = _matched(atoms, raw_residual, norms)

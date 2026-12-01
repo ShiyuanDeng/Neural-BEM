@@ -4,7 +4,9 @@ import pytest
 
 from bem_inverse import FourierCurve, Observation, PointSourceAcquisition, RegionInterface, RegionScene
 from bem_inverse.geometry_update_methods.slider import SliderUpdate
-from bem_inverse.region_update import build_trial, prepare_storage, prepare_update, validate_scene
+from bem_inverse.region_update import (build_trial, normalize_material_bounds, prepare_storage,
+                                       prepare_update, validate_scene)
+from bem_inverse.stage_types import BackendConfig
 
 
 @pytest.fixture
@@ -53,3 +55,23 @@ def test_refused_scene_retains_every_proposed_update_and_can_retry(nested_trial,
             coefficients = row["coefficients"]
             actual = np.array(coefficients["real"]) + 1j * np.array(coefficients["imag"])
             np.testing.assert_allclose(actual, interface.curve.coefficients + length*delta, rtol=0, atol=1e-15)
+
+
+def test_backtrack_interpolates_each_free_material_in_log_coordinates(nested_trial):
+    fixture, observations = nested_trial
+    scene = fixture.scene
+    keys = ('rod', 'shell')
+    bounds = normalize_material_bounds((1.3, 2.1), scene, keys)
+    prepared = prepare_update(scene, (), keys, {}, fixture.slider, bounds)
+    bounded = prepared.bound([1., -1.], BackendConfig())
+    for length in (1., .5):
+        record, candidate, refusal = build_trial(prepared, length * bounded, resolution=64,
+                                                observations=observations)
+        assert refusal is None
+        for key, limit in zip(keys, (bounds.high, bounds.low)):
+            value = record['materials'][key]
+            if length == 1.:
+                assert value == limit
+            else:
+                assert value == pytest.approx(np.sqrt(scene.materials[key] * limit))
+        assert candidate.materials['air'] == scene.materials['air']

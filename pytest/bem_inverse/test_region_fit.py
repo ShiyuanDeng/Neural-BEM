@@ -152,7 +152,7 @@ def test_resume_preserves_a_zero_jump_transition_and_remaining_stage(tmp_path, p
     changed = list(args['observations'])
     changed[0] = replace(changed[0], scattered=changed[0].scattered * 1.001)
     for override in (dict(observations=tuple(changed)), dict(free_materials=('shell',)),
-                     dict(origin_m=ORIGIN+.001j)):
+                     dict(origin_m=ORIGIN+.001j), dict(material_bounds=(1., 3.))):
         with pytest.raises(ValueError):
             fit_regions(**{**args, **override}, resume=paused.checkpoint)
 
@@ -243,6 +243,89 @@ def test_invalid_free_coordinates_and_physical_bounds_are_refused_before_fitting
     ):
         with pytest.raises(ValueError):
             fit_regions(**{**args, **override})
+
+    for invalid in ((0., 3.), (-1., 3.), (2., 2.), (3., 2.), (1., np.inf), (np.nan, 3.),
+                    (True, 3.), (1., 3j), (2.,), ((1., 3.),), (1., 2.), (3., 4.)):
+        with pytest.raises(ValueError, match='material_bounds'):
+            fit_regions(**args, material_bounds=invalid)
+
+
+@pytest.mark.parametrize(('radius', 'target_value', 'limit'), [(.805, 2.65, 2.04), (.75, 1.6, 1.96)])
+def test_shapes_keep_fitting_after_material_hits_limit(monkeypatch, radius, target_value, limit):
+    from bem_inverse.forward_solvers import nodal_kress
+
+    start = coated()  # The inner interface starts transparent. Fixed air is outside the box.
+    target = coated(outer_radius=radius, inclusion=target_value)
+    args = options(start, measured(target, frequencies=(1.6,)))
+    args.update(update_modes=0, max_iterations=2, material_bounds=(1.96, 2.04))
+    predict = nodal_kress.predict_regions
+
+    def check_every_solve(scene, *args, **kwargs):
+        assert 1.96 <= scene.materials['inclusion'] <= 2.04
+        assert scene.materials['air'] == 1. and scene.materials['shell'] == 2.
+        return predict(scene, *args, **kwargs)
+
+    monkeypatch.setattr(nodal_kress, 'predict_regions', check_every_solve)
+    result = fit_regions(**args)
+    initial, hit, next_move = result.accepted
+    assert all(1.96 <= row['scene']['materials']['inclusion'] <= 2.04 for row in result.trials)
+    assert hit['scene']['materials']['inclusion'] == next_move['scene']['materials']['inclusion'] == limit
+    assert next_move['loss'] < hit['loss'] < initial['loss']
+    np.testing.assert_array_equal(interface_curve(initial['scene'], 'inner').coefficients,
+                                  interface_curve(hit['scene'], 'inner').coefficients)
+    assert np.max(np.abs(interface_curve(next_move['scene'], 'inner').values(64)
+                         - interface_curve(hit['scene'], 'inner').values(64))) > 1e-5
+
+
+def test_material_only_fit_stops_at_limit_and_resumes_with_same_bounds(tmp_path):
+    start = coated()
+    args = options(start, measured(coated(inclusion=2.6), frequencies=(1.6,)))
+    args.update(free_interfaces=(), update_modes={}, max_iterations=3)
+    bounds = (1.9, 2.04)
+    full = fit_regions(**args, material_bounds=bounds)
+    assert full.scene.materials['inclusion'] == bounds[1]
+    assert full.stages[-1]['reason'] == 'gradient_tolerance'
+    assert len(full.trials) == 1
+    paused = fit_regions(**args, material_bounds=bounds, pause_after=1, output=tmp_path)
+    assert paused.stop_reason == 'paused' and paused.checkpoint['curvature'] is not None
+    assert read(tmp_path/'configuration.json')['material_bounds'] == list(bounds)
+    resumed = fit_regions(**args, material_bounds=list(bounds), resume=tmp_path/'checkpoint.json')
+    assert without_times(resumed.accepted) == without_times(full.accepted)
+    assert without_times(resumed.work) == without_times(full.work)
+    for other in (None, (1.9, 2.05)):
+        with pytest.raises(ValueError, match='checkpoint does not match'):
+            fit_regions(**args, material_bounds=other, resume=paused.checkpoint)
+
+
+def test_blocked_material_reverses_coupled_shape_direction():
+    from bem_inverse.region_fit import _solve_proposal
+
+    # With the material at its upper limit, clipping the unconstrained proposal
+    # would leave an uphill shape step. Re-solving gives a descending shape step.
+    curvature = np.array([[2., 1.], [1., 2.]])
+    gradient = np.array([-1., -4.])
+    metric = np.eye(2)
+    bounds = ([-np.inf, -.25], [np.inf, 0.])
+    unconstrained = _solve_proposal(gradient, curvature, metric, .1, None)
+    assert unconstrained[0] < 0 and unconstrained[1] > 0
+    constrained = _solve_proposal(gradient, curvature, metric, .1, bounds)
+    np.testing.assert_allclose(constrained, [1/2.1, 0.], atol=1e-14)
+
+
+def test_inactive_physical_bounds_preserve_legacy_trajectory_at_log_step_cap():
+    from bem_inverse.material import MaterialUnknown
+
+    start = coated()
+    target = coated(outer_radius=.805, inclusion=3.9)
+    args = options(start, measured(target, frequencies=(1.6,)))
+    args.update(update_modes=0, max_iterations=2)
+    legacy = fit_regions(**args)
+    bounded = fit_regions(**args, material_bounds=(.01, 100.))
+    material = legacy.accepted[1]['scene']['materials']['inclusion']
+    assert np.log(material / start.materials['inclusion']) == pytest.approx(MaterialUnknown().log_step_bound)
+    assert without_times(bounded.trials) == without_times(legacy.trials)
+    assert without_times(bounded.accepted) == without_times(legacy.accepted)
+    assert without_times(bounded.work) == without_times(legacy.work)
 
 
 def test_restart_rejects_changed_saved_work(tmp_path):

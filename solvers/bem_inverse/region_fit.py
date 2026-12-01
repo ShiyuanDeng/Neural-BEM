@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.linalg import solve_triangular
+from scipy.optimize import lsq_linear
 
 from . import b5_residual, b8_gauss_newton, c9_lm, c12_iteration, checks
 from .continuation.geometry import integer
@@ -13,11 +15,12 @@ from .data_blocks import FrequencyBlocks
 from .errors import NumericalFailure, Stop
 from .geometry_selection import make_update
 from .io import portable, read, write
+from .material import MaterialUnknown
 from .physics import Execution, make_backend
 from .problem import Observation
 from .region_scene import RegionScene
-from .region_update import (build_trial, normalize_selection, prepare_storage,
-                            prepare_update, validate_scene)
+from .region_update import (build_trial, normalize_material_bounds, normalize_selection,
+                            prepare_storage, prepare_update, validate_scene)
 from .stage_types import BackendConfig
 from .work import Ledger
 
@@ -81,13 +84,28 @@ def _layout(observations, floor):
     return FrequencyBlocks.from_observations(observations, weights / weights.sum(), floor)
 
 
+def _solve_proposal(gradient, curvature, metric, damping, bounds):
+    step = c9_lm.solve_proposal(gradient, curvature, metric, damping)
+    if bounds is None or (np.all(bounds[0] <= step) and np.all(step <= bounds[1])):
+        return step
+    # The Cholesky factor gives a least-squares problem with the same damped
+    # quadratic. BVLS re-solves for the other coordinates when a material hits a limit.
+    factor = np.linalg.cholesky(curvature + damping * metric)
+    target = solve_triangular(factor, -gradient, lower=True)
+    result = lsq_linear(factor.T, target, bounds=bounds, method='bvls')
+    if not result.success:
+        raise np.linalg.LinAlgError(result.message)
+    return result.x
+
+
 class _RegionFit:
-    def __init__(self, scene, observations, free_interfaces, free_materials, bands,
+    def __init__(self, scene, observations, free_interfaces, free_materials, material_bounds, bands,
                  resolution, slider, context, forward, config, ledger, signature, output):
         self.scene = scene
         self.observations = observations
         self.free_interfaces = free_interfaces
         self.free_materials = free_materials
+        self.material_bounds = material_bounds
         self.resolution = resolution
         self.slider = slider
         self.context = context
@@ -135,6 +153,8 @@ class _RegionFit:
             raise ValueError('Incomplete or changed region fit checkpoint.')
         self.checkpoint = deepcopy(checkpoint)
         self.scene = RegionScene.from_record(checkpoint['scene'])
+        if self.material_bounds is not None:
+            self.material_bounds.check_start(self.scene, self.free_materials)
         self.accepted = deepcopy(checkpoint['accepted'])
         self.trials = deepcopy(checkpoint['trials'])
         self.stages = deepcopy(checkpoint['stages'])
@@ -158,7 +178,22 @@ class _RegionFit:
                      for d, o in zip(layout.differences(fields), layout.observed)]
         return evaluation, residuals
 
-    def linearize(self, evaluation, prepared, layout):
+    def derivative_block(self, prediction, observation, prepared, charge):
+        if self.material_bounds is None or not prepared.free_materials:
+            return self.context.region_jacobian(prediction, prepared.directions,
+                                                prepared.free_materials, on_work=charge)
+        shape = self.context.region_jacobian(prediction, prepared.directions, (), on_work=charge)
+        columns = [shape]
+        for key in prepared.free_materials:
+            value, step = self.material_bounds.derivative_trial(
+                self.scene.materials[key], MaterialUnknown().derivative_step)
+            shifted = replace(self.scene, materials={**self.scene.materials, key: value})
+            charge('material', key)
+            fields = self.forward(shifted, observation, contrast=None, resolution=self.resolution)
+            columns.append(((fields.prediction - prediction.prediction) / step)[..., None])
+        return np.concatenate(columns, axis=-1)
+
+    def linearize(self, evaluation, prepared, layout, observations):
         # Retain one joined B7/B8 block per frequency. All shape columns share its LU.
         per_frequency = bool(prepared.directions) + len(prepared.free_materials)
         self.ledger.reserve(len(evaluation.forwards) * per_frequency)
@@ -176,11 +211,10 @@ class _RegionFit:
                 self.ledger.charge('solve', category)
 
         blocks = []
-        for prediction in evaluation.forwards:
+        for prediction, observation in zip(evaluation.forwards, observations):
             category = 'linearization'
             try:
-                block = self.context.region_jacobian(prediction, prepared.directions,
-                                                     prepared.free_materials, on_work=charge)
+                block = self.derivative_block(prediction, observation, prepared, charge)
             except (ValueError, FloatingPointError, np.linalg.LinAlgError) as exc:
                 self.ledger.fail(category)
                 raise NumericalFailure(f'Region linearization failed: {exc}') from exc
@@ -193,12 +227,12 @@ class _RegionFit:
             raise NumericalFailure('Nonfinite region Gauss–Newton matrix.')
         return curvature, gradient
 
-    def propose(self, prepared, curvature, gradient, base, observations, layout, iteration, damping):
+    def propose(self, prepared, curvature, gradient, base, observations, layout, iteration, damping, bounds):
         config = self.config
         metric = c9_lm.damping_matrix(curvature, prepared, self.slider, config, None)
         for retry in range(config.max_damping_trials):
             try:
-                step = c9_lm.solve_proposal(gradient, curvature, metric, damping)
+                step = _solve_proposal(gradient, curvature, metric, damping, bounds)
             except np.linalg.LinAlgError:
                 damping *= config.damping_increase
                 continue
@@ -261,11 +295,12 @@ class _RegionFit:
                 return 'loss_tolerance'
             if iteration >= max_iterations:
                 return 'maximum_iterations'
-            prepared = prepare_update(self.scene, self.free_interfaces, self.free_materials, bands, self.slider)
+            prepared = prepare_update(self.scene, self.free_interfaces, self.free_materials, bands,
+                                      self.slider, self.material_bounds)
             if not prepared.labels:
                 return 'no_active_coordinates'
             if restart is None:
-                curvature, gradient = self.linearize(evaluation, prepared, layout)
+                curvature, gradient = self.linearize(evaluation, prepared, layout, observations)
                 self.capture(index, iteration, damping, prepared.labels, curvature, gradient)
             else:
                 if restart['labels'] != portable(prepared.labels):
@@ -275,11 +310,17 @@ class _RegionFit:
                 restart = None
             if pause_after is not None and self.moves >= pause_after:
                 return 'paused'
-            if checks.gradient_converged(gradient, self.config.gradient_tolerance):
+            bounds = prepared.proposal_bounds()
+            projected = gradient
+            if bounds is not None:
+                lower, upper = bounds
+                blocked = ((lower == 0) & (gradient > 0)) | ((upper == 0) & (gradient < 0))
+                projected = np.where(blocked, 0., gradient)
+            if checks.gradient_converged(projected, self.config.gradient_tolerance):
                 return 'gradient_tolerance'
             iteration += 1
             evaluation, damping = self.propose(prepared, curvature, gradient, base, observations,
-                                               layout, iteration, damping)
+                                               layout, iteration, damping, bounds)
             if evaluation is None:
                 return 'no_decreasing_step'
 
@@ -318,17 +359,21 @@ class _RegionFit:
         return result
 
 
-def fit_regions(*, initial, observations, free_interfaces=None, free_materials=(), update_modes=1,
-                resolution=128, length_unit_m=1., origin_m=0j, bounds_m=None, execution=None,
+def fit_regions(*, initial, observations, free_interfaces=None, free_materials=(), material_bounds=None,
+                update_modes=1, resolution=128, length_unit_m=1., origin_m=0j, bounds_m=None, execution=None,
                 output=None, max_iterations=22, max_work=13412, max_seconds=None,
                 pause_after=None, resume=None):
     """Fit the supplied topology to exterior measurements using nodal Kress and sliders.
 
     Free interfaces use metre-valued slider coordinates. The material tuple selects
-    shared log-relative-permittivity coordinates. Band 1 on the lowest real frequency
-    precedes the full catalog and requested per-interface bands. Each stage permits
-    max_iterations accepted moves. max_work covers the entire fit; max_seconds
-    optionally imposes a wall-time limit.
+    shared log-relative-permittivity coordinates. Optional material_bounds=(low, high)
+    gives inclusive relative-permittivity limits for every free material, including
+    its starting value. Both endpoints must be finite with 0 < low < high.
+    The physical interval constrains the joint LM solve. The usual log-step cap
+    applies to its proposal before backtracking.
+    Band 1 on the lowest real frequency precedes the full catalog and requested
+    per-interface bands. Each stage permits max_iterations accepted moves.
+    max_work covers the entire fit. max_seconds optionally imposes a wall-time limit.
 
     pause_after counts accepted moves across stages. Resume from result.checkpoint
     or its checkpoint.json path with the same input problem, settings and limits.
@@ -357,15 +402,18 @@ def fit_regions(*, initial, observations, free_interfaces=None, free_materials=(
     domain = _domain_box(bounds_m, origin_m, slider.length_unit_m)
     config = BackendConfig(domain_box=domain)
     interfaces, materials, bands = normalize_selection(initial, free_interfaces, free_materials, update_modes)
+    material_bounds = normalize_material_bounds(material_bounds, initial, materials)
     scene = prepare_storage(initial, interfaces, bands)
     validate_scene(scene, resolution=resolution, observations=observations, domain_box=domain)
     settings = dict(initial=initial.to_record(), free_interfaces=interfaces, free_materials=materials,
                     update_modes=bands, resolution=resolution, execution=asdict(execution),
                     length_unit_m=length_unit_m, origin_m=origin_m, bounds_m=bounds_m,
                     max_iterations=max_iterations, max_work=max_work, max_seconds=max_seconds)
+    if material_bounds is not None:  # Keep the version-1 signature for original checkpoints.
+        settings['material_bounds'] = material_bounds
     signature = _signature(settings, observations)
     context, forward = make_backend('nodal_kress', execution)
     ledger = Ledger(cap=max_work, seconds=wall_limit, endpoint_reserve=0, strict_dispatch=True)
-    run = _RegionFit(scene, observations, interfaces, materials, bands, resolution, slider, context,
-                     forward, config, ledger, signature, output)
+    run = _RegionFit(scene, observations, interfaces, materials, material_bounds, bands, resolution,
+                     slider, context, forward, config, ledger, signature, output)
     return run.run(max_iterations, pause_after, resume, wall_limit, settings)
