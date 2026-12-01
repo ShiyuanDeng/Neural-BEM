@@ -1,0 +1,112 @@
+{
+  "initial": {
+    "interfaces": [
+      {
+        "id": "outer",
+        "inside": "host",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            2.2029630870632968e-20,
+            -1.0615998658275514e-17,
+            2.0587335026136598e-16,
+            0.07587576701606706,
+            0.5563896244863648,
+            -4.372356895858643e-18,
+            6.968227688780308e-17
+          ],
+          "imag": [
+            7.7596430369024e-18,
+            -1.5700864571760725e-17,
+            -4.0564715411694404e-16,
+            -0.12628483258053838,
+            1.8442296836767627e-16,
+            -1.6624828786560482e-17,
+            1.3799325740421585e-16
+          ]
+        }
+      },
+      {
+        "id": "inner",
+        "inside": "core",
+        "outside": "host",
+        "coefficients": {
+          "real": [
+            -4.9152971611291985e-20,
+            6.343021700054528e-18,
+            -1.2075871544919484e-15,
+            0.07365697882929996,
+            0.24137015209625853,
+            -5.814442747768656e-17,
+            -4.0264425375676724e-16
+          ],
+          "imag": [
+            -1.1630466730910976e-17,
+            8.519805048665956e-17,
+            1.083163152450454e-15,
+            -0.07166937413114689,
+            2.52833670320969e-15,
+            -1.099271171814803e-17,
+            -3.6365619851287317e-16
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "exterior": "background",
+      "host": "host",
+      "core": "core"
+    },
+    "materials": {
+      "background": 1.0,
+      "host": 2.1155690368194877,
+      "core": 1.0
+    },
+    "exterior": "exterior"
+  },
+  "free_interfaces": [
+    "outer",
+    "inner"
+  ],
+  "free_materials": [],
+  "update_modes": {
+    "outer": 2,
+    "inner": 2
+  },
+  "resolution": 64,
+  "execution": {
+    "device": "cpu",
+    "frequency_threads": 1,
+    "acceleration": "spd016",
+    "geometry": "both",
+    "resolution": 512,
+    "nodal_geometry_reuse": "off",
+    "nodal_resolution_profile": "fixed",
+    "audit_frequency_batch": 1,
+    "validity_order": "certificate_first",
+    "stage_entry_reuse": false,
+    "preparation_device": "follow"
+  },
+  "length_unit_m": 1.0,
+  "origin_m": {
+    "real": 0.0,
+    "imag": 0.0
+  },
+  "bounds_m": [
+    [
+      -1.0,
+      -1.0
+    ],
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "max_iterations": 11,
+  "max_work": 123,
+  "max_seconds": null,
+  "material_bounds": [
+    1.0,
+    2.5
+  ]
+}
