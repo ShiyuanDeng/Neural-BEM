@@ -143,7 +143,7 @@ Eight of the fine mesh's twelve YES calls would be NO with clearance at 64 nodes
 
 - Code: [blind side](../../../../experiments/test_fine_mesh/fine_mesh.py), [custodian side](../../../../experiments/test_fine_mesh/score_fine_mesh.py), [figure](../../../../experiments/test_fine_mesh/plot_fine_mesh.py); they reuse the [activity 18 pipeline](../../../../experiments/validate_ring_schedule/blind_batch.py).
 - Calls with every margin: `calls_original.json` and `calls_nodes128.json` under `results/multiple_interfaces/2026-12-01_test_the_fine_mesh/`. Fit receipts and accepted moves: `cases/` there.
-- Each receipt holds the fitted scene, which reproduces its map exactly. The original map files are in `maps.tar.gz`, the forty inputs in `inputs.tar.gz`, the full trial histories in `trial_histories.tar.gz`, all committed.
+- Each receipt, `result.json`, holds the fitted scene, which reproduces its map exactly; so does the last accepted row of the trial history. Do not rebuild a map from `checkpoint.json`: in seven fits that ended at the work cap it stops one accepted move before the endpoint. The original map files are in `maps.tar.gz`, the forty inputs in `inputs.tar.gz`, the full trial histories in `trial_histories.tar.gz`, all committed.
 - **To check a fresh checkout:**
 
 ```bash
