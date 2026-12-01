@@ -1,0 +1,114 @@
+{
+  "case": "c0002",
+  "cohort": "original16",
+  "condition": "clean",
+  "neutral_sha256": "a78c33478d3551f0afcd693623783020047ebf8d0a6f1b4e258015b66ba87417",
+  "check": "Compare each returned image to the independently rebuilt local signed tent on its verified base; match settings, counts and cost.",
+  "suite": {
+    "case_id": "c0002",
+    "arms": [
+      "local_projected",
+      "local_raw",
+      "april_local",
+      "april_gain_local"
+    ],
+    "failed_arms": [],
+    "elapsed_seconds": 0.43649196717888117,
+    "process_peak_memory_gib": 0.5384559631347656
+  },
+  "arms": {
+    "local_projected": {
+      "accepted": true,
+      "map_max_abs_difference": 0.0,
+      "stop": "accepted",
+      "work": {
+        "forward_solves": 2,
+        "tangent_solves": 0,
+        "forward_gmres_iterations": 14,
+        "tangent_gmres_iterations": 0,
+        "adjoint_solves": 24,
+        "adjoint_gmres_iterations": 168,
+        "local_trial_replays": 1,
+        "gain_trial_replays": 0
+      },
+      "phase_seconds": {
+        "geometry_and_april": 0.024599525146186352,
+        "bem_input": 9.781681001186371e-06,
+        "scalar_input": 7.487833499908447e-06,
+        "scalar_base": 0.002371407113969326,
+        "scalar_ranking": 0.051006508991122246,
+        "local_projected": 0.001942640170454979
+      },
+      "cost_seconds": 16.689922732301056
+    },
+    "local_raw": {
+      "accepted": true,
+      "map_max_abs_difference": 0.0,
+      "stop": "accepted",
+      "work": {
+        "forward_solves": 2,
+        "tangent_solves": 0,
+        "forward_gmres_iterations": 14,
+        "tangent_gmres_iterations": 0,
+        "adjoint_solves": 24,
+        "adjoint_gmres_iterations": 168,
+        "local_trial_replays": 1,
+        "gain_trial_replays": 0
+      },
+      "phase_seconds": {
+        "geometry_and_april": 0.024599525146186352,
+        "bem_input": 9.781681001186371e-06,
+        "scalar_input": 7.487833499908447e-06,
+        "scalar_base": 0.002371407113969326,
+        "scalar_ranking": 0.051006508991122246,
+        "local_raw": 0.0018670819699764252
+      },
+      "cost_seconds": 16.689847174100578
+    },
+    "april_local": {
+      "accepted": true,
+      "map_max_abs_difference": 0.0,
+      "stop": "accepted",
+      "work": {
+        "forward_solves": 2,
+        "tangent_solves": 0,
+        "forward_gmres_iterations": 14,
+        "tangent_gmres_iterations": 0,
+        "adjoint_solves": 24,
+        "adjoint_gmres_iterations": 168,
+        "local_trial_replays": 1,
+        "gain_trial_replays": 0
+      },
+      "phase_seconds": {
+        "geometry_and_april": 0.024599525146186352,
+        "april_base": 0.0018547521904110909,
+        "april_local_ranking": 0.04649324994534254,
+        "april_local": 0.002149743027985096
+      },
+      "cost_seconds": 0.21125851850956678
+    },
+    "april_gain_local": {
+      "accepted": true,
+      "map_max_abs_difference": 0.0,
+      "stop": "accepted",
+      "work": {
+        "forward_solves": 3,
+        "tangent_solves": 1,
+        "forward_gmres_iterations": 21,
+        "tangent_gmres_iterations": 7,
+        "adjoint_solves": 24,
+        "adjoint_gmres_iterations": 168,
+        "local_trial_replays": 1,
+        "gain_trial_replays": 1
+      },
+      "phase_seconds": {
+        "geometry_and_april": 0.024599525146186352,
+        "april_base": 0.0018547521904110909,
+        "global_gain": 0.0038957158103585243,
+        "april_gain_local_ranking": 0.047809978015720844,
+        "april_gain_local": 0.002189341001212597
+      },
+      "cost_seconds": 0.2165105603635311
+    }
+  }
+}
