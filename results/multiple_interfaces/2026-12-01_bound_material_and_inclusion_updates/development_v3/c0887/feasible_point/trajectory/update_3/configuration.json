@@ -1,0 +1,137 @@
+{
+  "initial": {
+    "interfaces": [
+      {
+        "id": "body1-wall",
+        "inside": "body1",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            0.0008775930911580851,
+            0.0002411230328791094,
+            -0.03535850681160067,
+            -0.10464127472444677,
+            0.5024734396071551,
+            0.00014518207683982735,
+            -0.022229562009164282
+          ],
+          "imag": [
+            -0.0030705180515290652,
+            0.00020465127970264492,
+            -0.06542830939828247,
+            -0.40745410612208477,
+            0.15809519091026109,
+            7.561536725669321e-05,
+            0.011872966341224705
+          ]
+        }
+      },
+      {
+        "id": "body2-wall",
+        "inside": "body2",
+        "outside": "body1",
+        "coefficients": {
+          "real": [
+            -4.0884292389106806e-05,
+            -5.174995986436893e-08,
+            0.004656007439143588,
+            0.11172657253662752,
+            0.08865362596169853,
+            9.04238517537119e-09,
+            0.001381768668822118
+          ],
+          "imag": [
+            4.788400124336261e-05,
+            6.08015233265285e-08,
+            -0.0015594906594408385,
+            -0.5941492350565172,
+            0.008558525641340735,
+            1.3333027996037007e-09,
+            0.0007122357188209449
+          ]
+        }
+      },
+      {
+        "id": "body3-wall",
+        "inside": "body3",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            0.0,
+            0.375,
+            0.15
+          ],
+          "imag": [
+            0.0,
+            0.2916666666666665,
+            0.0
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "exterior": "background",
+      "body1": "body1-material",
+      "body2": "body2-material",
+      "body3": "body3-material"
+    },
+    "materials": {
+      "background": 1.0,
+      "body1-material": 1.1111101728003798,
+      "body2-material": 1.4920906031375467,
+      "body3-material": 1.0416839023626485
+    },
+    "exterior": "exterior"
+  },
+  "free_interfaces": [
+    "body1-wall",
+    "body2-wall",
+    "body3-wall"
+  ],
+  "free_materials": [
+    "body1-material",
+    "body2-material",
+    "body3-material"
+  ],
+  "update_modes": {
+    "body1-wall": 2,
+    "body2-wall": 2,
+    "body3-wall": 2
+  },
+  "resolution": 64,
+  "execution": {
+    "device": "cpu",
+    "frequency_threads": 1,
+    "acceleration": "spd016",
+    "geometry": "both",
+    "resolution": 512,
+    "nodal_geometry_reuse": "off",
+    "nodal_resolution_profile": "fixed",
+    "audit_frequency_batch": 1,
+    "validity_order": "certificate_first",
+    "stage_entry_reuse": false,
+    "preparation_device": "follow"
+  },
+  "length_unit_m": 1.0,
+  "origin_m": {
+    "real": 0.0,
+    "imag": 0.0
+  },
+  "bounds_m": [
+    [
+      -1.0,
+      -1.0
+    ],
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "max_iterations": 16,
+  "max_work": 160,
+  "max_seconds": null,
+  "material_bounds": [
+    1.0,
+    1.5
+  ]
+}
