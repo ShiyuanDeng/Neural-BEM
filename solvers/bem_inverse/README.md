@@ -41,6 +41,37 @@ prediction = forward_solve(curve, observation, contrast, resolution)
 Repeated calls should reuse one context, which caches geometry. Resolution is
 `8*K_trace` for modal physics and the node count for nodal physics.
 
+### Prescribed material regions
+
+The opt-in nodal path predicts exterior scattered fields for a known set of
+separated or nested Fourier curves. Each interface names the connected region
+on either side. The region map assigns a material ID to each region, so an air
+cavity and the unbounded exterior can share a material while keeping distinct IDs.
+
+```python
+from bem_inverse import Execution, FourierCurve, RegionInterface, RegionScene, make_backend
+
+scene = RegionScene(
+    interfaces=(
+        RegionInterface("outer-wall", FourierCurve.circle(0.6), inside="host", outside="outside"),
+        RegionInterface("inner-wall", FourierCurve.circle(0.2, 0.12j), inside="cavity", outside="host"),
+    ),
+    regions={"outside": "air", "host": "dielectric", "cavity": "air"},
+    materials={"air": 1.0, "dielectric": 2.5},
+    exterior="outside",
+)
+_, forward = make_backend("nodal_kress", Execution(device="cpu"))
+fields = forward(scene, observation, contrast=None, resolution=128).prediction
+```
+
+Materials are positive real relative permittivities at common permeability.
+The observation gives the exterior wavenumber in the same length unit as the
+curves and antennas. Resolution counts nodes per interface. The CPU solve
+factors one matrix for all illuminations. Point sources and receivers must
+lie in the unbounded exterior. Paired, full and masked acquisitions keep their
+usual row order. Each prediction reports per-stage timings in
+`diagnostics["timings_seconds"]`.
+
 ## API
 
 From the repository root, set `PYTHONPATH=solvers:.`. The numerical package

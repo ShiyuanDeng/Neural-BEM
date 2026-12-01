@@ -13,7 +13,9 @@ from ..physics import Counters, Execution, Prediction, register_backend
 from ..continuation import forward as F
 from ..continuation.geometry import FourierCurve, SeparatedCurves
 from ..continuation.geometry_runtime import geometry_validated
+from ..continuation.region_forward import predict_regions
 from ..nodal_geometry import GeometryCache
+from ..region_scene import RegionScene
 from gpr_bem_kress import cuda_assembly as CA
 from gpr_bem_kress.execution import execution
 from ordered_boundary import OrderedBoundary2D
@@ -26,13 +28,18 @@ def forward_solve(curve, observation, contrast, resolution, *, context=None):
     Real-frequency point-source and plane-wave tables accept a measured-pair
     mask in illumination-by-receiver order. A SeparatedCurves scene uses one
     shared contrast and the same node count per curve. Its assembly bypasses
-    the single-curve geometry cache for both CPU and CUDA.
+    the single-curve geometry cache for both CPU and CUDA. RegionScene supplies
+    its own materials and uses the CPU with contrast=None.
     """
     if context is None:
         context = NodalKress(Execution())
     started = perf_counter()
     context.counters.record('evaluation_attempts')
     try:
+        if isinstance(curve, RegionScene):
+            result = predict_regions(curve, observation, contrast, resolution, context=context)
+            context.counters.record('evaluations', perf_counter()-started, 'cpu')
+            return result
         scene = isinstance(curve, SeparatedCurves)
         real_frequency = complex(observation.wavenumber).imag == 0
         if real_frequency and (scene or context.execution.nodal_geometry_reuse == 'off'):
@@ -166,8 +173,10 @@ class NodalKress:
         started = perf_counter()
         self.counters.record('derivative_attempts')
         state = prediction._handle
-        before = getattr(state.factors, 'fallback_count', 0)
         try:
+            if isinstance(state, RegionScene):
+                raise ValueError('RegionScene supports forward predictions only.')
+            before = getattr(state.factors, 'fallback_count', 0)
             if (isinstance(state.curve, OrderedBoundary2D)
                     and isinstance(getattr(space, 'curve', None), FourierCurve)):
                 raise ValueError('A single-curve update cannot supply displacements for a separated scene.')
@@ -185,6 +194,8 @@ class NodalKress:
         """Highest normal mode whose paired Jacobian column passes ``threshold``, from a forward solve."""
         from ..normal_basis import orthonormal_normal_basis
         state = prediction._handle
+        if isinstance(state, RegionScene):
+            raise ValueError('RegionScene supports forward predictions only.')
         if isinstance(state.curve, OrderedBoundary2D):
             raise ValueError('The nodal observable frontier requires a single periodic curve.')
         started = perf_counter()
