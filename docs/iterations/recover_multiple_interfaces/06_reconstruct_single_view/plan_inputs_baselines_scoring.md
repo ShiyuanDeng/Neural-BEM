@@ -36,7 +36,15 @@ This is my part of [activity 06](plan.md). Codex owns the method. I own the neut
 
 Receiver 0 sits exactly on the transmitter. The scattered field there is finite, and it stays in the input: every method receives all 32 values.
 
-**Still open, being checked by a subagent against the release's code and paper:** how the release itself forms its one-transmitter setting, its noise recipe, the authors' metric code, and the released checkpoints. If the release's one-transmitter choice differs from transmitter 0, this plan is corrected before any evaluation input is exported.
+**Checked against the release's code on 1 December, by a read-only subagent.**
+
+- **The one-transmitter setting is transmitter 0** in both releases of the code, fixed, never random. The paper's figure caption places it at (3, 0).
+- **A forward solve of the truth reproduces the released transmitter-0 field** to 2e-6 on development cases, with no conjugate, scale or reorder.
+- **The metric code** matches the retained copy used here.
+- **The release's noise** is as written under "Two conditions" below.
+- **A trap.** The paper says the fields come from a 224 × 224 mesh. The released test fields are solves on the 64 × 64 grid.
+
+**One disclosure, kept without detail until unsealing.** That subagent's statistics on the truth maps named a few indices with a property of their truth. One of them is in the evaluation batch. I do not write the index or the property here, because Codex reads this file. It reached only me, it changes no setting, and no baseline is tuned per case. It will be stated in the report after unsealing.
 
 ## Files every method reads and writes
 
@@ -145,7 +153,8 @@ Four kinds of number, kept apart in every table:
 | Kind | What it is | Status on 1 December |
 |---|---|---|
 | **Matched classical baseline** | A real inverse method that existed before ours, run by me on the identical input files, with the same permittivity range and comparable resources, and settings frozen on development cases | The `eispy2d` library (Batista, GPL-3.0) is on this machine with back-propagation, Born and distorted Born iterations, contrast source inversion and the subspace method. It is independent of our group. Its one-transmitter path is untested, and its earlier settings were picked by a truth score, so they are re-picked on development cases only |
-| **Authors' model** | The released SingleTX network, one transmitter, run on the identical arrays | The released weights are on this machine: one file per transmitter for the cylinder set, trained at 5% and at 30% noise. No clean-trained cylinder weights exist. It is supervised on scenes from this same generator, which a classical method is not |
+| **Authors' model, current release** | The N=1 checkpoint of the October 2026 release, the one behind the published one-transmitter results. It predicts permittivity directly from the 32 values | **Not on this machine.** The release offers it in `models_2d.zip`, 75 MB, on a public drive. A retrieval attempt is under way and is recorded either way. Trained at 5% and at 30% noise; no clean-trained weights exist. It is supervised on scenes from this same generator, which a classical method is not |
+| **Authors' model, earlier release** | The April 2026 release: one network per transmitter, predicting currents | On this machine, code and weights. Run with the transmitter-0 network. It is an older model and is labelled as such |
 | **Regularised physics, not independent** | GauGal, a collaborator's published method | Runs here; needs a small one-transmitter adapter. Its settings were made for 16 transmitters. Reported apart, with its origin stated |
 | **Published aggregates** | The N=1 rows of the SingleTX paper's table | Means over all 1,200 cases at 5% noise. Not per case. Shown for context only |
 | **Ablations** | Our method with a part switched off | Not baselines. Reported apart, by Codex |
@@ -162,7 +171,7 @@ This section is completed, with entry points, bounds and frozen settings, before
 
 A read-only subagent surveyed the machine on 1 December. Its findings, with what was read in code or logs:
 
-- **SingleTX network.** Code and weights under `/home/Haibing/projects/Gussian-scattering/baselines/SingleTX-EISP`. A one-transmitter config exists for MNIST; the cylinder set needs the same config with its own weights. Its loader draws noise from the 16-transmitter block, so the rows are frozen outside it and it is run with its noise switched off. Its output is clamped to 1 to 1.6 for the cylinder set. Saved one-transmitter runs exist for MNIST only.
+- **SingleTX network, earlier release.** Code and weights under `/home/Haibing/projects/Gussian-scattering/baselines/SingleTX-EISP`. A one-transmitter config exists for MNIST; the cylinder set needs the same config with its own weights. Its loader draws noise from the 16-transmitter block, so the rows are frozen outside it and it is run with its noise switched off. Its output is clamped to 1 to 1.6 for the cylinder set. Saved one-transmitter runs exist for MNIST only.
 - **`eispy2d`.** Under the same project, with a wrapper that reads all transmitters. Back-propagation takes seconds per case; the subspace method took about 200 s per case with 16 transmitters.
 - **GauGal.** `/home/drdeng/Gau-Gal/src/gaugal`. About 1 to 5 s per case with 16 transmitters.
 - **CC-CSI in MATLAB** needs a new ring configuration and a forward check; it is kept as a fallback.
