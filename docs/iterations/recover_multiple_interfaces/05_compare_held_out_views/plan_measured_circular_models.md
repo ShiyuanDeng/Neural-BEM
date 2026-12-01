@@ -1,6 +1,6 @@
 # Compare circular models on the measured nested target and on a single rod
 
-Written 1 December 2026 by `investigator-claude`, before any model was evaluated on measured rows.
+Written 1 December 2026 by `investigator-claude`, before any model was evaluated on measured rows. Tightened the same day on the coordinator's pre-score check of commit `3a01c83ae`: the control rule, the standing of the swapped pairs, and the one-view scope. No reserved field had been opened.
 This is the measured part of [activity 05](plan.md), step 4 of the [settled build order](../01_design_pipeline_extensions/results.md). Codex owns the scoring and decision code and nine synthetic comparison fits. I own the measured fits, calibration and comparisons. This file is the physical plan that Codex's plan asks for.
 
 ## Questions
@@ -47,13 +47,26 @@ These run first. None of them looks at a scattered field or a model of the targe
 | 2005 | Source *s* at 45(*s*−1)°, receiver *n* at (*n*−1)°, both at 1.67 m | Source at 45(*s*−1) + 0.5°, receiver at *n*°, both at 1.67 + 0.144 m, as in the CC-CSI driver |
 | 2001 | Source *i* at 10(*i*−1)°, receivers at 5(*j*−1)°, radii 0.72 and 0.76 m | Source at 10(*i*−1) − 2.5°, the same receivers and radii: the current reader |
 
-For each rule, one complex factor per frequency (2005) or per source and frequency (2001) is set at the receiver nearest 180° from the source: measured incident field over the unit line-source field. The rule whose calibrated line source is closer to the measured incident field over the whole arc at 5 GHz is used for every fit. Closer means a smaller relative norm, over training views only. If the two differ by less than 1% of each other, the tie goes to `labels` for 2005 and to the current reader for 2001. Both numbers are reported at every frequency.
+For each rule, one complex factor per frequency (2005) or per source and frequency (2001) is set at the receiver opposite the source: measured incident field over the unit line-source field. The same file row serves both rules: the row whose labels are 180° apart (2005), or the 25th row of a source block (2001). The rule whose calibrated line source is closer to the measured incident field over the whole arc at 5 GHz is used for every fit. Closer means a smaller relative norm, over training views only. If the two differ by less than 1% of each other, the tie goes to `labels` for 2005 and to the current reader for 2001. Both numbers are reported at every frequency.
 
 **Calibration.** The factors of the chosen rule are fixed. Data are divided by them. No fit changes them.
 
 **Antenna type.** Not verified. The 2001 folder holds a datasheet for one horn model. No record in these folders states the type of the two 2005 antennas, and the read of the 2005 measurement paper was dismissed on 1 December. The margin below depends on this, and says so.
 
-**Margin input.** In the 2005 layout a pair (source at A, receiver at B) has its swap (source at B, receiver at A) measured when B − A is a multiple of 45°. Among the six training views that gives 11 swapped pairs at 5 GHz. The noise level σ is the root-mean-square difference of the swapped scattered fields, over √2, relative to the root-mean-square field of those rows. It needs no model.
+## Evidence from training rows: swapped pairs
+
+This step uses scattered fields of the six training views. It is not part of the calibration.
+
+In the 2005 labels a pair (source at A, receiver at B) has its swap (source at B, receiver at A) measured when B − A is a multiple of 45°. Among the six training views that gives 11 swapped pairs at 5 GHz. The level σ is the root-mean-square difference of the swapped calibrated scattered fields, over √2, relative to the root-mean-square field of those rows.
+
+What σ can and cannot carry:
+
+- **Are they actual swaps?** Under the `labels` rule the receiver slot sits exactly on the other view's source position, at the same radius. Under `cc_csi` the two positions are 0.5° apart. The report states which rule was chosen and the position mismatch of the pairs.
+- **Same antennas?** A swap leaves the field unchanged only if the two antennas are of the same type. That is not verified (above).
+- **Too few and not independent.** Eleven pairs at one frequency are a rough level, and they share views.
+- **Blind to systematic effects.** An error common to every view survives a swap. A line source standing in for the horn is one.
+
+So σ does not establish the uncertainty of the held-out gains. It feeds a **conditional** reading only.
 
 ## Views
 
@@ -133,26 +146,27 @@ verdict = simplest_supported(scores,
 
 The score of a model on a view is its relative error on that view's rows. The gain of a richer model is the simpler model's error minus its own. A richer model is affirmed only if gain − *u* > *g* on **both** held-out views. A missing margin, a failed fit check, a failed control or a mixed result gives "unresolved".
 
-**Margin values and where they come from.**
+**The headline verdict needs a defensible bound.** An addition can be affirmed on measured data only with a same-acquisition bound on the uncertainty of the held-out gains that also covers systematic effects. None is known today. The swapped pairs do not provide one. So the headline call passes **no margin**, and by the rule its verdict is "unresolved". If a defensible bound is found before scoring, it is added here first, with its source.
 
-| | `min_gain` *g* | `uncertainty` *u* |
-|---|---|---|
-| Nested target | 0.01: a gain under one hundredth of the field does not earn an interface. My choice | Twice the standard deviation that noise of level σ gives the gain, computed per held-out view from the two frozen predictions. σ comes from the swapped pairs |
-| Control | 0.01 | 0. The 2001 file has no exact swaps, since its two radii differ. Zero makes a false core easier to affirm, so it is the strict choice for a control |
+**What is still reported.**
 
-- **The swapped-pair σ rests on an assumption**: the two antennas are of the same type. No file in this folder verifies it. The verdict for the nested target is therefore labelled "under the same-antenna assumption". Without that assumption the margin is missing and the verdict is "unresolved".
-- σ measures random and positioning error. It cannot see an error that is the same in every view, such as a line source standing in for the horn. The control is the guard for that.
+| Reading | `min_gain` *g* | `uncertainty` *u* | Status |
+|---|---|---|---|
+| Individual gains per comparison and held-out view | – | – | Always reported |
+| Conditional arithmetic for the nested target | 0.01, my choice: a gain under one hundredth of the field does not earn an interface | Twice the standard deviation that noise of level σ gives the gain, per held-out view, from the two frozen predictions | "If the antennas are the same type and σ were the whole uncertainty, the rule would say …". Not a verdict |
+| Stress test on the control rod | 0.01 | 0 | A false-positive stress test. Zero is not a claim that the measured uncertainty is zero |
 
-**Control.** `control=True` if no comparison is affirmed on the single rod. `False` if one is. `None` if a control fit fails its checks. The 2001 file cannot set the 2005 margin; it tests only whether this protocol invents cores.
+**Control.** The control qualifies an affirmative claim only if the rule affirms the adequate `disk` on the single rod, or a verified collapse to it, under a defensible margin. A mixed or unresolved control is not a pass. The 2001 file offers no defensible margin either: it has no exact swaps, since its two radii differ. So the control cannot qualify today, and the headline call gets `control=None`. The stress test still tells us something: if a core gains more than 0.01 on both held-out views of a rod known to be homogeneous, this protocol invents cores, and the conditional reading of the nested target is worth nothing.
+
+**One-view comparison.** It is descriptive. Its matching control could not qualify, so it cannot support an affirmative one-view claim, and the three matched one-view control fits are not run.
 
 ## Order of work
 
-1. Incident-only steps: time convention, layout rule, calibration, σ. Committed.
+1. Incident-only steps: time convention, layout rule, calibration. Then σ from the training rows. Committed.
 2. Training fits: three models for each target at 5 GHz. Then the three one-view fits of the nested target.
 3. **Freeze.** The endpoints of both 5 GHz objectives, their fit checks and hashes go into `endpoints.json`. It is committed and pushed before any held-out row is read.
 4. Scoring on the held-out views with Codex's functions.
-5. Only if the one-view comparison affirms a core: three matched one-view fits on the control rod, trained on its label 1 and scored on its labels 10 and 23. Their endpoints are frozen and pushed before those rows are scored for them.
-6. Only if a core is affirmed on the nested target and the control is `True`: refit the three models at 4 GHz and at 6 GHz, same protocol, to see whether the same core returns. Agreement means core radius within 2 mm and core permittivity within 0.3 of the 5 GHz values.
+5. Only from qualified support, meaning a core affirmed on the nested target under a defensible margin with a qualifying control: refit the three models at 4 GHz and at 6 GHz, same protocol, to see whether the same core returns. Agreement means core radius within 2 mm and core permittivity within 0.3 of the 5 GHz values.
 
 Individual gains are reported for every comparison and view, whatever the verdict. The measured result is read in light of the control and of Codex's synthetic cases.
 
@@ -162,9 +176,9 @@ Individual gains are reported for every comparison and view, whatever the verdic
 |---|---|---|
 | Main comparison at 5 GHz: three models × two targets. Each `disk` fit has two stages | 6 | always |
 | One-view comparison on the nested target | 3 | always |
-| Matched one-view fits on the control rod | up to 3 | only if the one-view comparison affirms a core |
-| 4 and 6 GHz checks on the nested target | up to 6 | only if the main comparison affirms a core and the control is `True` |
-| **Total** | **at most 18** | |
+| Matched one-view fits on the control rod | 0 | not run: they could not support an affirmative one-view claim |
+| 4 and 6 GHz checks on the nested target | up to 6 | only from qualified support, which the present evidence cannot give |
+| **Total** | **9, at most 15** | |
 
 Each is a small least-squares fit of 4 to 8 numbers with the series, under the work cap above. A fit that fails is kept and reported. A rerun is allowed only after a recorded code fix, once per fit. No other frequency, view split, start or bound is tried.
 
@@ -182,7 +196,7 @@ $PY experiments/compare_measured_circular_models/score_heldout_views.py --fits $
 
 ## Outputs
 
-- `results/multiple_interfaces/2026-12-01_compare_measured_circular_models/incident/`: the layout choice, calibration factors, the conjugation check and σ.
+- `results/multiple_interfaces/2026-12-01_compare_measured_circular_models/incident/`: the layout choice, calibration factors, the conjugation check, and σ with the position mismatch of its pairs.
 - `…/fits/`: one record per fit and the frozen `endpoints.json`.
 - `…/scores/`: scores, gains, margins and verdicts.
 - `docs/iterations/recover_multiple_interfaces/05_compare_held_out_views/results_measured_circular_models.md`, with figures in `figures/`.
