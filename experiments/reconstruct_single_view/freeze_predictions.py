@@ -12,11 +12,10 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 
 from bem_inverse import RegionScene
-from experiments.reconstruct_single_view.run import METHOD_MODULES
+from experiments.reconstruct_single_view.run import ARMS, BOUNDED_ARMS, method_modules, validate_material_bounds
 
 
 ROOT = Path(__file__).resolve().parents[2]
-ARMS = ("one", "raw", "projected")
 BUDGET_ENDPOINTS = ("completed_only", "last_accepted")
 METHOD_PATHS = ("experiments/reconstruct_single_view/run.py", "solvers/bem_inverse",
                 "solvers/gpr_bem_kress", "solvers/ordered_boundary")
@@ -52,6 +51,9 @@ def _endpoint(run, case, arm):
                   input_sha256=receipt["input_sha256"], prediction_available=False,
                   files={f"{case}/{arm}/result.json": sha256(receipt_bytes).hexdigest()})
     policy = _declared_policy(receipt)
+    bounded = arm in BOUNDED_ARMS
+    if bounded and policy != "last_accepted":
+        raise ValueError(f"{arm} requires last_accepted.")
     if policy is not None:
         record["budget_endpoint"] = policy
     method = f"single_view_{arm}"
@@ -59,13 +61,16 @@ def _endpoint(run, case, arm):
         method += "_last_accepted"
     if "method" in receipt and receipt["method"] != method:
         raise ValueError("Method disagrees with arm or budget endpoint policy.")
-    if receipt["status"] != "failed" or "settings" in receipt:
+    if bounded or receipt["status"] != "failed" or "settings" in receipt:
         settings = receipt["settings"]
         encoded = json.dumps(settings, sort_keys=True).encode()
         if (settings["arm"] != arm or _declared_policy(settings) != policy
-                or set(settings["source_sha256"]) != set(METHOD_MODULES)
+                or set(settings["source_sha256"]) != set(method_modules(arm))
                 or sha256(encoded).hexdigest() != receipt["settings_sha256"]):
             raise ValueError("Invalid method settings or source list.")
+        if bounded:
+            material_bounds = validate_material_bounds(settings["material_bounds"], settings["background"])
+            record.update(material_bounds=list(material_bounds), background=settings["background"])
         for path, expected_hash in settings["source_sha256"].items():
             source = subprocess.check_output(["git", "show", f"{record['source_commit']}:{path}"], cwd=ROOT)
             if sha256(source).hexdigest() != expected_hash:
@@ -114,11 +119,22 @@ def _endpoint(run, case, arm):
             or tuple(shape) != image.shape or image.dtype.kind not in "fiu"
             or not np.all(np.isfinite(image) & (image > 0))):
         raise ValueError("Invalid native prediction shape or permittivity values.")
-    scene = receipt["scene"]
-    if scene is not None:
-        RegionScene.from_record(scene)  # validates Fourier vectors, adjacent regions and materials
+    scene = None if receipt["scene"] is None else RegionScene.from_record(receipt["scene"])
+    if bounded:
+        for reported in (receipt, summary):
+            limits = validate_material_bounds(reported["material_bounds"], reported["background"])
+            if limits != material_bounds or reported["background"] != record["background"]:
+                raise ValueError("Reported material bounds or background disagree with the input settings.")
+        materials = [record["background"]] if scene is None else list(scene.materials.values())
+        if scene is not None and scene.materials[scene.regions[scene.exterior]] != record["background"]:
+            raise ValueError("Returned exterior material disagrees with the homogeneous background.")
+        low, high = material_bounds
+        if any(not low <= value <= high for value in materials):
+            raise ValueError("Returned scene material is outside the input bounds.")
+        if not np.isin(image, materials).all():
+            raise ValueError("Prediction contains a permittivity absent from the returned materials.")
     record.update(prediction_available=True, prediction_shape=shape, bounds_m=bounds.tolist(),
-                  interface_count=0 if scene is None else len(scene["interfaces"]))
+                  interface_count=0 if scene is None else len(scene.interfaces))
     record["files"][f"{case}/{arm}/prediction.npz"] = sha256(image_bytes).hexdigest()
     return record
 
@@ -142,6 +158,7 @@ def freeze(run_root, output, cases, arms, *, source_commit=None, input_hashes=No
     for case in cases:
         expected_input = None if input_hashes is None else input_hashes[case]
         geometry = None
+        material_settings = None
         for arm in arms:
             run = run_root / case / arm
             try:
@@ -157,6 +174,11 @@ def freeze(run_root, output, cases, arms, *, source_commit=None, input_hashes=No
                 expected_input = record["input_sha256"]
             if expected_input != record["input_sha256"]:
                 raise ValueError(f"Input digest disagrees for {case}/{arm}.")
+            if arm in BOUNDED_ARMS:
+                received = (record["material_bounds"], record["background"])
+                if material_settings is not None and material_settings != received:
+                    raise ValueError(f"Input material settings disagree for {case}/{arm}.")
+                material_settings = received
             if record["prediction_available"]:
                 native = (record["prediction_shape"], record["bounds_m"])
                 if geometry is not None and geometry != native:
