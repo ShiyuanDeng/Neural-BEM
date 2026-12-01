@@ -73,6 +73,20 @@ The material limits are looser because the solver's material column is a one-sid
 
 **Part A passes only if A1 to A7 all pass.** A failure is reported as a failure and sent to Codex. No fit runs then.
 
+### Change after attempt 1, 1 December 2026
+
+Attempt 1 ran on solver commit `04b3b57fe` and failed check A1. The solver checks A2 to A7 all passed. My reference's self-check reached 1.64e-8 against its limit of 1e-8 in 3 of 114 rows: the host radius and the host material of `air_cavity` at 10 GHz, and one rod radius at 8 GHz. The attempt is kept in `derivative_check_attempt_1/`.
+
+The coordinator's words: "Keep that attempt and its inputs. You may fix a diagnosed numerical issue in the independent reference and repeat Part A with the same acceptance limits and a separate evidence path. Record why the correction is appropriate for the failing directions. Keep fits pending until the reference passes."
+
+- **Diagnosis.** For the three failing directions I halved the step four more times, with the series alone. The gap between successive estimates fell 16 times per halving (16.0 and 16.0, then rounding near 1e-11). That is the signature of an error that goes as the fourth power of the step. So the one-step Richardson estimate was limited by truncation, worst where the field varies fastest: the highest frequency and the densest object. [Diagnosis script](../../../../experiments/fit_supplied_topology/diagnose_reference.py)
+- **Correction.** The same three central differences now take a second Richardson step, which removes the fourth-power term. The steps, directions, scenes and frequencies do not change. On the failing rows the two-step estimates then agree to about 1e-12.
+- **Self-check.** It is now the distance from the better one-step estimate to the two-step estimate. That is a bound on the error of the estimate one level below the one used, so it stays conservative.
+- **Limits.** A1 to A8 are unchanged.
+- **Evidence path.** `results/multiple_interfaces/2026-12-01_fit_supplied_topology/derivative_check_attempt_2/`, with `reference_diagnosis.json` beside the run's files.
+
+Fits stay pending until attempt 2 passes.
+
 ## Part B: one fit per scene
 
 **Data.** The exact series on the masked rows. No noise. This is the easiest honest case: the model can represent the data to 1e-13, so any failure is the fit's.
@@ -106,7 +120,7 @@ The material limits are looser because the solver's material column is a one-sid
 
 ## Budget and stop rules
 
-- Part A: one run, about 250 solver calls and 2,000 series tables. A few minutes.
+- Part A: one run, about 250 solver calls and 2,000 series tables. A few minutes. After attempt 1 failed its reference self-check, one repeat with a corrected reference, approved by the coordinator.
 - Part B: three fits, one per scene. Each is one run from one start.
 - A fit that does not recover is reported as it is. I do not try a second start, other bands, other frequencies or other damping to rescue it.
 - A rerun is allowed only after a recorded code fix, in the solver by Codex or in my driver. At most one rerun per scene, so at most six fit runs. Every attempt is kept and committed.
@@ -118,7 +132,9 @@ The material limits are looser because the solver's material column is a one-sid
 cd /home/drdeng/Neural_SDF_BEM_AD_organised
 PY=/home/drdeng/miniconda3/envs/EMNerf/bin/python
 OUT=results/multiple_interfaces/2026-12-01_fit_supplied_topology
-$PY experiments/fit_supplied_topology/check_directional_derivative.py --output $OUT/derivative_check
+$PY experiments/fit_supplied_topology/check_directional_derivative.py --output $OUT/derivative_check_attempt_1   # one Richardson step; failed A1
+$PY experiments/fit_supplied_topology/diagnose_reference.py --output $OUT/derivative_check_attempt_2
+$PY experiments/fit_supplied_topology/check_directional_derivative.py --output $OUT/derivative_check_attempt_2   # two Richardson steps
 for SCENE in separated_rods offset_core air_cavity; do
     $PY experiments/fit_supplied_topology/run_region_fit.py --scene $SCENE --output $OUT/fit_$SCENE
 done
@@ -130,7 +146,7 @@ The fits are started by hand only after the first command prints `PART A PASS`.
 
 ## Outputs
 
-- `results/multiple_interfaces/2026-12-01_fit_supplied_topology/derivative_check/`: `summary.json`, `derivatives.csv`, `run.log`.
+- `results/multiple_interfaces/2026-12-01_fit_supplied_topology/derivative_check_attempt_1/` and `…_attempt_2/`: `summary.json`, `derivatives.csv`, `run.log`. Attempt 2 also holds `reference_diagnosis.json`.
 - `results/multiple_interfaces/2026-12-01_fit_supplied_topology/fit_<scene>/`: the fit's own receipts, plus `score.json`, `trials.csv` and `run.log`.
 - `docs/iterations/recover_multiple_interfaces/04_fit_supplied_topology/results_independent_checks.md`, with figures in `figures/`.
 

@@ -1,0 +1,127 @@
+{
+  "activity": "recover_multiple_interfaces/04_fit_supplied_topology, part A",
+  "plan": "docs/iterations/recover_multiple_interfaces/04_fit_supplied_topology/plan_independent_checks.md",
+  "status": "completed",
+  "provenance": {
+    "utc": "2026-12-01T02:18:07+00:00",
+    "commit": "df05ec5bf4ad70fdfeb13c23c5de0fdb201a1f5b",
+    "solver_source": "git archive snapshot at /tmp/claude-1001/-home-drdeng-Neural-SDF-BEM-AD-organised/c25af587-6b11-4f42-a3d0-1da9559f8974/scratchpad/solver_04b3b57fe/solvers",
+    "solver_snapshot_commit": "04b3b57fec44da10e2849ef0b3428535493d4b0f",
+    "checkout_solver_dirty": true,
+    "solver_used_dirty": false,
+    "command": "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/fit_supplied_topology/check_directional_derivative.py --output results/multiple_interfaces/2026-12-01_fit_supplied_topology/derivative_check_attempt_2",
+    "memory_available_gib": 46.39900588989258,
+    "load_average": [
+      1.62890625,
+      1.4765625,
+      1.33642578125
+    ],
+    "matlab_processes": 0
+  },
+  "state": {
+    "commit": "df05ec5bf4ad70fdfeb13c23c5de0fdb201a1f5b",
+    "branch": "organised",
+    "solvers_uncommitted": [
+      "M solvers/bem_inverse/README.md",
+      " M solvers/bem_inverse/__init__.py",
+      " M solvers/bem_inverse/region_scene.py",
+      "?? solvers/bem_inverse/region_fit.py",
+      "?? solvers/bem_inverse/region_update.py"
+    ],
+    "last_solver_commit": "04b3b57fec44da10e2849ef0b3428535493d4b0f"
+  },
+  "settings": {
+    "limits": {
+      "reference": 1e-08,
+      "shape": 1e-06,
+      "material": 0.0001,
+      "joint_shape": 1e-06,
+      "joint_mixed": 0.0001,
+      "no_jump": 1e-10,
+      "shared_material": 1e-05,
+      "resolution": 1e-06
+    },
+    "step_length_mm": 0.02,
+    "step_log_permittivity": 0.001,
+    "joint_weights": [
+      0.3,
+      -0.7,
+      0.5,
+      0.9,
+      0.4,
+      -0.6
+    ],
+    "material_weights": [
+      1.0,
+      -0.5
+    ],
+    "resolution": 128,
+    "reference": "central differences of the exact series at three steps with two Richardson steps (attempt 2)"
+  },
+  "public_entry": {
+    "module": "/tmp/claude-1001/-home-drdeng-Neural-SDF-BEM-AD-organised/c25af587-6b11-4f42-a3d0-1da9559f8974/scratchpad/solver_04b3b57fe/solvers/bem_inverse/__init__.py",
+    "call": "ctx.directional_derivative(prediction, dcoefficients={interface_id: [0, dcentre, dradius]}, dlog_permittivity={material_id: w})"
+  },
+  "checks": {
+    "A1_reference": {
+      "worst": 1.0945834381327328e-09,
+      "limit": 1e-08,
+      "passes": true
+    },
+    "A2_shape": {
+      "worst": 2.0564389214352292e-10,
+      "cases": 63,
+      "limit": 1e-06,
+      "passes": true
+    },
+    "A3_material": {
+      "worst": 1.3059563959351405e-05,
+      "cases": 24,
+      "limit": 0.0001,
+      "passes": true
+    },
+    "A4_joint_shape": {
+      "worst": 5.582118567195919e-11,
+      "cases": 9,
+      "limit": 1e-06,
+      "passes": true
+    },
+    "A5_joint_mixed": {
+      "worst": 5.022868592757067e-06,
+      "cases": 9,
+      "limit": 0.0001,
+      "passes": true
+    },
+    "A6_no_jump": {
+      "worst": 0.0,
+      "cases": 9,
+      "limit": 1e-10,
+      "passes": true
+    },
+    "A7_shared_material": {
+      "worst": 1.6648272742740503e-06,
+      "cases": 3,
+      "limit": 1e-05,
+      "passes": true
+    },
+    "A8_resolution": {
+      "worst": 1.061795037616331e-09,
+      "cases": 81,
+      "limit": 1e-06,
+      "passes": true
+    }
+  },
+  "required_checks": [
+    "A1_reference",
+    "A2_shape",
+    "A3_material",
+    "A4_joint_shape",
+    "A5_joint_mixed",
+    "A6_no_jump",
+    "A7_shared_material"
+  ],
+  "part_a_passes": true,
+  "worst_forward_error": 7.395356992784033e-14,
+  "elapsed_seconds": 35.64972188230604,
+  "peak_memory_gib": 0.18935775756835938
+}

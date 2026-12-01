@@ -42,7 +42,13 @@ def directions(scene, free_materials):
 
 
 def reference_derivative(field, direction, length):
-    """Richardson central difference of the exact field along a direction, and its self-check."""
+    """Central differences of the exact field along a direction, with two Richardson steps, and a self-check.
+
+    Attempt 1 used one Richardson step and compared its two levels. Three rows missed the 1e-8
+    limit; ``diagnose_reference.py`` shows that gap falls 16 times per halving, so it was truncation
+    in step^4. The same three differences now take a second Richardson step, which removes that
+    term. The self-check is the distance from the better one-step estimate to the final one.
+    """
     step = STEP_LENGTH_MM*1e-3/length if direction['shape'] else STEP_LOG
 
     def central(t):
@@ -50,7 +56,8 @@ def reference_derivative(field, direction, length):
 
     coarse, middle, fine = central(step), central(step/2), central(step/4)
     first, second = (4*middle-coarse)/3, (4*fine-middle)/3
-    return second, relative(first, second) if np.linalg.norm(second) else 0.0
+    best = (16*second-first)/15
+    return best, relative(second, best) if np.linalg.norm(best) else 0.0
 
 
 def run(output):
@@ -70,7 +77,7 @@ def run(output):
                    provenance=provenance(), state=repository_state(),
                    settings=dict(limits=LIMITS, step_length_mm=STEP_LENGTH_MM, step_log_permittivity=STEP_LOG,
                                  joint_weights=JOINT_WEIGHTS, material_weights=MATERIAL_WEIGHTS, resolution=128,
-                                 reference='central differences of the exact series with one Richardson step'))
+                                 reference='central differences of the exact series at three steps with two Richardson steps (attempt 2)'))
     rows = []
     try:
         entry, tables = public_entry(), layouts()
