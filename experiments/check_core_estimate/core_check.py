@@ -27,8 +27,10 @@ HELD = np.arange(3, 32, 4)
 TRAIN = np.setdiff1d(np.arange(32), HELD)
 
 
-def label(fitted_core, difference):
-    """The plan's reading of fitted-minus-air on the held-back receivers."""
+def label(fitted_core, difference, resolved=True):
+    """The plan's reading of fitted-minus-air on the held-back receivers. Incomplete evidence gets no sign."""
+    if not resolved:
+        return "unresolved"
     if abs(fitted_core-1.) <= SAME_MODEL or abs(difference) <= TIE:
         return "tie"
     return "air helps" if difference > 0 else "air hurts"
@@ -39,7 +41,10 @@ def follow_up_supported(rows):
     clean = [r for r in rows if r["noise_level"] == 0.]
     rings = sum(r["label"] in ("tie", "air helps") for r in clean if r["object"] == "ring")
     copies = sum(r["label"] == "air hurts" for r in clean if r["object"] == "copy")
-    return dict(rings_where_air_ties_or_helps=rings, copies_where_air_hurts=copies, supported=bool(rings >= 2 and copies == 3))
+    unresolved = [r["case"] for r in clean if r["label"] == "unresolved"]
+    return dict(rings_where_air_ties_or_helps=rings, copies_where_air_hurts=copies, unresolved_clean_rows=unresolved,
+                supported=None if unresolved else bool(rings >= 2 and copies == 3),
+                note="withheld: incomplete evidence on a clean row" if unresolved else None)
 
 
 def observations():
@@ -75,9 +80,8 @@ def run():
             return float(np.linalg.norm(field-groups[rows_name].scattered)/np.linalg.norm(groups[rows_name].scattered))
 
         saved_core, host = record["materials"]["core"], record["materials"]["host"]
-        saved = dict(train=misfit(saved_core, "train"), held=misfit(saved_core, "held"))
         reference = dict(train=result["training_replay"]["relative_residual"], held=saved_calls[case]["primary"]["nested_held"])
-        air = dict(train=misfit(1., "train"), held=misfit(1., "held"))
+        saved, air = dict(train=misfit(saved_core, "train")), dict(train=misfit(1., "train"))      # training receivers only, so far
         before, started = counter["forwards"], perf_counter()
 
         def objective(x):
@@ -93,19 +97,24 @@ def run():
         except Exception as error:                      # a failed search is kept; the saved core stands in and is flagged
             found, core, failure = None, saved_core, f"{type(error).__name__}: {error}"
         seconds, search_forwards = perf_counter()-started, counter["forwards"]-before
-        fitted = dict(train=misfit(core, "train"), held=misfit(core, "held"))
+        fitted = dict(train=misfit(core, "train"))
         at_low, at_high = core <= BOUNDS[0]+SAME_MODEL, core >= BOUNDS[1]-SAME_MODEL
         inward = None                                   # one-sided slope of the training loss into the interval, at a bound
         if at_low or at_high:
             inside = core+SLOPE_STEP if at_low else core-SLOPE_STEP
             inward = (misfit(inside, "train")**2-fitted["train"]**2)/SLOPE_STEP
+        # The training-only result is fixed above. Only now are the eight held-back receivers read.
+        saved["held"], air["held"], fitted["held"] = misfit(saved_core, "held"), misfit(1., "held"), misfit(core, "held")
         difference = fitted["held"]-air["held"]
+        reproduced = bool(abs(saved["train"]-reference["train"]) <= 1e-9 and abs(saved["held"]-reference["held"]) <= 1e-9)
+        finite = bool(np.isfinite([core, *saved.values(), *air.values(), *fitted.values()]).all())
+        resolved = bool(failure is None and finite and reproduced and fitted["train"] <= min(saved["train"], air["train"])+1e-9)
         rows.append(dict(case=case, scene=observation["scene"], object=observation["object"], noise_level=observation["noise_level"],
                          host=host, saved_core=saved_core, fitted_core=core, fitted_core_at_or_below_ceiling=bool(core <= CEILING),
                          saved_train=saved["train"], saved_held=saved["held"], saved_train_reference=reference["train"], saved_held_reference=reference["held"],
-                         saved_reproduced=bool(abs(saved["train"]-reference["train"]) <= 1e-9 and abs(saved["held"]-reference["held"]) <= 1e-9),
+                         saved_reproduced=reproduced, all_values_finite=finite, resolved=resolved,
                          air_train=air["train"], air_held=air["held"], fitted_train=fitted["train"], fitted_held=fitted["held"],
-                         held_difference_fitted_minus_air=difference, label=label(core, difference),
+                         held_difference_fitted_minus_air=difference, label=label(core, difference, resolved),
                          train_difference_fitted_minus_air=fitted["train"]-air["train"],
                          fitted_core_exactly_air=bool(core == 1.), search_failure=failure,
                          fitted_train_worse_than_saved_start=bool(fitted["train"] > saved["train"]+1e-9),
@@ -125,7 +134,7 @@ def run():
     summary = dict(schema="core-estimate-check/1", method_sha256=hashlib.sha256((RUN/"method.json").read_bytes()).hexdigest(),
                    all_saved_endpoints_reproduced=all(r["saved_reproduced"] for r in rows), follow_up=follow_up_supported(rows),
                    labels={f"{kind}/{level}": {name: sum(r["label"] == name for r in rows if r["object"] == kind and r["noise_level"] == level)
-                                              for name in ("air helps", "tie", "air hurts")} for kind in ("ring", "copy") for level in (0., .05)},
+                                              for name in ("air helps", "tie", "air hurts", "unresolved")} for kind in ("ring", "copy") for level in (0., .05)},
                    forwards=sum(r["total_forwards"] for r in rows), search_seconds=sum(r["search_seconds"] for r in rows), observations=rows)
     (RUN/"results.json").write_text(json.dumps(summary, indent=1)+"\n")
     print(json.dumps({k: summary[k] for k in ("all_saved_endpoints_reproduced", "follow_up", "labels", "forwards")}, indent=1))
@@ -141,7 +150,9 @@ def method():
                   training_receivers=TRAIN.tolist(), held_back_receivers=HELD.tolist(),
                   reading=f"difference = fitted minus air held-back misfit; tie if the fitted core is within {SAME_MODEL} of 1 or |difference| <= {TIE}; "
                           "air helps if above, air hurts if below; a follow-up is supported only if, on the clean rows, air ties or helps on at least "
-                          "two of three rings and hurts on all three filled copies",
+                          "two of three rings and hurts on all three filled copies. The held-back receivers are read only after the training-only search "
+                          "is fixed. A row with a failed search, a non-finite value, a saved endpoint that is not reproduced, or a fitted training misfit above "
+                          "the saved start's or air's gets no sign; if a clean row is unresolved the aggregate reading is withheld",
                   code_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
     RUN.mkdir(parents=True, exist_ok=True)
     (RUN/"method.json").write_text(json.dumps(record, indent=1)+"\n")

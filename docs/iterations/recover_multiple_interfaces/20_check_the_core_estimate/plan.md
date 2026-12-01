@@ -39,7 +39,7 @@ The outer curve, the inner curve and the host value are those of the saved endpo
 | **Air** | Fixed at 1.00 | One forward. Nothing is fitted |
 | **Fitted** | One free number in 1 to 2.5 | A bounded quasi-Newton search (L-BFGS-B) on the squared relative misfit of the 24 training receivers, started once at the saved core. The slope is a central difference of step 1e-4, one-sided over the actual step at a bound. At most 50 iterations. Then one forward at the result. It is a one-start estimate |
 
-The held-back receivers enter no search and no stopping rule.
+The held-back receivers enter no search and no stopping rule. They are read, for all three cores, only after the training-only search has returned its estimate.
 
 **Recorded for the fitted arm:** the estimate, the start, the optimiser's stop message, iterations, forward solves, the final slope, whether the estimate sits on a bound and the inward slope of the training misfit there, any failure, whether it ends worse on training than its start or than air, and time.
 
@@ -54,6 +54,7 @@ The number compared is the held-back misfit: the norm of the error on the eight 
 | **Tie** | The fitted core is within 1e-6 of 1.00, a numerical tie; or the difference is within ±0.02. Only a fitted core of exactly 1.0 is the same model as air |
 | **Air helps** | Difference above +0.02 |
 | **Air hurts** | Difference below −0.02 |
+| **Unresolved** | The search failed, a value is not finite, the saved endpoint is not reproduced, or the fitted core ends with a training misfit above the saved start's or air's. The row keeps its raw values and gets no sign |
 
 The 0.02 width is the diagnostic threshold used since activity 15. The raw differences are listed whatever the label.
 
@@ -62,7 +63,7 @@ The 0.02 width is the diagnostic threshold used since activity 15. The raw diffe
 1. on at least two of the three rings, air ties or helps;
 2. on all three filled copies, air hurts.
 
-The noisy rows are reported beside them as a check. If the copies do not separate from the rings, the idea is not supported: it would call holes in solid objects.
+If any clean row is unresolved, the aggregate reading is withheld. The noisy rows are reported beside them as a check. If the copies do not separate from the rings, the idea is not supported: it would call holes in solid objects.
 
 Also listed: the fitted core against the 1.15 ceiling, without any use of it as a new call.
 
