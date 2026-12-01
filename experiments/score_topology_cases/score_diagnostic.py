@@ -176,7 +176,7 @@ def score(freeze_sha, sealed):
         if row['arm'] in READ:
             cavity = ('' if row['scene'] not in CAVITY_SCENES else
                       f" cavity {'TRUE' if row['actual_cavity_true'] else 'missed'} eps cav/wall {row['mean_permittivity_in_cavity']:.3f}/"
-                      f"{row['mean_permittivity_in_wall']:.3f} dip {row['dip']:.2f} (control {row['control_dip']:.2f})")
+                      f"{row['mean_permittivity_in_wall']:.3f} dip {row['dip']} (control {row['control_dip']})")
             print(f"{row['condition']:8s} {row['scene']:15s} {row['arm']:13s} objects {row['actual_found']}/{row['actual_true_objects']} "
                   f"false {row['actual_false']} false holes {[h['pixels'] for h in row['actual_false_holes']]}{cavity} "
                   f"| half-peak objects {row['half_peak_found']}/{row['half_peak_true_objects']} false {row['half_peak_false']} "
