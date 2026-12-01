@@ -206,6 +206,34 @@ def score():
     print(json.dumps(summary, indent=1))
 
 
+def stalls():
+    """Added after the run, no solves: from each saved move history, how each fit ended and how much its last three
+    accepted moves still lowered the training misfit. Tells a fit that had stopped improving from one cut short."""
+    rows = []
+    for case, observation in rings().items():
+        folders = dict(baseline=SOURCE/"cases/original"/case/"outer_plus_nested", fixed=RUN/"cases/fixed"/case, started=RUN/"cases/started"/case)
+        for arm, folder in folders.items():
+            history = json.loads((folder/"trajectory/accepted.json").read_text())
+            moves = [history[0]]+[m for m in history if m["status"] == "accepted"]
+            path = [m["relative_residuals"][0] for m in moves]
+            early = moves[min(3, len(moves)-1)]["scene"]["materials"]          # the materials after three accepted warm-up moves
+            stages = [s["reason"] for s in json.loads((folder/"result.json").read_text()).get("stages", [])]
+            rows.append(dict(case=case, scene=observation["scene"], noise_level=observation["noise_level"], arm=arm, accepted_moves=len(path)-1,
+                             stage_reasons="|".join(stages), start_train=path[0], final_train=path[-1],
+                             drop_over_last_three_moves=path[-4]-path[-1] if len(path) >= 4 else None,
+                             final_stage_without_decrease=bool(stages and stages[-1] == "no_decreasing_step"),
+                             host_after_three_moves=early["host"], core_after_three_moves=early["core"]))
+    with (RUN/"stall_check.csv").open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    for r in rows:
+        if r["arm"] == "baseline":
+            drop = r["drop_over_last_three_moves"]
+            print(f"s{r['scene']} n{r['noise_level']:<4} free fit: {r['stage_reasons']:<38s} final {r['final_train']:.4f} "
+                  f"last-three drop {'-' if drop is None else f'{drop:.4f}'}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -216,6 +244,7 @@ if __name__ == "__main__":
     single.add_argument("--output", required=True, type=Path)
     commands.add_parser("fit").add_argument("--workers", type=int, default=4)
     commands.add_parser("score")
+    commands.add_parser("stalls")
     args = parser.parse_args()
     if args.command == "materials":
         materials()
@@ -223,5 +252,7 @@ if __name__ == "__main__":
         one(args.arm, args.case, args.output)
     elif args.command == "fit":
         fit_all(args.workers)
-    else:
+    elif args.command == "score":
         score()
+    else:
+        stalls()
