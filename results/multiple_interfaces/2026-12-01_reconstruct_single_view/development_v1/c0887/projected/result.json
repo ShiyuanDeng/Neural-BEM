@@ -1,0 +1,363 @@
+{
+  "arm": "projected",
+  "input_file": "c0887.npz",
+  "case_id": "c0887",
+  "source_commit": "adaf65fc863c4bccee438607f62683fe2f7ee356",
+  "settings": {
+    "arm": "projected",
+    "source_sha256": {
+      "experiments/reconstruct_single_view/run.py": "076f2a51093777e5f21939d8058997185ad5d46737c30220c0ca1f12f70daf54",
+      "solvers/bem_inverse/single_view.py": "3091f37081c248e6d3be28b367c9ee751e9a3d9f8298ee1380ca1e332cb380bc",
+      "solvers/bem_inverse/inclusion_score.py": "63a45884fe08a0f8eaaf766d4a9928fa33c7d5dd7070592aa71e0f165fec28d6",
+      "solvers/bem_inverse/inclusion_geometry.py": "711b7c565dc9a00dcf8786363cb8db2177e1591bc25a9d3061826ee20f1b13be",
+      "solvers/bem_inverse/region_fit.py": "05b4d4e20482b05c0ff3945f0275ff04521275eb9033052fbe28da041ee4bf75"
+    }
+  },
+  "settings_sha256": "53572bc535d2a84c318de0ff9955af8af63c75b87ae70a183f8af9fe401e64ec",
+  "input_sha256": "7b7e307e1ba4f770158d9938a7b0ae2096a3f6de5cb1b59fb34fecda52c843f2",
+  "frequency_hz": 400000000.0,
+  "wavenumber_per_m": 8.377580409572781,
+  "n_receivers": 32,
+  "bounds_m": [
+    [
+      -1.0,
+      -1.0
+    ],
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "prediction_shape": [
+    64,
+    64
+  ],
+  "start": "centred_homogeneous_box",
+  "background": 1.0,
+  "training_rows": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    24,
+    25,
+    26,
+    28,
+    29,
+    30
+  ],
+  "selection_rows": [
+    3,
+    7,
+    11,
+    15,
+    19,
+    23,
+    27,
+    31
+  ],
+  "attempts": [
+    {
+      "update": 1,
+      "accepted": true,
+      "previous_selection_errors": [
+        1.0,
+        1.0
+      ],
+      "proposal": {
+        "center_m": [
+          -0.7083333333333334,
+          -0.29166666666666674
+        ],
+        "radius_m": 0.15,
+        "parent": "exterior",
+        "signed_amplitude_m2": 0.02129449057590955,
+        "score": 0.5072573241623011,
+        "identifiable_fraction": 1.0,
+        "tangent_rank": 0,
+        "admissible_sites": 1681
+      },
+      "fit": {
+        "ok": true,
+        "stop_reason": "completed",
+        "detail": "",
+        "bounds": {
+          "ok": true,
+          "box_slack_m": 0.044285527624557286,
+          "pair_slack_m": null,
+          "required_pair_slack_m": 0.0075,
+          "reason": null
+        },
+        "work_units": 114,
+        "scene": {
+          "interfaces": [
+            {
+              "id": "body1-wall",
+              "inside": "body1",
+              "outside": "exterior",
+              "coefficients": {
+                "real": [
+                  0.000811548984983108,
+                  0.00014081761516465284,
+                  -0.038295973996862166,
+                  -0.23561046916373832,
+                  0.4661145021084076,
+                  6.336555591334299e-05,
+                  -0.021522374415199903
+                ],
+                "imag": [
+                  -0.003411495132481434,
+                  7.779176260427267e-05,
+                  -0.06324179497877225,
+                  -0.42826417577864845,
+                  0.12068189394777046,
+                  3.789749895012056e-05,
+                  0.012999425787159131
+                ]
+              }
+            }
+          ],
+          "regions": {
+            "exterior": "background",
+            "body1": "body1-material"
+          },
+          "materials": {
+            "background": 1.0,
+            "body1-material": 1.1472275840296875
+          },
+          "exterior": "exterior"
+        }
+      },
+      "selection_errors": [
+        0.25185806081852846,
+        0.3451719568507739
+      ],
+      "gains": [
+        0.7481419391814715,
+        0.6548280431492262
+      ],
+      "required_gains": [
+        0.1,
+        0.1
+      ]
+    },
+    {
+      "update": 2,
+      "accepted": false,
+      "previous_selection_errors": [
+        0.25185806081852846,
+        0.3451719568507739
+      ],
+      "proposal": {
+        "center_m": [
+          -0.04166666666666674,
+          -0.625
+        ],
+        "radius_m": 0.15,
+        "parent": "body1",
+        "signed_amplitude_m2": 0.007098516731920205,
+        "score": 0.6434151063176047,
+        "identifiable_fraction": 0.8632969623477943,
+        "tangent_rank": 6,
+        "admissible_sites": 973
+      },
+      "fit": {
+        "ok": false,
+        "stop_reason": "TRIAL_SOLVE_CAP",
+        "detail": "total work cap reached",
+        "bounds": {
+          "ok": true,
+          "box_slack_m": 0.03002565511585542,
+          "pair_slack_m": 0.16690387321112193,
+          "required_pair_slack_m": 0.0075,
+          "reason": null
+        },
+        "work_units": 160,
+        "scene": {
+          "interfaces": [
+            {
+              "id": "body1-wall",
+              "inside": "body1",
+              "outside": "exterior",
+              "coefficients": {
+                "real": [
+                  0.0007553046596154641,
+                  0.00024735696476327904,
+                  -0.03845924342250662,
+                  -0.10799582693274286,
+                  0.4934854487791641,
+                  0.00014241778558688544,
+                  -0.021613833210536396
+                ],
+                "imag": [
+                  -0.003219313431246586,
+                  0.0001801326472264465,
+                  -0.06354561155362903,
+                  -0.4145020747279772,
+                  0.1290096781927805,
+                  6.879779772026181e-05,
+                  0.012957469182506374
+                ]
+              }
+            },
+            {
+              "id": "body2-wall",
+              "inside": "body2",
+              "outside": "body1",
+              "coefficients": {
+                "real": [
+                  -2.1361609778202457e-17,
+                  3.53029454547524e-18,
+                  0.0001406250000095061,
+                  0.090627376143449,
+                  0.03631285936472628,
+                  3.4521039028891e-18,
+                  4.687500000317107e-05
+                ],
+                "imag": [
+                  -3.395169616386359e-17,
+                  4.25996212588227e-18,
+                  0.0001406250000015206,
+                  -0.5881997314783973,
+                  8.647456490612377e-16,
+                  6.902606230548599e-18,
+                  -4.687500000050438e-05
+                ]
+              }
+            }
+          ],
+          "regions": {
+            "exterior": "background",
+            "body1": "body1-material",
+            "body2": "body2-material"
+          },
+          "materials": {
+            "background": 1.0,
+            "body1-material": 1.1245620313504237,
+            "body2-material": 2.7354898655100386
+          },
+          "exterior": "exterior"
+        }
+      }
+    }
+  ],
+  "refit": {
+    "ok": true,
+    "stop_reason": "completed",
+    "detail": "",
+    "bounds": {
+      "ok": true,
+      "box_slack_m": 0.07133913033005668,
+      "pair_slack_m": null,
+      "required_pair_slack_m": 0.0075,
+      "reason": null
+    },
+    "work_units": 98,
+    "scene": {
+      "interfaces": [
+        {
+          "id": "body1-wall",
+          "inside": "body1",
+          "outside": "exterior",
+          "coefficients": {
+            "real": [
+              0.0034090504742537685,
+              0.00013353070112804365,
+              -0.06111258078007858,
+              -0.24183698118473868,
+              0.3935290849900473,
+              8.457359353523004e-05,
+              -0.04003979818694873
+            ],
+            "imag": [
+              -0.011994329528091192,
+              7.806165795784637e-05,
+              -0.11071925663237922,
+              -0.43019827276433376,
+              0.11873001012212113,
+              3.5450325496763434e-05,
+              0.021677786303113743
+            ]
+          }
+        }
+      ],
+      "regions": {
+        "exterior": "background",
+        "body1": "body1-material"
+      },
+      "materials": {
+        "background": 1.0,
+        "body1-material": 1.2134539831112277
+      },
+      "exterior": "exterior"
+    }
+  },
+  "scene": {
+    "interfaces": [
+      {
+        "id": "body1-wall",
+        "inside": "body1",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            0.0034090504742537685,
+            0.00013353070112804365,
+            -0.06111258078007858,
+            -0.24183698118473868,
+            0.3935290849900473,
+            8.457359353523004e-05,
+            -0.04003979818694873
+          ],
+          "imag": [
+            -0.011994329528091192,
+            7.806165795784637e-05,
+            -0.11071925663237922,
+            -0.43019827276433376,
+            0.11873001012212113,
+            3.5450325496763434e-05,
+            0.021677786303113743
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "exterior": "background",
+      "body1": "body1-material"
+    },
+    "materials": {
+      "background": 1.0,
+      "body1-material": 1.2134539831112277
+    },
+    "exterior": "exterior"
+  },
+  "work_units": 372,
+  "status": "ineligible_update",
+  "work_is_lower_bound": false,
+  "method": "single_view_projected",
+  "wall_seconds": 7.496302118524909,
+  "reconstruction_receipts": {
+    "input_sha256": "7b7e307e1ba4f770158d9938a7b0ae2096a3f6de5cb1b59fb34fecda52c843f2",
+    "settings_sha256": "53572bc535d2a84c318de0ff9955af8af63c75b87ae70a183f8af9fe401e64ec",
+    "stop_reason": "ineligible_update",
+    "work": 372,
+    "cpu_threads": 1,
+    "gpu": false,
+    "peak_memory_gib": 0.5213813781738281,
+    "notes": "work counts charged nonlinear fit units; wall_seconds includes maps and rasterization."
+  },
+  "elapsed_seconds": 7.496783000417054
+}
