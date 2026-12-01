@@ -104,7 +104,7 @@ This is a reason to check, on open scenes, how well the core value is estimated 
 
 One CPU thread per fit, four fits at a time. The times are sums over fits and replays, not elapsed time: with four fits in parallel the wall time was about a quarter. Means are over the 20 observations of a condition.
 
-- The fine mesh's selected maps are slightly closer to the truth on average, by 0.018 clean and 0.011 noisy. Most of it comes from two rings both arms found: scene 246, 0.41 against 0.67 clean, and scene 194, 0.68 against 0.75.
+- The fine mesh's selected maps are slightly closer to the truth on average, by 0.018 clean and 0.010 noisy, from the unrounded rows. Most of it comes from two rings both arms found: scene 246, 0.41 against 0.67 clean, and scene 194, 0.68 against 0.75.
 - The outer-only fits of the two arms are the same to three digits. The mesh matters only for the nested fit.
 - The boundary solver's held-back misfit and my pixel replay of the same map differ by at most 0.012 over the 160 maps, by W7's recount.
 
@@ -117,7 +117,7 @@ Eight of the fine mesh's twelve YES calls would be NO with clearance at 64 nodes
 - **No advantage worth the cost.** One scene gained clean, one gained and one lost under noise, no exact evidence, 3.5 times the fit time.
 - **No safety problem either.** Neither arm drew a hole in any filled copy: 20 of 20 kept solid for each arm, 40 across the two.
 - **Over three blind cohorts the original schedule has found 12 of 20 rings clean** (2 of 5, 4 of 5, 6 of 10) with no spurious hole in 40 copy observations. That pooling was not planned; it is a description.
-- **What limits it now is the air ceiling.** Of the original's nine missed ring observations here, seven fail the 1.15 test, six of them on that test alone, with a clear held-back gain. Changing that test would be a change of rule and would need its own blind test, with the filled copies watched closely: in three scenes here, 183, 296 and 305, the copy's nested fit ended with a core at 1.00 in both arms and both conditions, and only the gain test stopped it.
+- **What limits it now is the air ceiling.** Of the original's nine missed ring observations here, seven fail the 1.15 test, six of them on that test alone, with a clear held-back gain. Changing that test would be a change of rule and would need its own blind test, with the filled copies watched closely: in three scenes here, 183, 296 and 305, the copy's nested fit ended with a core at 1.00 in both arms and both conditions. All six such observations per arm fail both held-back gain tests. In five of them that is the only failure; the clean copy of scene 296 also fails the 0.10 m radius test, at 0.092 m for the original and 0.053 m for the fine mesh.
 
 ## Next decision
 
