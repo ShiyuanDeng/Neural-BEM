@@ -1,0 +1,220 @@
+{
+ "schema": "learned-hole-run-checks/1",
+ "by": "opus-diagnostic",
+ "maps": {
+  "held_out_maps": 120,
+  "selected_files": 240,
+  "invalid": []
+ },
+ "failed_network_runs": [],
+ "interpolation_error": {
+  "open19/clean": {
+   "rows": 20,
+   "median": 0.0003727350171291793,
+   "mean": 0.0009134665527349992,
+   "largest": 0.004956729300464946,
+   "largest_row": "open19/v1903",
+   "largest_scene": 192,
+   "largest_object": "ring"
+  },
+  "open19/noisy": {
+   "rows": 20,
+   "median": 0.10620525682445582,
+   "mean": 0.10545526049370631,
+   "largest": 0.1391669951358701,
+   "largest_row": "open19/v1928",
+   "largest_scene": 246,
+   "largest_object": "copy"
+  },
+  "open29/clean": {
+   "rows": 40,
+   "median": 0.0001974275768507443,
+   "mean": 0.00024822824997586864,
+   "largest": 0.0008511282246088305,
+   "largest_row": "open29/v2905",
+   "largest_scene": 372,
+   "largest_object": "ring"
+  },
+  "open29/noisy": {
+   "rows": 40,
+   "median": 0.10373872146177379,
+   "mean": 0.10740812621547331,
+   "largest": 0.14277500971415055,
+   "largest_row": "open29/v2904",
+   "largest_scene": 365,
+   "largest_object": "ring"
+  }
+ },
+ "network_alone_changes_held_out_against_replay": [
+  {
+   "cohort": "open19",
+   "size": "any",
+   "scene": 194,
+   "object": "copy",
+   "noise_level": 0.05,
+   "measure": "copy_hole",
+   "replay": false,
+   "held_out": true
+  },
+  {
+   "cohort": "open19",
+   "size": "any",
+   "scene": 194,
+   "object": "ring",
+   "noise_level": 0.05,
+   "measure": "ring_found",
+   "replay": true,
+   "held_out": false
+  },
+  {
+   "cohort": "open19",
+   "size": "ring_sized",
+   "scene": 194,
+   "object": "ring",
+   "noise_level": 0.05,
+   "measure": "ring_found",
+   "replay": true,
+   "held_out": false
+  },
+  {
+   "cohort": "open29",
+   "size": "ring_sized",
+   "scene": 312,
+   "object": "copy",
+   "noise_level": 0.05,
+   "measure": "copy_hole",
+   "replay": true,
+   "held_out": false
+  },
+  {
+   "cohort": "open29",
+   "size": "any",
+   "scene": 424,
+   "object": "copy",
+   "noise_level": 0.05,
+   "measure": "copy_hole",
+   "replay": false,
+   "held_out": true
+  },
+  {
+   "cohort": "open29",
+   "size": "any",
+   "scene": 459,
+   "object": "ring",
+   "noise_level": 0.05,
+   "measure": "ring_found",
+   "replay": true,
+   "held_out": false
+  },
+  {
+   "cohort": "open29",
+   "size": "ring_sized",
+   "scene": 459,
+   "object": "ring",
+   "noise_level": 0.05,
+   "measure": "ring_found",
+   "replay": true,
+   "held_out": false
+  },
+  {
+   "cohort": "open29",
+   "size": "ring_sized",
+   "scene": 597,
+   "object": "copy",
+   "noise_level": 0.05,
+   "measure": "copy_hole",
+   "replay": false,
+   "held_out": true
+  },
+  {
+   "cohort": "open29",
+   "size": "any",
+   "scene": 608,
+   "object": "copy",
+   "noise_level": 0.05,
+   "measure": "copy_hole",
+   "replay": true,
+   "held_out": false
+  }
+ ],
+ "rows_where_the_proposal_saw_no_hole_but_the_scorer_counts_one": [
+  {
+   "cohort": "open19",
+   "arm": "replay",
+   "size": "any",
+   "scene": 188,
+   "object": "copy",
+   "noise_level": 0.0,
+   "scored": "copy hole"
+  },
+  {
+   "cohort": "open19",
+   "arm": "replay",
+   "size": "ring_sized",
+   "scene": 188,
+   "object": "copy",
+   "noise_level": 0.0,
+   "scored": "copy hole"
+  },
+  {
+   "cohort": "open19",
+   "arm": "held_out",
+   "size": "any",
+   "scene": 188,
+   "object": "copy",
+   "noise_level": 0.0,
+   "scored": "copy hole"
+  },
+  {
+   "cohort": "open19",
+   "arm": "held_out",
+   "size": "ring_sized",
+   "scene": 188,
+   "object": "copy",
+   "noise_level": 0.0,
+   "scored": "copy hole"
+  },
+  {
+   "cohort": "open29",
+   "arm": "replay",
+   "size": "any",
+   "scene": 459,
+   "object": "ring",
+   "noise_level": 0.05,
+   "scored": "ring found by the network alone"
+  },
+  {
+   "cohort": "open29",
+   "arm": "replay",
+   "size": "ring_sized",
+   "scene": 459,
+   "object": "ring",
+   "noise_level": 0.05,
+   "scored": "ring found by the network alone"
+  },
+  {
+   "cohort": "open29",
+   "arm": "replay",
+   "size": "any",
+   "scene": 525,
+   "object": "copy",
+   "noise_level": 0.0,
+   "scored": "copy hole"
+  },
+  {
+   "cohort": "open29",
+   "arm": "held_out",
+   "size": "any",
+   "scene": 525,
+   "object": "copy",
+   "noise_level": 0.0,
+   "scored": "copy hole"
+  }
+ ],
+ "repeat_check": {
+  "calls_identical": true,
+  "calls_file_bytes_identical": true,
+  "selected_maps_compared": 240,
+  "differing_maps": []
+ }
+}
