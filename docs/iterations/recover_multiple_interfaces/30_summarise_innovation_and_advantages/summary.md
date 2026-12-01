@@ -1,7 +1,7 @@
 # Innovation and advantages: what is shown, what is possible, what is not supported
 
 Written 1 December 2026 by `investigator-claude`, after the blind test of [activity 29](../29_test_the_air_core_fit_blind/results.md). It runs nothing; every number links to its report.
-The user asked to "summarise our innovation and advantages if there are any or potential ones". The loop is still running: [activity 31](../31_verify_the_learned_hole/plan.md) is in progress and is listed under "possible".
+The user asked to "summarise our innovation and advantages if there are any or potential ones". Updated the same day with the result of [activity 31](../31_verify_the_learned_hole/results.md), which is development on open rows and is listed under "possible".
 
 ## Answer
 
@@ -27,7 +27,7 @@ All of this is simulated data from one release, one transmitter, one frequency.
 | Idea | Why it may hold | What is missing |
 |---|---|---|
 | **The decision step is a contribution** | The [prior-art memo](../28_compare_cavity_methods/prior_art.md) found the fit and its parts in print, but not a topology decided on held-out receivers of the same view with a filled-copy control | A search is not proof. Its measured benefit so far is the zero false holes above |
-| **The learned model proposes, our check verifies** | The network finds 39 of 40 rings but draws holes in solid objects; our check has drawn none. Activity 12 shows a replay check can pay | [Activity 31](../31_verify_the_learned_hole/plan.md) is running on open rows. A gain there would still need a blind test |
+| **The learned model proposes, our check verifies** | [Activity 31](../31_verify_the_learned_hole/results.md), open rows, no fit. With the network kept from the 8 receivers the check uses, the pair has 33 scenes succeeding of 40 on the activity 29 rows, against 30 for the network alone, and 16 of 20 on the activity 19 rows, against 11. Its copy holes fall from 9 to 5 and from 9 to 3 | Open rows, and the idea came after seeing them. By the rule fixed in its plan it does not lead clearly: on the activity 19 rows it only ties the air-core fit. Some of its calls pass by a hair, one by 0.00006. No blind test has been run |
 | Robustness off the training distribution | The filled copies are one such case, and there the network fails more than we do | Only that one case is tested. Other shapes and material ranges are not |
 | The air-core fit with a wider margin | It found more rings on open rows and costs less | It failed blind, with three false holes passing by about 0.01. Any new margin needs a new blind test |
 
