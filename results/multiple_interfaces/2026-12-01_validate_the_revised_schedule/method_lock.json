@@ -1,0 +1,57 @@
+{
+ "schema": "ring-validation-method-lock/1",
+ "written_utc": "2026-12-01T15:52:59+00:00",
+ "roles": {
+  "original": "matched baseline",
+  "moves33": "primary challenger, frozen in activity 17",
+  "nodes128": "secondary mesh diagnostic; the same endpoints called with clearance at 64 and at 128 nodes"
+ },
+ "schedules": {
+  "original": {
+   "nodes": 64,
+   "moves": 11,
+   "work": 160,
+   "inner_fraction": 0.5
+  },
+  "moves33": {
+   "nodes": 64,
+   "moves": 33,
+   "work": 480,
+   "inner_fraction": 0.5
+  },
+  "nodes128": {
+   "nodes": 128,
+   "moves": 11,
+   "work": 160,
+   "inner_fraction": 0.5
+  }
+ },
+ "settings_sha256": {
+  "original": {
+   "outer_only": "78c2d66e7f21a8a65e801ca783c2d71c18e0fd7eb8e16e47f2674c5bdf6843a9",
+   "outer_plus_nested": "fb1033aeca96dffb3f8989f017f5c31fbe11a372913414ecaa89b153a7b84e2e"
+  },
+  "moves33": {
+   "outer_only": "02212e7be0ff322d27e45517d82a0f50ebdcf2cb68ba5218c3d59db57c0fb065",
+   "outer_plus_nested": "3a766caf473ca9a45909216507da2fce2d147b32cc149059933f12680aad50de"
+  },
+  "nodes128": {
+   "outer_only": "c0be32522e516893b0e01cffe73405b4794be032ab64bdd644ecf794cee5b419",
+   "outer_plus_nested": "b738e7722d83c1d3196ff039861d4966b398150c4e3f98c16cb57072e66ff540"
+  }
+ },
+ "cavity_rule": "YES only if both endpoints and their held-back replays are usable; core <= 1.15 and (core-1) < 0.5*(host-1) with host > 1; inner curve validly enclosed with positive clearance slack at 64 nodes and equal-area radius >= 0.10 m; held-back gain > 0.02 and > 0.10 of the outer-only misfit. Selected map: nested on YES, outer-only on NO.",
+ "secondary_call_rule": "For nodes128 only: the same two endpoints and held-back replays give two calls. One uses the rule as it stands. The other differs only in testing enclosure and clearance at 128 nodes. Nothing else changes.",
+ "refinement_protocol": "For nodes128 only: after both calls are made, each usable endpoint is replayed once on the held-back receivers at 256 nodes. The result is reported and changes no call. A failed replay is recorded and leaves the call as it was.",
+ "primary_verdict_rule": "Compare false holes over both conditions first, then scenes succeeding on the clean rows, original against moves33; the eight-row table of the activity 18 plan gives exactly one verdict.",
+ "frozen_revision_sha256": "c0f227fbe21bf907ca4ef96d80064c5a1ce4ea6797d8b8d6f9faa7de7357668b",
+ "failure_policy": "A fit whose settings hash differs, or that failed, is unusable. A failed nested fit gives NO with the outer map. A failed outer fit gives NO with a failed selection and no substitute. No retry for a scientific failure.",
+ "code_sha256": {
+  "experiments/diagnose_ring_recovery/fit_hypothesis.py": "c6a32b70468ed2b6c0fde394127f471481d69904d1d7fef927d143c291fcf1c3",
+  "experiments/revise_ring_schedule/schedule_fit.py": "db0074a75910320542664e07cddc03b992caa6cef6bbb45567c68ec08d40bca5",
+  "experiments/replicate_ring_recovery/cavity_call.py": "e566a3f1e28a2eff52696e6eccf2ff249f5e30ce7841472ffb8b786b2c2c2bbe",
+  "experiments/revise_ring_schedule/evaluate.py": "ec16790d2a472a705a749c78b2f1752ce602ffac30dffa7537394fe4a3b65ad4",
+  "experiments/validate_ring_schedule/blind_batch.py": "d9d2481744c595a7b35717b50011daf47f20fc82beb0fe40a605b128b5fdda92"
+ },
+ "invocation": "python -B -m experiments.revise_ring_schedule.schedule_fit --schedule NAME --input OBS --input-sha256 SHA --hypothesis outer_only|nested --output OUT"
+}
