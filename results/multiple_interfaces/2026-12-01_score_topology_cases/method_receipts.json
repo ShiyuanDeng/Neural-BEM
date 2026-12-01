@@ -1,0 +1,1178 @@
+{
+  "schema": "singletx-method-owner-receipts/1",
+  "activity": "13_score_topology_cases",
+  "release_manifest": "results/multiple_interfaces/2026-12-01_score_topology_cases/release_manifest.json",
+  "release_manifest_sha256": "1114b6e23275f1d1c4551d904f1df679120a586ac75d70fb46c7739ab4397dfe",
+  "method_manifest_sha256": "e543af4a42d4601b70d1a84780984128900922fb2b28b182acadd7a49931907c",
+  "package_source_sha256": "2d9b18a54a52d83fe69c434ccf72162601ba63a3591987a5a6d536cfcc75f647",
+  "packages": [
+    {
+      "condition": "clean",
+      "case_id": "m1301",
+      "input_path": "results/multiple_interfaces/2026-12-01_score_topology_cases/inputs/clean/m1301.npz",
+      "input_sha256": "5bc26c26da16410926c4658eddf589ca10a6a4f7bd35cad6c17376d332e90cf0",
+      "package_manifest": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/clean/m1301/method/manifest.json",
+      "package_manifest_sha256": "20574571d69ab43e909d092522b4e3ecae337ced8a33fc2df9928f3dc016c278",
+      "status": "complete",
+      "failures": {},
+      "endpoints": {
+        "april": {
+          "status": "complete",
+          "file": "april/prediction.npz",
+          "sha256": "a10397012c7ed398d482a288d9d6202ede3b4a1fc035df2b87de5ff824e90bf6",
+          "result_file": "april/result.json",
+          "result_sha256": "1c5e61da4b36999a314543a675864774bfa8529683e48ff6e333278c6726aaf2",
+          "method": "singletx_april_cylinder_noise05_tx0",
+          "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+          "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+          "input_sha256": "5bc26c26da16410926c4658eddf589ca10a6a4f7bd35cad6c17376d332e90cf0",
+          "map_sha256": "95acf0dac12902613b1985e4d34e82581bc927885174162aba98fbb858c091bf",
+          "dtype": "float32",
+          "wall_seconds": 0.11309886537492275,
+          "work": {
+            "network_passes": 1,
+            "phi_matvecs": 1,
+            "pixels": 4096
+          },
+          "stop_reason": "complete"
+        },
+        "april_clipped": {
+          "status": "complete",
+          "file": "prior09/april_clipped/prediction.npz",
+          "sha256": "e886d4e3cdf9f858d6a0d7fb92230d7caae3d1e478ee84f3e3cbb49d46bb0e1f",
+          "result_file": "prior09/april_clipped/result.json",
+          "result_sha256": "c7f1286dbf2dfd1017ec5c1f614d0a979be6bda06a3262f9ddb2e9d61a57338f",
+          "method": "prior_correction_april_clipped",
+          "method_commit": "319babd71d90cdcf218fec8d8a87ba9bfb8e110d",
+          "settings_sha256": "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+          "input_sha256": "5bc26c26da16410926c4658eddf589ca10a6a4f7bd35cad6c17376d332e90cf0",
+          "map_sha256": "96a620aabca9d4ecc4e49e2c938931bcd2e0efaf441c6b8109c3fd07128f8e38",
+          "dtype": "float64",
+          "wall_seconds": 0.1131413010880351,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "bem": null,
+            "correction": {
+              "forward_gmres_iterations": 0,
+              "forward_solves": 0,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            }
+          },
+          "stop_reason": "direct_image"
+        },
+        "bounded_raw": {
+          "status": "complete",
+          "file": "bounded_raw/prediction.npz",
+          "sha256": "e57dd050acc9f59e1bf48e09fa8b92437a1eb631922f466c94598651ced936bb",
+          "result_file": "bounded_raw/result.json",
+          "result_sha256": "2336ed02b938994cb250cdd93031eea90bd4d4ac18b6bd138ae42366030eb912",
+          "method": "single_view_bounded_raw_last_accepted",
+          "method_commit": "90af330b257d1e838055d1d3baf9fe75834c1ef2",
+          "settings_sha256": "21324e2d0cc29c51f904947f8d3666720f7aa550225c8fec751db5a25a797428",
+          "input_sha256": "5bc26c26da16410926c4658eddf589ca10a6a4f7bd35cad6c17376d332e90cf0",
+          "map_sha256": "9ad28ff0dbb91703f930756f2c9d0f2a9f7655d6e0efeb120b4c23f9321bdaa7",
+          "dtype": "float64",
+          "wall_seconds": 1.9190583191812038,
+          "work": 143,
+          "stop_reason": "insufficient_receiver_gain"
+        },
+        "selector": {
+          "status": "complete",
+          "file": "selector/prediction.npz",
+          "sha256": "3d016f6ae09f2476ffd7ee8d09527f5e66e5db461f5c25b602869e3635b6a609",
+          "result_file": "selector/result.json",
+          "result_sha256": "038e17ebf2b0253f4e657b3d5ae5c3bd2f9f81a9fc06602044db7acf47dec559",
+          "method": "local_prior_selector",
+          "method_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+          "settings_sha256": "ffcb9b732d717531a5bbcb0f3dfb8e8c24126ed6b455e504ae4979808ae53f1f",
+          "input_sha256": "5bc26c26da16410926c4658eddf589ca10a6a4f7bd35cad6c17376d332e90cf0",
+          "map_sha256": "96a620aabca9d4ecc4e49e2c938931bcd2e0efaf441c6b8109c3fd07128f8e38",
+          "dtype": "float64",
+          "wall_seconds": 2.0576643962413073,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "base_correction": {
+              "forward_gmres_iterations": 11,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "bem": 143,
+            "correction": {
+              "forward_gmres_iterations": 11,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "local": {}
+          },
+          "stop_reason": "lower_replay_or_tie"
+        }
+      },
+      "dataset": "manufactured scene on the native SingleTX-EISP CYLINDER acquisition, simulated clean field",
+      "source_artifact_sha256": "3e4182ea03bae9232b4c0926d9a4f493df972492d829d61b22675420adb22e94",
+      "case_root": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/clean/m1301",
+      "files_sha256": {
+        "method/april/prediction.npz": "a10397012c7ed398d482a288d9d6202ede3b4a1fc035df2b87de5ff824e90bf6",
+        "method/april/result.json": "1c5e61da4b36999a314543a675864774bfa8529683e48ff6e333278c6726aaf2",
+        "method/bounded_raw/prediction.npz": "e57dd050acc9f59e1bf48e09fa8b92437a1eb631922f466c94598651ced936bb",
+        "method/bounded_raw/result.json": "2336ed02b938994cb250cdd93031eea90bd4d4ac18b6bd138ae42366030eb912",
+        "method/bounded_raw/trajectory/inference.json": "2aa566d127f53fa02b2a9db7e7520e477474628db7652f8760ad73a2527a3c9c",
+        "method/bounded_raw/trajectory/update_1/accepted.json": "81e336ab055d5e1c796cbcf9c8cb41b2c5d5e787c3db37481a378fb6783cd2f4",
+        "method/bounded_raw/trajectory/update_1/checkpoint.json": "712f94e275ba6e3d36d2839b3704db8e6130b0e401efca916dd1e4cf52674694",
+        "method/bounded_raw/trajectory/update_1/configuration.json": "7ab58535665aa11233d565e773742e5a8fcc5fab788a66b26da109b16079b5f6",
+        "method/bounded_raw/trajectory/update_1/result.json": "9687ad1ce8461426771c2e89c69f838b613d463c57be9b6c3ced718454706852",
+        "method/manifest.json": "20574571d69ab43e909d092522b4e3ecae337ced8a33fc2df9928f3dc016c278",
+        "method/prior09/april/prediction.npz": "bdcbddd8efee1ed5f0768b3dd4c5919004ac47c0f08aeba0743db877cd9c21ac",
+        "method/prior09/april/result.json": "4931c575492ab39dda6f45d00df7f24a290d3bbaaf1245410f86c7740bb7fde4",
+        "method/prior09/april_clipped/prediction.npz": "e886d4e3cdf9f858d6a0d7fb92230d7caae3d1e478ee84f3e3cbb49d46bb0e1f",
+        "method/prior09/april_clipped/result.json": "c7f1286dbf2dfd1017ec5c1f614d0a979be6bda06a3262f9ddb2e9d61a57338f",
+        "method/prior09/selector/prediction.npz": "9a41bc22419ff3a041ef8a1d4e8f57be3c7d5c473e98cad31105b8c56349a517",
+        "method/prior09/selector/result.json": "dbfc1995ab3c572a6db38dd51eba85ce7ba0cf3701d6fb540bc91992a054566b",
+        "method/selector/prediction.npz": "3d016f6ae09f2476ffd7ee8d09527f5e66e5db461f5c25b602869e3635b6a609",
+        "method/selector/result.json": "038e17ebf2b0253f4e657b3d5ae5c3bd2f9f81a9fc06602044db7acf47dec559",
+        "method_launch.json": "8003c09bdf2ba73301e261574529544ae82dbdc5b2e9bfa417499f8470a64842",
+        "method_execution.json": "b88e307dc79fc61b052123b8bd70876311d15a64404c163b5e05f6a4658c8ea3",
+        "method_execution.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "started_utc": "2026-12-01T13:53:44.927994+00:00",
+      "finished_utc": "2026-12-01T13:53:48.881268+00:00",
+      "returncode": 0
+    },
+    {
+      "condition": "clean",
+      "case_id": "m1302",
+      "input_path": "results/multiple_interfaces/2026-12-01_score_topology_cases/inputs/clean/m1302.npz",
+      "input_sha256": "6e2e1dceb0eb5d337375cedbcc7b89633640840b23b5bf6c8de2aa159b65e09a",
+      "package_manifest": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/clean/m1302/method/manifest.json",
+      "package_manifest_sha256": "5c2265bd3d96446d172ed476f99b3c8f2fbced892ab6d59d0a951784dcf2ae4e",
+      "status": "complete",
+      "failures": {},
+      "endpoints": {
+        "april": {
+          "status": "complete",
+          "file": "april/prediction.npz",
+          "sha256": "a1cb042264534245128a76b8f843191091b299c82ce98ef0ee418a94a4622d4a",
+          "result_file": "april/result.json",
+          "result_sha256": "6d7bdf0c437c540098a244d37f2e771be1639f953da8bb9f271a1f7eeb34b4bd",
+          "method": "singletx_april_cylinder_noise05_tx0",
+          "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+          "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+          "input_sha256": "6e2e1dceb0eb5d337375cedbcc7b89633640840b23b5bf6c8de2aa159b65e09a",
+          "map_sha256": "4e3f75a6e355606d90b5a17b37a1276223c2e767160d5eaa564813bfbc57bc82",
+          "dtype": "float32",
+          "wall_seconds": 0.12864803057163954,
+          "work": {
+            "network_passes": 1,
+            "phi_matvecs": 1,
+            "pixels": 4096
+          },
+          "stop_reason": "complete"
+        },
+        "april_clipped": {
+          "status": "complete",
+          "file": "prior09/april_clipped/prediction.npz",
+          "sha256": "a9eb04e5c64f12c9bc0b0d4c75bc6452d977b5f6c63a381b21a8b1464a3654e1",
+          "result_file": "prior09/april_clipped/result.json",
+          "result_sha256": "2e5cf695d6d3c4966ad5809d98a6e4a82dfa4f0a3fbf443c9da496d9c1303b63",
+          "method": "prior_correction_april_clipped",
+          "method_commit": "319babd71d90cdcf218fec8d8a87ba9bfb8e110d",
+          "settings_sha256": "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+          "input_sha256": "6e2e1dceb0eb5d337375cedbcc7b89633640840b23b5bf6c8de2aa159b65e09a",
+          "map_sha256": "b2460a62bc9ea717de968ccb69428a75be69abd3a4f57cf1834e34ded7ca6e5d",
+          "dtype": "float64",
+          "wall_seconds": 0.1286893980577588,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "bem": null,
+            "correction": {
+              "forward_gmres_iterations": 0,
+              "forward_solves": 0,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            }
+          },
+          "stop_reason": "direct_image"
+        },
+        "bounded_raw": {
+          "status": "complete",
+          "file": "bounded_raw/prediction.npz",
+          "sha256": "0a52ff0f2ddabc62c0e057d06859d7329502d0eae7c0ab81669a7add09ba00fc",
+          "result_file": "bounded_raw/result.json",
+          "result_sha256": "1731f032467fa2677c71ea7abbdb5a8348c1c70fd83f3bf523f6be3adaa0e1fd",
+          "method": "single_view_bounded_raw_last_accepted",
+          "method_commit": "90af330b257d1e838055d1d3baf9fe75834c1ef2",
+          "settings_sha256": "21324e2d0cc29c51f904947f8d3666720f7aa550225c8fec751db5a25a797428",
+          "input_sha256": "6e2e1dceb0eb5d337375cedbcc7b89633640840b23b5bf6c8de2aa159b65e09a",
+          "map_sha256": "9ad28ff0dbb91703f930756f2c9d0f2a9f7655d6e0efeb120b4c23f9321bdaa7",
+          "dtype": "float64",
+          "wall_seconds": 1.9442291790619493,
+          "work": 135,
+          "stop_reason": "insufficient_receiver_gain"
+        },
+        "selector": {
+          "status": "complete",
+          "file": "selector/prediction.npz",
+          "sha256": "56339924ba9052f57698e49ae8e18be9f3d5e1f7f3fc70839d5574d3db1e06c1",
+          "result_file": "selector/result.json",
+          "result_sha256": "e766e3654801ba45e470c01fa4f3347a085ce9a5ef0ca4df6e0f2e64962e7a35",
+          "method": "local_prior_selector",
+          "method_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+          "settings_sha256": "ffcb9b732d717531a5bbcb0f3dfb8e8c24126ed6b455e504ae4979808ae53f1f",
+          "input_sha256": "6e2e1dceb0eb5d337375cedbcc7b89633640840b23b5bf6c8de2aa159b65e09a",
+          "map_sha256": "b2460a62bc9ea717de968ccb69428a75be69abd3a4f57cf1834e34ded7ca6e5d",
+          "dtype": "float64",
+          "wall_seconds": 2.0991411386057734,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "base_correction": {
+              "forward_gmres_iterations": 14,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "bem": 135,
+            "correction": {
+              "forward_gmres_iterations": 14,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "local": {}
+          },
+          "stop_reason": "lower_replay_or_tie"
+        }
+      },
+      "dataset": "manufactured scene on the native SingleTX-EISP CYLINDER acquisition, simulated clean field",
+      "source_artifact_sha256": "3e4182ea03bae9232b4c0926d9a4f493df972492d829d61b22675420adb22e94",
+      "case_root": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/clean/m1302",
+      "files_sha256": {
+        "method/april/prediction.npz": "a1cb042264534245128a76b8f843191091b299c82ce98ef0ee418a94a4622d4a",
+        "method/april/result.json": "6d7bdf0c437c540098a244d37f2e771be1639f953da8bb9f271a1f7eeb34b4bd",
+        "method/bounded_raw/prediction.npz": "0a52ff0f2ddabc62c0e057d06859d7329502d0eae7c0ab81669a7add09ba00fc",
+        "method/bounded_raw/result.json": "1731f032467fa2677c71ea7abbdb5a8348c1c70fd83f3bf523f6be3adaa0e1fd",
+        "method/bounded_raw/trajectory/inference.json": "3e03b9e2f1186a622550f3f8ea34c2ba2b78999ec538d5ca4d361b65055bc13d",
+        "method/bounded_raw/trajectory/update_1/accepted.json": "6779b8cec04e57ac6c79fdcded58d1daaa14813e32d980a3d6fd5b5fd0440243",
+        "method/bounded_raw/trajectory/update_1/checkpoint.json": "75b34c1939e788895ffa45736f4f996bfb9584d2a841ce169f322369759748e5",
+        "method/bounded_raw/trajectory/update_1/configuration.json": "c89ddfd2312900a5f828bddbeaae06dde9b7a1458cf784787573f9daef788021",
+        "method/bounded_raw/trajectory/update_1/result.json": "33874afad561061e3358907847ee07561380183751f7ef9ed7bc3f0cc0e3e6e5",
+        "method/manifest.json": "5c2265bd3d96446d172ed476f99b3c8f2fbced892ab6d59d0a951784dcf2ae4e",
+        "method/prior09/april/prediction.npz": "71c198c155ae07028dda383b9f3d646c7675078e10e943dd34805ebf345a0a39",
+        "method/prior09/april/result.json": "bbf3ffaa7fd1a5e8102a34d0b003ba211ae361ffec4d85e3baa4c8ab87170288",
+        "method/prior09/april_clipped/prediction.npz": "a9eb04e5c64f12c9bc0b0d4c75bc6452d977b5f6c63a381b21a8b1464a3654e1",
+        "method/prior09/april_clipped/result.json": "2e5cf695d6d3c4966ad5809d98a6e4a82dfa4f0a3fbf443c9da496d9c1303b63",
+        "method/prior09/selector/prediction.npz": "bf373d6e97b65fed959109a525899efce8f31f329a0a9698a2bf9c658c8244dd",
+        "method/prior09/selector/result.json": "e75b8ac0125e04ff8b96706169b1cb2f8e7913e9cc951b6b7c8f46e20694a36c",
+        "method/selector/prediction.npz": "56339924ba9052f57698e49ae8e18be9f3d5e1f7f3fc70839d5574d3db1e06c1",
+        "method/selector/result.json": "e766e3654801ba45e470c01fa4f3347a085ce9a5ef0ca4df6e0f2e64962e7a35",
+        "method_launch.json": "2f1e06680e5f30875dc6ee12daeb096665a339792aee8057027474f369eaa40b",
+        "method_execution.json": "ebec2c000dcd41efe8d5c741c885039f76d0a728617de6e8c1be0c3b6d1630b7",
+        "method_execution.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "started_utc": "2026-12-01T13:53:44.928110+00:00",
+      "finished_utc": "2026-12-01T13:53:48.955880+00:00",
+      "returncode": 0
+    },
+    {
+      "condition": "clean",
+      "case_id": "m1303",
+      "input_path": "results/multiple_interfaces/2026-12-01_score_topology_cases/inputs/clean/m1303.npz",
+      "input_sha256": "2a56f73523a1c915ee48de98d6f8e18c3f114c6440795d31e30e73ce58003b71",
+      "package_manifest": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/clean/m1303/method/manifest.json",
+      "package_manifest_sha256": "d603c56b058cad2807393a1bf3eb2954038b2a569309638789f65b764299d709",
+      "status": "complete",
+      "failures": {},
+      "endpoints": {
+        "april": {
+          "status": "complete",
+          "file": "april/prediction.npz",
+          "sha256": "8ef787b8aa4b2e1308fb9c2074503b34f4eeab332d96d9821287867e3d7519e6",
+          "result_file": "april/result.json",
+          "result_sha256": "538019db53c4ee221a83b3e9e582a1cd37f544c8a2cb01768b4dc300d188a5e2",
+          "method": "singletx_april_cylinder_noise05_tx0",
+          "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+          "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+          "input_sha256": "2a56f73523a1c915ee48de98d6f8e18c3f114c6440795d31e30e73ce58003b71",
+          "map_sha256": "5b82be0613114b35413bd0cebab49c99c03402f0982b04148809b01a46712c04",
+          "dtype": "float32",
+          "wall_seconds": 0.11822321731597185,
+          "work": {
+            "network_passes": 1,
+            "phi_matvecs": 1,
+            "pixels": 4096
+          },
+          "stop_reason": "complete"
+        },
+        "april_clipped": {
+          "status": "complete",
+          "file": "prior09/april_clipped/prediction.npz",
+          "sha256": "89ec5e3d23d0cbe8a98bdf08eb9c96797a8a5a245be303d90c87324b7b766b26",
+          "result_file": "prior09/april_clipped/result.json",
+          "result_sha256": "521c05dac6ea035740df6dfa55856a27e5b5a3d4283e163a4cbdaa0590c1a9d7",
+          "method": "prior_correction_april_clipped",
+          "method_commit": "319babd71d90cdcf218fec8d8a87ba9bfb8e110d",
+          "settings_sha256": "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+          "input_sha256": "2a56f73523a1c915ee48de98d6f8e18c3f114c6440795d31e30e73ce58003b71",
+          "map_sha256": "6e89481a1ae1611c20851b963387e5876c1e0dba46743c89945022d727671072",
+          "dtype": "float64",
+          "wall_seconds": 0.11825956404209137,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "bem": null,
+            "correction": {
+              "forward_gmres_iterations": 0,
+              "forward_solves": 0,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            }
+          },
+          "stop_reason": "direct_image"
+        },
+        "bounded_raw": {
+          "status": "complete",
+          "file": "bounded_raw/prediction.npz",
+          "sha256": "e597357abb465d071432db2599bd364a71c4941a0cc65ee4b19c9c4a96b3977d",
+          "result_file": "bounded_raw/result.json",
+          "result_sha256": "156b2eeb08c164e2860c334767af8bd1d1ed4886006e3cf50bb26983fb94b39d",
+          "method": "single_view_bounded_raw_last_accepted",
+          "method_commit": "90af330b257d1e838055d1d3baf9fe75834c1ef2",
+          "settings_sha256": "21324e2d0cc29c51f904947f8d3666720f7aa550225c8fec751db5a25a797428",
+          "input_sha256": "2a56f73523a1c915ee48de98d6f8e18c3f114c6440795d31e30e73ce58003b71",
+          "map_sha256": "6ff32186ee17984542ce942fd36c0011e4c64e11cfcc5741885df92365441643",
+          "dtype": "float64",
+          "wall_seconds": 6.071135628968477,
+          "work": 285,
+          "stop_reason": "insufficient_receiver_gain"
+        },
+        "selector": {
+          "status": "complete",
+          "file": "selector/prediction.npz",
+          "sha256": "6f676f7bbe9f12d0e088f481e14b6994ff5bc786b8d264d9d93d19ea0f04fe22",
+          "result_file": "selector/result.json",
+          "result_sha256": "12419f8b22abf697044de762b9cffc321dddd21e28bdc5116a58050dfb99c21f",
+          "method": "local_prior_selector",
+          "method_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+          "settings_sha256": "ffcb9b732d717531a5bbcb0f3dfb8e8c24126ed6b455e504ae4979808ae53f1f",
+          "input_sha256": "2a56f73523a1c915ee48de98d6f8e18c3f114c6440795d31e30e73ce58003b71",
+          "map_sha256": "6ff32186ee17984542ce942fd36c0011e4c64e11cfcc5741885df92365441643",
+          "dtype": "float64",
+          "wall_seconds": 6.2222477020695806,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "base_correction": {
+              "forward_gmres_iterations": 25,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "bem": 285,
+            "correction": {
+              "forward_gmres_iterations": 25,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "local": {}
+          },
+          "stop_reason": "lower_replay_or_tie"
+        }
+      },
+      "dataset": "manufactured scene on the native SingleTX-EISP CYLINDER acquisition, simulated clean field",
+      "source_artifact_sha256": "3e4182ea03bae9232b4c0926d9a4f493df972492d829d61b22675420adb22e94",
+      "case_root": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/clean/m1303",
+      "files_sha256": {
+        "method/april/prediction.npz": "8ef787b8aa4b2e1308fb9c2074503b34f4eeab332d96d9821287867e3d7519e6",
+        "method/april/result.json": "538019db53c4ee221a83b3e9e582a1cd37f544c8a2cb01768b4dc300d188a5e2",
+        "method/bounded_raw/prediction.npz": "e597357abb465d071432db2599bd364a71c4941a0cc65ee4b19c9c4a96b3977d",
+        "method/bounded_raw/result.json": "156b2eeb08c164e2860c334767af8bd1d1ed4886006e3cf50bb26983fb94b39d",
+        "method/bounded_raw/trajectory/all_rows/accepted.json": "1073a107e7261b9453ad8f47e52a5458b0951c677baede7bc2dd64fd5a559e84",
+        "method/bounded_raw/trajectory/all_rows/checkpoint.json": "8c7f82d2f6b1b84dd954b34da0edde07712f3b01f61a4b41f0eedc511d39cd94",
+        "method/bounded_raw/trajectory/all_rows/configuration.json": "7b205923dc90bc78fcb80f5675a0097ddc7a9edc5187ced280bf72ee91520e80",
+        "method/bounded_raw/trajectory/all_rows/result.json": "7f1fbeddaf3f7c1dd94f4414ab3f41000698760b6ac85d8d2f0349acddc12169",
+        "method/bounded_raw/trajectory/inference.json": "d6c4c8dd789234e4babacd4c0fff95d332354e91a13668824d15da8f15aabfff",
+        "method/bounded_raw/trajectory/update_1/accepted.json": "ab0bf62df40a80c5e4dc0f7a9dc8124a7dc893858fd881e024fe5a1076d6da64",
+        "method/bounded_raw/trajectory/update_1/checkpoint.json": "57465f051622bbfbc1eda071e06ca47762f08c99cecfef4df1f98a2e39973ff7",
+        "method/bounded_raw/trajectory/update_1/configuration.json": "cff91a27960b16ca7529b6c0e7408e7d330336070762915b7105a6ff6e12fe7b",
+        "method/bounded_raw/trajectory/update_1/result.json": "614e8e76062f4b6836c751e639b27fd44ae6b317adc45d3cecbcc8b863c9a287",
+        "method/bounded_raw/trajectory/update_2/accepted.json": "6d1336a8c1bec8ef63e6044b2f916a7f714411cd2e9c436a6622efaf9ee22747",
+        "method/bounded_raw/trajectory/update_2/checkpoint.json": "2b1be63d086900211de6f64c0e349184de1b090ddf5b0b865a0fe32d3d403adf",
+        "method/bounded_raw/trajectory/update_2/configuration.json": "ba49b5ecb18af809a467e3c7f6264233469c83d8d02cbcf3bd566e5afcf6d659",
+        "method/bounded_raw/trajectory/update_2/result.json": "85d9dcef6b0179dcc0c88a0ff137d32cef86584273dd1847c91522c4db162985",
+        "method/manifest.json": "d603c56b058cad2807393a1bf3eb2954038b2a569309638789f65b764299d709",
+        "method/prior09/april/prediction.npz": "6d74f700c3976301d848409cf07ca016f1750ad2ec53b0cd14f199f9ba5c3953",
+        "method/prior09/april/result.json": "9afad17b1e22cc24ca787ad22918a95535d9d5f47c0de557b0ba0bda3d43ad8e",
+        "method/prior09/april_clipped/prediction.npz": "89ec5e3d23d0cbe8a98bdf08eb9c96797a8a5a245be303d90c87324b7b766b26",
+        "method/prior09/april_clipped/result.json": "521c05dac6ea035740df6dfa55856a27e5b5a3d4283e163a4cbdaa0590c1a9d7",
+        "method/prior09/selector/prediction.npz": "728592a51137c518a9548f856a3ea045b40949b20cc8220a63e71c3d059deb24",
+        "method/prior09/selector/result.json": "fc26c88488737b396822d31e83e38712f3751f454a78d27038f3ce2c4b3574d2",
+        "method/selector/prediction.npz": "6f676f7bbe9f12d0e088f481e14b6994ff5bc786b8d264d9d93d19ea0f04fe22",
+        "method/selector/result.json": "12419f8b22abf697044de762b9cffc321dddd21e28bdc5116a58050dfb99c21f",
+        "method_launch.json": "8d6adb941a8872f5bcd89ce81fc0f4cab4a9ce91dfd2d98c8aebace9c11164f2",
+        "method_execution.json": "a37ccfae8023e4b2ec719fa74bef69fa181ddb1a44d0b7b53283beaa8c3c93eb",
+        "method_execution.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "started_utc": "2026-12-01T13:53:44.928731+00:00",
+      "finished_utc": "2026-12-01T13:53:53.142073+00:00",
+      "returncode": 0
+    },
+    {
+      "condition": "clean",
+      "case_id": "m1304",
+      "input_path": "results/multiple_interfaces/2026-12-01_score_topology_cases/inputs/clean/m1304.npz",
+      "input_sha256": "964f233b45e8bafc57374664a3c6a237d0cb0af7182007ea40c4b04d8039605a",
+      "package_manifest": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/clean/m1304/method/manifest.json",
+      "package_manifest_sha256": "5d4ffa5bc539f819a55e14659334c37c010e27c5b6c8f54fa46a176f9f87493b",
+      "status": "complete",
+      "failures": {},
+      "endpoints": {
+        "april": {
+          "status": "complete",
+          "file": "april/prediction.npz",
+          "sha256": "92d2b4adc2432da4cc32e5ef283f631a7d97b4cb82c60c346f162b8ddb1a90e1",
+          "result_file": "april/result.json",
+          "result_sha256": "07565ca2dcbb1ac31949659f54c100a7b2e08cb557183ca3e5d99de20b06700f",
+          "method": "singletx_april_cylinder_noise05_tx0",
+          "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+          "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+          "input_sha256": "964f233b45e8bafc57374664a3c6a237d0cb0af7182007ea40c4b04d8039605a",
+          "map_sha256": "ec7b7434fb4ec45c9e79a90b752442ec6084eaee29611d95c2135e87b354c0a0",
+          "dtype": "float32",
+          "wall_seconds": 0.11196442507207394,
+          "work": {
+            "network_passes": 1,
+            "phi_matvecs": 1,
+            "pixels": 4096
+          },
+          "stop_reason": "complete"
+        },
+        "april_clipped": {
+          "status": "complete",
+          "file": "prior09/april_clipped/prediction.npz",
+          "sha256": "aab66632cfbece894365ba22eab17eea9c8784083457ffa60a0fd072949b4da2",
+          "result_file": "prior09/april_clipped/result.json",
+          "result_sha256": "29a6b2df1ff6a8511a2bf6fa1927d248347f32120d3b0084d9984f31e6fe4d10",
+          "method": "prior_correction_april_clipped",
+          "method_commit": "319babd71d90cdcf218fec8d8a87ba9bfb8e110d",
+          "settings_sha256": "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+          "input_sha256": "964f233b45e8bafc57374664a3c6a237d0cb0af7182007ea40c4b04d8039605a",
+          "map_sha256": "6d3dc79093bf86a974fd3af96d7605106a043efeca235ff8008cebba61398f65",
+          "dtype": "float64",
+          "wall_seconds": 0.1120083024725318,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "bem": null,
+            "correction": {
+              "forward_gmres_iterations": 0,
+              "forward_solves": 0,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            }
+          },
+          "stop_reason": "direct_image"
+        },
+        "bounded_raw": {
+          "status": "complete",
+          "file": "bounded_raw/prediction.npz",
+          "sha256": "b489592e276b0e3caf833b9a4617a2f0f02636c276252b01958a375e416b9835",
+          "result_file": "bounded_raw/result.json",
+          "result_sha256": "e27268dc7dfc1a2ffc22d57563d5a531459b6e7f1036dc699efa3757fdb78d43",
+          "method": "single_view_bounded_raw_last_accepted",
+          "method_commit": "90af330b257d1e838055d1d3baf9fe75834c1ef2",
+          "settings_sha256": "21324e2d0cc29c51f904947f8d3666720f7aa550225c8fec751db5a25a797428",
+          "input_sha256": "964f233b45e8bafc57374664a3c6a237d0cb0af7182007ea40c4b04d8039605a",
+          "map_sha256": "3226a32e53fcbaa997c54b04f4b3656f81f8f859be88a253ab14b88e1c7cd971",
+          "dtype": "float64",
+          "wall_seconds": 8.914637750945985,
+          "work": 406,
+          "stop_reason": "ineligible_update"
+        },
+        "selector": {
+          "status": "complete",
+          "file": "selector/prediction.npz",
+          "sha256": "10fc0d742a3eb062ccac6868abc55bd6ad2a2b97a6b8c9825396444af79c273c",
+          "result_file": "selector/result.json",
+          "result_sha256": "3d5e183abe57eecd787534599f735b36833c8b5812c7976c11d85c794d7776ec",
+          "method": "local_prior_selector",
+          "method_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+          "settings_sha256": "ffcb9b732d717531a5bbcb0f3dfb8e8c24126ed6b455e504ae4979808ae53f1f",
+          "input_sha256": "964f233b45e8bafc57374664a3c6a237d0cb0af7182007ea40c4b04d8039605a",
+          "map_sha256": "6d3dc79093bf86a974fd3af96d7605106a043efeca235ff8008cebba61398f65",
+          "dtype": "float64",
+          "wall_seconds": 9.054669241420925,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "base_correction": {
+              "forward_gmres_iterations": 23,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "bem": 406,
+            "correction": {
+              "forward_gmres_iterations": 23,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "local": {}
+          },
+          "stop_reason": "lower_replay_or_tie"
+        }
+      },
+      "dataset": "manufactured scene on the native SingleTX-EISP CYLINDER acquisition, simulated clean field",
+      "source_artifact_sha256": "3e4182ea03bae9232b4c0926d9a4f493df972492d829d61b22675420adb22e94",
+      "case_root": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/clean/m1304",
+      "files_sha256": {
+        "method/april/prediction.npz": "92d2b4adc2432da4cc32e5ef283f631a7d97b4cb82c60c346f162b8ddb1a90e1",
+        "method/april/result.json": "07565ca2dcbb1ac31949659f54c100a7b2e08cb557183ca3e5d99de20b06700f",
+        "method/bounded_raw/prediction.npz": "b489592e276b0e3caf833b9a4617a2f0f02636c276252b01958a375e416b9835",
+        "method/bounded_raw/result.json": "e27268dc7dfc1a2ffc22d57563d5a531459b6e7f1036dc699efa3757fdb78d43",
+        "method/bounded_raw/trajectory/all_rows/accepted.json": "c45af00b7c1e079b123266f91855f2f0eb454fb7c5296feb9f2062af6a80f31e",
+        "method/bounded_raw/trajectory/all_rows/checkpoint.json": "c3bafe0ce7b270279a229c0201cf027713df4cf8ab2081341f30b0a32f1c15c6",
+        "method/bounded_raw/trajectory/all_rows/configuration.json": "e09586754d27426ac58363f310339d78cddb1f09cf418a2dd617aee895512e91",
+        "method/bounded_raw/trajectory/all_rows/result.json": "9fcb96586474abf662212d190faa047af454aafa9d150b86ea6b4c635317d3a3",
+        "method/bounded_raw/trajectory/inference.json": "ac6de4b5e6c58b815dc40a241ff0d2f101fad4ed1047936ce83481b952dec954",
+        "method/bounded_raw/trajectory/update_1/accepted.json": "0c558fd4d95ffd2fa597f005e2c98bbcf2e565245acc1b8fbbf832b19c620f07",
+        "method/bounded_raw/trajectory/update_1/checkpoint.json": "2d994b6413b0b80f744371055fc7ed80e968193de4cd057c20bee660163e5380",
+        "method/bounded_raw/trajectory/update_1/configuration.json": "34fd8da6981218291317a23844702bd24ef6c10524fffd921a57ccbbdf9ae5cb",
+        "method/bounded_raw/trajectory/update_1/result.json": "7cbc86096c25c114c2d7144746b24b37bf886c9120d456d3fa4c9649327835ea",
+        "method/bounded_raw/trajectory/update_2/accepted.json": "2570e1cb7a1d07ab7422fcb9aabfdbc55ec1f718ad2c161e88ce1f01864877db",
+        "method/bounded_raw/trajectory/update_2/checkpoint.json": "972aeb3a4aaee5aba49c3ce9744981edf240509b6c449243e89bdfd92cab446a",
+        "method/bounded_raw/trajectory/update_2/configuration.json": "b01c523b603ab47b9a41814405285185ac2a79dd2b81addb432531960d190e3e",
+        "method/bounded_raw/trajectory/update_2/result.json": "4d798defd96491dab266bece060e725f47180eccb7bef77b7a1a682330e6ad93",
+        "method/manifest.json": "5d4ffa5bc539f819a55e14659334c37c010e27c5b6c8f54fa46a176f9f87493b",
+        "method/prior09/april/prediction.npz": "42dab2ba312b28054c7f18aaf4682c92d41a694b6488fc63881a3b6d29ced6a4",
+        "method/prior09/april/result.json": "c5ceab8ca0bf403a84a838660bd19e836e77652a78c7c68ff5883aa471c0b326",
+        "method/prior09/april_clipped/prediction.npz": "aab66632cfbece894365ba22eab17eea9c8784083457ffa60a0fd072949b4da2",
+        "method/prior09/april_clipped/result.json": "29a6b2df1ff6a8511a2bf6fa1927d248347f32120d3b0084d9984f31e6fe4d10",
+        "method/prior09/selector/prediction.npz": "dacc0f400b9204f160e138c0d0c034b0f9952656b6a398ee8f9adaf019dfe8e1",
+        "method/prior09/selector/result.json": "36548422228cec1a12e11a6a80a2dcc7f00795f2d0f576fb7730a6c657c74fe2",
+        "method/selector/prediction.npz": "10fc0d742a3eb062ccac6868abc55bd6ad2a2b97a6b8c9825396444af79c273c",
+        "method/selector/result.json": "3d5e183abe57eecd787534599f735b36833c8b5812c7976c11d85c794d7776ec",
+        "method_launch.json": "0534a37b52d1d3701f0ae093dfb06993d984a8071ba0fc82b6a432b473b8c5fe",
+        "method_execution.json": "1140eeab3497ea9129846d5fedbccfbf67d1b3818ba22f712b413cd4212468f5",
+        "method_execution.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "started_utc": "2026-12-01T13:53:44.929388+00:00",
+      "finished_utc": "2026-12-01T13:53:55.827846+00:00",
+      "returncode": 0
+    },
+    {
+      "condition": "noise05",
+      "case_id": "m1301",
+      "input_path": "results/multiple_interfaces/2026-12-01_score_topology_cases/inputs/noise05/m1301.npz",
+      "input_sha256": "d8a70073a608a85d12429cd8b6e84837bba81bef0e1c0b8815b0ab80dec66cc2",
+      "package_manifest": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/noise05/m1301/method/manifest.json",
+      "package_manifest_sha256": "ecb42fbade30c25deab15036e344a2f0a0a0c9dbc1ac92df0cf27d826e23c824",
+      "status": "complete",
+      "failures": {},
+      "endpoints": {
+        "april": {
+          "status": "complete",
+          "file": "april/prediction.npz",
+          "sha256": "6aec7ea2af71d8f13e364b2683a4662e8117f13b0fc32fe9cd329b02e39f0189",
+          "result_file": "april/result.json",
+          "result_sha256": "1935642013cd909f31ed93f509ff69828c8e24561dda12dba73ec43fd410be00",
+          "method": "singletx_april_cylinder_noise05_tx0",
+          "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+          "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+          "input_sha256": "d8a70073a608a85d12429cd8b6e84837bba81bef0e1c0b8815b0ab80dec66cc2",
+          "map_sha256": "2e458a4b4ce53cd6a0bfbfae68568a89cd12a764a2ae72533530c20076858e55",
+          "dtype": "float32",
+          "wall_seconds": 0.11089867725968361,
+          "work": {
+            "network_passes": 1,
+            "phi_matvecs": 1,
+            "pixels": 4096
+          },
+          "stop_reason": "complete"
+        },
+        "april_clipped": {
+          "status": "complete",
+          "file": "prior09/april_clipped/prediction.npz",
+          "sha256": "196b2c7e4ec560869a723a82ba3ca6bb99e4b639dfa7f7372c843d787dafa630",
+          "result_file": "prior09/april_clipped/result.json",
+          "result_sha256": "55ed42d138cb0a9cee21bf5ae118fc5c562e3eab1a4c6a8b8118f7ba78ed7978",
+          "method": "prior_correction_april_clipped",
+          "method_commit": "319babd71d90cdcf218fec8d8a87ba9bfb8e110d",
+          "settings_sha256": "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+          "input_sha256": "d8a70073a608a85d12429cd8b6e84837bba81bef0e1c0b8815b0ab80dec66cc2",
+          "map_sha256": "989c2bf2b534b6e1af6f586d3ab99475433d17441fb268dd2bc3554e74d6a1ef",
+          "dtype": "float64",
+          "wall_seconds": 0.11095651891082525,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "bem": null,
+            "correction": {
+              "forward_gmres_iterations": 0,
+              "forward_solves": 0,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            }
+          },
+          "stop_reason": "direct_image"
+        },
+        "bounded_raw": {
+          "status": "complete",
+          "file": "bounded_raw/prediction.npz",
+          "sha256": "0b1d49912d17603005fd76d10587c27b48c52fcd2b3a369aa15cb20da49cec0b",
+          "result_file": "bounded_raw/result.json",
+          "result_sha256": "a5a5e1d1adf11df5af19680d9b9580f8fa418d2e3274d2e8d5942d4446d91c0d",
+          "method": "single_view_bounded_raw_last_accepted",
+          "method_commit": "90af330b257d1e838055d1d3baf9fe75834c1ef2",
+          "settings_sha256": "21324e2d0cc29c51f904947f8d3666720f7aa550225c8fec751db5a25a797428",
+          "input_sha256": "d8a70073a608a85d12429cd8b6e84837bba81bef0e1c0b8815b0ab80dec66cc2",
+          "map_sha256": "9ad28ff0dbb91703f930756f2c9d0f2a9f7655d6e0efeb120b4c23f9321bdaa7",
+          "dtype": "float64",
+          "wall_seconds": 2.0747963190078735,
+          "work": 152,
+          "stop_reason": "insufficient_receiver_gain"
+        },
+        "selector": {
+          "status": "complete",
+          "file": "selector/prediction.npz",
+          "sha256": "969e6ab870a4ca5891c7feb2c0ab60376a723f66566f5716034b86bf49ae7b61",
+          "result_file": "selector/result.json",
+          "result_sha256": "f1529507b568a68c20ce8536401aff134696871618a009efe27daedbe11370c8",
+          "method": "local_prior_selector",
+          "method_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+          "settings_sha256": "ffcb9b732d717531a5bbcb0f3dfb8e8c24126ed6b455e504ae4979808ae53f1f",
+          "input_sha256": "d8a70073a608a85d12429cd8b6e84837bba81bef0e1c0b8815b0ab80dec66cc2",
+          "map_sha256": "989c2bf2b534b6e1af6f586d3ab99475433d17441fb268dd2bc3554e74d6a1ef",
+          "dtype": "float64",
+          "wall_seconds": 2.2122842371463776,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "base_correction": {
+              "forward_gmres_iterations": 11,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "bem": 152,
+            "correction": {
+              "forward_gmres_iterations": 11,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "local": {}
+          },
+          "stop_reason": "lower_replay_or_tie"
+        }
+      },
+      "dataset": "manufactured scene on the native SingleTX-EISP CYLINDER acquisition, simulated clean field, noise added",
+      "source_artifact_sha256": "3e4182ea03bae9232b4c0926d9a4f493df972492d829d61b22675420adb22e94",
+      "case_root": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/noise05/m1301",
+      "files_sha256": {
+        "method/april/prediction.npz": "6aec7ea2af71d8f13e364b2683a4662e8117f13b0fc32fe9cd329b02e39f0189",
+        "method/april/result.json": "1935642013cd909f31ed93f509ff69828c8e24561dda12dba73ec43fd410be00",
+        "method/bounded_raw/prediction.npz": "0b1d49912d17603005fd76d10587c27b48c52fcd2b3a369aa15cb20da49cec0b",
+        "method/bounded_raw/result.json": "a5a5e1d1adf11df5af19680d9b9580f8fa418d2e3274d2e8d5942d4446d91c0d",
+        "method/bounded_raw/trajectory/inference.json": "f6db6fb131d3e5b6246922c065d6e3f364b7a4f76ad826d3411b32a896ace041",
+        "method/bounded_raw/trajectory/update_1/accepted.json": "e01e61e52effd2eb6a42806ebf546035462230a06f38a70e1a27cee58bb4b06f",
+        "method/bounded_raw/trajectory/update_1/checkpoint.json": "3a184237c1578506072cf2be7f4898a7d3e66bfc63dd59c15dd07c9ff712491e",
+        "method/bounded_raw/trajectory/update_1/configuration.json": "f5367990e6a04b8d2a058abb6f9aaf21de3b060902784dda5de86d7f54a8a8c1",
+        "method/bounded_raw/trajectory/update_1/result.json": "d24073afe8050dfa207553b7dc2559e07ea9138cf4eb05953e08272a039123d4",
+        "method/manifest.json": "ecb42fbade30c25deab15036e344a2f0a0a0c9dbc1ac92df0cf27d826e23c824",
+        "method/prior09/april/prediction.npz": "ae6eeac94b1f08f65c8da26f0c871298d1c2660715dde3addfcb1e8f63baded2",
+        "method/prior09/april/result.json": "844cf93e950320eeccf53e807d38189764f5dc9aaa90eb1e405fe8c15b85af77",
+        "method/prior09/april_clipped/prediction.npz": "196b2c7e4ec560869a723a82ba3ca6bb99e4b639dfa7f7372c843d787dafa630",
+        "method/prior09/april_clipped/result.json": "55ed42d138cb0a9cee21bf5ae118fc5c562e3eab1a4c6a8b8118f7ba78ed7978",
+        "method/prior09/selector/prediction.npz": "8d3156bfcd55a6a6e862f26ff4f28a42632a11684e55675e6242db19fe5315ce",
+        "method/prior09/selector/result.json": "53185dd874d3b2a22f531bebd5f30949ea8ffebcfa8601132c832d6af52d1fdb",
+        "method/selector/prediction.npz": "969e6ab870a4ca5891c7feb2c0ab60376a723f66566f5716034b86bf49ae7b61",
+        "method/selector/result.json": "f1529507b568a68c20ce8536401aff134696871618a009efe27daedbe11370c8",
+        "method_launch.json": "3a1543f2ec2b471c03c0956c9729ab6699be27c88635ad648ae017b09c8ebb6e",
+        "method_execution.json": "6fab1562d80f5ea5c31fe64cade97aa770bf7c5db162b0e4a40bba33cd30ffa4",
+        "method_execution.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "started_utc": "2026-12-01T13:53:48.881588+00:00",
+      "finished_utc": "2026-12-01T13:53:53.071653+00:00",
+      "returncode": 0
+    },
+    {
+      "condition": "noise05",
+      "case_id": "m1302",
+      "input_path": "results/multiple_interfaces/2026-12-01_score_topology_cases/inputs/noise05/m1302.npz",
+      "input_sha256": "4c67edbf4d2f35c373a501d4676377c0c0626327213fab96918b4aeebfb6db6e",
+      "package_manifest": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/noise05/m1302/method/manifest.json",
+      "package_manifest_sha256": "dde39b2d4ca74e7bbc4ed6a62ca6e3720fc902405fb57d7b4c09572added1902",
+      "status": "complete",
+      "failures": {},
+      "endpoints": {
+        "april": {
+          "status": "complete",
+          "file": "april/prediction.npz",
+          "sha256": "55232ccdf1b8f5dae520aa83e2733d45fc4dc8209a352a83b1ca333092b5a654",
+          "result_file": "april/result.json",
+          "result_sha256": "768449a73014b7e9c61109823957613bbf56e8f45cdaa6e12ba3200506e061af",
+          "method": "singletx_april_cylinder_noise05_tx0",
+          "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+          "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+          "input_sha256": "4c67edbf4d2f35c373a501d4676377c0c0626327213fab96918b4aeebfb6db6e",
+          "map_sha256": "941acbc45c8a80cdd7be5f59b7167aba0ff186fb3021dad6287d541a3674143b",
+          "dtype": "float32",
+          "wall_seconds": 0.10800656583160162,
+          "work": {
+            "network_passes": 1,
+            "phi_matvecs": 1,
+            "pixels": 4096
+          },
+          "stop_reason": "complete"
+        },
+        "april_clipped": {
+          "status": "complete",
+          "file": "prior09/april_clipped/prediction.npz",
+          "sha256": "3aa30d3c81c81fedaabd1082a8ad14a0cf15b6d7bd5e396f3cc01b88e0d2f4a3",
+          "result_file": "prior09/april_clipped/result.json",
+          "result_sha256": "93b40c61ff0000205ab3577511eb932e97db79acb21a3a985363acb702973d50",
+          "method": "prior_correction_april_clipped",
+          "method_commit": "319babd71d90cdcf218fec8d8a87ba9bfb8e110d",
+          "settings_sha256": "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+          "input_sha256": "4c67edbf4d2f35c373a501d4676377c0c0626327213fab96918b4aeebfb6db6e",
+          "map_sha256": "7c5e048a6a29a1e65b208bbe0e984bb2798e628b39babeb6267675271081925f",
+          "dtype": "float64",
+          "wall_seconds": 0.10805028583854437,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "bem": null,
+            "correction": {
+              "forward_gmres_iterations": 0,
+              "forward_solves": 0,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            }
+          },
+          "stop_reason": "direct_image"
+        },
+        "bounded_raw": {
+          "status": "complete",
+          "file": "bounded_raw/prediction.npz",
+          "sha256": "e01f3076faf6f5afc15929685f2b32ea9b8a4b56c119ac82cde7260cdf2494bb",
+          "result_file": "bounded_raw/result.json",
+          "result_sha256": "0bb88dd7238499e278daeeb36b1cf3622d10645e0bdef942537aea2252930f99",
+          "method": "single_view_bounded_raw_last_accepted",
+          "method_commit": "90af330b257d1e838055d1d3baf9fe75834c1ef2",
+          "settings_sha256": "21324e2d0cc29c51f904947f8d3666720f7aa550225c8fec751db5a25a797428",
+          "input_sha256": "4c67edbf4d2f35c373a501d4676377c0c0626327213fab96918b4aeebfb6db6e",
+          "map_sha256": "9ad28ff0dbb91703f930756f2c9d0f2a9f7655d6e0efeb120b4c23f9321bdaa7",
+          "dtype": "float64",
+          "wall_seconds": 1.9376015923917294,
+          "work": 134,
+          "stop_reason": "insufficient_receiver_gain"
+        },
+        "selector": {
+          "status": "complete",
+          "file": "selector/prediction.npz",
+          "sha256": "ffda32871006241ddd53052dcc6fbad72a778ceee953c09a9ba4c251e9e9d9fe",
+          "result_file": "selector/result.json",
+          "result_sha256": "da4759a825b073848e6720b2112282d12501957e28040fdf9aaf62ae069c69a1",
+          "method": "local_prior_selector",
+          "method_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+          "settings_sha256": "ffcb9b732d717531a5bbcb0f3dfb8e8c24126ed6b455e504ae4979808ae53f1f",
+          "input_sha256": "4c67edbf4d2f35c373a501d4676377c0c0626327213fab96918b4aeebfb6db6e",
+          "map_sha256": "7c5e048a6a29a1e65b208bbe0e984bb2798e628b39babeb6267675271081925f",
+          "dtype": "float64",
+          "wall_seconds": 2.0805476307868958,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "base_correction": {
+              "forward_gmres_iterations": 14,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "bem": 134,
+            "correction": {
+              "forward_gmres_iterations": 14,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "local": {}
+          },
+          "stop_reason": "lower_replay_or_tie"
+        }
+      },
+      "dataset": "manufactured scene on the native SingleTX-EISP CYLINDER acquisition, simulated clean field, noise added",
+      "source_artifact_sha256": "3e4182ea03bae9232b4c0926d9a4f493df972492d829d61b22675420adb22e94",
+      "case_root": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/noise05/m1302",
+      "files_sha256": {
+        "method/april/prediction.npz": "55232ccdf1b8f5dae520aa83e2733d45fc4dc8209a352a83b1ca333092b5a654",
+        "method/april/result.json": "768449a73014b7e9c61109823957613bbf56e8f45cdaa6e12ba3200506e061af",
+        "method/bounded_raw/prediction.npz": "e01f3076faf6f5afc15929685f2b32ea9b8a4b56c119ac82cde7260cdf2494bb",
+        "method/bounded_raw/result.json": "0bb88dd7238499e278daeeb36b1cf3622d10645e0bdef942537aea2252930f99",
+        "method/bounded_raw/trajectory/inference.json": "53bee9f473cc09bf6c30abcc1eab77da9c768ebd8f6a8ff83205c620c929ed7b",
+        "method/bounded_raw/trajectory/update_1/accepted.json": "98e0bbad5c84a2eef7421955ddd58ec53e2db09963fd66bd4ef273c106bac961",
+        "method/bounded_raw/trajectory/update_1/checkpoint.json": "aa2e445507fbdf169e3216cd2b3378721d9ee813169045190ae9fd9cec3d6ab8",
+        "method/bounded_raw/trajectory/update_1/configuration.json": "471406185c9e1ac08e6ef44dc0030be59690c803e6cbb67a3a26ca6f31b699dc",
+        "method/bounded_raw/trajectory/update_1/result.json": "1aa49a054917e73eee1c70dbf8be58b0638add25b5bbb7acede59d5271cccffb",
+        "method/manifest.json": "dde39b2d4ca74e7bbc4ed6a62ca6e3720fc902405fb57d7b4c09572added1902",
+        "method/prior09/april/prediction.npz": "6283d3c2ee5e1fe3acae5728770cbd1e5e4463210ba1750bb15751c4801baa15",
+        "method/prior09/april/result.json": "dc41d459c0f5357a2e945e9edc94dd07a9ce612a6c8b7fb423c3ecd035eb7c7a",
+        "method/prior09/april_clipped/prediction.npz": "3aa30d3c81c81fedaabd1082a8ad14a0cf15b6d7bd5e396f3cc01b88e0d2f4a3",
+        "method/prior09/april_clipped/result.json": "93b40c61ff0000205ab3577511eb932e97db79acb21a3a985363acb702973d50",
+        "method/prior09/selector/prediction.npz": "0ba4ad8c327c631654524c47f1f4372eb1d041e735ab831e604948dd661ef2b8",
+        "method/prior09/selector/result.json": "9c5f3d96cba2d9eb471ef73ee1e0bf1a5c1d3f8c266ff242f5684acfd54d314c",
+        "method/selector/prediction.npz": "ffda32871006241ddd53052dcc6fbad72a778ceee953c09a9ba4c251e9e9d9fe",
+        "method/selector/result.json": "da4759a825b073848e6720b2112282d12501957e28040fdf9aaf62ae069c69a1",
+        "method_launch.json": "471e5a3c2f4138a1054a0990b3c5242c85485997b2b6b67ca5adb89690436f19",
+        "method_execution.json": "9376c9399c1d4594218bb249525226731f956e08ed0529e9d446ef66d3e7e818",
+        "method_execution.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "started_utc": "2026-12-01T13:53:48.956130+00:00",
+      "finished_utc": "2026-12-01T13:53:52.927886+00:00",
+      "returncode": 0
+    },
+    {
+      "condition": "noise05",
+      "case_id": "m1303",
+      "input_path": "results/multiple_interfaces/2026-12-01_score_topology_cases/inputs/noise05/m1303.npz",
+      "input_sha256": "f040574747bb97e4433dca2ccd2068bbaa18183a73250d76dc257beed38e6b10",
+      "package_manifest": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/noise05/m1303/method/manifest.json",
+      "package_manifest_sha256": "6b31de9ff50048c59fb252aa92d82b7986b958aa66db0b88d74a31388d1cf5b8",
+      "status": "complete",
+      "failures": {},
+      "endpoints": {
+        "april": {
+          "status": "complete",
+          "file": "april/prediction.npz",
+          "sha256": "e4a5b7d4bbb98fa60ab7c8387d0107e7261ae4906d8562b7316f581ffddb5527",
+          "result_file": "april/result.json",
+          "result_sha256": "12861c95c393a878a3c7af55fc938538d5b5cb18185b1bdcd10df62d228f3775",
+          "method": "singletx_april_cylinder_noise05_tx0",
+          "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+          "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+          "input_sha256": "f040574747bb97e4433dca2ccd2068bbaa18183a73250d76dc257beed38e6b10",
+          "map_sha256": "b382a59756369a2dd71c56621e626e5fdc3be269cd340573913d66eec98c4109",
+          "dtype": "float32",
+          "wall_seconds": 0.11330214235931635,
+          "work": {
+            "network_passes": 1,
+            "phi_matvecs": 1,
+            "pixels": 4096
+          },
+          "stop_reason": "complete"
+        },
+        "april_clipped": {
+          "status": "complete",
+          "file": "prior09/april_clipped/prediction.npz",
+          "sha256": "8e3193c7bebd6567622df3cc66c003bed0eeab7947a8be01404079c3f316e475",
+          "result_file": "prior09/april_clipped/result.json",
+          "result_sha256": "8bb30f3ea86b4a65be775731649c933480a408e37ade47751e630ac2fb8a3ad2",
+          "method": "prior_correction_april_clipped",
+          "method_commit": "319babd71d90cdcf218fec8d8a87ba9bfb8e110d",
+          "settings_sha256": "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+          "input_sha256": "f040574747bb97e4433dca2ccd2068bbaa18183a73250d76dc257beed38e6b10",
+          "map_sha256": "0e1b897c19f6a01748baf83e9dc614413f8f349e313a390eb56e60e0663f629c",
+          "dtype": "float64",
+          "wall_seconds": 0.11333491373807192,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "bem": null,
+            "correction": {
+              "forward_gmres_iterations": 0,
+              "forward_solves": 0,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            }
+          },
+          "stop_reason": "direct_image"
+        },
+        "bounded_raw": {
+          "status": "complete",
+          "file": "bounded_raw/prediction.npz",
+          "sha256": "68962514ca067e980374b6896b64fc41da50ba8f6185c1163c3cf8fc35b5bbcc",
+          "result_file": "bounded_raw/result.json",
+          "result_sha256": "184eb1b39b2300547b0f4a2df6562234d8601dc86cf3e9917eddf5b7cf5c99f7",
+          "method": "single_view_bounded_raw_last_accepted",
+          "method_commit": "90af330b257d1e838055d1d3baf9fe75834c1ef2",
+          "settings_sha256": "21324e2d0cc29c51f904947f8d3666720f7aa550225c8fec751db5a25a797428",
+          "input_sha256": "f040574747bb97e4433dca2ccd2068bbaa18183a73250d76dc257beed38e6b10",
+          "map_sha256": "f9cb4a20ed78b25566e143e6fa85bf62ff441e14896547103867a46ec7b3231f",
+          "dtype": "float64",
+          "wall_seconds": 5.997276013717055,
+          "work": 292,
+          "stop_reason": "insufficient_receiver_gain"
+        },
+        "selector": {
+          "status": "complete",
+          "file": "selector/prediction.npz",
+          "sha256": "48a0be286f4ece4493c8145fb172a2a49393f2090a137843b46c2a6099ab8078",
+          "result_file": "selector/result.json",
+          "result_sha256": "7b67cad91a7c7d286406ecb4dc3b334527b64a86f2a905e868c86abe9c0c4c6c",
+          "method": "local_prior_selector",
+          "method_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+          "settings_sha256": "ffcb9b732d717531a5bbcb0f3dfb8e8c24126ed6b455e504ae4979808ae53f1f",
+          "input_sha256": "f040574747bb97e4433dca2ccd2068bbaa18183a73250d76dc257beed38e6b10",
+          "map_sha256": "f9cb4a20ed78b25566e143e6fa85bf62ff441e14896547103867a46ec7b3231f",
+          "dtype": "float64",
+          "wall_seconds": 6.138584298081696,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "base_correction": {
+              "forward_gmres_iterations": 26,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "bem": 292,
+            "correction": {
+              "forward_gmres_iterations": 26,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "local": {}
+          },
+          "stop_reason": "lower_replay_or_tie"
+        }
+      },
+      "dataset": "manufactured scene on the native SingleTX-EISP CYLINDER acquisition, simulated clean field, noise added",
+      "source_artifact_sha256": "3e4182ea03bae9232b4c0926d9a4f493df972492d829d61b22675420adb22e94",
+      "case_root": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/noise05/m1303",
+      "files_sha256": {
+        "method/april/prediction.npz": "e4a5b7d4bbb98fa60ab7c8387d0107e7261ae4906d8562b7316f581ffddb5527",
+        "method/april/result.json": "12861c95c393a878a3c7af55fc938538d5b5cb18185b1bdcd10df62d228f3775",
+        "method/bounded_raw/prediction.npz": "68962514ca067e980374b6896b64fc41da50ba8f6185c1163c3cf8fc35b5bbcc",
+        "method/bounded_raw/result.json": "184eb1b39b2300547b0f4a2df6562234d8601dc86cf3e9917eddf5b7cf5c99f7",
+        "method/bounded_raw/trajectory/all_rows/accepted.json": "572dcc50051186c8842b7bbce18008e0f41c59095bd2be2c457d5a31fd75a1e1",
+        "method/bounded_raw/trajectory/all_rows/checkpoint.json": "b684eca309d6c0d427f9c4f7dc4696d0b1b57537d5fe1fa99e338ace3f2c0378",
+        "method/bounded_raw/trajectory/all_rows/configuration.json": "2e24444523919d7294044b576bcbb2a8a8449d7d7f0c5c09e7e82ebf72bb8615",
+        "method/bounded_raw/trajectory/all_rows/result.json": "2ce2a9a6e2bd6a7f652a48da0417ee73c9e5bf9ce3a0c7181e61899fe7e67820",
+        "method/bounded_raw/trajectory/inference.json": "e75bf7738e799f4642e79bff46dbc6ca5bba7f4cf4b0e4de05a918d6c3e307ce",
+        "method/bounded_raw/trajectory/update_1/accepted.json": "11dddd5f83d6bc1ae1a3c40174b3c623b3f4e269b7b3904fcccda8e8371adfd9",
+        "method/bounded_raw/trajectory/update_1/checkpoint.json": "27c448bb50e28b5e95ae7020dcd2ec2e0ebaf08aebe63ef82584c51db6dba76b",
+        "method/bounded_raw/trajectory/update_1/configuration.json": "cff91a27960b16ca7529b6c0e7408e7d330336070762915b7105a6ff6e12fe7b",
+        "method/bounded_raw/trajectory/update_1/result.json": "4825dcf3d482a7a8f912d1cc501991d12957ab72d34956e0bb06af45b5ff34a8",
+        "method/bounded_raw/trajectory/update_2/accepted.json": "511072e193f50107d0383ffab52101e027274dcb5b35a5fe923f64c320ec867a",
+        "method/bounded_raw/trajectory/update_2/checkpoint.json": "1f0ac6c6a4162b2f3f37d3a4623e6bfff218995d79f708d8bfef03951b7a6202",
+        "method/bounded_raw/trajectory/update_2/configuration.json": "92d0edab43d6990f7bc7f91611e62417c574ca542d076af2b8ef7b5226b6a1d2",
+        "method/bounded_raw/trajectory/update_2/result.json": "d0d5d0a1af2244d0c312fd2ccad446fa38335bd660317b99a1288fc4aea3655f",
+        "method/manifest.json": "6b31de9ff50048c59fb252aa92d82b7986b958aa66db0b88d74a31388d1cf5b8",
+        "method/prior09/april/prediction.npz": "e0b38f69203b6ca7ba1f2dd033397628b272bdca110d437f9cffd5343239576f",
+        "method/prior09/april/result.json": "0e70617b3cbb67ea47840f251917cbcd5bd5087a093985fb88f6205b90ab6eca",
+        "method/prior09/april_clipped/prediction.npz": "8e3193c7bebd6567622df3cc66c003bed0eeab7947a8be01404079c3f316e475",
+        "method/prior09/april_clipped/result.json": "8bb30f3ea86b4a65be775731649c933480a408e37ade47751e630ac2fb8a3ad2",
+        "method/prior09/selector/prediction.npz": "1f8fb56e97b7a5090865c9e9590788a3128a1495256d2df876defbe4f5b0ad20",
+        "method/prior09/selector/result.json": "c805caf4be3eace310b0c6857f264737987acfaa97a66fb41858b58496310c6d",
+        "method/selector/prediction.npz": "48a0be286f4ece4493c8145fb172a2a49393f2090a137843b46c2a6099ab8078",
+        "method/selector/result.json": "7b67cad91a7c7d286406ecb4dc3b334527b64a86f2a905e868c86abe9c0c4c6c",
+        "method_launch.json": "dec506055762f1a86cc214799bbace11469ed408dbcea4b033b65bfd2d3cc1fd",
+        "method_execution.json": "3f9caac3bf49a468e90aa5d2d6fea9d84439cc856dc28cb335c29011e85aff17",
+        "method_execution.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "started_utc": "2026-12-01T13:53:52.928120+00:00",
+      "finished_utc": "2026-12-01T13:54:00.887464+00:00",
+      "returncode": 0
+    },
+    {
+      "condition": "noise05",
+      "case_id": "m1304",
+      "input_path": "results/multiple_interfaces/2026-12-01_score_topology_cases/inputs/noise05/m1304.npz",
+      "input_sha256": "7bb10e3f8265fc9dfbf2fab289d8bc7a83f73d04f04e495a5ffb383ccc4e645f",
+      "package_manifest": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/noise05/m1304/method/manifest.json",
+      "package_manifest_sha256": "ed86c1265b7ad537d04b882a3012c6e32a6bd82e1d226601b23cf3acb09495e8",
+      "status": "complete",
+      "failures": {},
+      "endpoints": {
+        "april": {
+          "status": "complete",
+          "file": "april/prediction.npz",
+          "sha256": "0ae46ee9d9cb085a3e540b29dc31ad95c7b5c91947e1aa174cd60279fe01919d",
+          "result_file": "april/result.json",
+          "result_sha256": "2053a56a07ec56fdbb9eb58a27176076604266ec96c9e465030c31a8b82760bd",
+          "method": "singletx_april_cylinder_noise05_tx0",
+          "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+          "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+          "input_sha256": "7bb10e3f8265fc9dfbf2fab289d8bc7a83f73d04f04e495a5ffb383ccc4e645f",
+          "map_sha256": "3f0ad81afc86d98a549dea7e34506816996e0e438c8ef018d775f0bc0fd611e6",
+          "dtype": "float32",
+          "wall_seconds": 0.10798585042357445,
+          "work": {
+            "network_passes": 1,
+            "phi_matvecs": 1,
+            "pixels": 4096
+          },
+          "stop_reason": "complete"
+        },
+        "april_clipped": {
+          "status": "complete",
+          "file": "prior09/april_clipped/prediction.npz",
+          "sha256": "009506690794970cea2903efff5124e26caba83db0981eddfe9b09410186a1af",
+          "result_file": "prior09/april_clipped/result.json",
+          "result_sha256": "9876f0008f46266105de50a255f83d3d933023997fd89059c87f8051221735d6",
+          "method": "prior_correction_april_clipped",
+          "method_commit": "319babd71d90cdcf218fec8d8a87ba9bfb8e110d",
+          "settings_sha256": "63c949c566a64cde757e56cd7c3ffc65127e15231d3369a51e718abe31345821",
+          "input_sha256": "7bb10e3f8265fc9dfbf2fab289d8bc7a83f73d04f04e495a5ffb383ccc4e645f",
+          "map_sha256": "bfd2acaf808492dac97383b41fbbaee5b4564a28db878e343960cc5ec756bb97",
+          "dtype": "float64",
+          "wall_seconds": 0.10803043656051159,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "bem": null,
+            "correction": {
+              "forward_gmres_iterations": 0,
+              "forward_solves": 0,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            }
+          },
+          "stop_reason": "direct_image"
+        },
+        "bounded_raw": {
+          "status": "complete",
+          "file": "bounded_raw/prediction.npz",
+          "sha256": "92757246f79219b45f90013e3e7ed916a098859ff5a679a791ab1d3a3b814dda",
+          "result_file": "bounded_raw/result.json",
+          "result_sha256": "413df90c81396e1578ed6d6c622d47f919d79d393714dfc7c22a7d0dde1d2420",
+          "method": "single_view_bounded_raw_last_accepted",
+          "method_commit": "90af330b257d1e838055d1d3baf9fe75834c1ef2",
+          "settings_sha256": "21324e2d0cc29c51f904947f8d3666720f7aa550225c8fec751db5a25a797428",
+          "input_sha256": "7bb10e3f8265fc9dfbf2fab289d8bc7a83f73d04f04e495a5ffb383ccc4e645f",
+          "map_sha256": "99e725fe2ae38e0f40ad026bb695d26b41e87aa0b2680d0d65f7799b72689b7b",
+          "dtype": "float64",
+          "wall_seconds": 5.249158214777708,
+          "work": 271,
+          "stop_reason": "ineligible_update"
+        },
+        "selector": {
+          "status": "complete",
+          "file": "selector/prediction.npz",
+          "sha256": "cfdbe1617eb6c4c96d465235aebd7ae4fb067a0efe6d0ae40014ada0a301897d",
+          "result_file": "selector/result.json",
+          "result_sha256": "20a0a9903560797a99ac6aafd540af147e0d3e91a1ec2260d2f35aae49e189c0",
+          "method": "local_prior_selector",
+          "method_commit": "c962b9853ca805cbfd1977a5118b597e4212c69e",
+          "settings_sha256": "ffcb9b732d717531a5bbcb0f3dfb8e8c24126ed6b455e504ae4979808ae53f1f",
+          "input_sha256": "7bb10e3f8265fc9dfbf2fab289d8bc7a83f73d04f04e495a5ffb383ccc4e645f",
+          "map_sha256": "bfd2acaf808492dac97383b41fbbaee5b4564a28db878e343960cc5ec756bb97",
+          "dtype": "float64",
+          "wall_seconds": 5.384898267686367,
+          "work": {
+            "april": {
+              "network_passes": 1,
+              "phi_matvecs": 1,
+              "pixels": 4096
+            },
+            "base_correction": {
+              "forward_gmres_iterations": 24,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "bem": 271,
+            "correction": {
+              "forward_gmres_iterations": 24,
+              "forward_solves": 2,
+              "tangent_gmres_iterations": 0,
+              "tangent_solves": 0
+            },
+            "local": {}
+          },
+          "stop_reason": "lower_replay_or_tie"
+        }
+      },
+      "dataset": "manufactured scene on the native SingleTX-EISP CYLINDER acquisition, simulated clean field, noise added",
+      "source_artifact_sha256": "3e4182ea03bae9232b4c0926d9a4f493df972492d829d61b22675420adb22e94",
+      "case_root": "results/multiple_interfaces/2026-12-01_score_topology_cases/cases/noise05/m1304",
+      "files_sha256": {
+        "method/april/prediction.npz": "0ae46ee9d9cb085a3e540b29dc31ad95c7b5c91947e1aa174cd60279fe01919d",
+        "method/april/result.json": "2053a56a07ec56fdbb9eb58a27176076604266ec96c9e465030c31a8b82760bd",
+        "method/bounded_raw/prediction.npz": "92757246f79219b45f90013e3e7ed916a098859ff5a679a791ab1d3a3b814dda",
+        "method/bounded_raw/result.json": "413df90c81396e1578ed6d6c622d47f919d79d393714dfc7c22a7d0dde1d2420",
+        "method/bounded_raw/trajectory/all_rows/accepted.json": "d8bfd45c9487ce05a0a652fc991d93c87870eeb225ba065e392870f190f80b71",
+        "method/bounded_raw/trajectory/all_rows/checkpoint.json": "87a371f292620f1d7f145539473b2b92219b332d265852b3a733ff0c3ca634ec",
+        "method/bounded_raw/trajectory/all_rows/configuration.json": "2b00ccae4fe8f7b48cf17d31610bdccd607185149b1d273be2121ef5a161494f",
+        "method/bounded_raw/trajectory/all_rows/result.json": "4370ef071b1ae952e725435e94b550190fad9e237d5772c95f39ac58561d649d",
+        "method/bounded_raw/trajectory/inference.json": "f53c66340650e6ad29facd926a1dd9a36de948f626c65704bf869522f7e59f4d",
+        "method/bounded_raw/trajectory/update_1/accepted.json": "2b362accbec05164c30bd41bb3131a8121c1f7f92618d81864f5b5b7263b4103",
+        "method/bounded_raw/trajectory/update_1/checkpoint.json": "42530e23f8abf5d63512bf4c09f7511e702344721524f2bf9d837f73d18f8d8e",
+        "method/bounded_raw/trajectory/update_1/configuration.json": "f0864ae56d31e211ff505da65d90feb7683dd17dd7c2db4f395a39a1b63274ec",
+        "method/bounded_raw/trajectory/update_1/result.json": "31f09a24d7eebcbb86c1bfac60e370f9b45865bf231f955c7c9256990f5d1183",
+        "method/bounded_raw/trajectory/update_2/accepted.json": "3a6a5bd100493118b28ac14eaa4807006a2c19ff7cfbff8a54805dd21d17be53",
+        "method/bounded_raw/trajectory/update_2/checkpoint.json": "143ab1337e3d109b26744825e6bfe740bd46449b19896cf85ffaeef3981a9ee8",
+        "method/bounded_raw/trajectory/update_2/configuration.json": "329a7aaa9a033f89424f0d9ec577b25dc9056428b476c139ca077e05df7cabc7",
+        "method/bounded_raw/trajectory/update_2/result.json": "5262f8959c3d3aa754829301ee21699e092e7461db6cd890e3b39a186b83d9f7",
+        "method/manifest.json": "ed86c1265b7ad537d04b882a3012c6e32a6bd82e1d226601b23cf3acb09495e8",
+        "method/prior09/april/prediction.npz": "3b5b81fbfbba6a1c6d2564d46d760c432b531455b843384a14c82a8e652741b9",
+        "method/prior09/april/result.json": "24eebe032c5f86b0bc3d04503dadca977ade22e3d3d3faec4bfb93404c5acd52",
+        "method/prior09/april_clipped/prediction.npz": "009506690794970cea2903efff5124e26caba83db0981eddfe9b09410186a1af",
+        "method/prior09/april_clipped/result.json": "9876f0008f46266105de50a255f83d3d933023997fd89059c87f8051221735d6",
+        "method/prior09/selector/prediction.npz": "e3fdf69f51a79485814ff4d50fe8a65ac61568d974c411c217d00724bea97080",
+        "method/prior09/selector/result.json": "dcf4ab78acb665e9aadc24f738ff41b195346d97c18b737bcb73e740e280048f",
+        "method/selector/prediction.npz": "cfdbe1617eb6c4c96d465235aebd7ae4fb067a0efe6d0ae40014ada0a301897d",
+        "method/selector/result.json": "20a0a9903560797a99ac6aafd540af147e0d3e91a1ec2260d2f35aae49e189c0",
+        "method_launch.json": "8db9bb98843e37e6e8785d6b5c9e87a74968de8468dab06b954c44f69c0c3aaa",
+        "method_execution.json": "8255df4d0af462157d2e9beae5c29114f2badc9178e782332c4cfeb026c4d6e4",
+        "method_execution.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "started_utc": "2026-12-01T13:53:53.071979+00:00",
+      "finished_utc": "2026-12-01T13:54:00.300997+00:00",
+      "returncode": 0
+    }
+  ]
+}
