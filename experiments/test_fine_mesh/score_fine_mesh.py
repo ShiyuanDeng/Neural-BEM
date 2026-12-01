@@ -38,6 +38,18 @@ def build(sealed):
     print("disjoint from the earlier cohorts: checked\nmanifest sha256", V.D.sha_file(RUN/"release_manifest.json"))
 
 
+def freeze():
+    """The activity 18 freeze, with the YES counts taken from the call that decides for each arm."""
+    V.freeze()
+    record = json.loads((RUN/"freeze.json").read_text())
+    calls = {arm: json.loads((RUN/f"calls_{arm}.json").read_text())["calls"] for arm in ARMS}
+    record["yes_calls_with_clearance_at_64"] = record.pop("yes_calls")
+    record["yes_calls_deciding"] = {arm: sum(c[DECISION[arm]]["cavity"] for c in calls[arm].values()) for arm in ARMS}
+    record["deciding_call"] = DECISION
+    (RUN/"freeze.json").write_text(json.dumps(record, indent=1)+"\n")
+    print("deciding YES calls", record["yes_calls_deciding"], "\nfreeze sha256", V.D.sha_file(RUN/"freeze.json"))
+
+
 def sign_test(gains, losses):
     """Two-sided exact sign test on the discordant scenes."""
     n, k = gains+losses, min(gains, losses)
@@ -179,6 +191,6 @@ if __name__ == "__main__":
     if args.command == "build":
         build(args.sealed)
     elif args.command == "freeze":
-        V.freeze()
+        freeze()
     else:
         score(args.freeze_sha256, args.sealed)
