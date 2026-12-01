@@ -100,9 +100,9 @@ This is a reason to check, on open scenes, how well the core value is estimated 
 | Held-back replays for the calls, 80 | 2.3 s | 7.9 s |
 | Replays at 256 nodes, fine mesh only, 80 | — | 28.3 s |
 | **Fit-ledger time ratio** | 1 | **3.5** |
-| End to end, all rows above | 209 s | 758 s |
+| Summed time of all rows above | 209 s | 758 s |
 
-One CPU thread per fit, four fits at a time. Means are over the 20 observations of a condition.
+One CPU thread per fit, four fits at a time. The times are sums over fits and replays, not elapsed time: with four fits in parallel the wall time was about a quarter. Means are over the 20 observations of a condition.
 
 - The fine mesh's selected maps are slightly closer to the truth on average, by 0.018 clean and 0.011 noisy. Most of it comes from two rings both arms found: scene 246, 0.41 against 0.67 clean, and scene 194, 0.68 against 0.75.
 - The outer-only fits of the two arms are the same to three digits. The mesh matters only for the nested fit.
@@ -110,12 +110,12 @@ One CPU thread per fit, four fits at a time. Means are over the 20 observations 
 
 ## Clearance at the fine mesh's own resolution
 
-Eight of the fine mesh's twelve YES calls would be NO with clearance at 64 nodes: scene 188 clean, 194 both, 246 noisy, 294 both and 305 both. All eight are rings, and all eight are found by the hole rule. Their fitted curves are 0.06 to 0.09 m apart against a 64-node requirement of 0.12 to 0.13 m. Replaying them at 256 nodes changes the held-back misfit by at most 1e-9. In six of the eight the original also finds the ring, with its own wider-gap endpoint. So the finer mesh needs its own clearance test to count its rings, and with it it finds about what the original finds.
+Eight of the fine mesh's twelve YES calls would be NO with clearance at 64 nodes: scene 188 clean, 194 both, 246 noisy, 294 both and 305 both. All eight are rings, and all eight are found by the hole rule. Their fitted curves are 0.06 to 0.09 m apart against a 64-node requirement of 0.12 to 0.13 m. Replaying them at 256 nodes changes the held-back misfit by about 1e-9 at most, below 1.04e-9. In six of the eight the original also finds the ring, with its own wider-gap endpoint. So the finer mesh needs its own clearance test to count its rings, and with it it finds about what the original finds.
 
 ## Reading it
 
 - **No advantage worth the cost.** One scene gained clean, one gained and one lost under noise, no exact evidence, 3.5 times the fit time.
-- **No safety problem either.** Neither arm drew a hole in any filled copy: 40 of 40 kept solid for each.
+- **No safety problem either.** Neither arm drew a hole in any filled copy: 20 of 20 kept solid for each arm, 40 across the two.
 - **Over three blind cohorts the original schedule has found 12 of 20 rings clean** (2 of 5, 4 of 5, 6 of 10) with no spurious hole in 40 copy observations. That pooling was not planned; it is a description.
 - **What limits it now is the air ceiling.** Of the original's nine missed ring observations here, seven fail the 1.15 test, six of them on that test alone, with a clear held-back gain. Changing that test would be a change of rule and would need its own blind test, with the filled copies watched closely: in three scenes here, 183, 296 and 305, the copy's nested fit ended with a core at 1.00 in both arms and both conditions, and only the gain test stopped it.
 
