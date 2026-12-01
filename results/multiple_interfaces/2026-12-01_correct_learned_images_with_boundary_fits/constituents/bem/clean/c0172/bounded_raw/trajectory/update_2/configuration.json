@@ -1,0 +1,107 @@
+{
+  "initial": {
+    "interfaces": [
+      {
+        "id": "body1-wall",
+        "inside": "body1",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            4.0767100786012606e-07,
+            7.112796672731351e-06,
+            -0.009525455418042188,
+            0.1821606282993186,
+            0.37717782359764085,
+            1.4529086397274495e-06,
+            -0.0030932208497276127
+          ],
+          "imag": [
+            -7.626949025136474e-05,
+            6.885274924280364e-06,
+            -0.00930815067291255,
+            -0.2541401385067039,
+            -0.0062511562655105865,
+            -5.248159111199138e-08,
+            0.003183082438821321
+          ]
+        }
+      },
+      {
+        "id": "body2-wall",
+        "inside": "body2",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            0.0,
+            0.7916666666666665,
+            0.15
+          ],
+          "imag": [
+            0.0,
+            -0.33333333333333337,
+            0.0
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "exterior": "background",
+      "body1": "body1-material",
+      "body2": "body2-material"
+    },
+    "materials": {
+      "background": 1.0,
+      "body1-material": 1.4719326876917587,
+      "body2-material": 1.05
+    },
+    "exterior": "exterior"
+  },
+  "free_interfaces": [
+    "body1-wall",
+    "body2-wall"
+  ],
+  "free_materials": [
+    "body1-material",
+    "body2-material"
+  ],
+  "update_modes": {
+    "body1-wall": 2,
+    "body2-wall": 2
+  },
+  "resolution": 64,
+  "execution": {
+    "device": "cpu",
+    "frequency_threads": 1,
+    "acceleration": "spd016",
+    "geometry": "both",
+    "resolution": 512,
+    "nodal_geometry_reuse": "off",
+    "nodal_resolution_profile": "fixed",
+    "audit_frequency_batch": 1,
+    "validity_order": "certificate_first",
+    "stage_entry_reuse": false,
+    "preparation_device": "follow"
+  },
+  "length_unit_m": 1.0,
+  "origin_m": {
+    "real": 0.0,
+    "imag": 0.0
+  },
+  "bounds_m": [
+    [
+      -1.0,
+      -1.0
+    ],
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "max_iterations": 16,
+  "max_work": 160,
+  "max_seconds": null,
+  "material_bounds": [
+    1.0,
+    1.5
+  ]
+}
