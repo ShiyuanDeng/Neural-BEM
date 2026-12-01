@@ -1,0 +1,38 @@
+{
+ "schema": "air-core-blind-method-lock/1",
+ "written_utc": "2026-12-01T20:41:07+00:00",
+ "methods": {
+  "air_core": "activity 27: centred circles, core held at 1, host refitted alone between curve stages, the pinned call",
+  "two_fit": "activity 19 original: free nested fit and the pinned call",
+  "bim": "eispy2d Born iterative, 30 updates, cutoff 0.1, contrast 0 to 1.5: its best showing in activity 28",
+  "learned": "October 2026 SingleTX-EISP network, one transmitter, the authors' MNIST recipe"
+ },
+ "settings_sha256": {
+  "original": {
+   "outer_only": "78c2d66e7f21a8a65e801ca783c2d71c18e0fd7eb8e16e47f2674c5bdf6843a9",
+   "outer_plus_nested": "fb1033aeca96dffb3f8989f017f5c31fbe11a372913414ecaa89b153a7b84e2e"
+  },
+  "air_core": "ca403603084752006e39c15a3e4a76adec02a92627ac701cb5590c83e980fd02"
+ },
+ "bim": {
+  "updates": 30,
+  "cutoff": 0.1,
+  "label": "bim_u30_c0.1"
+ },
+ "cavity_rule": "YES only if both endpoints and their held-back replays are usable; core <= 1.15 and (core-1) < 0.5*(host-1) with host > 1; inner curve validly enclosed with positive clearance slack at 64 nodes and equal-area radius >= 0.10 m; held-back gain > 0.02 and > 0.10 of the outer-only misfit. Selected map: nested on YES, outer-only on NO. For the air-core fit the core is 1 by construction, so the two core tests always pass.",
+ "verdict_rule": "A scene succeeds when its ring is found and its filled copy has no hole. The air-core fit is read at the truth's wall level. Each comparator is read in whichever way gives it the most scenes succeeding over both conditions of this cohort. Against each comparator, on the 20 clean scenes, gains are scenes where only the air-core fit succeeds and losses the reverse. Rows tried in order: (1) clean gains <= clean losses: no advantage; (2) noisy gains < noisy losses: mixed; (3) exact two-sided sign test on the clean gains and losses > 0.05: an observed advantage on these scenes; (4) that test <= 0.05: an advantage on these scenes with exact paired evidence. Overall: an advantage is shown only if row 4 holds against every comparator. The scenes are the next twenty qualifying zeros, not a random draw.",
+ "failure_policy": "A fit whose settings hash differs, or that failed, is unusable. A failed nested or air-core fit gives NO with the outer map. A failed outer fit gives NO with a failed selection: the ring counts as missed and the copy as not kept solid. A missing comparator map counts as no hole shown. No retry for a scientific failure.",
+ "code_sha256": {
+  "experiments/diagnose_ring_recovery/fit_hypothesis.py": "c6a32b70468ed2b6c0fde394127f471481d69904d1d7fef927d143c291fcf1c3",
+  "experiments/revise_ring_schedule/schedule_fit.py": "db0074a75910320542664e07cddc03b992caa6cef6bbb45567c68ec08d40bca5",
+  "experiments/replicate_ring_recovery/cavity_call.py": "e566a3f1e28a2eff52696e6eccf2ff249f5e30ce7841472ffb8b786b2c2c2bbe",
+  "experiments/revise_ring_schedule/evaluate.py": "ec16790d2a472a705a749c78b2f1752ce602ffac30dffa7537394fe4a3b65ad4",
+  "experiments/validate_ring_schedule/blind_batch.py": "d9d2481744c595a7b35717b50011daf47f20fc82beb0fe40a605b128b5fdda92",
+  "experiments/validate_ring_schedule/validation.py": "c627ac9e96b3e7eca6b7316d9616b2b9dbbbf2257337c3beab72e7aa7cc3f9d0",
+  "experiments/test_seeded_hole/seeded_hole.py": "9b597f476127a7b2560425650b1a23429a8ccca6b8e3233c7bf15b2106a25394",
+  "experiments/test_air_core_fit/air_core_fit.py": "9859e1a7102f02fa3db9952d98c765b0e40c96a1ce47bbe3ae3d56369fa18d50",
+  "experiments/compare_cavity_methods/pixel_methods.py": "52abe53aab725ec9834b9c2d5da7852ec6ac35310d07fecc76770771f00f8b81",
+  "experiments/compare_cavity_methods/compare.py": "cbc95ff77fccdffc8927180f79a3cf096615f9526b27a2a47b6cf9a42d645429",
+  "experiments/test_air_core_fit_blind/blind.py": "d9e4a7d78dda3647b2d5de47906f8047849e00ffa758ae053a109a67f961e85d"
+ }
+}

@@ -32,6 +32,7 @@ START, SCENES, FIRST_ID = 306, 20, 2901
 REHEARSAL = os.environ.get("CAVITY_BLIND_REHEARSAL") == "1"          # the whole pipeline on two open activity 19 scenes; never evidence
 if REHEARSAL:
     RUN, START, SCENES, FIRST_ID = RUN.with_name(RUN.name+"_rehearsal"), 158, 2, 9901
+B.RUN, B.SCHEDULES = RUN, ("original",)                              # every command of this module works on this run folder
 PRIOR = (3, 10, 13, 25, 28, 55, 69, 71, 101, 126, 136, 148, 157, 183, 188, 192, 194, 215, 246, 269, 271, 294, 296, 297, 305)
 COMPARATORS = ("two_fit", "bim", "learned")
 CODE = B.CODE+("experiments/validate_ring_schedule/validation.py", "experiments/test_seeded_hole/seeded_hole.py",

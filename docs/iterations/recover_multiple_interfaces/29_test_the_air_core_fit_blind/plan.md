@@ -56,7 +56,7 @@ Against each comparator, on the 20 clean scenes, a **gain** is a scene where onl
 | Step | Who | Truth read |
 |---|---|---|
 | 1. Method lock, pushed | me | no |
-| 2. Rehearsal of the whole pipeline on two open activity 19 scenes, in a separate folder | `opus-diagnostic` | open scenes only |
+| 2. Rehearsal of the whole pipeline on two open activity 19 scenes, in a separate folder: a code test | me | open scenes only |
 | 3. **Wait for the coordinator's word** | | |
 | 4. Draw and seal the cohort outside the checkout; push the 80 inputs and the manifest | me | yes, custodian |
 | 5. Solid and free nested fits, air-core fits, comparator maps | `opus-diagnostic` | no |
