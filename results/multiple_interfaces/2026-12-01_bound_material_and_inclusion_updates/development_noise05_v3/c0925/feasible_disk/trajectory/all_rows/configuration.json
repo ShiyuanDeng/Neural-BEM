@@ -1,0 +1,115 @@
+{
+  "initial": {
+    "interfaces": [
+      {
+        "id": "body1-wall",
+        "inside": "body1",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            0.00014751081290575535,
+            -2.006123167275618e-06,
+            -0.003924558948072103,
+            -0.5567359668846696,
+            0.24998423286563098,
+            -6.675296591367765e-07,
+            -0.0012508370863130605
+          ],
+          "imag": [
+            -0.0002945365528974143,
+            -1.0463353035790767e-06,
+            0.001965514171178052,
+            0.16560185720832116,
+            0.07295033442547927,
+            4.232323546455965e-07,
+            -0.0008318851316117215
+          ]
+        }
+      },
+      {
+        "id": "body2-wall",
+        "inside": "body2",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            3.80317944355598e-05,
+            -1.5525669639902018e-08,
+            -0.0008762581806475392,
+            0.6175759610233122,
+            0.2522082904285067,
+            1.9472077308658987e-08,
+            -0.0007563981955873806
+          ],
+          "imag": [
+            1.8434848953827064e-05,
+            -3.8763597739918605e-07,
+            0.007331725797463519,
+            0.4567410276867373,
+            -0.038427375699784286,
+            7.588840742632415e-09,
+            -0.002275201216037328
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "exterior": "background",
+      "body1": "body1-material",
+      "body2": "body2-material"
+    },
+    "materials": {
+      "background": 1.0,
+      "body1-material": 1.259997714880676,
+      "body2-material": 1.0497457952658635
+    },
+    "exterior": "exterior"
+  },
+  "free_interfaces": [
+    "body1-wall",
+    "body2-wall"
+  ],
+  "free_materials": [
+    "body1-material",
+    "body2-material"
+  ],
+  "update_modes": {
+    "body1-wall": 2,
+    "body2-wall": 2
+  },
+  "resolution": 64,
+  "execution": {
+    "device": "cpu",
+    "frequency_threads": 1,
+    "acceleration": "spd016",
+    "geometry": "both",
+    "resolution": 512,
+    "nodal_geometry_reuse": "off",
+    "nodal_resolution_profile": "fixed",
+    "audit_frequency_batch": 1,
+    "validity_order": "certificate_first",
+    "stage_entry_reuse": false,
+    "preparation_device": "follow"
+  },
+  "length_unit_m": 1.0,
+  "origin_m": {
+    "real": 0.0,
+    "imag": 0.0
+  },
+  "bounds_m": [
+    [
+      -1.0,
+      -1.0
+    ],
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "max_iterations": 16,
+  "max_work": 160,
+  "max_seconds": null,
+  "material_bounds": [
+    1.0,
+    1.5
+  ]
+}
