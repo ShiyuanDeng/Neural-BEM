@@ -19,7 +19,7 @@ ACTIVITY = "docs/iterations/recover_multiple_interfaces/09_correct_learned_image
 METHOD_PATHS = (
     "solvers", "2D-MOM-ESI/src/mom_esi", "experiments/reconstruct_single_view/run.py",
     "experiments/reconstruct_single_view/correct_prior.py", "experiments/reconstruct_single_view/prior_correction.py",
-    "experiments/reconstruct_single_view/prior_constituents.py",
+    "experiments/reconstruct_single_view/prior_constituents.py", "experiments/reconstruct_single_view/freeze_predictions.py",
     "experiments/single_view_development_baselines/april_prior.py",
     "experiments/single_view_development_baselines/april_settings.json",
     "experiments/single_view_development_baselines/april_run.py",
@@ -121,7 +121,13 @@ def freeze(run_root, manifest_path, case_ids, method_commit, cohort, condition, 
     if run_root.is_absolute() or manifest_path.is_absolute():
         raise ValueError("Use repository-relative paths")
     published = git("rev-parse", "origin/organised").decode().strip()
-    blobs = published_blobs(published, [run_root, manifest_path, *pins])
+    method_path = run_root.parent.parent / "method.json"
+    blobs = published_blobs(published, [run_root, manifest_path, method_path, *pins])
+    method_raw = published_bytes(method_path, blobs)
+    method = json.loads(method_raw)
+    if (method["method_reference_commit"] != method_commit
+            or method["method_tree_sha256"] != method_digest(method_commit)):
+        raise ValueError("Requested freeze differs from the pre-run method")
     manifest_raw = published_bytes(manifest_path, blobs)
     inputs = json.loads(manifest_raw)["cases"]
     expected_count = {"original16": 16, "fresh24": 24}[cohort]
@@ -129,9 +135,14 @@ def freeze(run_root, manifest_path, case_ids, method_commit, cohort, condition, 
         raise ValueError("Ordered case list must match the complete neutral manifest")
     records = [endpoint(run_root, case, arm, inputs[case]["sha256"], method_commit, blobs)
                for case in case_ids for arm in ARMS]
+    for record in records:
+        actual = record["settings_sha256"]
+        if (actual or record["prediction_available"]) and actual != method["settings_by_arm_sha256"][record["arm"]]:
+            raise ValueError(f"Endpoint settings differ from the pre-run method for {record['case_id']}/{record['arm']}")
     bundle = dict(schema="singletx-prior-correction-freeze/1", cohort=cohort, condition=condition,
                   cases=case_ids, arms=list(ARMS), run_root=".", method_reference_commit=method_commit,
                   method_tree_paths=METHOD_PATHS, method_tree_sha256=method_digest(method_commit),
+                  method_manifest=str(method_path), method_manifest_sha256=digest(method_raw),
                   neutral_manifest=str(manifest_path), neutral_manifest_sha256=digest(manifest_raw),
                   constituent_manifests={str(path): digest(published_bytes(path, blobs)) for path in pins},
                   suite_receipts={case: digest(published_bytes(run_root / case / "suite.json", blobs))
