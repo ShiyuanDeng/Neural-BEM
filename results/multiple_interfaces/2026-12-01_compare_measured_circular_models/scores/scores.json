@@ -1,0 +1,1283 @@
+{
+  "activity": "recover_multiple_interfaces/05_compare_held_out_views, measured circular models",
+  "step": "4: held-out scoring",
+  "plan": "docs/iterations/recover_multiple_interfaces/05_compare_held_out_views/plan_measured_circular_models.md",
+  "status": "completed",
+  "heldout_rows_opened": true,
+  "scope": "Circular models at one frequency. Nothing here speaks about free shapes.",
+  "decision_code": "experiments/compare_interface_topologies/comparison.py (scores and decision rule, not edited)",
+  "provenance": {
+    "utc": "2026-12-01T02:55:16+00:00",
+    "commit": "3af115f857fb62f7416930f972765cb4d5829d59",
+    "solver_source": "checkout solvers/",
+    "solver_snapshot_commit": null,
+    "checkout_solver_dirty": false,
+    "solver_used_dirty": false,
+    "command": "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/compare_measured_circular_models/score_heldout_views.py --fits results/multiple_interfaces/2026-12-01_compare_measured_circular_models/fits --output results/multiple_interfaces/2026-12-01_compare_measured_circular_models/scores",
+    "memory_available_gib": 46.457191467285156,
+    "load_average": [
+      1.84912109375,
+      1.3876953125,
+      1.27880859375
+    ],
+    "matlab_processes": 0
+  },
+  "elapsed_seconds": 0.09700444526970387,
+  "peak_memory_gib": 0.06255340576171875,
+  "verified": {
+    "endpoints_sha256": "25d841ed93eef21ed8e7d739e697bbbfeeb5ea93a9e13adad1b9ab639a994fad",
+    "fit_records": 9,
+    "incident_summary_sha256": "3093f5d71b1efdadb03de8d00b71e57d58f3d57315aa29b39893ac46e11bfe3e",
+    "tables": {
+      "foam": "fc12518b4ecdac3baa183717d8bc14bf9f464ce05744d2ae842bd50cc89b3a6b",
+      "rod": "e5c56f595f28e674fe93793587dc4c53af0b5c4ee2571043d61f88e6218f0acd"
+    }
+  },
+  "settings": {
+    "min_gain": 0.01,
+    "comparisons": [
+      [
+        "disk",
+        "centred_core"
+      ],
+      [
+        "centred_core",
+        "offset_core"
+      ],
+      [
+        "disk",
+        "offset_core"
+      ]
+    ],
+    "layout_rules": {
+      "foam": "cc_csi",
+      "rod": "cc_csi"
+    },
+    "sigma": 0.02871761812777389,
+    "sigma_from": {
+      "pairs": 11,
+      "layout_rule": "cc_csi",
+      "actual_swaps": false
+    },
+    "std_gain": "sqrt(2) sigma ||p_simple - p_rich|| / (sqrt(N) ||d|| (E_simple + E_rich)), per held-out view",
+    "row_key": "(acquisition, frequency_hz, view label, receiver label)"
+  },
+  "individual_gains": {
+    "main__foam": {
+      "objective": "main",
+      "target": "foam",
+      "acquisition": "FoamDielIntTM",
+      "frequency_hz": 5000000000.0,
+      "training_views": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "heldout_views": [
+        3,
+        6
+      ],
+      "errors": [
+        {
+          "model": "disk",
+          "view": 3,
+          "n_rows": 241,
+          "relative_error": 0.32681256377264606
+        },
+        {
+          "model": "disk",
+          "view": 6,
+          "n_rows": 241,
+          "relative_error": 0.2888075273203749
+        },
+        {
+          "model": "centred_core",
+          "view": 3,
+          "n_rows": 241,
+          "relative_error": 0.14094646099271266
+        },
+        {
+          "model": "centred_core",
+          "view": 6,
+          "n_rows": 241,
+          "relative_error": 0.11863238785921118
+        },
+        {
+          "model": "offset_core",
+          "view": 3,
+          "n_rows": 241,
+          "relative_error": 0.09467048120367802
+        },
+        {
+          "model": "offset_core",
+          "view": 6,
+          "n_rows": 241,
+          "relative_error": 0.07658564641354725
+        }
+      ],
+      "largest_difference_from_decision_code_scores": 0.0,
+      "gains": [
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.32681256377264606,
+          "error_rich": 0.14094646099271266,
+          "gain": 0.1858661027799334
+        },
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.2888075273203749,
+          "error_rich": 0.11863238785921118,
+          "gain": 0.17017513946116372
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.14094646099271266,
+          "error_rich": 0.09467048120367802,
+          "gain": 0.04627597978903464
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.11863238785921118,
+          "error_rich": 0.07658564641354725,
+          "gain": 0.042046741445663935
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.32681256377264606,
+          "error_rich": 0.09467048120367802,
+          "gain": 0.23214208256896804
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.2888075273203749,
+          "error_rich": 0.07658564641354725,
+          "gain": 0.21222188090682764
+        }
+      ],
+      "fit_checks": {
+        "disk": {
+          "fit_ok": true,
+          "bounds_ok": true,
+          "adequate": true,
+          "effective_family": "disk"
+        },
+        "centred_core": {
+          "fit_ok": true,
+          "bounds_ok": true,
+          "adequate": true,
+          "effective_family": "centred_core"
+        },
+        "offset_core": {
+          "fit_ok": true,
+          "bounds_ok": true,
+          "adequate": true,
+          "effective_family": "offset_core"
+        }
+      }
+    },
+    "main__rod": {
+      "objective": "main",
+      "target": "rod",
+      "acquisition": "dielTM_dec8f",
+      "frequency_hz": 5000000000.0,
+      "training_views": [
+        1,
+        5,
+        14,
+        19,
+        28,
+        32
+      ],
+      "heldout_views": [
+        10,
+        23
+      ],
+      "errors": [
+        {
+          "model": "disk",
+          "view": 10,
+          "n_rows": 49,
+          "relative_error": 0.2634516922797151
+        },
+        {
+          "model": "disk",
+          "view": 23,
+          "n_rows": 49,
+          "relative_error": 0.2586919776613884
+        },
+        {
+          "model": "centred_core",
+          "view": 10,
+          "n_rows": 49,
+          "relative_error": 0.2634503786183247
+        },
+        {
+          "model": "centred_core",
+          "view": 23,
+          "n_rows": 49,
+          "relative_error": 0.2586935123546988
+        },
+        {
+          "model": "offset_core",
+          "view": 10,
+          "n_rows": 49,
+          "relative_error": 0.2663787959058972
+        },
+        {
+          "model": "offset_core",
+          "view": 23,
+          "n_rows": 49,
+          "relative_error": 0.2568725266083531
+        }
+      ],
+      "largest_difference_from_decision_code_scores": 0.0,
+      "gains": [
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": 10,
+          "n_rows": 49,
+          "error_simple": 0.2634516922797151,
+          "error_rich": 0.2634503786183247,
+          "gain": 1.3136613903896865e-06
+        },
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": 23,
+          "n_rows": 49,
+          "error_simple": 0.2586919776613884,
+          "error_rich": 0.2586935123546988,
+          "gain": -1.5346933103788096e-06
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": 10,
+          "n_rows": 49,
+          "error_simple": 0.2634503786183247,
+          "error_rich": 0.2663787959058972,
+          "gain": -0.0029284172875724823
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": 23,
+          "n_rows": 49,
+          "error_simple": 0.2586935123546988,
+          "error_rich": 0.2568725266083531,
+          "gain": 0.0018209857463457046
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": 10,
+          "n_rows": 49,
+          "error_simple": 0.2634516922797151,
+          "error_rich": 0.2663787959058972,
+          "gain": -0.0029271036261820926
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": 23,
+          "n_rows": 49,
+          "error_simple": 0.2586919776613884,
+          "error_rich": 0.2568725266083531,
+          "gain": 0.0018194510530353258
+        }
+      ],
+      "fit_checks": {
+        "disk": {
+          "fit_ok": true,
+          "bounds_ok": false,
+          "adequate": false,
+          "effective_family": "disk"
+        },
+        "centred_core": {
+          "fit_ok": true,
+          "bounds_ok": false,
+          "adequate": false,
+          "effective_family": "disk"
+        },
+        "offset_core": {
+          "fit_ok": true,
+          "bounds_ok": false,
+          "adequate": false,
+          "effective_family": "disk"
+        }
+      }
+    },
+    "one_view__foam": {
+      "objective": "one_view",
+      "target": "foam",
+      "acquisition": "FoamDielIntTM",
+      "frequency_hz": 5000000000.0,
+      "training_views": [
+        1
+      ],
+      "heldout_views": [
+        3,
+        6
+      ],
+      "errors": [
+        {
+          "model": "disk",
+          "view": 3,
+          "n_rows": 241,
+          "relative_error": 0.3387237075789269
+        },
+        {
+          "model": "disk",
+          "view": 6,
+          "n_rows": 241,
+          "relative_error": 0.306768332625228
+        },
+        {
+          "model": "centred_core",
+          "view": 3,
+          "n_rows": 241,
+          "relative_error": 0.14811522568783173
+        },
+        {
+          "model": "centred_core",
+          "view": 6,
+          "n_rows": 241,
+          "relative_error": 0.12702908036114055
+        },
+        {
+          "model": "offset_core",
+          "view": 3,
+          "n_rows": 241,
+          "relative_error": 0.14129585336011055
+        },
+        {
+          "model": "offset_core",
+          "view": 6,
+          "n_rows": 241,
+          "relative_error": 0.12276137782387128
+        }
+      ],
+      "largest_difference_from_decision_code_scores": 0.0,
+      "gains": [
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.3387237075789269,
+          "error_rich": 0.14811522568783173,
+          "gain": 0.19060848189109517
+        },
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.306768332625228,
+          "error_rich": 0.12702908036114055,
+          "gain": 0.17973925226408746
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.14811522568783173,
+          "error_rich": 0.14129585336011055,
+          "gain": 0.006819372327721174
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.12702908036114055,
+          "error_rich": 0.12276137782387128,
+          "gain": 0.004267702537269269
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.3387237075789269,
+          "error_rich": 0.14129585336011055,
+          "gain": 0.19742785421881634
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.306768332625228,
+          "error_rich": 0.12276137782387128,
+          "gain": 0.18400695480135673
+        }
+      ],
+      "fit_checks": {
+        "disk": {
+          "fit_ok": true,
+          "bounds_ok": true,
+          "adequate": true,
+          "effective_family": "disk"
+        },
+        "centred_core": {
+          "fit_ok": true,
+          "bounds_ok": true,
+          "adequate": true,
+          "effective_family": "centred_core"
+        },
+        "offset_core": {
+          "fit_ok": true,
+          "bounds_ok": true,
+          "adequate": true,
+          "effective_family": "offset_core"
+        }
+      }
+    }
+  },
+  "headline": {
+    "note": "No defensible bound on the uncertainty of the held-out gains is known, so no margin is passed and control is None. The returned objects are recorded as they are.",
+    "main__foam": {
+      "status": "unresolved",
+      "selected": null,
+      "survivors": [
+        "disk",
+        "centred_core",
+        "offset_core"
+      ],
+      "pairs": [
+        {
+          "left": "disk",
+          "right": "centred_core",
+          "winner": null,
+          "status": "unresolved",
+          "views": [
+            {
+              "view": [
+                "FoamDielIntTM",
+                5000000000.0,
+                3
+              ],
+              "gain": 0.1858661027799334,
+              "min_gain": null,
+              "uncertainty": null
+            },
+            {
+              "view": [
+                "FoamDielIntTM",
+                5000000000.0,
+                6
+              ],
+              "gain": 0.17017513946116372,
+              "min_gain": null,
+              "uncertainty": null
+            }
+          ]
+        },
+        {
+          "left": "centred_core",
+          "right": "offset_core",
+          "winner": null,
+          "status": "unresolved",
+          "views": [
+            {
+              "view": [
+                "FoamDielIntTM",
+                5000000000.0,
+                3
+              ],
+              "gain": 0.04627597978903464,
+              "min_gain": null,
+              "uncertainty": null
+            },
+            {
+              "view": [
+                "FoamDielIntTM",
+                5000000000.0,
+                6
+              ],
+              "gain": 0.042046741445663935,
+              "min_gain": null,
+              "uncertainty": null
+            }
+          ]
+        },
+        {
+          "left": "disk",
+          "right": "offset_core",
+          "winner": null,
+          "status": "unresolved",
+          "views": [
+            {
+              "view": [
+                "FoamDielIntTM",
+                5000000000.0,
+                3
+              ],
+              "gain": 0.23214208256896804,
+              "min_gain": null,
+              "uncertainty": null
+            },
+            {
+              "view": [
+                "FoamDielIntTM",
+                5000000000.0,
+                6
+              ],
+              "gain": 0.21222188090682764,
+              "min_gain": null,
+              "uncertainty": null
+            }
+          ]
+        }
+      ],
+      "reasons": [
+        "The required control is missing or failed.",
+        "disk vs centred_core: Missing or invalid paired uncertainty or minimum gain.",
+        "centred_core vs offset_core: Missing or invalid paired uncertainty or minimum gain.",
+        "disk vs offset_core: Missing or invalid paired uncertainty or minimum gain."
+      ]
+    },
+    "main__rod": {
+      "status": "unresolved",
+      "selected": null,
+      "survivors": [
+        "disk"
+      ],
+      "pairs": [
+        {
+          "left": "disk",
+          "right": "centred_core",
+          "winner": null,
+          "status": "unresolved",
+          "views": [
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                10
+              ],
+              "gain": 1.3136613903896865e-06,
+              "min_gain": null,
+              "uncertainty": null
+            },
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                23
+              ],
+              "gain": -1.5346933103788096e-06,
+              "min_gain": null,
+              "uncertainty": null
+            }
+          ]
+        },
+        {
+          "left": "centred_core",
+          "right": "offset_core",
+          "winner": null,
+          "status": "unresolved",
+          "views": [
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                10
+              ],
+              "gain": -0.0029284172875724823,
+              "min_gain": null,
+              "uncertainty": null
+            },
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                23
+              ],
+              "gain": 0.0018209857463457046,
+              "min_gain": null,
+              "uncertainty": null
+            }
+          ]
+        },
+        {
+          "left": "disk",
+          "right": "offset_core",
+          "winner": null,
+          "status": "unresolved",
+          "views": [
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                10
+              ],
+              "gain": -0.0029271036261820926,
+              "min_gain": null,
+              "uncertainty": null
+            },
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                23
+              ],
+              "gain": 0.0018194510530353258,
+              "min_gain": null,
+              "uncertainty": null
+            }
+          ]
+        }
+      ],
+      "reasons": [
+        "The required control is missing or failed.",
+        "disk: failed or missing fit, bound check, or scores.",
+        "centred_core: failed or missing fit, bound check, or scores.",
+        "offset_core: failed or missing fit, bound check, or scores.",
+        "disk vs centred_core: Missing or invalid paired uncertainty or minimum gain.",
+        "centred_core vs offset_core: Missing or invalid paired uncertainty or minimum gain.",
+        "disk vs offset_core: Missing or invalid paired uncertainty or minimum gain."
+      ]
+    }
+  },
+  "conditional_arithmetic": {
+    "label": "NOT A VERDICT. If the antennas are the same type and sigma were the whole uncertainty, the rule would say what rule_output holds.",
+    "min_gain": 0.01,
+    "uncertainty": "2 std_gain",
+    "std_gain": "sqrt(2) sigma ||p_simple - p_rich|| / (sqrt(N) ||d|| (E_simple + E_rich)), per held-out view",
+    "sigma": 0.02871761812777389,
+    "main__foam": {
+      "control": null,
+      "control_from": "the control stress test: a control fit fails its clean-fit checks",
+      "margins": [
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": [
+            "FoamDielIntTM",
+            5000000000.0,
+            3
+          ],
+          "min_gain": 0.01,
+          "uncertainty": 0.003613784223391569
+        },
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": [
+            "FoamDielIntTM",
+            5000000000.0,
+            6
+          ],
+          "min_gain": 0.01,
+          "uncertainty": 0.004130978323397264
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": [
+            "FoamDielIntTM",
+            5000000000.0,
+            3
+          ],
+          "min_gain": 0.01,
+          "uncertainty": 0.0019884542662495907
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": [
+            "FoamDielIntTM",
+            5000000000.0,
+            6
+          ],
+          "min_gain": 0.01,
+          "uncertainty": 0.0020418083667966313
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": [
+            "FoamDielIntTM",
+            5000000000.0,
+            3
+          ],
+          "min_gain": 0.01,
+          "uncertainty": 0.0041441841782857355
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": [
+            "FoamDielIntTM",
+            5000000000.0,
+            6
+          ],
+          "min_gain": 0.01,
+          "uncertainty": 0.00458735513795929
+        }
+      ],
+      "pairs": [
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "clears_on_every_view": true
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "clears_on_every_view": true
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "clears_on_every_view": true
+        }
+      ],
+      "table": [
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.32681256377264606,
+          "error_rich": 0.14094646099271266,
+          "gain": 0.1858661027799334,
+          "std_gain": 0.0018068921116957844,
+          "uncertainty": 0.003613784223391569,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.18225231855654184,
+          "clears": true
+        },
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.2888075273203749,
+          "error_rich": 0.11863238785921118,
+          "gain": 0.17017513946116372,
+          "std_gain": 0.002065489161698632,
+          "uncertainty": 0.004130978323397264,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.16604416113776646,
+          "clears": true
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.14094646099271266,
+          "error_rich": 0.09467048120367802,
+          "gain": 0.04627597978903464,
+          "std_gain": 0.0009942271331247953,
+          "uncertainty": 0.0019884542662495907,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.044287525522785046,
+          "clears": true
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.11863238785921118,
+          "error_rich": 0.07658564641354725,
+          "gain": 0.042046741445663935,
+          "std_gain": 0.0010209041833983156,
+          "uncertainty": 0.0020418083667966313,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.0400049330788673,
+          "clears": true
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.32681256377264606,
+          "error_rich": 0.09467048120367802,
+          "gain": 0.23214208256896804,
+          "std_gain": 0.0020720920891428678,
+          "uncertainty": 0.0041441841782857355,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.2279978983906823,
+          "clears": true
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.2888075273203749,
+          "error_rich": 0.07658564641354725,
+          "gain": 0.21222188090682764,
+          "std_gain": 0.002293677568979645,
+          "uncertainty": 0.00458735513795929,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.20763452576886834,
+          "clears": true
+        }
+      ],
+      "rule_output": {
+        "status": "unresolved",
+        "selected": null,
+        "survivors": [
+          "disk",
+          "centred_core",
+          "offset_core"
+        ],
+        "pairs": [
+          {
+            "left": "disk",
+            "right": "centred_core",
+            "winner": "centred_core",
+            "status": "richer_supported",
+            "views": [
+              {
+                "view": [
+                  "FoamDielIntTM",
+                  5000000000.0,
+                  3
+                ],
+                "gain": 0.1858661027799334,
+                "min_gain": 0.01,
+                "uncertainty": 0.003613784223391569
+              },
+              {
+                "view": [
+                  "FoamDielIntTM",
+                  5000000000.0,
+                  6
+                ],
+                "gain": 0.17017513946116372,
+                "min_gain": 0.01,
+                "uncertainty": 0.004130978323397264
+              }
+            ]
+          },
+          {
+            "left": "centred_core",
+            "right": "offset_core",
+            "winner": "offset_core",
+            "status": "richer_supported",
+            "views": [
+              {
+                "view": [
+                  "FoamDielIntTM",
+                  5000000000.0,
+                  3
+                ],
+                "gain": 0.04627597978903464,
+                "min_gain": 0.01,
+                "uncertainty": 0.0019884542662495907
+              },
+              {
+                "view": [
+                  "FoamDielIntTM",
+                  5000000000.0,
+                  6
+                ],
+                "gain": 0.042046741445663935,
+                "min_gain": 0.01,
+                "uncertainty": 0.0020418083667966313
+              }
+            ]
+          },
+          {
+            "left": "disk",
+            "right": "offset_core",
+            "winner": "offset_core",
+            "status": "richer_supported",
+            "views": [
+              {
+                "view": [
+                  "FoamDielIntTM",
+                  5000000000.0,
+                  3
+                ],
+                "gain": 0.23214208256896804,
+                "min_gain": 0.01,
+                "uncertainty": 0.0041441841782857355
+              },
+              {
+                "view": [
+                  "FoamDielIntTM",
+                  5000000000.0,
+                  6
+                ],
+                "gain": 0.21222188090682764,
+                "min_gain": 0.01,
+                "uncertainty": 0.00458735513795929
+              }
+            ]
+          }
+        ],
+        "reasons": [
+          "The required control is missing or failed."
+        ]
+      }
+    },
+    "one_view__foam": {
+      "label": "Descriptive only: one training view (label 1, a proxy for the released single-transmitter view). No control and no decision call.",
+      "pairs": [
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "clears_on_every_view": true
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "clears_on_every_view": false
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "clears_on_every_view": true
+        }
+      ],
+      "table": [
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.3387237075789269,
+          "error_rich": 0.14811522568783173,
+          "gain": 0.19060848189109517,
+          "std_gain": 0.0019671946849338044,
+          "uncertainty": 0.003934389369867609,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.18667409252122755,
+          "clears": true
+        },
+        {
+          "simple": "disk",
+          "rich": "centred_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.306768332625228,
+          "error_rich": 0.12702908036114055,
+          "gain": 0.17973925226408746,
+          "std_gain": 0.0021950356795783525,
+          "uncertainty": 0.004390071359156705,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.17534918090493076,
+          "clears": true
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.14811522568783173,
+          "error_rich": 0.14129585336011055,
+          "gain": 0.006819372327721174,
+          "std_gain": 0.0002513036928311896,
+          "uncertainty": 0.0005026073856623792,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.006316764942058795,
+          "clears": false
+        },
+        {
+          "simple": "centred_core",
+          "rich": "offset_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.12702908036114055,
+          "error_rich": 0.12276137782387128,
+          "gain": 0.004267702537269269,
+          "std_gain": 0.00028464819066918533,
+          "uncertainty": 0.0005692963813383707,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.0036984061559308984,
+          "clears": false
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": 3,
+          "n_rows": 241,
+          "error_simple": 0.3387237075789269,
+          "error_rich": 0.14129585336011055,
+          "gain": 0.19742785421881634,
+          "std_gain": 0.002019655217919803,
+          "uncertainty": 0.004039310435839606,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.19338854378297674,
+          "clears": true
+        },
+        {
+          "simple": "disk",
+          "rich": "offset_core",
+          "view": 6,
+          "n_rows": 241,
+          "error_simple": 0.306768332625228,
+          "error_rich": 0.12276137782387128,
+          "gain": 0.18400695480135673,
+          "std_gain": 0.002240846559232265,
+          "uncertainty": 0.00448169311846453,
+          "min_gain": 0.01,
+          "gain_minus_uncertainty": 0.1795252616828922,
+          "clears": true
+        }
+      ]
+    }
+  },
+  "control_stress_test": {
+    "label": "A false-positive stress test, not a pass/fail qualification. Uncertainty 0 is not a claim that the measured uncertainty is zero.",
+    "min_gain": 0.01,
+    "uncertainty": 0.0,
+    "invents_cores": false,
+    "invents_cores_means": "some richer model gains more than min_gain on every held-out view of the rod",
+    "pairs": [
+      {
+        "simple": "disk",
+        "rich": "centred_core",
+        "clears_on_every_view": false
+      },
+      {
+        "simple": "centred_core",
+        "rich": "offset_core",
+        "clears_on_every_view": false
+      },
+      {
+        "simple": "disk",
+        "rich": "offset_core",
+        "clears_on_every_view": false
+      }
+    ],
+    "control_fits_clean": false,
+    "fit_checks": {
+      "disk": {
+        "fit_ok": true,
+        "bounds_ok": false,
+        "adequate": false,
+        "effective_family": "disk"
+      },
+      "centred_core": {
+        "fit_ok": true,
+        "bounds_ok": false,
+        "adequate": false,
+        "effective_family": "disk"
+      },
+      "offset_core": {
+        "fit_ok": true,
+        "bounds_ok": false,
+        "adequate": false,
+        "effective_family": "disk"
+      }
+    },
+    "table": [
+      {
+        "simple": "disk",
+        "rich": "centred_core",
+        "view": 10,
+        "n_rows": 49,
+        "error_simple": 0.2634516922797151,
+        "error_rich": 0.2634503786183247,
+        "gain": 1.3136613903896865e-06,
+        "std_gain": 0.0,
+        "uncertainty": 0.0,
+        "min_gain": 0.01,
+        "gain_minus_uncertainty": 1.3136613903896865e-06,
+        "clears": false
+      },
+      {
+        "simple": "disk",
+        "rich": "centred_core",
+        "view": 23,
+        "n_rows": 49,
+        "error_simple": 0.2586919776613884,
+        "error_rich": 0.2586935123546988,
+        "gain": -1.5346933103788096e-06,
+        "std_gain": 0.0,
+        "uncertainty": 0.0,
+        "min_gain": 0.01,
+        "gain_minus_uncertainty": -1.5346933103788096e-06,
+        "clears": false
+      },
+      {
+        "simple": "centred_core",
+        "rich": "offset_core",
+        "view": 10,
+        "n_rows": 49,
+        "error_simple": 0.2634503786183247,
+        "error_rich": 0.2663787959058972,
+        "gain": -0.0029284172875724823,
+        "std_gain": 0.0,
+        "uncertainty": 0.0,
+        "min_gain": 0.01,
+        "gain_minus_uncertainty": -0.0029284172875724823,
+        "clears": false
+      },
+      {
+        "simple": "centred_core",
+        "rich": "offset_core",
+        "view": 23,
+        "n_rows": 49,
+        "error_simple": 0.2586935123546988,
+        "error_rich": 0.2568725266083531,
+        "gain": 0.0018209857463457046,
+        "std_gain": 0.0,
+        "uncertainty": 0.0,
+        "min_gain": 0.01,
+        "gain_minus_uncertainty": 0.0018209857463457046,
+        "clears": false
+      },
+      {
+        "simple": "disk",
+        "rich": "offset_core",
+        "view": 10,
+        "n_rows": 49,
+        "error_simple": 0.2634516922797151,
+        "error_rich": 0.2663787959058972,
+        "gain": -0.0029271036261820926,
+        "std_gain": 0.0,
+        "uncertainty": 0.0,
+        "min_gain": 0.01,
+        "gain_minus_uncertainty": -0.0029271036261820926,
+        "clears": false
+      },
+      {
+        "simple": "disk",
+        "rich": "offset_core",
+        "view": 23,
+        "n_rows": 49,
+        "error_simple": 0.2586919776613884,
+        "error_rich": 0.2568725266083531,
+        "gain": 0.0018194510530353258,
+        "std_gain": 0.0,
+        "uncertainty": 0.0,
+        "min_gain": 0.01,
+        "gain_minus_uncertainty": 0.0018194510530353258,
+        "clears": false
+      }
+    ],
+    "rule_output": {
+      "status": "unresolved",
+      "selected": null,
+      "survivors": [
+        "disk"
+      ],
+      "pairs": [
+        {
+          "left": "disk",
+          "right": "centred_core",
+          "winner": null,
+          "status": "same_effective_family",
+          "views": [
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                10
+              ],
+              "gain": 1.3136613903896865e-06,
+              "min_gain": 0.01,
+              "uncertainty": 0.0
+            },
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                23
+              ],
+              "gain": -1.5346933103788096e-06,
+              "min_gain": 0.01,
+              "uncertainty": 0.0
+            }
+          ]
+        },
+        {
+          "left": "centred_core",
+          "right": "offset_core",
+          "winner": null,
+          "status": "same_effective_family",
+          "views": [
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                10
+              ],
+              "gain": -0.0029284172875724823,
+              "min_gain": 0.01,
+              "uncertainty": 0.0
+            },
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                23
+              ],
+              "gain": 0.0018209857463457046,
+              "min_gain": 0.01,
+              "uncertainty": 0.0
+            }
+          ]
+        },
+        {
+          "left": "disk",
+          "right": "offset_core",
+          "winner": null,
+          "status": "same_effective_family",
+          "views": [
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                10
+              ],
+              "gain": -0.0029271036261820926,
+              "min_gain": 0.01,
+              "uncertainty": 0.0
+            },
+            {
+              "view": [
+                "dielTM_dec8f",
+                5000000000.0,
+                23
+              ],
+              "gain": 0.0018194510530353258,
+              "min_gain": 0.01,
+              "uncertainty": 0.0
+            }
+          ]
+        }
+      ],
+      "reasons": [
+        "The required control is missing or failed.",
+        "disk: failed or missing fit, bound check, or scores.",
+        "centred_core: failed or missing fit, bound check, or scores.",
+        "offset_core: failed or missing fit, bound check, or scores."
+      ]
+    }
+  }
+}
