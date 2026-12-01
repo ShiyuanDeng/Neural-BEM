@@ -76,8 +76,8 @@ Clipping changes April and October by less than 0.005 in the mean; the clipped m
 ## What the result does and does not say
 
 - **The finalist beats both released SingleTX networks, the classical baseline and both pools**, on these cases, in both conditions.
-- **The gain comes from the boundary fit, with the network as a safety net.** The finalist kept the boundary fit in 18 of 24 cases and the April map in 6, in each condition. Where the boundary fit is kept it is usually far more accurate than any network. On its own the boundary fit fails outright in three clean cases, scoring 1.000, and the selector then falls back to April.
-- **Physics alone is not clearly better than the April network.** `bounded_raw` has mean 0.321 against April's 0.333, with a much better median and those three failures. That pair was not a preregistered comparison, and I make no claim on it.
+- **The gain comes from the boundary fit, with the network as a safety net.** The finalist kept the boundary fit in 18 of 24 cases and the April map in 6, in each condition. Where the boundary fit is kept it is usually far more accurate than any network. In three clean cases the standalone fit completed and returned the background map. Those are valid predictions with a high error, 1.000; they are not execution failures, of which there were none. In those cases the selector kept April.
+- **Physics alone is not clearly better than the April network.** `bounded_raw` has mean 0.321 against April's 0.333, with a much better median and those three background maps. That pair was not a preregistered comparison, and I make no claim on it.
 - **Choosing by the field misfit is not the source of the gain.** The same rule applied to candidates without a boundary fit makes things worse: the pool April + BIM scores 0.424, against 0.333 for April alone. It chose BIM in 6 cases, where BIM fits the given row better and reconstructs worse. The three-way pool never chose October.
 - **The April network beats the newer October release here**, 0.333 against 0.436. October was run correctly as far as its own published numbers tell: at 5% noise it gives error 0.029, PSNR 33.6 and SSIM 0.927 on these cases, against 0.031, 33.2 and 0.931 published for the whole set.
 
@@ -143,7 +143,7 @@ Means over the 24 cases. Field misfit uses one forward solver for every map.
 
 - **24 cases of one data set.** The CYLINDER set holds piecewise-constant objects with permittivity at most 1.5. That suits a method built on sharp boundaries. The graded MNIST set and the measured Fresnel set were not run.
 - **The finalist contains the April network.** A win over April is a win of "April plus a boundary fit and a selector" over April alone.
-- **The data were generated on the 64 × 64 grid** by a method of moments. The networks were trained on that generator and BIM reconstructs on that grid. The boundary fit does not. This caveat cuts against the finalist, not for it.
+- **Discretisation is not the same for every arm.** The released fields were computed by a method of moments on the 64 × 64 grid. The networks were trained on that generator, and BIM reconstructs on that grid. The boundary fit solves on its own boundary mesh. But the finalist's selector replays both of its candidates with a forward solver on the native grid, aligned with the generator, and one of those candidates is the learned map. So the finalist is partly generator-aligned and partly not. I do not assign the net effect a direction.
 - **The published one-transmitter numbers are means over 1,200 cases** at 5% noise with the authors' own draw. They are context, not a per-case comparison.
 - **The interval is over cases.** It does not cover the choice of data set, noise draw or settings. The lower end against `bounded_raw` is only 0.004.
 - **Each method ran once**, on one CPU thread. The noisy rows use one stored draw per case.
