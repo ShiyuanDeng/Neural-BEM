@@ -75,8 +75,10 @@ def load(case):
     if background != AIR:
         raise ValueError("Expected background 1.")
     solid = json.loads((SOURCE/"cases/original"/case/"outer_only/result.json").read_text())
-    if solid["status"] != "completed" or solid["input_sha256"] != entry["sha256"]:
-        raise ValueError(f"{case}: the saved outer-only endpoint is not a completed fit of this file.")
+    usable = solid["status"] == "completed" or (solid["status"] == "budget_stopped" and solid.get("endpoint_kind") == "last_accepted"
+                                                and solid.get("accepted_moves", 0) > 0)       # the rule activity 19 used for its calls
+    if not usable or solid["input_sha256"] != entry["sha256"]:
+        raise ValueError(f"{case}: the saved outer-only endpoint is not a usable fit of this file.")
     scene = RegionScene.from_record(solid["scene"])
     if [(i.id, i.inside, i.outside) for i in scene.interfaces] != [("outer", "host", "exterior")]:
         raise ValueError(f"{case}: expected one outer curve around the host.")
