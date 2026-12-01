@@ -17,12 +17,12 @@ How accurately does the authors' April current network recover the permittivity 
 
 Budget is one run of each of the 32 case–condition pairs. Keep and publish any failed attempt before a corrected run. Success requires 16 finite maps per condition with verifiable input and settings hashes, followed by scoring of all cases under activity 06's failure rule. Use no evaluation or reserve files.
 
-Run the two conditions with the EMNerf interpreter from the repository root. The runner and any operator preparation live under `experiments/single_view_development_baselines/april*`.
+Run a fresh process for each case and condition with the EMNerf interpreter from the repository root. The example shows the first pair. The runner and any operator preparation live under `experiments/single_view_development_baselines/april*`.
 
 ```bash
 PY=/home/drdeng/miniconda3/envs/EMNerf/bin/python
-$PY experiments/single_view_development_baselines/april_run.py development
-$PY experiments/single_view_development_baselines/april_run.py development_noise05
+$PY experiments/single_view_development_baselines/april_run.py development c0002
+$PY experiments/single_view_development_baselines/april_run.py development_noise05 c0002
 ```
 
 Store reconstruction NPZs by case under `results/multiple_interfaces/2026-12-01_single_view_development_baselines/april/{development,development_noise05}/`. Include each file's SHA-256 in the handed-off evidence. Stage and publish only owned paths under `/tmp/singletx06_publish_codex.lock`. Record the outcome in [the April development report](results_april_development.md).
