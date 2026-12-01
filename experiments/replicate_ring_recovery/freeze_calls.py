@@ -14,13 +14,7 @@ from experiments.diagnose_ring_recovery.replay_frozen_endpoints import clearance
 from experiments.reconstruct_single_view.run import read_observation
 from experiments.replicate_ring_recovery.cavity_call import make_call
 
-
-FAMILIES = ('outer_only', 'outer_plus_nested')
-HOLDOUT = [3, 7, 11, 15, 19, 23, 27, 31]
-SETTINGS = {
-    'outer_only': '78c2d66e7f21a8a65e801ca783c2d71c18e0fd7eb8e16e47f2674c5bdf6843a9',
-    'outer_plus_nested': 'fb1033aeca96dffb3f8989f017f5c31fbe11a372913414ecaa89b153a7b84e2e',
-}
+from experiments.replicate_ring_recovery.fit_batch import FAMILIES, HOLDOUT, SETTINGS
 
 
 def reference(root, path):
@@ -61,6 +55,8 @@ def verify_freeze(root, expected_sha):
 
 
 def usable_fit(entry, result):
+    if entry.get('problems'):
+        return ', '.join(entry['problems'])
     if not all(entry.get(key) for key in ('map_sha256', 'scene_sha256', 'result_sha256')):
         return 'missing frozen map, scene or result'
     if result.get('settings_sha256') != SETTINGS[entry['topology']]:
