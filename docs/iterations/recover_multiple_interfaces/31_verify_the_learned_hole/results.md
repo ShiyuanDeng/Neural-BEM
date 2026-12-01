@@ -138,3 +138,7 @@ No fit. One CPU thread per run.
 - Code (investigator-claude): [verify.py](../../../../experiments/verify_learned_holes/verify.py). Checks and figure (mine): [check_runs.py](../../../../experiments/verify_learned_holes/check_runs.py), [plot_check.py](../../../../experiments/verify_learned_holes/plot_check.py).
 - Run folder `results/multiple_interfaces/2026-12-01_verify_the_learned_hole/`: `held_out_inputs.json`, `launch_held_out.json`, `calls.json`, `maps.tar.gz`, `scores/`, `run_checks.json`.
 - The network's maps on the measured inputs come from activities 28 and 29.
+
+## Correction, added after the review of activity 32
+
+The plan and this report describe the interpolation as assuming "no angular order above 11". That is wrong for one order. The 8 held-back values are chosen to leave the discrete orders 12 to 16 and −15 to −13 empty; orders −12 to 11 pass. The code and every number here are unchanged.

@@ -1,9 +1,15 @@
 {
- "schema": "checked-network-blind-method-lock/1",
- "written_utc": "2026-12-01T21:49:04+00:00",
+ "schema": "checked-network-blind-method-lock/2",
+ "written_utc": "2026-12-01T21:57:12+00:00",
+ "stratum": "zeros",
+ "selection": "the next 38 zeros from index 609 that pass the activity 14 ring rule: every one that remains",
+ "expected_scenes_per_digit": {
+  "0": 38
+ },
  "methods": {
   "network": "October 2026 SingleTX-EISP network, one transmitter, the authors' MNIST recipe, all 32 measured receivers",
-  "checked_held_out": "activity 31, held-out arm: the network is given the 24 fit receivers and 8 interpolated values; the hole check uses the 8 measured receivers it never saw",
+  "network_interpolated": "the same network given the 24 fit receivers and 8 interpolated values; the verifier-only baseline",
+  "checked_held_out": "activity 31, held-out arm: that interpolated-input map, with each proposed hole kept only if it lowers the misfit on the 8 measured receivers the network never saw",
   "checked_replay": "activity 31, replay arm: network and check both use all 32 receivers; an ablation, not held-out",
   "two_fit": "activity 19 original: free nested fit and the pinned cavity rule; our physics-only reference"
  },
@@ -12,7 +18,6 @@
   "fill_ring_pixels": 3,
   "absolute_gain": 0.02,
   "relative_gain": 0.1,
-  "interpolation_band": 11,
   "held_back_receivers": [
    3,
    7,
@@ -22,7 +27,8 @@
    23,
    27,
    31
-  ]
+  ],
+  "interpolation": "the 8 held-back values are the only ones that leave the discrete angular orders 12 to 16 and -15 to -13 empty; orders -12 to 11 pass, as frozen in activity 31"
  },
  "readings": {
   "level": "the truth's wall level",
@@ -32,7 +38,7 @@
   },
   "two_fit": "any enclosed hole, as locked for our curve fits"
  },
- "ring_margin": 4,
+ "ring_limit": "a tenth of the scenes, rounded",
  "settings_sha256": {
   "original": {
    "outer_only": "78c2d66e7f21a8a65e801ca783c2d71c18e0fd7eb8e16e47f2674c5bdf6843a9",
@@ -40,8 +46,8 @@
   }
  },
  "cavity_rule": "YES only if both endpoints and their held-back replays are usable; core <= 1.15 and (core-1) < 0.5*(host-1) with host > 1; inner curve validly enclosed with positive clearance slack at 64 nodes and equal-area radius >= 0.10 m; held-back gain > 0.02 and > 0.10 of the outer-only misfit. Selected map: nested on YES, outer-only on NO.",
- "verdict_rule": "Per scene, the score is the number of its two filled-copy rows (clean and noisy) in which the network alone shows a ring-sized hole, minus the number in which the checked network, held-out arm, has one. Holes are read at the truth's wall level. A row with a missing output in either arm counts against the checked network. Rows tried in order: (1) the scores sum to zero or less: no reduction; (2) the exact two-sided sign-flip test on the scores is above 0.05: an observed reduction, without exact evidence; (3) that test is at or below 0.05 but the checked network finds more than 4 fewer rings than the network alone, net, in the clean or in the noisy rows: fewer false holes at the cost of rings; (4) that test is at or below 0.05 and the ring limit holds in both conditions: the check reduces false holes without losing rings beyond the limit. The scenes are every remaining qualifying zero, not a random draw.",
- "failure_policy": "A fit whose settings hash differs, or that failed, is unusable; a failed nested fit gives NO with the outer map; a failed outer fit gives a failed selection. Only the map named by a signed call is scored, and its hash must match. A row with a missing output in either arm of the primary pair counts against the checked network. No retry for a scientific failure.",
+ "verdict_rule": "Per scene, the score is the number of its two filled-copy rows (clean and noisy) in which the network alone shows a ring-sized hole, minus the number in which the checked network, held-out arm, has one. Holes are read at the truth's wall level. A row with a missing or failed output in either arm counts against the checked network. Rows tried in order: (1) the scores sum to zero or less: no reduction; (2) the exact two-sided sign-flip test on the scores is above 0.05: an observed reduction, without exact evidence; (3) that test is at or below 0.05 but the checked network finds fewer rings than the network alone by more than the ring limit, net, in the clean or in the noisy rows: fewer false holes at the cost of rings; (4) that test is at or below 0.05 and the ring limit holds in both conditions: the check reduces false holes without losing rings beyond the limit. The ring limit is a tenth of the scenes, rounded. The test assumes the scenes are independent and that, with no effect, a score is as likely to be +s as -s. The ring limit is a tolerance on what is observed, not a claim of non-inferiority in a population. The strata are never pooled.",
+ "failure_policy": "A fit whose settings hash differs, or that failed, is unusable; a failed nested fit gives NO with the outer map; a failed outer fit gives a failed selection. Only the map named by a signed call is scored, and its hash must match. A check that raises an error is recorded for that row and arm and the others go on. A row with a missing or failed output in either arm of a verifier pair counts against the checked network. In the scene totals a missing output is never counted as an observed outcome. No retry for a scientific failure.",
  "code_sha256": {
   "experiments/diagnose_ring_recovery/fit_hypothesis.py": "c6a32b70468ed2b6c0fde394127f471481d69904d1d7fef927d143c291fcf1c3",
   "experiments/revise_ring_schedule/schedule_fit.py": "db0074a75910320542664e07cddc03b992caa6cef6bbb45567c68ec08d40bca5",
@@ -53,7 +59,7 @@
   "experiments/verify_learned_holes/verify.py": "30abb8a560ba2a4db61a14c6015de0826138d5c53b4c253651fd23c7aa1e44ff",
   "experiments/compare_cavity_methods/pixel_methods.py": "52abe53aab725ec9834b9c2d5da7852ec6ac35310d07fecc76770771f00f8b81",
   "experiments/compare_cavity_methods/compare.py": "cbc95ff77fccdffc8927180f79a3cf096615f9526b27a2a47b6cf9a42d645429",
-  "experiments/test_checked_network_blind/blind.py": "7a498d94196d8297065783d23b2761d2525e55f3fd1713be56ae433bfbb0156a",
+  "experiments/test_checked_network_blind/blind.py": "333fb65d56a206047faca530831f8ff93921cab579a86aed80e2bdb9e9be6508",
   "experiments/single_view_development_baselines/october.py": "35419946444367b0e8e65f618ec0b11b72d6772685ef26187ec346ce81543551",
   "experiments/single_view_development_baselines/classical_geometry.py": "8a415aba73242e396bb7207cce34996e00ff261a12ead1661884b3ebff21eb9d",
   "experiments/reconstruct_single_view/neutral_inputs.py": "35239a44f72e9d02c4c0dcfe8dde5719a918c05e7c67952a2158ef3577087464",
@@ -61,7 +67,8 @@
   "experiments/reconstruct_a_released_ring/released_ring.py": "6e1b8bd37c16019d1d965d2b52fa258b1cdd43eaf983f6e1b31d50a51853ed72",
   "experiments/diagnose_ring_recovery/ring_diagnostic.py": "d8a494839a492e68947718a418c6a3d0796942af78f39006c0ce14db81a9560f",
   "experiments/replicate_ring_recovery/replication.py": "f182cd07ae2a0b126a45755be3c81bcbf81beb0f203062eb7ba8823053d57533",
-  "experiments/score_topology_cases/topology.py": "1621be37ccf595d4196eb797f6a91203d53d320ee7606a42fdc54ab25ff7b0e3"
+  "experiments/score_topology_cases/topology.py": "1621be37ccf595d4196eb797f6a91203d53d320ee7606a42fdc54ab25ff7b0e3",
+  "2D-MOM-ESI/src/mom_esi/solver.py": "f2af816e149a07369d5e1a42504c7616ee892ef297a5ba2f944025fa4c81c197"
  },
  "pinned_sha256": {
   "results/multiple_interfaces/2026-12-01_single_view_development_baselines/october/retrieval.json": "8dc8f9f5d769aa3278ff3e40578155f170457da7714f0906a032e4912f6583a0"

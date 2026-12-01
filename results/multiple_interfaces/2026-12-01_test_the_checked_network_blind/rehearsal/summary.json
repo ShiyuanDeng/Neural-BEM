@@ -1,18 +1,24 @@
 {
- "schema": "checked-network-blind-score/1",
+ "schema": "checked-network-blind-score/2",
+ "stratum": "zeros",
  "scenes": 2,
+ "scenes_per_digit": {
+  "0": 2
+ },
  "freeze_commit": "",
  "primary": {
+  "baseline": "network",
+  "scenes": 2,
   "scene_scores": {
    "183": 2,
-   "188": 0
+   "188": 1
   },
   "score_counts": {
-   "0": 1,
+   "1": 1,
    "2": 1
   },
-  "sum_of_scores": 2,
-  "exact_two_sided_sign_flip_p": 1.0,
+  "sum_of_scores": 3,
+  "exact_two_sided_sign_flip_p": 0.5,
   "copy_holes_removed": [
    [
     183,
@@ -21,24 +27,29 @@
    [
     183,
     "noisy"
+   ],
+   [
+    188,
+    "noisy"
    ]
   ],
   "copy_holes_added": [],
+  "rows_without_an_output_counted_against_the_check": 0,
   "rings": {
    "clean": {
-    "network": 2,
+    "baseline": 2,
     "checked": 2,
     "lost": [],
     "gained": []
    },
    "noisy": {
-    "network": 2,
+    "baseline": 2,
     "checked": 2,
     "lost": [],
     "gained": []
    }
   },
-  "ring_limit": 4,
+  "ring_limit": 0,
   "ring_limit_holds": {
    "clean": true,
    "noisy": true
@@ -46,8 +57,62 @@
   "verdict_row": 2,
   "verdict": "an observed reduction of false holes, without exact evidence"
  },
- "sensitivity": {
+ "verifier_only": {
+  "note": "the same interpolated-input network maps before and after the check: it isolates the check from the changed input",
+  "primary_reading": {
+   "baseline": "network_interpolated",
+   "scenes": 2,
+   "scene_scores": {
+    "183": 2,
+    "188": 1
+   },
+   "score_counts": {
+    "1": 1,
+    "2": 1
+   },
+   "sum_of_scores": 3,
+   "exact_two_sided_sign_flip_p": 0.5,
+   "copy_holes_removed": [
+    [
+     183,
+     "clean"
+    ],
+    [
+     183,
+     "noisy"
+    ],
+    [
+     188,
+     "noisy"
+    ]
+   ],
+   "copy_holes_added": [],
+   "rows_without_an_output_counted_against_the_check": 0,
+   "rings": {
+    "clean": {
+     "baseline": 2,
+     "checked": 2,
+     "lost": [],
+     "gained": []
+    },
+    "noisy": {
+     "baseline": 2,
+     "checked": 2,
+     "lost": [],
+     "gained": []
+    }
+   },
+   "ring_limit": 0,
+   "ring_limit_holds": {
+    "clean": true,
+    "noisy": true
+   },
+   "verdict_row": 2,
+   "verdict": "an observed reduction of false holes, without exact evidence"
+  },
   "strict_reading": {
+   "baseline": "network_interpolated",
+   "scenes": 2,
    "scene_scores": {
     "183": 2,
     "188": 1
@@ -73,113 +138,22 @@
     ]
    ],
    "copy_holes_added": [],
+   "rows_without_an_output_counted_against_the_check": 0,
    "rings": {
     "clean": {
-     "network": 2,
+     "baseline": 2,
      "checked": 2,
      "lost": [],
      "gained": []
     },
     "noisy": {
-     "network": 2,
+     "baseline": 2,
      "checked": 2,
      "lost": [],
      "gained": []
     }
    },
-   "ring_limit": 4,
-   "ring_limit_holds": {
-    "clean": true,
-    "noisy": true
-   },
-   "verdict_row": 2,
-   "verdict": "an observed reduction of false holes, without exact evidence"
-  },
-  "replay_arm": {
-   "scene_scores": {
-    "183": 2,
-    "188": 0
-   },
-   "score_counts": {
-    "0": 1,
-    "2": 1
-   },
-   "sum_of_scores": 2,
-   "exact_two_sided_sign_flip_p": 1.0,
-   "copy_holes_removed": [
-    [
-     183,
-     "clean"
-    ],
-    [
-     183,
-     "noisy"
-    ]
-   ],
-   "copy_holes_added": [],
-   "rings": {
-    "clean": {
-     "network": 2,
-     "checked": 2,
-     "lost": [],
-     "gained": []
-    },
-    "noisy": {
-     "network": 2,
-     "checked": 2,
-     "lost": [],
-     "gained": []
-    }
-   },
-   "ring_limit": 4,
-   "ring_limit_holds": {
-    "clean": true,
-    "noisy": true
-   },
-   "verdict_row": 2,
-   "verdict": "an observed reduction of false holes, without exact evidence"
-  },
-  "replay_arm_strict_reading": {
-   "scene_scores": {
-    "183": 2,
-    "188": 1
-   },
-   "score_counts": {
-    "1": 1,
-    "2": 1
-   },
-   "sum_of_scores": 3,
-   "exact_two_sided_sign_flip_p": 0.5,
-   "copy_holes_removed": [
-    [
-     183,
-     "clean"
-    ],
-    [
-     183,
-     "noisy"
-    ],
-    [
-     188,
-     "noisy"
-    ]
-   ],
-   "copy_holes_added": [],
-   "rings": {
-    "clean": {
-     "network": 2,
-     "checked": 2,
-     "lost": [],
-     "gained": []
-    },
-    "noisy": {
-     "network": 2,
-     "checked": 2,
-     "lost": [],
-     "gained": []
-    }
-   },
-   "ring_limit": 4,
+   "ring_limit": 0,
    "ring_limit_holds": {
     "clean": true,
     "noisy": true
@@ -188,125 +162,371 @@
    "verdict": "an observed reduction of false holes, without exact evidence"
   }
  },
+ "sensitivity": {
+  "strict_reading": {
+   "baseline": "network",
+   "scenes": 2,
+   "scene_scores": {
+    "183": 2,
+    "188": 1
+   },
+   "score_counts": {
+    "1": 1,
+    "2": 1
+   },
+   "sum_of_scores": 3,
+   "exact_two_sided_sign_flip_p": 0.5,
+   "copy_holes_removed": [
+    [
+     183,
+     "clean"
+    ],
+    [
+     183,
+     "noisy"
+    ],
+    [
+     188,
+     "noisy"
+    ]
+   ],
+   "copy_holes_added": [],
+   "rows_without_an_output_counted_against_the_check": 0,
+   "rings": {
+    "clean": {
+     "baseline": 2,
+     "checked": 2,
+     "lost": [],
+     "gained": []
+    },
+    "noisy": {
+     "baseline": 2,
+     "checked": 2,
+     "lost": [],
+     "gained": []
+    }
+   },
+   "ring_limit": 0,
+   "ring_limit_holds": {
+    "clean": true,
+    "noisy": true
+   },
+   "verdict_row": 2,
+   "verdict": "an observed reduction of false holes, without exact evidence"
+  },
+  "replay_arm": {
+   "baseline": "network",
+   "scenes": 2,
+   "scene_scores": {
+    "183": 2,
+    "188": 1
+   },
+   "score_counts": {
+    "1": 1,
+    "2": 1
+   },
+   "sum_of_scores": 3,
+   "exact_two_sided_sign_flip_p": 0.5,
+   "copy_holes_removed": [
+    [
+     183,
+     "clean"
+    ],
+    [
+     183,
+     "noisy"
+    ],
+    [
+     188,
+     "noisy"
+    ]
+   ],
+   "copy_holes_added": [],
+   "rows_without_an_output_counted_against_the_check": 0,
+   "rings": {
+    "clean": {
+     "baseline": 2,
+     "checked": 2,
+     "lost": [],
+     "gained": []
+    },
+    "noisy": {
+     "baseline": 2,
+     "checked": 2,
+     "lost": [],
+     "gained": []
+    }
+   },
+   "ring_limit": 0,
+   "ring_limit_holds": {
+    "clean": true,
+    "noisy": true
+   },
+   "verdict_row": 2,
+   "verdict": "an observed reduction of false holes, without exact evidence"
+  },
+  "replay_arm_strict_reading": {
+   "baseline": "network",
+   "scenes": 2,
+   "scene_scores": {
+    "183": 2,
+    "188": 1
+   },
+   "score_counts": {
+    "1": 1,
+    "2": 1
+   },
+   "sum_of_scores": 3,
+   "exact_two_sided_sign_flip_p": 0.5,
+   "copy_holes_removed": [
+    [
+     183,
+     "clean"
+    ],
+    [
+     183,
+     "noisy"
+    ],
+    [
+     188,
+     "noisy"
+    ]
+   ],
+   "copy_holes_added": [],
+   "rows_without_an_output_counted_against_the_check": 0,
+   "rings": {
+    "clean": {
+     "baseline": 2,
+     "checked": 2,
+     "lost": [],
+     "gained": []
+    },
+    "noisy": {
+     "baseline": 2,
+     "checked": 2,
+     "lost": [],
+     "gained": []
+    }
+   },
+   "ring_limit": 0,
+   "ring_limit_holds": {
+    "clean": true,
+    "noisy": true
+   },
+   "verdict_row": 2,
+   "verdict": "an observed reduction of false holes, without exact evidence"
+  }
+ },
+ "by_digit": {},
  "methods": {
   "network": {
    "primary": {
     "clean": {
+     "rings_evaluable": 2,
      "rings_found": 2,
+     "copies_evaluable": 2,
      "copy_holes": 2,
-     "scenes_succeeding": 0
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 0,
+     "scenes_without_an_output": 0
     },
     "noisy": {
+     "rings_evaluable": 2,
      "rings_found": 2,
-     "copy_holes": 1,
-     "scenes_succeeding": 1
-    },
-    "missing_outputs": 0,
-    "failed_selections": 0
+     "copies_evaluable": 2,
+     "copy_holes": 2,
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 0,
+     "scenes_without_an_output": 0
+    }
    },
    "strict": {
     "clean": {
+     "rings_evaluable": 2,
      "rings_found": 2,
+     "copies_evaluable": 2,
      "copy_holes": 2,
-     "scenes_succeeding": 0
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 0,
+     "scenes_without_an_output": 0
     },
     "noisy": {
+     "rings_evaluable": 2,
      "rings_found": 2,
+     "copies_evaluable": 2,
      "copy_holes": 2,
-     "scenes_succeeding": 0
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 0,
+     "scenes_without_an_output": 0
+    }
+   }
+  },
+  "network_interpolated": {
+   "primary": {
+    "clean": {
+     "rings_evaluable": 2,
+     "rings_found": 2,
+     "copies_evaluable": 2,
+     "copy_holes": 2,
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 0,
+     "scenes_without_an_output": 0
     },
-    "missing_outputs": 0,
-    "failed_selections": 0
+    "noisy": {
+     "rings_evaluable": 2,
+     "rings_found": 2,
+     "copies_evaluable": 2,
+     "copy_holes": 2,
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 0,
+     "scenes_without_an_output": 0
+    }
+   },
+   "strict": {
+    "clean": {
+     "rings_evaluable": 2,
+     "rings_found": 2,
+     "copies_evaluable": 2,
+     "copy_holes": 2,
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 0,
+     "scenes_without_an_output": 0
+    },
+    "noisy": {
+     "rings_evaluable": 2,
+     "rings_found": 2,
+     "copies_evaluable": 2,
+     "copy_holes": 2,
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 0,
+     "scenes_without_an_output": 0
+    }
    }
   },
   "checked_held_out": {
    "primary": {
     "clean": {
+     "rings_evaluable": 2,
      "rings_found": 2,
+     "copies_evaluable": 2,
      "copy_holes": 1,
-     "scenes_succeeding": 1
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 1,
+     "scenes_without_an_output": 0
     },
     "noisy": {
+     "rings_evaluable": 2,
      "rings_found": 2,
+     "copies_evaluable": 2,
      "copy_holes": 0,
-     "scenes_succeeding": 2
-    },
-    "missing_outputs": 0,
-    "failed_selections": 0
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 2,
+     "scenes_without_an_output": 0
+    }
    },
    "strict": {
     "clean": {
+     "rings_evaluable": 2,
      "rings_found": 2,
+     "copies_evaluable": 2,
      "copy_holes": 1,
-     "scenes_succeeding": 1
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 1,
+     "scenes_without_an_output": 0
     },
     "noisy": {
+     "rings_evaluable": 2,
      "rings_found": 2,
+     "copies_evaluable": 2,
      "copy_holes": 0,
-     "scenes_succeeding": 2
-    },
-    "missing_outputs": 0,
-    "failed_selections": 0
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 2,
+     "scenes_without_an_output": 0
+    }
    }
   },
   "checked_replay": {
    "primary": {
     "clean": {
+     "rings_evaluable": 2,
      "rings_found": 2,
+     "copies_evaluable": 2,
      "copy_holes": 1,
-     "scenes_succeeding": 1
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 1,
+     "scenes_without_an_output": 0
     },
     "noisy": {
+     "rings_evaluable": 2,
      "rings_found": 2,
+     "copies_evaluable": 2,
      "copy_holes": 0,
-     "scenes_succeeding": 2
-    },
-    "missing_outputs": 0,
-    "failed_selections": 0
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 2,
+     "scenes_without_an_output": 0
+    }
    },
    "strict": {
     "clean": {
+     "rings_evaluable": 2,
      "rings_found": 2,
+     "copies_evaluable": 2,
      "copy_holes": 1,
-     "scenes_succeeding": 1
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 1,
+     "scenes_without_an_output": 0
     },
     "noisy": {
+     "rings_evaluable": 2,
      "rings_found": 2,
+     "copies_evaluable": 2,
      "copy_holes": 0,
-     "scenes_succeeding": 2
-    },
-    "missing_outputs": 0,
-    "failed_selections": 0
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 2,
+     "scenes_without_an_output": 0
+    }
    }
   },
   "two_fit": {
    "primary": {
     "clean": {
+     "rings_evaluable": 2,
      "rings_found": 1,
+     "copies_evaluable": 2,
      "copy_holes": 0,
-     "scenes_succeeding": 1
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 1,
+     "scenes_without_an_output": 0
     },
     "noisy": {
+     "rings_evaluable": 2,
      "rings_found": 1,
+     "copies_evaluable": 2,
      "copy_holes": 0,
-     "scenes_succeeding": 1
-    },
-    "missing_outputs": 0,
-    "failed_selections": 0
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 1,
+     "scenes_without_an_output": 0
+    }
    },
    "strict": {
     "clean": {
+     "rings_evaluable": 2,
      "rings_found": 1,
+     "copies_evaluable": 2,
      "copy_holes": 0,
-     "scenes_succeeding": 1
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 1,
+     "scenes_without_an_output": 0
     },
     "noisy": {
+     "rings_evaluable": 2,
      "rings_found": 1,
+     "copies_evaluable": 2,
      "copy_holes": 0,
-     "scenes_succeeding": 1
-    },
-    "missing_outputs": 0,
-    "failed_selections": 0
+     "scenes_evaluable": 2,
+     "scenes_succeeding": 1,
+     "scenes_without_an_output": 0
+    }
    }
   }
  },
@@ -323,6 +543,18 @@
      "exact_two_sided_p": 1.0
     },
     "noisy": {
+     "gains": 2,
+     "losses": 0,
+     "gain_scenes": [
+      183,
+      188
+     ],
+     "loss_scenes": [],
+     "exact_two_sided_p": 0.5
+    }
+   },
+   "strict": {
+    "clean": {
      "gains": 1,
      "losses": 0,
      "gain_scenes": [
@@ -330,6 +562,39 @@
      ],
      "loss_scenes": [],
      "exact_two_sided_p": 1.0
+    },
+    "noisy": {
+     "gains": 2,
+     "losses": 0,
+     "gain_scenes": [
+      183,
+      188
+     ],
+     "loss_scenes": [],
+     "exact_two_sided_p": 0.5
+    }
+   }
+  },
+  "checked_held_out_against_network_interpolated": {
+   "primary": {
+    "clean": {
+     "gains": 1,
+     "losses": 0,
+     "gain_scenes": [
+      183
+     ],
+     "loss_scenes": [],
+     "exact_two_sided_p": 1.0
+    },
+    "noisy": {
+     "gains": 2,
+     "losses": 0,
+     "gain_scenes": [
+      183,
+      188
+     ],
+     "loss_scenes": [],
+     "exact_two_sided_p": 0.5
     }
    },
    "strict": {
@@ -401,5 +666,15 @@
    }
   }
  },
- "verdict_rule": "Per scene, the score is the number of its two filled-copy rows (clean and noisy) in which the network alone shows a ring-sized hole, minus the number in which the checked network, held-out arm, has one. Holes are read at the truth's wall level. A row with a missing output in either arm counts against the checked network. Rows tried in order: (1) the scores sum to zero or less: no reduction; (2) the exact two-sided sign-flip test on the scores is above 0.05: an observed reduction, without exact evidence; (3) that test is at or below 0.05 but the checked network finds more than 4 fewer rings than the network alone, net, in the clean or in the noisy rows: fewer false holes at the cost of rings; (4) that test is at or below 0.05 and the ring limit holds in both conditions: the check reduces false holes without losing rings beyond the limit. The scenes are every remaining qualifying zero, not a random draw."
+ "interpolation_error": {
+  "v9201": 0.1318942521685683,
+  "v9202": 0.00046197320321049283,
+  "v9203": 0.0009168711984705621,
+  "v9204": 0.0005042575891033195,
+  "v9205": 0.12415227916813303,
+  "v9206": 0.10642132017098545,
+  "v9207": 0.08503061654628188,
+  "v9208": 0.0010061509698121392
+ },
+ "verdict_rule": "Per scene, the score is the number of its two filled-copy rows (clean and noisy) in which the network alone shows a ring-sized hole, minus the number in which the checked network, held-out arm, has one. Holes are read at the truth's wall level. A row with a missing or failed output in either arm counts against the checked network. Rows tried in order: (1) the scores sum to zero or less: no reduction; (2) the exact two-sided sign-flip test on the scores is above 0.05: an observed reduction, without exact evidence; (3) that test is at or below 0.05 but the checked network finds fewer rings than the network alone by more than the ring limit, net, in the clean or in the noisy rows: fewer false holes at the cost of rings; (4) that test is at or below 0.05 and the ring limit holds in both conditions: the check reduces false holes without losing rings beyond the limit. The ring limit is a tenth of the scenes, rounded. The test assumes the scenes are independent and that, with no effect, a score is as likely to be +s as -s. The ring limit is a tolerance on what is observed, not a claim of non-inferiority in a population. The strata are never pooled."
 }
