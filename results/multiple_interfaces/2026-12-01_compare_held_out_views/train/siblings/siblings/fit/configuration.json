@@ -1,0 +1,95 @@
+{
+  "initial": {
+    "interfaces": [
+      {
+        "id": "lower-wall",
+        "inside": "lower",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            0.0,
+            0.0,
+            0.3
+          ],
+          "imag": [
+            0.0,
+            -0.64,
+            0.0
+          ]
+        }
+      },
+      {
+        "id": "upper-wall",
+        "inside": "upper",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            0.0,
+            0.0,
+            0.3
+          ],
+          "imag": [
+            0.0,
+            0.64,
+            0.0
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "exterior": "air",
+      "lower": "lower-material",
+      "upper": "upper-material"
+    },
+    "materials": {
+      "air": 1.0,
+      "lower-material": 2.0,
+      "upper-material": 2.0
+    },
+    "exterior": "exterior"
+  },
+  "free_interfaces": [
+    "lower-wall",
+    "upper-wall"
+  ],
+  "free_materials": [
+    "lower-material",
+    "upper-material"
+  ],
+  "update_modes": {
+    "lower-wall": 1,
+    "upper-wall": 1
+  },
+  "resolution": 96,
+  "execution": {
+    "device": "cpu",
+    "frequency_threads": 1,
+    "acceleration": "spd016",
+    "geometry": "both",
+    "resolution": 512,
+    "nodal_geometry_reuse": "off",
+    "nodal_resolution_profile": "fixed",
+    "audit_frequency_batch": 1,
+    "validity_order": "certificate_first",
+    "stage_entry_reuse": false,
+    "preparation_device": "follow"
+  },
+  "length_unit_m": 0.05,
+  "origin_m": {
+    "real": 0.0,
+    "imag": 0.0
+  },
+  "bounds_m": [
+    [
+      -0.075,
+      -0.075
+    ],
+    [
+      0.075,
+      0.075
+    ]
+  ],
+  "max_iterations": 22,
+  "max_work": 240,
+  "max_seconds": null
+}

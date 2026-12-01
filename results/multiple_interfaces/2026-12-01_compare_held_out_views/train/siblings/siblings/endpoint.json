@@ -1,0 +1,176 @@
+{
+  "truth": "siblings",
+  "model": "siblings",
+  "scene": {
+    "interfaces": [
+      {
+        "id": "lower-wall",
+        "inside": "lower",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            6.250728526934838e-21,
+            1.0854384162860306e-17,
+            2.3827940194407877e-05,
+            0.3199944632739366,
+            5.731878409642174e-18
+          ],
+          "imag": [
+            -7.333380048190726e-17,
+            -6.008843895666592e-19,
+            -0.6999735487780965,
+            8.484655646296208e-17,
+            1.755256606937136e-17
+          ]
+        }
+      },
+      {
+        "id": "upper-wall",
+        "inside": "upper",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            -1.567660433056389e-20,
+            -1.368896090229697e-17,
+            -5.153868808093658e-05,
+            0.30004378221024597,
+            2.515807394275822e-17
+          ],
+          "imag": [
+            -1.4378914404388522e-16,
+            1.3618147536869751e-17,
+            0.7000126263447997,
+            5.96029583362999e-17,
+            2.231542928781529e-17
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "exterior": "air",
+      "lower": "lower-material",
+      "upper": "upper-material"
+    },
+    "materials": {
+      "air": 1.0,
+      "lower-material": 2.799601679174727,
+      "upper-material": 2.399720810196169
+    },
+    "exterior": "exterior"
+  },
+  "stop_reason": "completed",
+  "stages": [
+    {
+      "stage": "full_real",
+      "frequencies_hz": [
+        3000000000
+      ],
+      "update_modes": {
+        "lower-wall": 1,
+        "upper-wall": 1
+      },
+      "reason": "gradient_tolerance",
+      "loss": 4.838679012162711e-07,
+      "work": {
+        "work_units": 24,
+        "stage": "full_real",
+        "stage_units": 24,
+        "stage_quota": null,
+        "cap": 240,
+        "solves": {
+          "full_real:initial": 1,
+          "full_real:material_derivative/lower-material": 6,
+          "full_real:material_derivative/upper-material": 6,
+          "full_real:trial": 5
+        },
+        "reciprocal_batches": {
+          "full_real:shape_derivative": 6
+        },
+        "failed": {},
+        "seconds": 1.0561473462730646
+      }
+    }
+  ],
+  "work": {
+    "work_units": 24,
+    "stage": "full_real",
+    "stage_units": 24,
+    "stage_quota": null,
+    "cap": 240,
+    "solves": {
+      "full_real:initial": 1,
+      "full_real:material_derivative/lower-material": 6,
+      "full_real:material_derivative/upper-material": 6,
+      "full_real:trial": 5
+    },
+    "reciprocal_batches": {
+      "full_real:shape_derivative": 6
+    },
+    "failed": {},
+    "seconds": 1.0618237257003784
+  },
+  "checks": {
+    "eligible": true,
+    "reasons": [],
+    "fit_ok": true,
+    "bounds_ok": true,
+    "stop_reason": "completed",
+    "effective_family": "siblings",
+    "training": {
+      "initial_loss": 0.10504105497406487,
+      "final_loss": 4.838679012162711e-07,
+      "loss_floor": 5e-07,
+      "improvement_tolerance": 1.4927231713679826e-15
+    },
+    "geometry": {
+      "within_bounds": true,
+      "active_margin_m": 0.0001,
+      "box_slack_m": 0.02400159939739835,
+      "interface_pairs": [
+        {
+          "interfaces": [
+            "lower-wall",
+            "upper-wall"
+          ],
+          "distance_m": 0.03899739666400325,
+          "required_m": 0.002094358864605852,
+          "slack_m": 0.0369030377993974
+        }
+      ],
+      "exterior_antennas": {
+        "sources": {
+          "distance_m": 1.6190015993978368,
+          "required_m": 0.002094358864605852,
+          "slack_m": 1.616907240533231
+        },
+        "receivers": {
+          "distance_m": 1.6190015993978368,
+          "required_m": 0.002094358864605852,
+          "slack_m": 1.616907240533231
+        }
+      }
+    },
+    "collapse": {
+      "flags": [
+        {
+          "interface": "lower-wall",
+          "abs_log_jump": 1.0294771496240118,
+          "equal_area_radius_m": 0.01599972316369683,
+          "tested_for_removal": false
+        },
+        {
+          "interface": "upper-wall",
+          "abs_log_jump": 0.8753524015022176,
+          "equal_area_radius_m": 0.0150021891105123,
+          "tested_for_removal": false
+        }
+      ],
+      "attempts": [],
+      "removed": [],
+      "effective_family": "siblings",
+      "weak_log_jump": 0.01,
+      "small_radius_m": 0.002,
+      "view_change_limit": 0.001
+    }
+  }
+}
