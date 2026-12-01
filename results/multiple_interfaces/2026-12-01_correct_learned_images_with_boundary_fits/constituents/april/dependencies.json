@@ -1,0 +1,104 @@
+{
+  "checkpoint_sha256": "5f6d7adf1dd72a6fbf3349ffeacd69d063a8e2cb4c11ce747e13adfe11ab8d46",
+  "core_runner": "experiments/single_view_development_baselines/april_run.py",
+  "manufactured_check": {
+    "bad_cache_hash_rejected": true,
+    "bad_input_hash_rejected": true,
+    "case": "fabricated_april_adapter",
+    "direct_call_seconds": 0.6536698685958982,
+    "direct_map_sha256": "91926ec4a8326f237e7e6b60b151b15dd6c83654cccf78e4317f56447255f212",
+    "dtype": "float32",
+    "identical_after_cache": true,
+    "pixel_shape": [
+      64,
+      64
+    ],
+    "process_start_to_image_seconds": 0.6864766627550125,
+    "setup_seconds": 0.06081928871572018,
+    "wall_seconds": 0.10698655899614096
+  },
+  "method": "singletx_april_cylinder_noise05_tx0",
+  "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+  "observed_environment": {
+    "cpu_model": "Intel(R) Core(TM) Ultra 9 285K",
+    "cpu_threads": 1,
+    "device": "cpu",
+    "numpy": "2.0.2",
+    "python": "3.9.25",
+    "python_executable": "/home/drdeng/miniconda3/envs/EMNerf/bin/python",
+    "torch": "2.8.0+cu128"
+  },
+  "operator_asset_sha256": "03a9a6d29bd52f1434eac3d4e7af7ac8ba5a60024fcf51bee4decd6e52e2cfb9",
+  "operator_loader_return": "(phi_offset: complex128[127,127], E_inc_tx0: complex128[4096]), unscaled release order",
+  "original_manifests": {
+    "development": "7ae7d1005e337e2a1a2f411849488a36ae9f07c1497af74ae2ee47de9a6dbbeb",
+    "development_noise05": "2b910df106dd7f866ad00d3b91be13a3498c077daba997368473e8bdcfb9787f"
+  },
+  "release_settings": {
+    "advanced": {
+      "dimesions": 10,
+      "limit_output_range": true,
+      "output_lower_limit": 1.0,
+      "output_upper_limit": 1.6,
+      "pos_encoding": true
+    },
+    "checkpoint": "model/cylinder_noise05/cylinder_noise05_0.pth",
+    "cpu_threads": 1,
+    "eps_0": 8.85e-12,
+    "expanded_phi_complex64_c_order_sha256": "f2fc87892a8b451079b4e23bf7a161129c12aa734bd2a3aa6b25d064849fdc4a",
+    "experiment": {
+      "baseline": "Es_xy_to_J",
+      "channels": [
+        0
+      ],
+      "image_input": true,
+      "test_noise_ratio": 0.0,
+      "train_noise_ratio": 0.05
+    },
+    "incident_tx0_complex64_sha256": "0a327853c96480cecd6f265296230f6f6e0b32d163a59d5961ec0ab9bb426da5",
+    "input_manifest_sha256": {
+      "development": "6dcc5ddb3f07c911dbe910ab2e137174b82683fa951ca177d031060215414bfb",
+      "development_noise05": "1ac69c516859f0038fe04b4214b01b973805892fc22a8b122500d93f8c2cfa54"
+    },
+    "model": {
+      "D": 8,
+      "W": 256,
+      "epsilon_output": false,
+      "output_rate": 0.01,
+      "skips": []
+    },
+    "numpy": "2.0.2",
+    "operator_asset": "results/multiple_interfaces/2026-12-01_single_view_development_baselines/classical/scene_free_geometry.npz",
+    "operator_asset_sha256": "03a9a6d29bd52f1434eac3d4e7af7ac8ba5a60024fcf51bee4decd6e52e2cfb9",
+    "operator_check_sha256": "263899c8141bbe4ecc61fd1fa5dd7b73713bd7206e40d6000ecd3c8120ae57d2",
+    "operator_convention": "Unscaled complex64 Phi[i,j] uses phi_offset[63+ix-jx,63+iy-jy]; i=64*ix+iy, incident uses E_inc_tx0[i].",
+    "postprocessing": "Release current2dielectric, clamp [1,1.6], transpose the C-order 64 by 64 reshape for the neutral image.",
+    "preprocessing": "Float32 unscaled real then imaginary receiver entries, release get_coords_and_pixels with x/y in metres, column-major order, ten sine/cosine levels, no additional noise.",
+    "release_directory": "/home/Haibing/projects/Gussian-scattering/baselines/SingleTX-EISP",
+    "source_sha256": {
+      "config/cylinder_noise05_N16.yaml": "668c881f9330874575c971e76cb347eab7c6ab31923aa971017e59ed46f5d082",
+      "dataset.py": "8344133ac3ad0e120901a43a2fd05f247bb65c684ba3943b002e084aed681d56",
+      "main.py": "4daad2ebb1858c95ea197efcffcba3a73c183eb4e5e1078bcdc72d12d5e88dee",
+      "model.py": "b302c4087bbd6c196b165ec1839a9809766532ba5c7eb807be9bde66737023bf",
+      "model/cylinder_noise05/cylinder_noise05_0.pth": "5f6d7adf1dd72a6fbf3349ffeacd69d063a8e2cb4c11ce747e13adfe11ab8d46",
+      "util.py": "eb3ce221ce0b33ba4a9f2d4ea47eb1ef408d39943f04d2bec7999fe70229d55a"
+    },
+    "torch": "2.8.0+cu128"
+  },
+  "runner_sha256": "ae2de10ced0ee82b0b2ea8561f20a76eb70541af34835648f36a3f238993e0f4",
+  "settings_path": "experiments/single_view_development_baselines/april_settings.json",
+  "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+  "training": {
+    "epochs_in_config": 300,
+    "physics_loss": true,
+    "source": "config/cylinder_noise05_N16.yaml",
+    "supervision": "J_epsilon",
+    "train_noise_ratio": 0.05,
+    "training_compute": "Unavailable; all case timings are inference only.",
+    "training_membership": "Unverified. The April README lists training data and training code as pending release.",
+    "training_path_in_config": "./data/cylinder/cylinder_train_data_10000_ch0.pkl"
+  },
+  "wrapper_commit": "9155ee2aed4100a1aa08b30f48705472857879e2",
+  "wrapper_path": "experiments/single_view_development_baselines/april_prior.py",
+  "wrapper_sha256": "9fe82187332e844b568f7c605478fd0981b342e1f0e45417b973bd7f45f20c81"
+}
