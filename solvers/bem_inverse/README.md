@@ -302,3 +302,20 @@ then all real followed by all imaginary entries; no missing pairs are padded.
 Stage receipts record offsets and wavenumbers. The recovered-contrast option
 uses these same blocks for its material derivative. Existing policies and
 paired TG-002 defaults retain their rectangular layout and arithmetic.
+
+## Single-transmitter region reconstruction
+
+`bem_inverse.single_view.reconstruct_single_view(observation, bounds_m=box)`
+accepts a scattered-field table for one point transmitter at one real frequency.
+Supply receiver coordinates and box bounds in metres and wavenumber in rad/m.
+Use `PointSourceAcquisition(..., paired=False, allow_coincident_scattered=True)`
+when the native acquisition includes a receiver at the transmitter.
+
+The opt-in method starts from homogeneous background and proposes one interface
+at a time. It fits shape and positive material with the nodal region solver.
+Two interleaved groups of native receivers check whether to retain each addition.
+The returned dictionary includes the estimated scene, work, finite-fit checks,
+receiver errors and the stop reason. A missing scene denotes background.
+Use `rasterize_scene` to sample the recovered regions on physical pixel centres.
+The `raw` arm omits the tangent projection and its observability cutoff.
+The `one` arm stops after the first proposed interface.

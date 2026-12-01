@@ -1,0 +1,218 @@
+"""Opt-in single-illumination reconstruction on native complex receiver measurements."""
+from pathlib import Path
+
+import numpy as np
+
+from .continuation.forward import PointSourceAcquisition
+from .continuation.geometry import FourierCurve
+from .geometry_selection import make_update
+from .inclusion_geometry import admissible_birth_sites, endpoint_bounds, rasterize_scene
+from .inclusion_score import inclusion_score
+from .io import write
+from .physics import Execution, make_backend
+from .problem import Observation
+from .region_fit import fit_regions
+from .region_scene import RegionInterface, RegionScene
+from .region_update import prepare_update
+
+
+NODES = 64
+BAND = 2
+EXECUTION = Execution(device="cpu", frequency_threads=1)
+__all__ = ["reconstruct_single_view", "rasterize_scene"]
+
+
+def _native_data(observation):
+    acq = observation.acquisition
+    if (not isinstance(acq, PointSourceAcquisition) or len(acq.sources) != 1 or acq.paired
+            or complex(observation.wavenumber).imag or not abs(acq.strength)):
+        raise ValueError("Expected one nonzero point transmitter and real-frequency scattered receiver rows.")
+    measured = np.arange(len(acq.receivers)) if acq.mask is None else np.flatnonzero(acq.mask[0])
+    return acq, acq.receivers[measured], observation.scattered.reshape(-1)
+
+
+def _subset(observation, acq, receivers, data, rows):
+    selected = PointSourceAcquisition(acq.sources, receivers[rows], strength=acq.strength,
+                                      paired=False, allow_coincident_scattered=True)
+    return Observation(observation.wavenumber, selected, data[rows][None, :], observation.frequency_hz,
+                       observation.sigma_real_imag)
+
+
+def _materials(scene):
+    return tuple(key for key in scene.materials if key != scene.regions[scene.exterior])
+
+
+def _measurement_tangent(context, prediction, scene):
+    slider, _ = make_update("slider", 1., EXECUTION)
+    ids = tuple(i.id for i in scene.interfaces)
+    materials = _materials(scene)
+    prepared = prepare_update(scene, ids, materials, dict.fromkeys(ids, BAND), slider)
+    jac = context.region_jacobian(prediction, prepared.directions, materials)
+    return jac.reshape(-1, jac.shape[-1])
+
+
+def _birth(scene, parent, center, radius, amplitude, background):
+    if scene is None:
+        outside = "exterior"
+        regions = {outside: "background"}
+        materials = {"background": background}
+        interfaces = ()
+    else:
+        outside = scene.exterior
+        regions = dict(scene.regions)
+        materials = dict(scene.materials)
+        interfaces = scene.interfaces
+    name = f"body{len(interfaces) + 1}"
+    material = name + "-material"
+    host = materials[regions[parent]]
+    # A finite initial jump makes the shape observable. All materials are refitted in log coordinates.
+    jump = background*amplitude/(np.pi*radius**2)
+    if jump >= 0:
+        epsilon = host + np.clip(jump, .05*host, 1.5*host)
+    else:
+        epsilon = host - np.clip(-jump, .05*host, .75*host)
+    curve = FourierCurve.circle(radius, complex(*center))
+    regions[name] = material
+    materials[material] = float(epsilon)
+    return RegionScene((*interfaces, RegionInterface(name+"-wall", curve, name, parent)),
+                       regions, materials, exterior=outside)
+
+
+def _proposal(scene, train, forward, context, grid, bounds, wavelength, radius, background, arm):
+    residual = train.scattered.reshape(-1)
+    tangent = None
+    if scene is not None:
+        predicted = forward(scene, train, contrast=None, resolution=NODES)
+        residual = residual - predicted.prediction.reshape(-1)
+        if arm == "projected":
+            tangent = _measurement_tangent(context, predicted, scene)
+    parents, radii, admissible = admissible_birth_sites(scene, grid, bounds_m=bounds, radius_m=radius,
+                                                        wavelength_m=wavelength, resolution=NODES)
+    indices = np.flatnonzero(admissible)
+    if not len(indices):
+        return None, dict(reason="no_admissible_location")
+    evidence = inclusion_score(train, grid[indices], residual, tangent)
+    projected = arm == "projected"
+    signed = evidence.projected if projected else evidence.raw
+    amplitudes = evidence.projected_amplitude if projected else evidence.raw_amplitude
+    exterior = scene.exterior if scene is not None else "exterior"
+    scores = np.where(parents[indices] == exterior, signed, np.abs(signed))
+    if projected:
+        scores = np.where(evidence.identifiable_fraction >= .20, scores, -np.inf)
+    best = int(np.argmax(scores))
+    if scores[best] <= 0:
+        return None, dict(reason="no_observable_inclusion", tangent_rank=evidence.tangent_rank)
+    site = indices[best]
+    record = dict(center_m=grid[site].tolist(), radius_m=float(radii[site]), parent=str(parents[site]),
+                  signed_amplitude_m2=float(amplitudes[best]), score=float(scores[best]),
+                  identifiable_fraction=float(evidence.identifiable_fraction[best]),
+                  tangent_rank=evidence.tangent_rank, admissible_sites=int(len(indices)))
+    proposed = _birth(scene, parents[site], grid[site], radii[site], amplitudes[best], background)
+    return proposed, record
+
+
+def _refine(scene, observation, bounds, wavelength, output):
+    try:
+        fit = fit_regions(initial=scene, observations=(observation,), free_materials=_materials(scene),
+                          update_modes=BAND, resolution=NODES, length_unit_m=1., origin_m=0j,
+                          bounds_m=bounds, execution=EXECUTION, max_iterations=16, max_work=160,
+                          output=output)
+    except (ValueError, FloatingPointError, np.linalg.LinAlgError) as error:
+        return scene, dict(ok=False, stop_reason="fit_error", detail=str(error),
+                           work_units=None, scene=scene.to_record())
+    geometry = endpoint_bounds(fit.scene, bounds_m=bounds, wavelength_m=wavelength, resolution=NODES)
+    ok = fit.stop_reason == "completed" and geometry["ok"]
+    record = dict(ok=bool(ok), stop_reason=fit.stop_reason, detail=fit.detail, bounds=geometry,
+                  work_units=fit.work["work_units"], scene=fit.scene.to_record())
+    return fit.scene, record
+
+
+def _errors(scene, rows, forward):
+    observed = rows.scattered.reshape(-1)
+    predicted = forward(scene, rows, contrast=None, resolution=NODES).prediction.reshape(-1)
+    result = []
+    for group in (slice(0, None, 2), slice(1, None, 2)):
+        denominator = np.linalg.norm(observed[group])
+        if denominator <= 0:
+            raise ValueError("A receiver selection group has zero observed norm.")
+        result.append(float(np.linalg.norm(predicted[group] - observed[group])/denominator))
+    return result
+
+
+def reconstruct_single_view(observation, *, bounds_m, background=1., arm="projected", output=None):
+    """Recover a permittivity scene in metres from exactly one transmitter.
+
+    A centred homogeneous box is the initial image. After each deterministic field-map
+    update, one nonlinear region fit is permitted. Receiver indices refer to the native
+    measured row order, including a collocated scattered-field receiver when present.
+    A rejected update returns the last accepted reconstruction with an explicit reason.
+    """
+    if arm not in ("projected", "raw", "one"):
+        raise ValueError("Unknown arm. Choose projected, raw or one.")
+    bounds = np.asarray(bounds_m, float)
+    if (bounds.shape != (2, 2) or not np.all(np.isfinite(bounds)) or np.any(bounds[1] <= bounds[0])
+            or not np.isfinite(background) or background <= 0):
+        raise ValueError("Expected finite ordered 2D physical bounds and a positive background.")
+    acq, receivers, data = _native_data(observation)
+    rows = np.arange(len(data))
+    train_rows = rows[rows % 4 != 3]
+    select_rows = rows[rows % 4 == 3]
+    if len(select_rows) < 4:
+        raise ValueError("Need at least four selection rows across the two receiver groups.")
+    train = _subset(observation, acq, receivers, data, train_rows)
+    selection = _subset(observation, acq, receivers, data, select_rows)
+    if any(np.linalg.norm(data[select_rows[j::2]]) == 0 for j in (0, 1)):
+        raise ValueError("Each selection group requires nonzero observed energy.")
+    wavelength = 2*np.pi/float(observation.wavenumber)
+    radius = min(wavelength/5, min(bounds[1]-bounds[0])/10)
+    axes = [np.linspace(low, high, 49) for low, high in zip(*bounds)]
+    grid = np.stack(np.meshgrid(*axes), axis=-1).reshape(-1, 2)
+    target = None if output is None else Path(output)
+    if target is not None:
+        target.mkdir(parents=True, exist_ok=True)
+        if any(target.iterdir()):
+            raise FileExistsError(f"Refusing to replace single-view receipts in {target}.")
+    context, forward = make_backend("nodal_kress", EXECUTION)
+    result = dict(arm=arm, start="centred_homogeneous_box", background=float(background),
+                  training_rows=train_rows.tolist(), selection_rows=select_rows.tolist(),
+                  attempts=[], refit=None, scene=None, work_units=0, status="interface_limit")
+    scene = None
+    previous = [1., 1.]
+    try:
+        for index in range(1 if arm == "one" else 3):
+            row = dict(update=index+1, accepted=False, previous_selection_errors=previous)
+            result["attempts"].append(row)
+            proposed, row["proposal"] = _proposal(scene, train, forward, context, grid, bounds,
+                                                  wavelength, radius, background, arm)
+            if proposed is None:
+                result["status"] = row["proposal"]["reason"]
+                break
+            fit_dir = None if target is None else target/f"update_{index+1}"
+            candidate, row["fit"] = _refine(proposed, train, bounds, wavelength, fit_dir)
+            if not row["fit"]["ok"]:
+                result["status"] = "ineligible_update"
+                break
+            errors = _errors(candidate, selection, forward)
+            row.update(selection_errors=errors, gains=[a-b for a, b in zip(previous, errors)],
+                       required_gains=[max(.02, .10*a) for a in previous])
+            if not all(g > limit for g, limit in zip(row["gains"], row["required_gains"])):
+                result["status"] = "insufficient_receiver_gain"
+                break
+            row["accepted"] = True
+            scene, previous = candidate, errors
+        if scene is not None:
+            fit_dir = None if target is None else target/"all_rows"
+            refined, result["refit"] = _refine(scene, observation, bounds, wavelength, fit_dir)
+            if result["refit"]["ok"]:
+                scene = refined
+            result["scene"] = scene.to_record()
+    finally:
+        context.close()
+    fits = [row["fit"] for row in result["attempts"] if "fit" in row]
+    if result["refit"] is not None:
+        fits.append(result["refit"])
+    result["work_units"] = sum(f["work_units"] or 0 for f in fits)
+    result["work_is_lower_bound"] = any(f["work_units"] is None for f in fits)
+    if target is not None:
+        write(target/"inference.json", result)
+    return result
