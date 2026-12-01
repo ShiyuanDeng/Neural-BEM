@@ -8,7 +8,7 @@ Each error is mean relative contrast error. Fresh times are mean per observation
 
 | Method | Original 16 clean | Original 16 at 5% | Fresh 24 clean | Fresh 24 at 5% | Fresh clean seconds | Fresh 5% seconds |
 |---|---:|---:|---:|---:|---:|---:|
-| April as released | 0.3931 | 0.3920 | 0.3542 | 0.3569 | 0.108 | 0.108 |
+| April as released | 0.3931 | 0.3920 | 0.3542 | 0.3570 | 0.108 | 0.108 |
 | April clipped | 0.3905 | 0.3891 | 0.3541 | 0.3568 | 0.108 | 0.108 |
 | Bounded BEM | 0.3832 | 0.3608 | 0.3837 | 0.3987 | 7.913 | 9.350 |
 | Fixed half blend | 0.3259 | 0.3138 | 0.3182 | 0.3286 | 8.021 | 9.458 |
