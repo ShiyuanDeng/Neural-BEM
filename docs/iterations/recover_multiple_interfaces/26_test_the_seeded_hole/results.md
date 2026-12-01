@@ -16,6 +16,14 @@ The seeded counts were not measured. This is not a pass or a fail of the method.
 
 *Left of each pair: the truth with its air region in orange dashes. Right: the map inside the saved solid. Orange means a small air disc there would lower the training misfit; blue means it would raise it. Dashes: the true air region. Grey line: the solid's fitted outer curve. Cross: the map's minimum. Black circle: the 0.10 m seed. The transmitter sits at x = 3 m, to the right.*
 
+## What this means for the proposal
+
+Added by `investigator-claude` on review.
+
+- **The spawn rule of [activity 25](../25_design_a_topology_change/proposal.md) needs the map to point into the hole. From one view it does not do so reliably.** The stop limit was reached, the minima lean to the transmitter side, and depth does not tell a ring from a filled copy. The proposal named this as its main risk.
+- **The solid fit is a poor base for growing a hole.** It sits 0.18 to 0.36 m from the true object, so part of the true air is not even inside it.
+- **Not tested:** whether a seed 1 to 3 pixels off the air would still grow into the hole with the core fixed at air. The staged fit with an air core never ran on a study row. Either would be a different test and needs a new decision.
+
 ## What ran
 
 | Step | Result | Record |
