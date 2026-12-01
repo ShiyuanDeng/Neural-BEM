@@ -126,7 +126,7 @@ The same 128-node endpoints and held-back replays, called twice. Only the cleara
 | `moves33` | 10,501 | 276 s | 0 | 33 moves per stage, 480 units, 64 nodes |
 | `nodes128` | 4,713 | 408 s | 9 | 11 moves per stage, 160 units, 128 nodes |
 
-One CPU thread per fit, four fits at a time. The ledger totals are W7's recount of the fit receipts.
+One CPU thread per fit, four fits at a time. The ledger totals are W7's recount of the fit receipts. The fit caller also runs one training-row replay per fit outside the ledger: 40 forwards in 1.0 s, 1.0 s and 3.7 s for the three schedules. With those, the summed caller time is 114 s, 279 s and 413 s.
 
 ## Numerical validity
 
