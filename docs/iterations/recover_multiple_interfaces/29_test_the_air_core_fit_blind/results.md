@@ -64,6 +64,20 @@ The learned model's time includes loading the network for each row.
 
 **The air-core fit calls more cavities than it finds.** It called a cavity on 17 clean and 16 noisy rings, but the scorer found the hole in 12 and 11. In the others the map's hole does not match the true one at the truth's wall level.
 
+## The decisions themselves
+
+**Post hoc, and not a claim.** This table was added after scoring, at the coordinator's request. It counts what each method decided, before asking whether the map's hole matches the true one.
+
+| | Called or showed a cavity on the 40 rings | On the 40 filled copies |
+|---|---:|---:|
+| Air-core fit | 33 | 3 |
+| Free two-fit rule | 26 | 0 |
+| Learned model | 39 | 9 ring-sized; 28 of any size |
+
+Ten of the air-core fit's ring calls were scored "not found": scenes 372, 443, 485, 545 and 567, clean and noisy. In all ten the fitted host is low, 1.37 to 1.67. At the truth's wall level a wall that weak is no wall, so the map shows no hole there. Read at half its own peak, the air-core fit would have 33 rings found of 40 and 31 scenes succeeding, and the two-fit rule 26 rings and 26 scenes.
+
+**Why the locked reading stands.** The truth-level reading was fixed for our maps in activity 14 and locked for this test before any scene was drawn. It asks for the hole and for a wall of about the right strength. The half-peak reading forgives any wall value, so a faint ring around a hole would count. Changing the reading after seeing which one helps is exactly what the lock is there to prevent. Even at half-peak the air-core fit's three false holes remain.
+
 ## Against each comparator
 
 | Comparator | Clean: gains | Clean: losses | Noisy: gains, losses |
