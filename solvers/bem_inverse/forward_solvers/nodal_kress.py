@@ -4,7 +4,9 @@
 execution settings, counters and reusable geometry, and owns the reciprocal
 derivative, the resolution profile and the frontier.
 """
+from collections.abc import Mapping
 from dataclasses import asdict
+from numbers import Real
 from time import perf_counter
 import numpy as np
 from scipy.linalg import lu_factor
@@ -13,7 +15,7 @@ from ..physics import Counters, Execution, Prediction, register_backend
 from ..continuation import forward as F
 from ..continuation.geometry import FourierCurve, SeparatedCurves
 from ..continuation.geometry_runtime import geometry_validated
-from ..continuation.region_forward import predict_regions
+from ..continuation.region_forward import RegionForwardState, predict_regions, region_jacobian
 from ..nodal_geometry import GeometryCache
 from ..region_scene import RegionScene
 from gpr_bem_kress import cuda_assembly as CA
@@ -174,8 +176,8 @@ class NodalKress:
         self.counters.record('derivative_attempts')
         state = prediction._handle
         try:
-            if isinstance(state, RegionScene):
-                raise ValueError('RegionScene supports forward predictions only.')
+            if isinstance(state, RegionForwardState):
+                raise ValueError('Use region_jacobian for directions on identified interfaces and materials.')
             before = getattr(state.factors, 'fallback_count', 0)
             if (isinstance(state.curve, OrderedBoundary2D)
                     and isinstance(getattr(space, 'curve', None), FourierCurve)):
@@ -190,12 +192,61 @@ class NodalKress:
         return result
 
     @geometry_validated
+    def region_jacobian(self, prediction, dcoefficients, free_materials=(), *, on_work=None):
+        """Append local Fourier columns in mapping order, then log-material columns.
+
+        Each interface's coefficient array is (stored modes, local directions).
+        The result retains the measured data axes, with the coordinates last.
+        on_work(kind, material_id) runs just before each reciprocal or shifted solve.
+        """
+        started = perf_counter()
+        self.counters.record('derivative_attempts')
+        try:
+            if self.execution.device == 'cuda':
+                raise ValueError("RegionScene requires CPU assembly. Use device='cpu' or 'auto'.")
+            state = prediction._handle
+
+            def predict_shifted(scene):
+                return forward_solve(scene, state.observation, None, state.resolution, context=self).prediction
+
+            result = region_jacobian(prediction, dcoefficients, free_materials, predict_shifted, on_work)
+        except Exception:
+            self.counters.record('failed_derivatives', perf_counter()-started)
+            raise
+        self.counters.record('derivatives', perf_counter()-started)
+        return result
+
+    def directional_derivative(self, prediction, dcoefficients=None, dlog_permittivity=None):
+        """Differentiate measured complex fields along a simultaneous RegionScene direction.
+
+        Fourier increments are in scene length units, ordered from negative to
+        positive mode. Log-permittivity increments are real and keyed by material.
+        Omitted IDs have zero increments.
+        """
+        shapes = {} if dcoefficients is None else dcoefficients
+        materials = {} if dlog_permittivity is None else dlog_permittivity
+        if not isinstance(shapes, Mapping) or not isinstance(materials, Mapping):
+            raise TypeError("Direction arguments must map IDs to increments.")
+        directions = {}
+        for identifier, coefficients in shapes.items():
+            coefficients = np.asarray(coefficients)
+            if coefficients.ndim != 1:
+                raise ValueError(f"Expected one Fourier coefficient vector for {identifier!r}.")
+            directions[identifier] = coefficients[:, None]
+        for value in materials.values():
+            if not isinstance(value, Real) or isinstance(value, (bool, np.bool_)) or not np.isfinite(value):
+                raise ValueError("Log-permittivity increments must be finite real numbers.")
+        columns = self.region_jacobian(prediction, directions, tuple(materials))
+        weights = np.r_[np.ones(len(directions)), list(materials.values())]
+        return columns @ weights
+
+    @geometry_validated
     def observable_frontier(self, prediction, top, threshold):
         """Highest normal mode whose paired Jacobian column passes ``threshold``, from a forward solve."""
         from ..normal_basis import orthonormal_normal_basis
         state = prediction._handle
-        if isinstance(state, RegionScene):
-            raise ValueError('RegionScene supports forward predictions only.')
+        if isinstance(state, RegionForwardState):
+            raise ValueError('The nodal observable frontier requires a single periodic curve.')
         if isinstance(state.curve, OrderedBoundary2D):
             raise ValueError('The nodal observable frontier requires a single periodic curve.')
         started = perf_counter()
