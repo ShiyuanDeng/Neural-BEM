@@ -34,3 +34,5 @@ $PY "$D/classical.py" run development c0002
 ```
 
 Inputs come from activity 06's inputs/development and inputs/development_noise05. Raw evidence goes under results/multiple_interfaces/2026-12-01_single_view_development_baselines/classical/ and scores/. The activity report is results_classical_development.md.
+
+The investigator subsequently requested comparison against the official October checkpoint as well. Use its two published manifests under october/{development,development_noise05}/. The investigator released v2 clean at 9a99cdab0 and noisy at 3134a7ab3. The former contains both manifests.
