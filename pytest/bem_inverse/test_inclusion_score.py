@@ -46,6 +46,20 @@ def test_projecting_real_nuisance_columns_recovers_the_additional_inclusion():
     assert result.identifiable_fraction[0, 1] == pytest.approx(1.)
 
 
+def test_remaining_atom_norm_can_change_ranking_at_a_stationary_fit():
+    obs = observation()
+    sites = np.array([[.12, .14], [.19, .20]])
+    a, b = [atom(obs, xy) for xy in sites]
+    residual = b + .3j*b
+    residual /= np.linalg.norm(residual)
+    tangent = a - residual*np.vdot(residual, a).real
+    assert abs(np.vdot(tangent, residual).real) < 1e-14
+    result = inclusion_score(obs, sites, residual, tangent[:, None])
+    assert result.raw.argmax() == 1 and result.projected.argmax() == 0
+    assert .2 < result.identifiable_fraction[0] < 1.
+    assert result.projected[0] == pytest.approx(1.)
+
+
 def test_exact_small_disk_scattered_field_checks_point_source_phase_sign_and_physical_units():
     obs = observation(unit=.05)
     point_m = np.array([.14, .20])
