@@ -1,0 +1,157 @@
+{
+  "truth": "nested",
+  "model": "siblings",
+  "scene": {
+    "interfaces": [
+      {
+        "id": "lower-wall",
+        "inside": "lower",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            -1.1297858205139716e-19,
+            -2.354536953655493e-17,
+            -0.002730842115221949,
+            0.45922407081953137,
+            1.5325383561744715e-16
+          ],
+          "imag": [
+            -9.402287783319987e-16,
+            -2.8690896894618086e-17,
+            -0.43198883838412316,
+            1.5636982296445551e-16,
+            1.5211006568531898e-16
+          ]
+        }
+      },
+      {
+        "id": "upper-wall",
+        "inside": "upper",
+        "outside": "exterior",
+        "coefficients": {
+          "real": [
+            3.575107505334305e-20,
+            2.7268066650438033e-17,
+            -0.034975390305434666,
+            0.3691769138092864,
+            5.827175520873039e-17
+          ],
+          "imag": [
+            -4.509297511916724e-16,
+            -1.0648550840381263e-18,
+            0.4564275852024333,
+            5.877296348822944e-16,
+            9.524711129516765e-17
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "exterior": "air",
+      "lower": "lower-material",
+      "upper": "upper-material"
+    },
+    "materials": {
+      "air": 1.0,
+      "lower-material": 1.6953873125080894,
+      "upper-material": 2.066289857696686
+    },
+    "exterior": "exterior"
+  },
+  "stop_reason": "completed",
+  "stages": [
+    {
+      "stage": "full_real",
+      "frequencies_hz": [
+        3000000000
+      ],
+      "update_modes": {
+        "lower-wall": 1,
+        "upper-wall": 1
+      },
+      "reason": "no_decreasing_step",
+      "loss": 0.1366251835808718,
+      "work": {
+        "work_units": 20,
+        "stage": "full_real",
+        "stage_units": 20,
+        "stage_quota": null,
+        "cap": 240,
+        "solves": {
+          "full_real:initial": 1,
+          "full_real:material_derivative/lower-material": 5,
+          "full_real:material_derivative/upper-material": 5,
+          "full_real:trial": 4
+        },
+        "reciprocal_batches": {
+          "full_real:shape_derivative": 5
+        },
+        "failed": {},
+        "seconds": 1.348520901054144
+      }
+    }
+  ],
+  "work": {
+    "work_units": 20,
+    "stage": "full_real",
+    "stage_units": 20,
+    "stage_quota": null,
+    "cap": 240,
+    "solves": {
+      "full_real:initial": 1,
+      "full_real:material_derivative/lower-material": 5,
+      "full_real:material_derivative/upper-material": 5,
+      "full_real:trial": 4
+    },
+    "reciprocal_batches": {
+      "full_real:shape_derivative": 5
+    },
+    "failed": {},
+    "seconds": 1.3560443324968219
+  },
+  "checks": {
+    "eligible": false,
+    "reasons": [
+      "active_geometry_bound"
+    ],
+    "fit_ok": true,
+    "bounds_ok": false,
+    "stop_reason": "completed",
+    "effective_family": "siblings",
+    "training": {
+      "initial_loss": 0.2973938474437047,
+      "final_loss": 0.1366251835808718,
+      "loss_floor": 5e-07,
+      "improvement_tolerance": 4.226220759217436e-15
+    },
+    "geometry": {
+      "within_bounds": false,
+      "active_margin_m": 0.0001,
+      "box_slack_m": 0.030439354539817304,
+      "interface_pairs": [
+        {
+          "interfaces": [
+            "lower-wall",
+            "upper-wall"
+          ],
+          "distance_m": 0.0030519158991447626,
+          "required_m": 0.0030056145150796775,
+          "slack_m": 4.630138406508493e-05
+        }
+      ],
+      "exterior_antennas": {
+        "sources": {
+          "distance_m": 1.6254393602748043,
+          "required_m": 0.0030056145150796775,
+          "slack_m": 1.6224337457597244
+        },
+        "receivers": {
+          "distance_m": 1.6254393602748043,
+          "required_m": 0.0030056145150796775,
+          "slack_m": 1.6224337457597244
+        }
+      }
+    },
+    "collapse": null
+  }
+}
