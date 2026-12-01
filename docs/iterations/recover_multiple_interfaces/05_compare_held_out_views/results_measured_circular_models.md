@@ -1,6 +1,6 @@
-# Measured circular models: the core predicts the held-out views far better, and the verdict stays unresolved
+# Measured circular models: the core model predicts the held-out views better; the topology stays unresolved
 
-**Headline verdict: unresolved.** The protocol fixed this before scoring: no defensible bound on the uncertainty of the held-out gains exists, and the control cannot qualify. The numbers themselves are clear. On `FoamDielIntTM` at 5 GHz, adding a core to the disk cuts the error on both held-out views by more than half. On the single rod, adding a core gains nothing.
+**Headline verdict: unresolved.** The protocol fixed this before scoring: no defensible bound on the uncertainty of the held-out gains exists, and the control cannot qualify. What the run does show are predictive gains among three circular models. On `FoamDielIntTM` at 5 GHz, the model with a core predicts both held-out views with less than half the disk model's error. On the single rod, the model with a core predicts no better than the disk. The present control and margin leave the topology unresolved.
 
 Runs on 1 December 2026 by `investigator-claude`, following the [measured protocol](plan_measured_circular_models.md). Endpoints were frozen and pushed before any held-out row was read. Codex's known-scene comparisons are in [results.md](results.md).
 
@@ -95,13 +95,13 @@ Gains: the simpler model's error minus the richer one's.
 
 1. **Individual gains.** The tables above.
 2. **Headline.** Unresolved for both targets. Codex's rule returns it with the reasons "missing uncertainty or minimum gain" and "control missing". This is the verdict.
-3. **Conditional arithmetic, not a verdict.** If the antennas were the same type and σ were the whole uncertainty, the uncertainty of each gain would be 0.002 to 0.005. With a smallest worthwhile gain of 0.01, both additions clear on both views from six training views. From one training view the core clears and the offset does not. Even then the rule returns unresolved, because the control fits are not clean.
+3. **Conditional arithmetic, not a verdict.** If the antennas were the same type and σ were the whole uncertainty, the uncertainty of each gain would be 0.002 to 0.005. With a smallest worthwhile gain of 0.01, both gains clear on both views from six training views. From the one proxy training view the core's gain clears and the offset's does not. Even then the rule returns unresolved, because the control fits are not clean.
 4. **Stress test on the control.** With zero uncertainty, no richer model gains more than 0.01 on both views of the rod. So this protocol did not invent a core on a rod that has none. That is a stress test passed, not a qualifying control.
 
 ## What the numbers say, and what they cannot
 
-- **A core is strongly indicated, within circular models at 5 GHz.** It halves the held-out error. Its size and material match the published rod without having been told.
-- **An offset is indicated more weakly.** It gains 0.04 to 0.05 on each view from six training views. From one view it gains under 0.01, and the fitted offset is 1 mm instead of 4 mm. One view cannot place the core.
+- **Among the three circular models, the core model predicts best by a wide margin.** It halves the disk model's held-out error at 5 GHz, and its fitted core matches the published rod in size and material without having been told. This is a predictive gain between models. It is not a topology claim: the present control and margin leave the topology unresolved.
+- **The offset model predicts a little better again from six training views.** It gains 0.04 to 0.05 on each held-out view. From the one proxy training view, label 1, it gains 0.007 and 0.004, under the 0.01 that would count, and the fitted offset is 1 mm against 4 mm from six views. That is the result for this one view. Other views were not tried.
 - **The held-out views are close to repeats.** The offset-core model leaves 0.086 on the training views and 0.095 and 0.077 on the held-out ones. The target is nearly round, as the peer review warned, so an error common to all views would pass this test unseen.
 - **The floor is model error.** The best model still misses 8% to 10%. The swapped pairs put random error near 3%.
 - **The control is silent, and flawed.** It shows no gain for a core. But its own disk is not the published rod: it is smaller and sits on the permittivity bound. A one-frequency fit does not pin the rod's size and material inside these bounds.
