@@ -1,0 +1,364 @@
+{
+  "activity": "recover_multiple_interfaces/04_fit_supplied_topology, part B",
+  "plan": "docs/iterations/recover_multiple_interfaces/04_fit_supplied_topology/plan_independent_checks.md",
+  "scene": "air_cavity",
+  "status": "completed",
+  "provenance": {
+    "utc": "2026-12-01T02:20:45+00:00",
+    "commit": "6a3533cea168b51e45c8e66be17f6c2441948a10",
+    "solver_source": "checkout solvers/",
+    "solver_snapshot_commit": null,
+    "checkout_solver_dirty": false,
+    "solver_used_dirty": false,
+    "command": "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/fit_supplied_topology/run_region_fit.py --scene air_cavity --output results/multiple_interfaces/2026-12-01_fit_supplied_topology/fit_air_cavity",
+    "memory_available_gib": 46.266502380371094,
+    "load_average": [
+      1.69921875,
+      1.548828125,
+      1.3837890625
+    ],
+    "matlab_processes": 0
+  },
+  "state": {
+    "commit": "6a3533cea168b51e45c8e66be17f6c2441948a10",
+    "branch": "organised",
+    "solvers_uncommitted": [],
+    "last_solver_commit": "7ff673c5d5a418875d72dce590071dc4a9c45c5f"
+  },
+  "verdict_limits": {
+    "loss_reduction": 100.0,
+    "boundary_mm": 1.0,
+    "material_relative": 0.05
+  },
+  "settings": {
+    "resolution": 128,
+    "frequencies_ghz": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "layout": "2005",
+    "free_materials": [
+      "plastic"
+    ],
+    "data": "exact series on the masked rows, no noise",
+    "update_modes": {
+      "host-wall": 2,
+      "cavity-wall": 1
+    },
+    "start": {
+      "host-wall": {
+        "centre_mm": [
+          0.0,
+          0.0
+        ],
+        "radius_mm": 45.0
+      },
+      "cavity-wall": {
+        "centre_mm": [
+          0.0,
+          0.0
+        ],
+        "radius_mm": 12.0
+      }
+    },
+    "start_materials": {
+      "air": 1.0,
+      "plastic": 2.0
+    },
+    "length_unit_m": 0.05,
+    "box_mm": [
+      [
+        -75.0,
+        -75.0
+      ],
+      [
+        75.0,
+        75.0
+      ]
+    ],
+    "fit_defaults": "max_iterations=22 per stage, max_work=13412, no wall limit"
+  },
+  "fit": {
+    "stop_reason": "completed",
+    "detail": "",
+    "seconds": 5.305108917877078,
+    "work": {
+      "work_units": 54,
+      "stage": "full_real",
+      "stage_units": 16,
+      "stage_quota": null,
+      "cap": 13412,
+      "solves": {
+        "warmup_real:initial": 1,
+        "warmup_real:material_derivative/plastic": 6,
+        "warmup_real:trial": 25,
+        "full_real:initial": 4,
+        "full_real:material_derivative/plastic": 4,
+        "full_real:trial": 4
+      },
+      "reciprocal_batches": {
+        "warmup_real:shape_derivative": 6,
+        "full_real:shape_derivative": 4
+      },
+      "failed": {},
+      "seconds": 5.291361068375409
+    },
+    "stages": [
+      {
+        "stage": "warmup_real",
+        "frequencies_hz": [
+          2000000000.0
+        ],
+        "update_modes": {
+          "host-wall": 1,
+          "cavity-wall": 1
+        },
+        "reason": "loss_tolerance",
+        "loss": 8.412458460937456e-16,
+        "work": {
+          "work_units": 38,
+          "stage": "warmup_real",
+          "stage_units": 38,
+          "stage_quota": null,
+          "cap": 13412,
+          "solves": {
+            "warmup_real:initial": 1,
+            "warmup_real:material_derivative/plastic": 6,
+            "warmup_real:trial": 25
+          },
+          "reciprocal_batches": {
+            "warmup_real:shape_derivative": 6
+          },
+          "failed": {},
+          "seconds": 4.2614635191857815
+        }
+      },
+      {
+        "stage": "full_real",
+        "frequencies_hz": [
+          2000000000.0,
+          3000000000.0,
+          4000000000.0,
+          5000000000.0
+        ],
+        "update_modes": {
+          "host-wall": 2,
+          "cavity-wall": 1
+        },
+        "reason": "loss_tolerance",
+        "loss": 5.503348963401978e-18,
+        "work": {
+          "work_units": 54,
+          "stage": "full_real",
+          "stage_units": 16,
+          "stage_quota": null,
+          "cap": 13412,
+          "solves": {
+            "warmup_real:initial": 1,
+            "warmup_real:material_derivative/plastic": 6,
+            "warmup_real:trial": 25,
+            "full_real:initial": 4,
+            "full_real:material_derivative/plastic": 4,
+            "full_real:trial": 4
+          },
+          "reciprocal_batches": {
+            "warmup_real:shape_derivative": 6,
+            "full_real:shape_derivative": 4
+          },
+          "failed": {},
+          "seconds": 5.286935493350029
+        }
+      }
+    ],
+    "accepted_rows": 9,
+    "trials": 29,
+    "trials_accepted": 7,
+    "trials_rejected": 22,
+    "rejection_reasons": [
+      "Interfaces 'host-wall' and 'cavity-wall' intersect or touch.",
+      "nondecreasing_loss"
+    ]
+  },
+  "loss": {
+    "start": 1.324556338754487,
+    "final": 4.402679170721583e-17,
+    "reduction": 3.0085234181108796e+16,
+    "start_relative_residuals": [
+      0.38650947142944925,
+      0.44868665177126715,
+      0.5318374075916947,
+      0.8312617082834082
+    ],
+    "final_relative_residuals": [
+      2.340486660527918e-09,
+      3.423602443165237e-09,
+      3.603284579659459e-09,
+      3.720779548461328e-09
+    ],
+    "truth_scene_relative_residuals": [
+      1.3455542332264212e-14,
+      1.1244723144727866e-14,
+      2.6513629099285767e-14,
+      3.68393269759966e-14
+    ]
+  },
+  "boundaries": [
+    {
+      "id": "host-wall",
+      "band": 3,
+      "centre_mm": [
+        7.647030216372575e-09,
+        -1.0200425684615783e-08
+      ],
+      "radius_mm": 40.00000007334058,
+      "true_centre_mm": [
+        0.0,
+        0.0
+      ],
+      "true_radius_mm": 40.0,
+      "centre_error_mm": 1.2748558949053204e-08,
+      "radius_error_mm": 7.334057666730232e-08,
+      "largest_other_mode_mm": 1.5499382515966544e-09,
+      "largest_distance_to_truth_mm": 8.815562169139923e-08
+    },
+    {
+      "id": "cavity-wall",
+      "band": 2,
+      "centre_mm": [
+        -3.0000000153196247,
+        4.000000020409746
+      ],
+      "radius_mm": 15.499999959654703,
+      "true_centre_mm": [
+        -3.0,
+        4.0
+      ],
+      "true_radius_mm": 15.5,
+      "centre_error_mm": 2.5519573340396524e-08,
+      "radius_error_mm": 4.034529654806107e-08,
+      "largest_other_mode_mm": 1.6271122570582885e-15,
+      "largest_distance_to_truth_mm": 6.586482401149674e-08
+    }
+  ],
+  "start_boundaries": [
+    {
+      "id": "host-wall",
+      "band": 1,
+      "centre_mm": [
+        0.0,
+        0.0
+      ],
+      "radius_mm": 45.0,
+      "true_centre_mm": [
+        0.0,
+        0.0
+      ],
+      "true_radius_mm": 40.0,
+      "centre_error_mm": 0.0,
+      "radius_error_mm": 4.999999999999997,
+      "largest_other_mode_mm": 0.0,
+      "largest_distance_to_truth_mm": 5.000000000000004
+    },
+    {
+      "id": "cavity-wall",
+      "band": 1,
+      "centre_mm": [
+        0.0,
+        0.0
+      ],
+      "radius_mm": 12.0,
+      "true_centre_mm": [
+        -3.0,
+        4.0
+      ],
+      "true_radius_mm": 15.5,
+      "centre_error_mm": 5.0,
+      "radius_error_mm": 3.4999999999999996,
+      "largest_other_mode_mm": 0.0,
+      "largest_distance_to_truth_mm": 8.499977902283993
+    }
+  ],
+  "materials": {
+    "plastic": {
+      "fitted": 2.999999988687845,
+      "truth": 3.0,
+      "start": 2.0,
+      "relative_error": 3.770718404183526e-09
+    }
+  },
+  "verdict": {
+    "loss_falls": true,
+    "boundaries_recovered": {
+      "host-wall": true,
+      "cavity-wall": true
+    },
+    "materials_recovered": {
+      "plastic": true
+    },
+    "scene_recovered": true
+  },
+  "final_scene": {
+    "interfaces": [
+      {
+        "id": "host-wall",
+        "inside": "host",
+        "outside": "outside",
+        "coefficients": {
+          "real": [
+            1.0115825481282236e-19,
+            -1.2003692118679232e-17,
+            -8.766429837409085e-12,
+            1.529406043274515e-10,
+            0.8000000014668115,
+            -1.3617435952468433e-17,
+            -2.922144587906997e-12
+          ],
+          "imag": [
+            3.80143476374153e-18,
+            1.0098700282118897e-17,
+            -2.9733367475124326e-11,
+            -2.0400851369231565e-10,
+            1.9486107057387514e-16,
+            -4.861407204288227e-18,
+            9.911121180098101e-12
+          ]
+        }
+      },
+      {
+        "id": "cavity-wall",
+        "inside": "cavity",
+        "outside": "host",
+        "coefficients": {
+          "real": [
+            5.466356956635213e-20,
+            -1.4624682846546327e-17,
+            -0.060000000306392486,
+            0.30999999919309407,
+            1.0571810441746303e-17
+          ],
+          "imag": [
+            -2.4155242685512836e-17,
+            2.907088527144746e-17,
+            0.08000000040819492,
+            1.006654887580744e-15,
+            9.449744938255901e-18
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "outside": "air",
+      "host": "plastic",
+      "cavity": "air"
+    },
+    "materials": {
+      "air": 1.0,
+      "plastic": 2.999999988687845
+    },
+    "exterior": "outside"
+  },
+  "elapsed_seconds": 6.911707180552185,
+  "peak_memory_gib": 0.62677001953125
+}

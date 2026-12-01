@@ -1,0 +1,370 @@
+{
+  "activity": "recover_multiple_interfaces/04_fit_supplied_topology, part B",
+  "plan": "docs/iterations/recover_multiple_interfaces/04_fit_supplied_topology/plan_independent_checks.md",
+  "scene": "offset_core",
+  "status": "completed",
+  "provenance": {
+    "utc": "2026-12-01T02:20:35+00:00",
+    "commit": "6a3533cea168b51e45c8e66be17f6c2441948a10",
+    "solver_source": "checkout solvers/",
+    "solver_snapshot_commit": null,
+    "checkout_solver_dirty": false,
+    "solver_used_dirty": false,
+    "command": "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/fit_supplied_topology/run_region_fit.py --scene offset_core --output results/multiple_interfaces/2026-12-01_fit_supplied_topology/fit_offset_core",
+    "memory_available_gib": 46.24199676513672,
+    "load_average": [
+      1.55712890625,
+      1.51611328125,
+      1.37158203125
+    ],
+    "matlab_processes": 0
+  },
+  "state": {
+    "commit": "6a3533cea168b51e45c8e66be17f6c2441948a10",
+    "branch": "organised",
+    "solvers_uncommitted": [],
+    "last_solver_commit": "7ff673c5d5a418875d72dce590071dc4a9c45c5f"
+  },
+  "verdict_limits": {
+    "loss_reduction": 100.0,
+    "boundary_mm": 1.0,
+    "material_relative": 0.05
+  },
+  "settings": {
+    "resolution": 128,
+    "frequencies_ghz": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "layout": "2005",
+    "free_materials": [
+      "foam",
+      "plastic"
+    ],
+    "data": "exact series on the masked rows, no noise",
+    "update_modes": {
+      "host-wall": 2,
+      "core-wall": 1
+    },
+    "start": {
+      "host-wall": {
+        "centre_mm": [
+          0.0,
+          0.0
+        ],
+        "radius_mm": 45.0
+      },
+      "core-wall": {
+        "centre_mm": [
+          0.0,
+          0.0
+        ],
+        "radius_mm": 12.0
+      }
+    },
+    "start_materials": {
+      "air": 1.0,
+      "foam": 1.2,
+      "plastic": 2.0
+    },
+    "length_unit_m": 0.05,
+    "box_mm": [
+      [
+        -75.0,
+        -75.0
+      ],
+      [
+        75.0,
+        75.0
+      ]
+    ],
+    "fit_defaults": "max_iterations=22 per stage, max_work=13412, no wall limit"
+  },
+  "fit": {
+    "stop_reason": "completed",
+    "detail": "",
+    "seconds": 7.249532007612288,
+    "work": {
+      "work_units": 67,
+      "stage": "full_real",
+      "stage_units": 4,
+      "stage_quota": null,
+      "cap": 13412,
+      "solves": {
+        "warmup_real:initial": 1,
+        "warmup_real:material_derivative/foam": 12,
+        "warmup_real:material_derivative/plastic": 12,
+        "warmup_real:trial": 26,
+        "full_real:initial": 4
+      },
+      "reciprocal_batches": {
+        "warmup_real:shape_derivative": 12
+      },
+      "failed": {},
+      "seconds": 7.2347054379060864
+    },
+    "stages": [
+      {
+        "stage": "warmup_real",
+        "frequencies_hz": [
+          2000000000.0
+        ],
+        "update_modes": {
+          "host-wall": 1,
+          "core-wall": 1
+        },
+        "reason": "loss_tolerance",
+        "loss": 1.8808462284205995e-19,
+        "work": {
+          "work_units": 63,
+          "stage": "warmup_real",
+          "stage_units": 63,
+          "stage_quota": null,
+          "cap": 13412,
+          "solves": {
+            "warmup_real:initial": 1,
+            "warmup_real:material_derivative/foam": 12,
+            "warmup_real:material_derivative/plastic": 12,
+            "warmup_real:trial": 26
+          },
+          "reciprocal_batches": {
+            "warmup_real:shape_derivative": 12
+          },
+          "failed": {},
+          "seconds": 7.031475025229156
+        }
+      },
+      {
+        "stage": "full_real",
+        "frequencies_hz": [
+          2000000000.0,
+          3000000000.0,
+          4000000000.0,
+          5000000000.0
+        ],
+        "update_modes": {
+          "host-wall": 2,
+          "core-wall": 1
+        },
+        "reason": "loss_tolerance",
+        "loss": 3.3405745518378705e-16,
+        "work": {
+          "work_units": 67,
+          "stage": "full_real",
+          "stage_units": 4,
+          "stage_quota": null,
+          "cap": 13412,
+          "solves": {
+            "warmup_real:initial": 1,
+            "warmup_real:material_derivative/foam": 12,
+            "warmup_real:material_derivative/plastic": 12,
+            "warmup_real:trial": 26,
+            "full_real:initial": 4
+          },
+          "reciprocal_batches": {
+            "warmup_real:shape_derivative": 12
+          },
+          "failed": {},
+          "seconds": 7.22982522752136
+        }
+      }
+    ],
+    "accepted_rows": 14,
+    "trials": 26,
+    "trials_accepted": 12,
+    "trials_rejected": 14,
+    "rejection_reasons": [
+      "nondecreasing_loss"
+    ]
+  },
+  "loss": {
+    "start": 1.6325068522382964,
+    "final": 2.6724596414702964e-15,
+    "reduction": 610863051739163.6,
+    "start_relative_residuals": [
+      0.5677355353221418,
+      0.6002611743543124,
+      0.6476141113723771,
+      0.7283307624183709
+    ],
+    "final_relative_residuals": [
+      6.133263777827584e-10,
+      1.7878110042278093e-08,
+      2.9339773556988978e-08,
+      3.862168226741836e-08
+    ],
+    "truth_scene_relative_residuals": [
+      1.316441882733145e-14,
+      1.1483282804214978e-14,
+      2.3686188030844127e-14,
+      3.58768986675992e-14
+    ]
+  },
+  "boundaries": [
+    {
+      "id": "host-wall",
+      "band": 3,
+      "centre_mm": [
+        1.2240366195084724e-07,
+        -1.6310127241007401e-07
+      ],
+      "radius_mm": 40.00000045686504,
+      "true_centre_mm": [
+        0.0,
+        0.0
+      ],
+      "true_radius_mm": 40.0,
+      "centre_error_mm": 2.0392322457425603e-07,
+      "radius_error_mm": 4.5686503885589147e-07,
+      "largest_other_mode_mm": 4.863510297289343e-14,
+      "largest_distance_to_truth_mm": 6.607878341724494e-07
+    },
+    {
+      "id": "core-wall",
+      "band": 2,
+      "centre_mm": [
+        -2.9999999504495625,
+        3.999999933905606
+      ],
+      "radius_mm": 15.500001416990422,
+      "true_centre_mm": [
+        -3.0,
+        4.0
+      ],
+      "true_radius_mm": 15.5,
+      "centre_error_mm": 8.260577920563822e-08,
+      "radius_error_mm": 1.4169904225674879e-06,
+      "largest_other_mode_mm": 2.949000698361254e-15,
+      "largest_distance_to_truth_mm": 1.4995959508878887e-06
+    }
+  ],
+  "start_boundaries": [
+    {
+      "id": "host-wall",
+      "band": 1,
+      "centre_mm": [
+        0.0,
+        0.0
+      ],
+      "radius_mm": 45.0,
+      "true_centre_mm": [
+        0.0,
+        0.0
+      ],
+      "true_radius_mm": 40.0,
+      "centre_error_mm": 0.0,
+      "radius_error_mm": 4.999999999999997,
+      "largest_other_mode_mm": 0.0,
+      "largest_distance_to_truth_mm": 5.000000000000004
+    },
+    {
+      "id": "core-wall",
+      "band": 1,
+      "centre_mm": [
+        0.0,
+        0.0
+      ],
+      "radius_mm": 12.0,
+      "true_centre_mm": [
+        -3.0,
+        4.0
+      ],
+      "true_radius_mm": 15.5,
+      "centre_error_mm": 5.0,
+      "radius_error_mm": 3.4999999999999996,
+      "largest_other_mode_mm": 0.0,
+      "largest_distance_to_truth_mm": 8.499977902283993
+    }
+  ],
+  "materials": {
+    "foam": {
+      "fitted": 1.4499999695792312,
+      "truth": 1.45,
+      "start": 1.2,
+      "relative_error": 2.097984054682323e-08
+    },
+    "plastic": {
+      "fitted": 2.999999828428701,
+      "truth": 3.0,
+      "start": 2.0,
+      "relative_error": 5.719043298194985e-08
+    }
+  },
+  "verdict": {
+    "loss_falls": true,
+    "boundaries_recovered": {
+      "host-wall": true,
+      "core-wall": true
+    },
+    "materials_recovered": {
+      "foam": true,
+      "plastic": true
+    },
+    "scene_recovered": true
+  },
+  "final_scene": {
+    "interfaces": [
+      {
+        "id": "host-wall",
+        "inside": "host",
+        "outside": "outside",
+        "coefficients": {
+          "real": [
+            7.568849667790597e-18,
+            6.285802636615319e-16,
+            9.479672910346228e-16,
+            2.448073239016945e-09,
+            0.8000000091373007,
+            -2.0473509018610962e-17,
+            2.711752678855176e-16
+          ],
+          "imag": [
+            1.4934683003603017e-16,
+            5.61331345360901e-17,
+            -2.1796172049710423e-16,
+            -3.2620254482014798e-09,
+            3.710992096778691e-16,
+            1.4728165723414468e-16,
+            1.9995470750617995e-17
+          ]
+        }
+      },
+      {
+        "id": "core-wall",
+        "inside": "core",
+        "outside": "host",
+        "coefficients": {
+          "real": [
+            8.833132786357569e-20,
+            -4.0422236102440785e-17,
+            -0.05999999900899125,
+            0.31000002833980844,
+            5.476533393471617e-17
+          ],
+          "imag": [
+            -6.697921054283963e-18,
+            3.4348320550075606e-17,
+            0.07999999867811212,
+            -1.898129881526509e-15,
+            -2.189521058572149e-17
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "outside": "air",
+      "host": "foam",
+      "core": "plastic"
+    },
+    "materials": {
+      "air": 1.0,
+      "foam": 1.4499999695792312,
+      "plastic": 2.999999828428701
+    },
+    "exterior": "outside"
+  },
+  "elapsed_seconds": 8.931827465072274,
+  "peak_memory_gib": 0.5858955383300781
+}

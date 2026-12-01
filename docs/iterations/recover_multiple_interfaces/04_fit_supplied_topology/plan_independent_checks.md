@@ -87,6 +87,12 @@ The coordinator's words: "Keep that attempt and its inputs. You may fix a diagno
 
 Fits stay pending until attempt 2 passes.
 
+### Before the fits, 1 December 2026
+
+Attempt 2 passed on solver commit `04b3b57fe`. The fitter arrived in commit `7ff673c5d`. Between the two, `git diff` shows no change to the forward or derivative code: only the new fit files, the scene record and the README. So Part A stands for the fitter's commit and is not repeated. The fits run from the checkout once `solvers/` has no uncommitted edits, and each records its commit.
+
+The fit's own limits are its defaults: at most 22 accepted moves per stage, 13,412 work units, no wall limit. The start loss and the final loss are both computed by me on all fit frequencies, from the supplied start and from `result.scene`.
+
 ## Part B: one fit per scene
 
 **Data.** The exact series on the masked rows. No noise. This is the easiest honest case: the model can represent the data to 1e-13, so any failure is the fit's.

@@ -1,0 +1,93 @@
+{
+  "initial": {
+    "interfaces": [
+      {
+        "id": "host-wall",
+        "inside": "host",
+        "outside": "outside",
+        "coefficients": {
+          "real": [
+            0.0,
+            0.0,
+            0.8999999999999999
+          ],
+          "imag": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "id": "cavity-wall",
+        "inside": "cavity",
+        "outside": "host",
+        "coefficients": {
+          "real": [
+            0.0,
+            0.0,
+            0.24
+          ],
+          "imag": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "outside": "air",
+      "host": "plastic",
+      "cavity": "air"
+    },
+    "materials": {
+      "air": 1.0,
+      "plastic": 2.0
+    },
+    "exterior": "outside"
+  },
+  "free_interfaces": [
+    "host-wall",
+    "cavity-wall"
+  ],
+  "free_materials": [
+    "plastic"
+  ],
+  "update_modes": {
+    "host-wall": 2,
+    "cavity-wall": 1
+  },
+  "resolution": 128,
+  "execution": {
+    "device": "cpu",
+    "frequency_threads": 4,
+    "acceleration": "spd016",
+    "geometry": "both",
+    "resolution": 512,
+    "nodal_geometry_reuse": "off",
+    "nodal_resolution_profile": "fixed",
+    "audit_frequency_batch": 1,
+    "validity_order": "certificate_first",
+    "stage_entry_reuse": false,
+    "preparation_device": "follow"
+  },
+  "length_unit_m": 0.05,
+  "origin_m": {
+    "real": 0.0,
+    "imag": 0.0
+  },
+  "bounds_m": [
+    [
+      -0.075,
+      -0.075
+    ],
+    [
+      0.075,
+      0.075
+    ]
+  ],
+  "max_iterations": 22,
+  "max_work": 13412,
+  "max_seconds": null
+}

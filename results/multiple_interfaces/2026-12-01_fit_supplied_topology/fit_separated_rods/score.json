@@ -1,0 +1,357 @@
+{
+  "activity": "recover_multiple_interfaces/04_fit_supplied_topology, part B",
+  "plan": "docs/iterations/recover_multiple_interfaces/04_fit_supplied_topology/plan_independent_checks.md",
+  "scene": "separated_rods",
+  "status": "completed",
+  "provenance": {
+    "utc": "2026-12-01T02:20:26+00:00",
+    "commit": "6a3533cea168b51e45c8e66be17f6c2441948a10",
+    "solver_source": "checkout solvers/",
+    "solver_snapshot_commit": null,
+    "checkout_solver_dirty": false,
+    "solver_used_dirty": false,
+    "command": "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/fit_supplied_topology/run_region_fit.py --scene separated_rods --output results/multiple_interfaces/2026-12-01_fit_supplied_topology/fit_separated_rods",
+    "memory_available_gib": 46.25507736206055,
+    "load_average": [
+      1.5712890625,
+      1.5166015625,
+      1.37060546875
+    ],
+    "matlab_processes": 0
+  },
+  "state": {
+    "commit": "6a3533cea168b51e45c8e66be17f6c2441948a10",
+    "branch": "organised",
+    "solvers_uncommitted": [],
+    "last_solver_commit": "7ff673c5d5a418875d72dce590071dc4a9c45c5f"
+  },
+  "verdict_limits": {
+    "loss_reduction": 100.0,
+    "boundary_mm": 1.0,
+    "material_relative": 0.05
+  },
+  "settings": {
+    "resolution": 128,
+    "frequencies_ghz": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "layout": "2001",
+    "free_materials": [
+      "rod"
+    ],
+    "data": "exact series on the masked rows, no noise",
+    "update_modes": {
+      "rod-0": 1,
+      "rod-1": 1
+    },
+    "start": {
+      "rod-0": {
+        "centre_mm": [
+          0.0,
+          -45.0
+        ],
+        "radius_mm": 15.0
+      },
+      "rod-1": {
+        "centre_mm": [
+          0.0,
+          45.0
+        ],
+        "radius_mm": 15.0
+      }
+    },
+    "start_materials": {
+      "air": 1.0,
+      "rod": 2.0
+    },
+    "length_unit_m": 0.05,
+    "box_mm": [
+      [
+        -75.0,
+        -75.0
+      ],
+      [
+        75.0,
+        75.0
+      ]
+    ],
+    "fit_defaults": "max_iterations=22 per stage, max_work=13412, no wall limit"
+  },
+  "fit": {
+    "stop_reason": "completed",
+    "detail": "",
+    "seconds": 2.0968478387221694,
+    "work": {
+      "work_units": 38,
+      "stage": "full_real",
+      "stage_units": 16,
+      "stage_quota": null,
+      "cap": 13412,
+      "solves": {
+        "warmup_real:initial": 1,
+        "warmup_real:material_derivative/rod": 7,
+        "warmup_real:trial": 7,
+        "full_real:initial": 4,
+        "full_real:material_derivative/rod": 4,
+        "full_real:trial": 4
+      },
+      "reciprocal_batches": {
+        "warmup_real:shape_derivative": 7,
+        "full_real:shape_derivative": 4
+      },
+      "failed": {},
+      "seconds": 2.0855640014633536
+    },
+    "stages": [
+      {
+        "stage": "warmup_real",
+        "frequencies_hz": [
+          1000000000.0
+        ],
+        "update_modes": {
+          "rod-0": 1,
+          "rod-1": 1
+        },
+        "reason": "loss_tolerance",
+        "loss": 1.8572785773899269e-16,
+        "work": {
+          "work_units": 22,
+          "stage": "warmup_real",
+          "stage_units": 22,
+          "stage_quota": null,
+          "cap": 13412,
+          "solves": {
+            "warmup_real:initial": 1,
+            "warmup_real:material_derivative/rod": 7,
+            "warmup_real:trial": 7
+          },
+          "reciprocal_batches": {
+            "warmup_real:shape_derivative": 7
+          },
+          "failed": {},
+          "seconds": 1.3322418835014105
+        }
+      },
+      {
+        "stage": "full_real",
+        "frequencies_hz": [
+          1000000000.0,
+          2000000000.0,
+          3000000000.0,
+          4000000000.0
+        ],
+        "update_modes": {
+          "rod-0": 1,
+          "rod-1": 1
+        },
+        "reason": "loss_tolerance",
+        "loss": 4.1846734542910585e-17,
+        "work": {
+          "work_units": 38,
+          "stage": "full_real",
+          "stage_units": 16,
+          "stage_quota": null,
+          "cap": 13412,
+          "solves": {
+            "warmup_real:initial": 1,
+            "warmup_real:material_derivative/rod": 7,
+            "warmup_real:trial": 7,
+            "full_real:initial": 4,
+            "full_real:material_derivative/rod": 4,
+            "full_real:trial": 4
+          },
+          "reciprocal_batches": {
+            "warmup_real:shape_derivative": 7,
+            "full_real:shape_derivative": 4
+          },
+          "failed": {},
+          "seconds": 2.0833234041929245
+        }
+      }
+    ],
+    "accepted_rows": 10,
+    "trials": 8,
+    "trials_accepted": 8,
+    "trials_rejected": 0,
+    "rejection_reasons": []
+  },
+  "loss": {
+    "start": 1.5497579943316375,
+    "final": 3.347738763432847e-16,
+    "reduction": 4629268004001844.0,
+    "start_relative_residuals": [
+      0.6011297822701429,
+      0.6139958663978814,
+      0.5858187990634449,
+      0.6842706992920758
+    ],
+    "final_relative_residuals": [
+      1.0146049095347297e-09,
+      7.599784539594599e-09,
+      1.486119613644935e-08,
+      7.425131484799079e-09
+    ],
+    "truth_scene_relative_residuals": [
+      3.4095241423558778e-15,
+      6.810652959306536e-15,
+      6.104919673062873e-15,
+      1.3594904049033793e-14
+    ]
+  },
+  "boundaries": [
+    {
+      "id": "rod-0",
+      "band": 2,
+      "centre_mm": [
+        -12.275586855792284,
+        -43.01003590716315
+      ],
+      "radius_mm": 16.260136996998515,
+      "true_centre_mm": [
+        -12.275586860791192,
+        -43.0100359534781
+      ],
+      "true_radius_mm": 16.260136738562625,
+      "centre_error_mm": 4.658394405408521e-08,
+      "radius_error_mm": 2.584358907431472e-07,
+      "largest_other_mode_mm": 4.213831926877691e-14,
+      "largest_distance_to_truth_mm": 3.0501969006113683e-07
+    },
+    {
+      "id": "rod-1",
+      "band": 2,
+      "centre_mm": [
+        -2.5720833588590066,
+        45.54635798399042
+      ],
+      "radius_mm": 15.808982847400937,
+      "true_centre_mm": [
+        -2.5720833536714647,
+        45.546358030689134
+      ],
+      "true_radius_mm": 15.80898259944484,
+      "centre_error_mm": 4.698596078568506e-08,
+      "radius_error_mm": 2.479560966273109e-07,
+      "largest_other_mode_mm": 3.432886362974825e-14,
+      "largest_distance_to_truth_mm": 2.9494184525247213e-07
+    }
+  ],
+  "start_boundaries": [
+    {
+      "id": "rod-0",
+      "band": 1,
+      "centre_mm": [
+        0.0,
+        -45.0
+      ],
+      "radius_mm": 15.0,
+      "true_centre_mm": [
+        -12.275586860791192,
+        -43.0100359534781
+      ],
+      "true_radius_mm": 16.260136738562625,
+      "centre_error_mm": 12.435834900933639,
+      "radius_error_mm": 1.2601367385626263,
+      "largest_other_mode_mm": 0.0,
+      "largest_distance_to_truth_mm": 13.695492443483692
+    },
+    {
+      "id": "rod-1",
+      "band": 1,
+      "centre_mm": [
+        0.0,
+        45.0
+      ],
+      "radius_mm": 15.0,
+      "true_centre_mm": [
+        -2.5720833536714647,
+        45.546358030689134
+      ],
+      "true_radius_mm": 15.80898259944484,
+      "centre_error_mm": 2.629471406182687,
+      "radius_error_mm": 0.8089825994448407,
+      "largest_other_mode_mm": 0.0,
+      "largest_distance_to_truth_mm": 3.438453977800328
+    }
+  ],
+  "materials": {
+    "rod": {
+      "fitted": 2.9999999420700463,
+      "truth": 3.0,
+      "start": 2.0,
+      "relative_error": 1.9309984574296852e-08
+    }
+  },
+  "verdict": {
+    "loss_falls": true,
+    "boundaries_recovered": {
+      "rod-0": true,
+      "rod-1": true
+    },
+    "materials_recovered": {
+      "rod": true
+    },
+    "scene_recovered": true
+  },
+  "final_scene": {
+    "interfaces": [
+      {
+        "id": "rod-0",
+        "inside": "rod-0",
+        "outside": "outside",
+        "coefficients": {
+          "real": [
+            -1.399607562887672e-19,
+            5.2684564485897916e-17,
+            -0.24551173711584567,
+            0.32520273993997034,
+            2.5780999687797306e-16
+          ],
+          "imag": [
+            -8.427663737536854e-16,
+            2.742392624814196e-17,
+            -0.860200718143263,
+            4.567729788201296e-15,
+            2.771034230204637e-17
+          ]
+        }
+      },
+      {
+        "id": "rod-1",
+        "inside": "rod-1",
+        "outside": "outside",
+        "coefficients": {
+          "real": [
+            1.5959928508954423e-20,
+            9.532088550592276e-18,
+            -0.05144166717718013,
+            0.31617965694801875,
+            1.0647488025517845e-16
+          ],
+          "imag": [
+            -6.865772724094655e-16,
+            2.1664255584729032e-19,
+            0.9109271596798083,
+            1.5065935598270553e-15,
+            1.2001670474745922e-16
+          ]
+        }
+      }
+    ],
+    "regions": {
+      "outside": "air",
+      "rod-0": "rod",
+      "rod-1": "rod"
+    },
+    "materials": {
+      "air": 1.0,
+      "rod": 2.9999999420700463
+    },
+    "exterior": "outside"
+  },
+  "elapsed_seconds": 3.3742177970707417,
+  "peak_memory_gib": 0.6074562072753906
+}
