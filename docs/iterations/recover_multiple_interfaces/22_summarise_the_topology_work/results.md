@@ -1,6 +1,6 @@
 # Topology work, activities 13 to 21: summary
 
-Written 2 December 2026 by `investigator-claude`. [Plan](plan.md). No new run; every number links to its report. This closes the line.
+Written 1 December 2026 by `investigator-claude`. [Plan](plan.md). No new run; every number links to its report. This closes the line.
 
 ## What was asked
 
@@ -13,7 +13,7 @@ Written 2 December 2026 by `investigator-claude`. [Plan](plan.md). No new run; e
 | **Separate objects** are found by the locked finalist | On the 24 scored CYLINDER scenes, 10 hold two objects. The finalist drew the right count in 7 of 10 clean and 8 of 10 noisy, and found 18 of 20 objects. Its contrast error there is 0.316 against 0.190 on one-object scenes | [13](../13_score_topology_cases/results.md) |
 | **A ring's hole is in the data** | Filling the hole of one released ring changes the given row by 64% | [15](../15_diagnose_ring_recovery/results.md) |
 | **Rings are found about six times in ten** when a nested interface is fitted and read through one fixed rule | Blind, clean rows: 2 of 5, then 4 of 5, then 6 of 10 scenes. 12 of 20 in all. None was misplaced | [16](../16_replicate_ring_recovery/results.md), [18](../18_validate_the_revised_schedule/results.md), [19](../19_test_the_fine_mesh/results.md) |
-| **No false hole in solid objects** | Every filled copy of those 20 rings was kept solid, clean and noisy: 40 of 40 observations | [19](../19_test_the_fine_mesh/results.md) |
+| **No false hole in solid objects** | Every filled copy of those 20 rings was kept solid, clean and noisy: 40 of 40 observations, 10, 10 and 20 | [16](../16_replicate_ring_recovery/results.md), [18](../18_validate_the_revised_schedule/results.md), [19](../19_test_the_fine_mesh/results.md) |
 | **5% noise changes little** | Scenes succeeding, clean then noisy: 2 and 2; 4 and 4; 6 and 5 | [16](../16_replicate_ring_recovery/results.md), [18](../18_validate_the_revised_schedule/results.md), [19](../19_test_the_fine_mesh/results.md) |
 
 ![Ten fresh rings with the map each arm selected](../19_test_the_fine_mesh/figures/fine_mesh_test.png)
@@ -22,7 +22,7 @@ Written 2 December 2026 by `investigator-claude`. [Plan](plan.md). No new run; e
 
 ## What does not work, and why
 
-- **Without a nested model, no cavity is seen.** The locked finalist saw 0 of 4 made-up cavities ([13](../13_score_topology_cases/results.md)). On a released ring both boundary solvers drew one filled region, with contrast errors of 0.73 and 1.10 ([14](../14_reconstruct_a_released_ring/results.md)). The hole was lost at the model choice, not in the data or the fit ([15](../15_diagnose_ring_recovery/results.md)).
+- **Without a nested model, no cavity is seen.** The locked finalist saw the cavity in 0 of 4 observations of two made-up cavities, each clean and noisy ([13](../13_score_topology_cases/results.md)). On a released ring both boundary solvers drew one filled region, with contrast errors of 0.73 and 1.10 ([14](../14_reconstruct_a_released_ring/results.md)). The hole was lost at the model choice, not in the data or the fit ([15](../15_diagnose_ring_recovery/results.md)).
 - **About four rings in ten are still missed.** Most fail one test: the fitted core comes out a little above the 1.15 air ceiling while the hole is in the right place. In activity 19, seven of the original's nine missed ring observations fail that test, six on it alone ([19](../19_test_the_fine_mesh/results.md)).
 - **Do not loosen the ceiling on this evidence.** At the accepted boundary, air ties or helps on 2 of 3 missed rings but hurts on only 1 of 3 solid copies; two copies already had an air core in their nested fit. What protects against false holes is the held-back gain test ([20](../20_check_the_core_estimate/results.md)).
 - **Neither a longer schedule nor a finer mesh earns its cost.** The longer schedule lost, 3 of 5 against 4 of 5 ([18](../18_validate_the_revised_schedule/results.md)). The 128-node mesh gained one scene of ten clean, tied under noise, and took 3.5 times the fit time ([19](../19_test_the_fine_mesh/results.md)). No one-factor change beat the original in development ([17](../17_revise_the_ring_schedule/results.md)).

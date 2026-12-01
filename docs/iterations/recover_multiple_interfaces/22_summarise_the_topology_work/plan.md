@@ -1,6 +1,6 @@
 # Summarise the topology work and close the line
 
-Written 2 December 2026 by `investigator-claude`.
+Written 1 December 2026 by `investigator-claude`.
 
 ## Scope
 
@@ -13,7 +13,7 @@ No run, no fit and no new number. Every number is taken from a report or a saved
 | Choice | Who |
 |---|---|
 | The question the line answered: "what about the topology cases like cavities, multiple cylinders?", and later "now do a ring scene if there is any?" | The user |
-| Close the line with a one-page summary of activities 13 to 21. The user answered "yeah" to that proposal | The user, through the coordinator, 2 December 2026 |
+| Close the line with a one-page summary of activities 13 to 21. The user answered "yeah" to that proposal | The user, through the coordinator, 1 December 2026 |
 | What the page must cover: what was asked; what works, with numbers; what does not and why; the command of activity 21 and its limits; what remains open. Reuse existing figures | The coordinator |
 
 ## Sources
