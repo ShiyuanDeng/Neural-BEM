@@ -74,6 +74,14 @@ def display_cohort(name):
     worst = max(r["worst_tx"] for r in s["truth_forward"])
     print(f"The worst relative truth-map replay error over cases and transmitters was {worst:.3g}. "
           +link("Truth checks, medians, release metrics and signed pair statistics","summary.json")+"\n")
+    for co in CONDITIONS:
+        data = s["paired"][co]["selector minus local_projected"]
+        def field_interval(key):
+            r = data[key]
+            lo, hi = r["paired_95"]
+            return f"{r['mean']:+.5f} [{lo:+.5f}, {hi:+.5f}]"
+        print(f"{LABELS[co]} selector minus projected field error was {field_interval('field_measured')} "
+              f"on the measured row and {field_interval('field_unseen15')} on the unused 15.\n")
     print("### Charged time and work\n")
     print("Times are mean seconds per prediction. Base includes April and any BEM reconstruction and scalar fit. "
           "Full correction includes inherited correction, April gain when used, and local work. "
@@ -109,6 +117,24 @@ def display_cohort(name):
     print("F and T denote forward and tangent solves. Each receiver adjoint is one right-hand side. "
           "The April network pass, Phi multiplication and BEM work retain their own units in the case receipts. "
           "An arm pays each required shared phase once.\n")
+    for co in CONDITIONS:
+        paid = [r for r in costs if r["condition"]==co and r["arm"]=="april_gain_local" and r.get("stage_counts")]
+        if paid:
+            gain_times = [r["stage_seconds"]["april_base"] + r["stage_seconds"].get("global_gain",0.) for r in paid]
+            local_times = [r["costs"]["local_seconds"] - t for r,t in zip(paid,gain_times)]
+            gains = [r["gain"]["gain"] for r in decisions if r["condition"]==co and r["arm"]=="april_gain_local" and r.get("gain")]
+            print(f"{LABELS[co]} April gain fitting and its base replay averaged {mean(gain_times):.4f} s. "
+                  f"The remaining local and setup work averaged {mean(local_times):.4f} s. "
+                  f"Retained gains ranged from {min(gains):.4f} to {max(gains):.4f}.\n")
+        baseline = [r["constituent_costs"] for r in costs if r["condition"]==co and r["arm"]=="selector"]
+        if all("bem" in b and "april" in b for b in baseline):
+            bwork = sum(b["bem"]["work"] for b in baseline)
+            lower = sum(bool(b["bem"].get("work_is_lower_bound")) for b in baseline)
+            net = sum(b["april"]["work"]["network_passes"] for b in baseline)
+            phi = sum(b["april"]["work"]["phi_matvecs"] for b in baseline)
+            print(f"{LABELS[co]} two-source arms also charged {bwork} BEM work units over the cohort "
+                  f"({lower} lower-bound case receipts), {net} April network passes and {phi} Phi multiplications. "
+                  "The April-only arms charged the same April work. All prediction receipts specify one CPU thread.\n")
     print("### Support, accepted changes and departure from the blend\n")
     rows=[]
     for co in CONDITIONS:
