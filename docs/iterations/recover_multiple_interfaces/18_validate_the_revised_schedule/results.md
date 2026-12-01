@@ -164,4 +164,14 @@ One CPU thread per fit, four fits at a time. The ledger totals are W7's recount 
 
 - Code: [blind side](../../../../experiments/validate_ring_schedule/blind_batch.py), [custodian side](../../../../experiments/validate_ring_schedule/validation.py), [figure](../../../../experiments/validate_ring_schedule/plot_validation.py), [schedule wrapper](../../../../experiments/revise_ring_schedule/schedule_fit.py).
 - Calls with every margin: `calls_original.json`, `calls_moves33.json`, `calls_nodes128.json` under `results/multiple_interfaces/2026-12-01_validate_the_revised_schedule/`. Fit receipts and accepted moves: `cases/` there.
-- Each receipt holds the fitted scene, which reproduces its map exactly through the solver's rasteriser. The original map files, whose bytes also carry the run time and commit and are the ones the freeze hashes, are in `maps.tar.gz`. The full trial histories are in `trial_histories.tar.gz`. Both are committed.
+- Each receipt holds the fitted scene, which reproduces its map exactly through the solver's rasteriser. The original map files, whose bytes also carry the run time and commit and are the ones the freeze hashes, are in `maps.tar.gz`. The twenty anonymous input files are in `inputs.tar.gz`, and the full trial histories in `trial_histories.tar.gz`. All three are committed.
+- **To check a fresh checkout**, with no local run folder:
+
+```bash
+cd results/multiple_interfaces/2026-12-01_validate_the_revised_schedule
+for a in inputs maps trial_histories; do tar xzf $a.tar.gz; done
+cd - && python experiments/validate_ring_schedule/verify_evidence.py \
+    --root results/multiple_interfaces/2026-12-01_validate_the_revised_schedule
+```
+
+  It compares every hash in the release manifest, the endpoint freeze and the freeze: 20 inputs, 127 frozen files and 240 endpoint files. I ran it on a copy made from the committed files alone; it reported no mismatch.
