@@ -36,10 +36,10 @@ def paired_difference(deltas):
         values[draws].mean(axis=1), [2.5, 97.5]).tolist())
 
 
-def score_endpoints(condition, root, version, manifest, truth_hashes):
+def score_endpoints(condition, root, version, manifest, truth_hashes, arms=ARMS):
     path = root / f"{condition}_{version}"
     frozen = read_json(path / "frozen.json")
-    expected = {(case, arm) for case in manifest["cases"] for arm in ARMS}
+    expected = {(case, arm) for case in manifest["cases"] for arm in arms}
     if len(expected) != 48 or len(frozen["endpoints"]) != len(expected):
         raise ValueError("Expected the complete 16-case development cohort.")
     rows = {}
