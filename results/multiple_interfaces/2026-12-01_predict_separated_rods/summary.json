@@ -1,0 +1,174 @@
+{
+  "activity": "recover_multiple_interfaces/02_predict_separated_rods",
+  "plan": "docs/iterations/recover_multiple_interfaces/02_predict_separated_rods/plan.md",
+  "status": "completed",
+  "provenance": {
+    "utc": "2026-12-01T01:50:19+00:00",
+    "commit": "173da615b18266ed324a5bba53b86b64f7835288",
+    "solver_source": "checkout solvers/",
+    "solver_snapshot_commit": null,
+    "checkout_solver_dirty": false,
+    "solver_used_dirty": false,
+    "command": "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/predict_separated_rods/run_two_rods.py --output results/multiple_interfaces/2026-12-01_predict_separated_rods",
+    "memory_available_gib": 46.495155334472656,
+    "load_average": [
+      1.49853515625,
+      1.3076171875,
+      1.18212890625
+    ],
+    "matlab_processes": 0
+  },
+  "state": {
+    "commit": "173da615b18266ed324a5bba53b86b64f7835288",
+    "branch": "organised",
+    "solvers_uncommitted": [],
+    "experiment_uncommitted": [
+      "?? experiments/predict_separated_rods/"
+    ]
+  },
+  "versions": {
+    "python": "3.9.25",
+    "numpy": "2.0.2",
+    "scipy": "1.13.1"
+  },
+  "settings": {
+    "resolutions": [
+      64,
+      128,
+      256
+    ],
+    "compared_resolution": 128,
+    "order_step": 8,
+    "thresholds": {
+      "series_converged": 1e-12,
+      "kress_converged": 1e-09,
+      "agreement": 1e-08,
+      "coupling_visible": 0.001,
+      "legacy_reproduced": 1e-06
+    },
+    "length_unit_m": 0.05,
+    "relative_permittivity": 3.0,
+    "source_angle_offset_deg": {
+      "old_fit": 0.0,
+      "current_reader": -2.5
+    },
+    "source_radius_m": 0.72,
+    "receiver_radius_m": 0.76,
+    "execution": "Execution(device=\"cpu\"), one BLAS thread",
+    "series_reference": "order N + 8, N = cylinder_series.default_order"
+  },
+  "inputs": {
+    "table": "/home/drdeng/neural_bem_external/CC-CSI/FresnelData/The_first_opus/twodielTM_8f.txt",
+    "table_sha256": "324a1bf74205bba0e73e1be2fc43ca49c259d912276419cb6e421ef4b4b5e0fc",
+    "table_sha256_expected": "324a1bf74205bba0e73e1be2fc43ca49c259d912276419cb6e421ef4b4b5e0fc",
+    "table_sha256_matches": true,
+    "circles": "experiments/predict_separated_rods/saved_circles.json",
+    "circles_sha256": "d76ee1c7ed48a4ffd53b05851f0e3773a9b91d08ae50cab37cce7af7245fc0e6",
+    "frequencies_ghz": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0
+    ]
+  },
+  "checks": {
+    "row_map": {
+      "rows": 14112,
+      "rows_expected": 14112,
+      "frequencies": 8,
+      "mask_shape": [
+        36,
+        72
+      ],
+      "measured_pairs": 1764,
+      "source_blocks": true,
+      "receiver_labels": true,
+      "calibration_row": true,
+      "round_trip": true,
+      "c_order_is_mask_order": true,
+      "passes": true
+    },
+    "series_converged": {
+      "worst": 2.0585621267445452e-16,
+      "threshold": 1e-12,
+      "passes": true
+    },
+    "kress_converged": {
+      "worst_128_vs_256": 3.248854339174426e-15,
+      "worst_64_vs_256": 6.362513368152536e-15,
+      "threshold": 1e-09,
+      "passes": true
+    },
+    "agreement": {
+      "worst": 2.8758162788429706e-14,
+      "threshold": 1e-08,
+      "cases": 32,
+      "failing_cases": 0,
+      "passes": true
+    },
+    "coupling_visible": {
+      "smallest": 0.07404267815040222,
+      "largest": 0.526357452893821,
+      "threshold": 0.001,
+      "passes": true
+    },
+    "legacy_reproduced": {
+      "worst": 1.6742718322859673e-12,
+      "values": 16,
+      "threshold": 1e-06,
+      "passes": true
+    }
+  },
+  "calibration": {
+    "rule": "measured incident / ((i/4) H0(k d)) at row 24 of each source block, one factor per source and frequency",
+    "reader_factors_reproduced": 0.0,
+    "calibration_distance_m": {
+      "old_fit": [
+        1.48
+      ],
+      "current_reader": [
+        1.479648057377
+      ]
+    },
+    "factor_relative_change_current_reader_vs_old_fit": [
+      0.007377631485368236,
+      0.014752291260504011,
+      0.022127387649253653,
+      0.02950234267567271,
+      0.03687696028950164,
+      0.0442511082507223,
+      0.05162467256823641,
+      0.05899754610192378
+    ],
+    "direct_field_evaluations_per_frequency": 36,
+    "coincident_pairs": 0
+  },
+  "public_entry": {
+    "module": "/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/__init__.py",
+    "call": "make_backend(\"nodal_kress\", Execution(device=\"cpu\")); forward(SeparatedCurves((c1, c2)), observation, contrast=3.0, resolution=N).prediction"
+  },
+  "step_passes": true,
+  "timings": {
+    "solver_calls": 96,
+    "solver_seconds_median": {
+      "64": 0.03383460361510515,
+      "128": 0.11886602453887463,
+      "256": 0.47643983317539096
+    },
+    "solver_seconds_total": 18.91192662436515,
+    "series_seconds_median": 0.006405722349882126,
+    "series_orders": [
+      21,
+      22,
+      23,
+      24,
+      25
+    ]
+  },
+  "elapsed_seconds": 19.73507092706859,
+  "peak_memory_gib": 0.12579345703125
+}
