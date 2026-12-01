@@ -12,7 +12,7 @@ from time import monotonic
 import numpy as np
 
 from bem_inverse.io import digest, read, write
-from experiments.reconstruct_single_view.run import read_observation
+from experiments.reconstruct_single_view.run import RANGE_FIELD, read_observation
 
 
 FAMILIES = ('outer_only', 'outer_plus_nested')
@@ -47,8 +47,11 @@ def preflight(path, expected_sha):
         if digest(source['file']) != source['sha256'] or source['noise_level'] not in (0., 0.05):
             raise ValueError(f'Bad digest or noise level for {case}.')
         with np.load(source['file'], allow_pickle=False) as archive:
-            if read_observation(archive)[0] != case:
-                raise ValueError(f'Bad anonymous input ID for {case}.')
+            case_id, obs, _, background, _, _ = read_observation(archive)
+            if (case_id != case or background != 1. or obs.frequency_hz != 400e6
+                    or not np.array_equal(archive[RANGE_FIELD], [1., 2.5])
+                    or json.loads(str(archive['noise'].item()))['level'] != source['noise_level']):
+                raise ValueError(f'Input metadata differs from the fixed protocol for {case}.')
     levels = [entry['noise_level'] for entry in manifest['files'].values()]
     if levels.count(0.) != 10 or levels.count(.05) != 10:
         raise ValueError('Expected ten observations at each public noise level.')
@@ -84,21 +87,33 @@ def run_one(root, case, family, source):
     print(case, family, 'exit', code, flush=True)
 
 
-def endpoint(root, case, family, source):
+def endpoint(root, case, family, source, worker_error):
     directory = root/'cases'/case/family
     result, prediction = directory/'result.json', directory/'prediction.npz'
-    record = read(result) if result.is_file() else {}
+    problems = [worker_error] if worker_error else []
+    try:
+        record = read(result) if result.is_file() else {}
+        if not isinstance(record, dict):
+            raise ValueError('expected a JSON object')
+    except (ValueError, OSError) as exc:
+        problems.append(f'unreadable fit receipt: {exc}')
+        record = {}
     scene = record.get('scene')
     encoded = json.dumps(scene, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
     entry = dict(case=case, topology=family, input_sha256=source['sha256'], settings_sha256=SETTINGS[family],
                  observed_settings_sha256=record.get('settings_sha256'), status=record.get('status', 'missing'),
                  stop_reason=record.get('stop_reason'), fit_work=record.get('fit_work'),
+                 last_accepted_work=record.get('last_accepted_work'),
+                 work_is_lower_bound=record.get('fit_work') is None and record.get('last_accepted_work') is not None,
                  result=str(result.relative_to(root)) if result.is_file() else None,
                  result_sha256=digest(result) if result.is_file() else None,
                  map=str(prediction.relative_to(root)) if prediction.is_file() else None,
                  map_sha256=digest(prediction) if prediction.is_file() else None,
                  scene_sha256=sha256(encoded).hexdigest() if scene is not None else None)
-    problems = []
+    status = record.get('status')
+    if (status != 'completed' and not (status == 'budget_stopped' and record.get('endpoint_kind') == 'last_accepted'
+                                       and record.get('accepted_moves', 0) > 0)):
+        problems.append(f'ineligible endpoint: {status}')
     if not result.is_file() or not prediction.is_file() or scene is None:
         problems.append('missing result, map or scene')
     if record.get('settings_sha256') != SETTINGS[family]:
@@ -107,7 +122,7 @@ def endpoint(root, case, family, source):
         problems.append('input digest or case missing or different')
     if prediction.is_file() and entry['map_sha256'] != record.get('prediction_sha256'):
         problems.append('prediction digest differs from fit receipt')
-    entry['problems'] = problems
+    entry.update(problems=problems, usable=not problems, reason=', '.join(problems) if problems else 'usable')
     return entry
 
 
@@ -118,9 +133,22 @@ def main(path, expected_sha):
     tasks = [(case, family, source) for case, source in sorted(manifest['files'].items()) for family in FAMILIES]
     with ThreadPoolExecutor(max_workers=4) as workers:
         futures = [workers.submit(run_one, root, *task) for task in tasks]
-        for future in futures:
-            future.result()
-    entries = [endpoint(root, *task) for task in tasks]
+        errors = {}
+        for (case, family, _), future in zip(tasks, futures):
+            try:
+                future.result()
+            except Exception as exc:
+                errors[case, family] = f'worker failure: {type(exc).__name__}: {exc}'
+    entries = []
+    for case, family, source in tasks:
+        try:
+            entry = endpoint(root, case, family, source, errors.get((case, family)))
+        except Exception as exc:
+            reason = f'endpoint receipt failure: {type(exc).__name__}: {exc}'
+            entry = dict(case=case, topology=family, input_sha256=source['sha256'], settings_sha256=SETTINGS[family],
+                         usable=False, reason=reason, problems=[reason], map_sha256=None, result_sha256=None,
+                         scene_sha256=None, status='unreadable', fit_work=None)
+        entries.append(entry)
     write(root/'method_endpoint_freeze.json', dict(created_utc=utc(), release_sha256=expected_sha,
           caller_sha256=CALLER_SHA, caller_python=PYTHON, paths_relative_to=str(root),
           scene_digest_encoding='UTF-8 JSON of result.scene, sorted keys, compact separators', entries=entries))

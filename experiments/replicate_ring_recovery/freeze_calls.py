@@ -147,7 +147,12 @@ def main(root, expected_sha):
             entry = families[family]
             folder = root / 'cases' / case / family
             dispatch = root / 'dispatch' / case / family
-            result = read(root / entry['result']) if entry.get('result_sha256') else {}
+            try:
+                result = read(root / entry['result']) if entry.get('result_sha256') else {}
+                if not isinstance(result, dict):
+                    result = {}
+            except (ValueError, OSError):
+                result = {}
             reason = usable_fit(entry, result)
             summary = dict(usable=False, reason=reason, map=entry.get('map'),
                            map_sha256=entry.get('map_sha256'), held_back_relative_residual=None)
