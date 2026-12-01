@@ -1,0 +1,76 @@
+{
+  "note": "Frozen scenes for the nested forward check. No fit reads or writes this file. Lengths in mm; relative permittivities. Sizes are the published FoamDielInt ones (80 mm foam 1.45, 31 mm plastic rod 3, 5 mm off centre). The off-centre core sits at (-3, 4) mm: 5 mm from the centre and off every mirror line of the antenna ring, so a mirror or phase-sign error cannot hide. The true direction of the offset in the label frame is not used.",
+  "materials": {
+    "air": 1.0,
+    "foam": 1.45,
+    "plastic": 3.0
+  },
+  "host": {
+    "centre_mm": [
+      0.0,
+      0.0
+    ],
+    "radius_mm": 40.0
+  },
+  "core_radius_mm": 15.5,
+  "nested": {
+    "coated": {
+      "host": "foam",
+      "core": "plastic",
+      "core_centre_mm": [
+        0.0,
+        0.0
+      ],
+      "role": "agreement"
+    },
+    "offset_core": {
+      "host": "foam",
+      "core": "plastic",
+      "core_centre_mm": [
+        -3.0,
+        4.0
+      ],
+      "role": "agreement"
+    },
+    "air_cavity": {
+      "host": "plastic",
+      "core": "air",
+      "core_centre_mm": [
+        -3.0,
+        4.0
+      ],
+      "role": "agreement"
+    },
+    "core_is_host": {
+      "host": "foam",
+      "core": "foam",
+      "core_centre_mm": [
+        -3.0,
+        4.0
+      ],
+      "role": "transparent",
+      "lone": "host"
+    },
+    "host_is_air": {
+      "host": "air",
+      "core": "plastic",
+      "core_centre_mm": [
+        -3.0,
+        4.0
+      ],
+      "role": "transparent",
+      "lone": "core"
+    }
+  },
+  "two_rods": {
+    "source": "experiments/predict_separated_rods/saved_circles.json, scene 'fitted', old_fit layout, 2001 twodielTM_8f rows",
+    "two_rods_equal": [
+      "plastic",
+      "plastic"
+    ],
+    "two_rods_unequal": [
+      "plastic",
+      "foam"
+    ]
+  }
+}

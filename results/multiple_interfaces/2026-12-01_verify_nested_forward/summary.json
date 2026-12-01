@@ -1,0 +1,218 @@
+{
+  "activity": "recover_multiple_interfaces/03_verify_nested_forward",
+  "plan": "docs/iterations/recover_multiple_interfaces/03_verify_nested_forward/plan.md",
+  "status": "completed",
+  "provenance": {
+    "utc": "2026-12-01T02:08:28+00:00",
+    "commit": "eb97e442d52b2c74932185df1f84e1f6b3b88de9",
+    "solver_source": "checkout solvers/",
+    "solver_snapshot_commit": null,
+    "checkout_solver_dirty": false,
+    "solver_used_dirty": false,
+    "command": "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/verify_nested_forward/run_nested_forward.py --output results/multiple_interfaces/2026-12-01_verify_nested_forward",
+    "memory_available_gib": 46.51588821411133,
+    "load_average": [
+      1.1279296875,
+      1.21044921875,
+      1.189453125
+    ],
+    "matlab_processes": 0
+  },
+  "state": {
+    "commit": "eb97e442d52b2c74932185df1f84e1f6b3b88de9",
+    "branch": "organised",
+    "solvers_uncommitted": [],
+    "last_solver_commit": "e96d219665477cbb3c77ddf60d9b765a595dde5f"
+  },
+  "versions": {
+    "python": "3.9.25",
+    "numpy": "2.0.2",
+    "scipy": "1.13.1"
+  },
+  "settings": {
+    "resolutions": [
+      64,
+      128,
+      256
+    ],
+    "compared_resolution": 128,
+    "order_step": 8,
+    "limits": {
+      "series_converged": 1e-12,
+      "kress_converged": 1e-09,
+      "agreement": 1e-08,
+      "transparent": 1e-08,
+      "inner_wall_visible": 0.001,
+      "region_vs_separated": 1e-10,
+      "two_rods": 1e-08
+    },
+    "length_unit_m": 0.05,
+    "ring_radius_m": 1.67,
+    "materials": {
+      "air": 1.0,
+      "foam": 1.45,
+      "plastic": 3.0
+    },
+    "execution": "Execution(device=\"cpu\"), one BLAS thread",
+    "series_reference": "order N + 8, N = default_order of each series"
+  },
+  "inputs": {
+    "table": "/home/drdeng/neural_bem_external/CC-CSI/FresnelData/The_second_opus/FoamDielIntTM.txt",
+    "table_sha256": "fc12518b4ecdac3baa183717d8bc14bf9f464ce05744d2ae842bd50cc89b3a6b",
+    "table_sha256_matches": true,
+    "columns_read": "source label, receiver label, GHz (no field value is read)",
+    "scenes": "experiments/verify_nested_forward/scenes.json",
+    "scenes_sha256": "429f571adfc0e2e697bbf8f155a1c14b33f874df7f85eb09c7c5e5e74971a55a",
+    "frequencies_ghz": [
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0
+    ]
+  },
+  "checks": {
+    "row_layout": {
+      "rows": 17352,
+      "rows_expected": 17352,
+      "frequencies": 9,
+      "source_blocks": true,
+      "aperture_60_to_300": true,
+      "file_order_is_c_order": true,
+      "same_pairs_every_frequency": true,
+      "mask_shape": [
+        8,
+        360
+      ],
+      "measured_pairs": 1928,
+      "coincident_positions": 8,
+      "coincident_measured": 0,
+      "coincident_are_slots_45s": true,
+      "passes": true
+    },
+    "series_converged": {
+      "worst": 2.557560863628926e-16,
+      "cases": 61,
+      "limit": 1e-12,
+      "passes": true
+    },
+    "kress_converged": {
+      "worst": 2.875373439464908e-14,
+      "cases": 61,
+      "limit": 1e-09,
+      "passes": true,
+      "worst_64_vs_256": 3.793878872462425e-09
+    },
+    "agreement": {
+      "worst": 7.512616203188457e-14,
+      "cases": 27,
+      "limit": 1e-08,
+      "passes": true,
+      "by_scene": {
+        "coated": 7.512616203188457e-14,
+        "offset_core": 7.331749531905178e-14,
+        "air_cavity": 7.308839773367064e-14
+      }
+    },
+    "transparent_core_is_host": {
+      "against_one_rod_series": {
+        "worst": 7.415448844105836e-14,
+        "cases": 9,
+        "limit": 1e-08,
+        "passes": true
+      },
+      "against_lone_curve_solver": {
+        "worst": 6.2459622201597205e-15,
+        "cases": 9,
+        "limit": 1e-08,
+        "passes": true
+      },
+      "against_nested_series": 7.415132841042559e-14,
+      "passes": true
+    },
+    "transparent_host_is_air": {
+      "against_one_rod_series": {
+        "worst": 1.0404649031197559e-13,
+        "cases": 9,
+        "limit": 1e-08,
+        "passes": true
+      },
+      "against_lone_curve_solver": {
+        "worst": 4.58011625933267e-14,
+        "cases": 9,
+        "limit": 1e-08,
+        "passes": true
+      },
+      "against_nested_series": 8.32943920842403e-14,
+      "passes": true
+    },
+    "inner_wall_visible": {
+      "core_effect_smallest": 0.18739800710104962,
+      "core_effect_largest": 1.2078806012814356,
+      "offset_effect_smallest": 0.08858343298133557,
+      "offset_effect_largest": 0.3309453332231274,
+      "limit": 0.001,
+      "passes": true
+    },
+    "two_rods_equal": {
+      "against_separated_curves": {
+        "worst": 0.0,
+        "cases": 8,
+        "limit": 1e-10,
+        "passes": true
+      },
+      "against_series": {
+        "worst": 2.8358426168206805e-14,
+        "cases": 8,
+        "limit": 1e-08,
+        "passes": true
+      },
+      "passes": true
+    },
+    "two_rods_unequal": {
+      "worst": 2.7231568502178145e-14,
+      "cases": 8,
+      "limit": 1e-08,
+      "passes": true
+    }
+  },
+  "public_entry": {
+    "module": "/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/__init__.py",
+    "call": "make_backend(\"nodal_kress\", Execution(device=\"cpu\")); forward(RegionScene(...), observation, contrast=None, resolution=N).prediction"
+  },
+  "step_passes": true,
+  "required_checks": [
+    "row_layout",
+    "series_converged",
+    "kress_converged",
+    "agreement",
+    "transparent_core_is_host",
+    "transparent_host_is_air",
+    "two_rods_equal",
+    "two_rods_unequal"
+  ],
+  "timings": {
+    "nested_solver_calls": 135,
+    "nested_seconds_median": {
+      "64": 0.0376336183398962,
+      "128": 0.13141529448330402,
+      "256": 0.5121171725913882
+    },
+    "nested_seconds_total": 27.31051979959011,
+    "largest_system_residual": 2.4942689071625476e-14,
+    "solver_calls_with_residual": 183,
+    "offset_core_10ghz_256_nodes_timings_seconds": {
+      "geometry": 0.011675084941089153,
+      "waves": 0.024615720845758915,
+      "assembly": 0.4600876895710826,
+      "factorization": 0.04284260608255863,
+      "fields": 0.004282728768885136
+    }
+  },
+  "elapsed_seconds": 40.26086753420532,
+  "peak_memory_gib": 0.1280517578125
+}
