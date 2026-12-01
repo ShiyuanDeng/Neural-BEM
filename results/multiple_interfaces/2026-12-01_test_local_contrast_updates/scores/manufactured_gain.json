@@ -1,0 +1,60 @@
+{
+  "test": "experiments/reconstruct_single_view/test_local_correction.py::test_april_gain_uses_correct_one_sided_column_and_full_clipped_trials",
+  "solver_fixture": "manufactured native geometry; dense volume forward reference",
+  "targets": [
+    0.82,
+    1.22
+  ],
+  "checks": [
+    {
+      "direction": "shrink",
+      "step": -1e-06,
+      "expected_contrast_derivative": [
+        [
+          0.0,
+          0.125,
+          0.4,
+          0.0
+        ]
+      ],
+      "finite_difference": [
+        [
+          -0.0,
+          0.12499999990644994,
+          0.40000000001150227,
+          -0.0
+        ]
+      ],
+      "max_abs_error": 9.355005659017479e-11
+    },
+    {
+      "direction": "grow",
+      "step": 1e-06,
+      "expected_contrast_derivative": [
+        [
+          0.0,
+          0.125,
+          0.0,
+          0.0
+        ]
+      ],
+      "finite_difference": [
+        [
+          0.0,
+          0.12499999990644994,
+          0.0,
+          0.0
+        ]
+      ],
+      "max_abs_error": 9.355005659017479e-11
+    }
+  ],
+  "pytest_returncode": 0,
+  "pytest_output": "..                                                                       [100%]\n2 passed in 0.83s\n",
+  "source_sha256": {
+    "experiments/single_view_development_baselines/scoring_activity10_manufactured.py": "a4eafdda84297a6f7e0023ce211e5ed6755edcf9ad12e9c213b5c3fef30c5fd6",
+    "experiments/reconstruct_single_view/local_correction.py": "a82bb8053606d2b3946261207c5c46644ac0df5665f71d4dab9dc5d8dd17d89d",
+    "experiments/reconstruct_single_view/test_local_correction.py": "a4ec0ed8d7bdbf172b07abfb412f374f8c05d7a227fdf11cb48e04e4ae89c2e6",
+    "experiments/reconstruct_single_view/test_prior_correction.py": "aba69c16292d5c912f9d085d73e77dc5f829a8cea566d49aaa3e377e0c6ec962"
+  }
+}

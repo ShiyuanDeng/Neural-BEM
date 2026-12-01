@@ -12,7 +12,7 @@ Score local_projected, local_raw, april_local and april_gain_local. Reuse publis
 
 Primary is float64 relative contrast error on the native 64 by 64 grid. Retain release RRMSE, PSNR and SSIM, four-connected component count and support IoU above each map’s own half-peak contrast. Report TX0 error against the stored observation, clean TX0 error, and joint error on the 15 unused transmitters. Check the truth-map forward replay against the clean reference columns. Background-score every frozen failure, retain returned fallbacks and record actual incurred cost.
 
-Within each cohort and condition use the 09 paired bootstrap, seed 20261201, 10,000 common case-index draws, 2.5 and 97.5 percentiles. Publish per-case deltas, signs, means, medians and intervals. Keep cohorts and noise conditions distinct. Apply the coordinator’s single published development decision across both noise conditions with no tuning on the reused 24.
+Within each cohort and condition use the 09 paired bootstrap, seed 20261201, 10,000 common case-index draws, 2.5 and 97.5 percentiles. Publish per-case deltas, signs, means, medians and intervals. Keep cohorts and noise conditions distinct. Carry local_projected only if all five primary contrast-error differences have a strictly positive lower interval endpoint on reused fresh24 in each of the two conditions. Otherwise retain selector in both. This is the single decision published at d422d4891. [Activity decision](plan.md)
 
 Report component undercounts and overcounts, both-constituent errors and recovery or newly introduced count errors against the scalar start. Quantify movement away from the April–BEM chord on final returned maps, along with the accepted update, fallback and numerical projection diagnostics from the frozen receipt. Use the published numerical definitions for comparisons with its recorded values.
 
@@ -29,8 +29,10 @@ Use the EMNerf Python and one numerical thread. Score once per released cohort. 
 ```bash
 PY=/home/drdeng/miniconda3/envs/EMNerf/bin/python
 SCORER=experiments/single_view_development_baselines/scoring_activity10.py
-$PY -B "$SCORER" check --cohort COHORT --clean-freeze CLEAN_COMMIT --noisy-freeze NOISY_COMMIT
-$PY -B "$SCORER" score --cohort COHORT --clean-freeze CLEAN_COMMIT --noisy-freeze NOISY_COMMIT
+$PY -B "$SCORER" check --cohort COHORT --clean-freeze CLEAN_COMMIT --noisy-freeze NOISY_COMMIT \
+    --clean-sha256 CLEAN_SHA --noisy-sha256 NOISY_SHA
+$PY -B "$SCORER" score --cohort COHORT --clean-freeze CLEAN_COMMIT --noisy-freeze NOISY_COMMIT \
+    --clean-sha256 CLEAN_SHA --noisy-sha256 NOISY_SHA
 ```
 
 Write the signed comparisons, costs, source receipts and diagnostics under results/multiple_interfaces/2026-12-01_test_local_contrast_updates/scores/COHORT. Record the cross-condition decision and limitations in results_scoring.md. Publish only the assigned activity 10 paths under the shared lock.
