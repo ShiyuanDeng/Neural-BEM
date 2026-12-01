@@ -64,6 +64,6 @@ Claude will set the material tolerance for the first-order error of the one-side
 
 ## Budget, commands and output
 
-Claude confirmed the technical content of this plan. The current budget is zero runs. After Claude reports activity 03, the coordinator approves the start of implementation and any activity 04 run budget. Claude prepares the verification tolerances, inputs and commands.
+On 1 December the coordinator approved the maintained implementation and its focused tests after all 61 activity 03 convergence cases passed. Claude owns independent derivatives and fits, with their budgets and commands recorded separately. Codex will run only the maintained CPU checks and affected regressions. [Activity 03 results](../03_verify_nested_forward/results.md)
 
 The proposed maintained test target is `PYTHONPATH=solvers:. python -m pytest -q pytest/bem_inverse/test_region_fit.py` in EMNerf. This is a future test path. The public fit will write its receipts to the caller’s `output` directory. Later experiment evidence belongs in `results/`, with its report and figures in this activity.

@@ -72,6 +72,60 @@ lie in the unbounded exterior. Paired, full and masked acquisitions keep their
 usual row order. Each prediction reports per-stage timings in
 `diagnostics["timings_seconds"]`.
 
+### Fit a supplied topology
+
+```python
+from bem_inverse import fit_regions
+
+result = fit_regions(
+    initial=scene, observations=real_observations,
+    free_interfaces=("outer-wall", "inner-wall"), free_materials=("dielectric",),
+    update_modes={"outer-wall": 2, "inner-wall": 1}, resolution=128,
+    length_unit_m=0.05, origin_m=0j, bounds_m=((-0.075, -0.075), (0.075, 0.075)),
+    execution=Execution(device="cpu"), output=run_dir,
+)
+restored = RegionScene.from_record(result.accepted[-1]["scene"])
+```
+
+`fit_regions` uses the existing slider on each free interface and one joint LM
+step for all shape and material coordinates. `free_interfaces=None` selects all
+interfaces and `()` holds them fixed. A single integer `update_modes` applies
+one band to all free interfaces. A zero material jump holds that interface’s
+shape until the materials differ. Each free material ID updates every region
+assigned to it. The exterior material stays fixed.
+
+The first stage uses band 1 on the lowest supplied frequency (band 0 stays at
+0). The full stage uses the supplied catalog and requested bands. Identical
+stages run once. The fit stops each stage after at most `max_iterations`
+accepted moves. `max_work` covers the whole fit and `max_seconds` sets an
+optional wall limit.
+
+Each trial in `result.trials` gives the scene, damping, work, decision and
+per-frequency relative residuals in `frequencies_hz` order. A geometric
+refusal retains the proposed coefficients and materials with
+`residual_status="not_evaluated"`. The last accepted scene is `result.scene`.
+Its portable record can be evaluated at another nodal resolution.
+
+To pause after an accepted move, pass `pause_after=1`. To continue with
+the same start, observations and settings, omit `pause_after` and pass
+`resume=result.checkpoint` or the path to `checkpoint.json`. The checkpoint
+records the next optimizer step. If a work limit interrupts a linearization,
+`accepted.json` and `result.scene` can contain a later accepted state.
+
+For a public derivative check, supply centred complex Fourier increments in
+scene length units and increments of natural-log relative permittivity. The
+result follows the prediction’s measured row order. Material derivatives use
+a one-sided log step of `1e-6`.
+
+```python
+ctx, forward = make_backend("nodal_kress", Execution(device="cpu"))
+prediction = forward(scene, observation, contrast=None, resolution=128)
+du = ctx.directional_derivative(
+    prediction, dcoefficients={"inner-wall": inner_coefficient_increment},
+    dlog_permittivity={"dielectric": 1.0},
+)
+```
+
 ## API
 
 From the repository root, set `PYTHONPATH=solvers:.`. The numerical package

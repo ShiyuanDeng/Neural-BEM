@@ -21,6 +21,10 @@ def _require_id(value, name):
         raise ValueError(f"{name} must be a nonempty string without surrounding whitespace.")
 
 
+def _coefficient_record(coefficients):
+    return {"real": coefficients.real.tolist(), "imag": coefficients.imag.tolist()}
+
+
 @dataclass(frozen=True)
 class RegionInterface:
     """A simple CCW curve with its adjacent connected regions, in that order."""
@@ -107,6 +111,31 @@ class RegionScene:
         object.__setattr__(self, "regions", MappingProxyType(regions))
         object.__setattr__(self, "materials", MappingProxyType(materials))
         object.__setattr__(self, "_ancestors", MappingProxyType(ancestors))
+
+    def to_record(self):
+        """Return detached JSON values sufficient to reconstruct this scene at any resolution."""
+        return dict(
+            interfaces=[dict(id=i.id, inside=i.inside, outside=i.outside,
+                             coefficients=_coefficient_record(i.curve.coefficients))
+                        for i in self.interfaces],
+            regions=dict(self.regions), materials=dict(self.materials), exterior=self.exterior,
+        )
+
+    @classmethod
+    def from_record(cls, record):
+        """Restore the exact interface order, Fourier coefficients and material assignments."""
+        interfaces = []
+        for row in record["interfaces"]:
+            parts = row["coefficients"]
+            real, imag = np.asarray(parts["real"]), np.asarray(parts["imag"])
+            if (real.ndim != 1 or real.shape != imag.shape
+                    or real.dtype.kind not in "fiu" or imag.dtype.kind not in "fiu"):
+                raise ValueError("Real and imaginary coefficients must be matching real vectors.")
+            coefficients = np.empty(real.shape, dtype=complex)
+            coefficients.real, coefficients.imag = real, imag
+            interfaces.append(RegionInterface(row["id"], FourierCurve(coefficients),
+                                              row["inside"], row["outside"]))
+        return cls(tuple(interfaces), record["regions"], record["materials"], record["exterior"])
 
     def nodes(self, count):
         """Build the A1 nodal boundary and check the declared nesting on this grid."""

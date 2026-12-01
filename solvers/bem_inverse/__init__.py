@@ -7,9 +7,10 @@ from .physics import Execution, make_backend, register_backend
 from . import forward_solvers  # registers nodal_kress, the default solver
 from .policy import CumulativePolicy
 from .runner import fit
+from .region_fit import fit_regions
 
 __all__ = [
     "FourierCurve", "SeparatedCurves", "RegionInterface", "RegionScene",
     "PointSourceAcquisition", "PlaneWaveAcquisition", "Observation", "Problem",
-    "Execution", "make_backend", "register_backend", "CumulativePolicy", "fit",
+    "Execution", "make_backend", "register_backend", "CumulativePolicy", "fit", "fit_regions",
 ]
