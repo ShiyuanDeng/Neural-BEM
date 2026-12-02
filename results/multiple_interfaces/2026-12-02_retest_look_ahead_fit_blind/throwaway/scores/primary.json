@@ -1,0 +1,208 @@
+{
+ "schema": "retest-primary/1",
+ "plan": "docs/iterations/recover_multiple_interfaces/40_retest_the_look_ahead_fit_blind/plan.md",
+ "throwaway": true,
+ "note": "three throwaway geometries: the code runs, the numbers are not results",
+ "freeze_sha256": null,
+ "format_check": {
+  "passed": false,
+  "field_control_median": 0.01195137317703217,
+  "networks": {
+   "april": {
+    "difference": -0.05875659692470758,
+    "passes": true
+   },
+   "october": {
+    "difference": -0.15221838851102365,
+    "passes": false
+   }
+  }
+ },
+ "rule": {
+  "resamples": 10000,
+  "seed": 20261202,
+  "guard_all": 0.01,
+  "guard_group": 0.02
+ },
+ "primary": {
+  "rows": 15,
+  "geometries": 3,
+  "one_disc_rows": 5,
+  "committed_mean": 0.7658745168596701,
+  "look_ahead_mean": 0.7696672450007167,
+  "gain": {
+   "mean": -0.003792728141046675,
+   "low": -0.011378184423140026,
+   "high": 0.0
+  },
+  "guard": {
+   "holds": true,
+   "one_disc_change": 0.0,
+   "by_group": {
+    "control": 0.0,
+    "eps_plus_0.5": 0.0,
+    "eps_plus_1.0": 0.0,
+    "eps_plus_2.0": 0.0,
+    "noise_30": 0.0
+   },
+   "limit_all": 0.01,
+   "limit_group": 0.02
+  },
+  "holds": false,
+  "wording": "The look-ahead gain is not shown on fresh rows",
+  "rows_better": 2,
+  "rows_worse": 1,
+  "rows_same": 12,
+  "by_group": {
+   "control": {
+    "committed": 0.426312269493728,
+    "look_ahead": 0.426312269493728,
+    "gain": {
+     "mean": 0.0,
+     "low": 0.0,
+     "high": 0.0
+    }
+   },
+   "eps_plus_0.5": {
+    "committed": 0.7107469206802017,
+    "look_ahead": 0.6907223611905094,
+    "gain": {
+     "mean": 0.020024559489692322,
+     "low": 0.0,
+     "high": 0.06007367846907696
+    }
+   },
+   "eps_plus_1.0": {
+    "committed": 1.085939060181904,
+    "look_ahead": 1.0820766656216907,
+    "gain": {
+     "mean": 0.0038623945602133483,
+     "low": 0.0,
+     "high": 0.011587183680640045
+    }
+   },
+   "eps_plus_2.0": {
+    "committed": 1.0,
+    "look_ahead": 1.0,
+    "gain": {
+     "mean": 0.0,
+     "low": 0.0,
+     "high": 0.0
+    }
+   },
+   "noise_30": {
+    "committed": 0.6063743339425173,
+    "look_ahead": 0.6492249286976562,
+    "gain": {
+     "mean": -0.04285059475513905,
+     "low": -0.12855178426541713,
+     "high": 0.0
+    }
+   }
+  },
+  "by_discs": {
+   "1": {
+    "committed": 0.48460087277010977,
+    "look_ahead": 0.48460087277010977,
+    "gain": 0.0
+   },
+   "2": {
+    "committed": 0.8041817499538004,
+    "look_ahead": 0.8041817499538004,
+    "gain": 0.0
+   },
+   "3": {
+    "committed": 1.0088409278551003,
+    "look_ahead": 1.0202191122782405,
+    "gain": -0.011378184423140026
+   }
+  },
+  "area_error": {
+   "note": "secondary; it enters no rule",
+   "gain": {
+    "mean": 0.025018896447467878,
+    "low": 0.0,
+    "high": 0.07505668934240364
+   }
+  }
+ },
+ "under_selector": {
+  "note": "secondary: not the primary answer, and it changes no other reading",
+  "selector_on_committed_mean": 0.6904435582514449,
+  "selector_on_look_ahead_mean": 0.7097664193200768,
+  "gain": {
+   "mean": -0.019322861068631837,
+   "low": -0.057968583205895506,
+   "high": 0.0
+  },
+  "wording": "Not shown under the selector",
+  "by_group": {
+   "control": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "eps_plus_0.5": {
+    "mean": 0.01894555249093603,
+    "low": 0.0,
+    "high": 0.05683665747280808
+   },
+   "eps_plus_1.0": {
+    "mean": 0.0038623945602133483,
+    "low": 0.0,
+    "high": 0.011587183680640045
+   },
+   "eps_plus_2.0": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "noise_30": {
+    "mean": -0.11942225239430855,
+    "low": -0.35826675718292567,
+    "high": 0.0
+   }
+  }
+ },
+ "drawn": {
+  "note": "from each fit's own records; diagnostics",
+  "fits": {
+   "fit": {
+    "rows": 15,
+    "failed": 0,
+    "no_body": 7,
+    "bodies": {
+     "1": 4,
+     "2": 4,
+     "0": 7
+    },
+    "work_units": 4567.0,
+    "seconds": 130.6538463383913
+   },
+   "look_ahead": {
+    "rows": 15,
+    "failed": 0,
+    "no_body": 4,
+    "bodies": {
+     "1": 4,
+     "2": 6,
+     "0": 4,
+     "3": 1
+    },
+    "work_units": 6533.0,
+    "seconds": 215.40961387660354
+   }
+  },
+  "pairs": {
+   "tried": 10,
+   "kept": 3,
+   "rows_with_a_kept_pair": 3
+  },
+  "identity_check": {
+   "note": "on every row where look-ahead kept no pair, its map must equal the committed fit's map",
+   "rows_checked": 12,
+   "rows_different": [],
+   "holds": true
+  }
+ }
+}
