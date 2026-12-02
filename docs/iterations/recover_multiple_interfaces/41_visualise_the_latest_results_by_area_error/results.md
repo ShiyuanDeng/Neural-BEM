@@ -117,3 +117,24 @@ Asked by the coordinator on 2 December 2026, after activity 44 was reported at `
 - **Clip, a dense disc found by the new birth.** Discs, +2.0, the 24 one-disc geometries: the row at the median of the repaired fit's area error, taken as the 12th from the lowest (ties to the lower geometry number), if its first body was born by the exact scan; if not, the next row up. The clip steps the committed fit and the repaired fit body by body, as clip 1 does.
 - **Disc strip:** the same row: truth, committed fit, repaired fit, its selector, April network, October network.
 - **Ellipse strip:** ellipses, +1.0, all 72 rows: the 36th from the lowest by the repaired fit's area error (ties to the lower geometry number); the same six pictures.
+
+**What the rules picked.**
+
+- **Clip and disc strip: +2.0, one disc, `g019`** (repaired fit area 0.015; its first body born by the exact scan). **It is not a typical row for the committed fit**: here the committed fit's first body is born outside the disc and still reaches it (area 0.00). Over the 24 one-disc rows at +2.0 the committed fit ends above 0.5 area error on 18 (14 with nothing kept), the repaired fit on 2. The clip's caption and the strip's heading say so. I kept the row the rule gave rather than pick another after looking.
+- **Ellipse strip: +1.0, two ellipses, `g046`** (repaired fit area 0.340).
+
+**What was added** (added on 2 December 2026, Artifact version `1796235374-8cce`):
+
+| Part | Content | Status shown |
+|---|---|---|
+| Opening | Title now ends "from +1.0 up nothing recovers by the 0.5 line". The opening paragraph adds activity 44: the selector clear of April in the control (now three of four blind sets) and leading at +0.5; at +1.0 and +2.0 ours far ahead on area (0.497 and 0.639 against 0.94 to 1.18) but above the 0.5 line, with April's clamp beside it; the fit alone now leads in one place, the disc control on image error, and is level with April there on area. A fifth figure: the repaired fit alone 0.238 against April's 0.240, disc control | Blind; review pending |
+| Activity 44 | Primary "The repaired birth's gain holds on fresh discs" and the shape reading "The gain carries over to separated ellipses", area gains first with their intervals and image gains beside them; bar matrices for discs (five groups) and ellipses (two), seven arms each; the report's readings per group for the repaired fit and its selector; the two disc results; every-disc area in the control; the limits (circle match, ellipse fields from the pixel solver that BIM and the selector's replay use, three dense bodies unsolved, wrong maps that remain); two strips | **Blind; review pending**; area a secondary, entering no rule |
+| Clip 5 | The committed and repaired fits on `g019`, body by body | As above |
+| Methods | A card for the repaired birth: the exact-disc scan over three sizes and 24 materials, the first-Born fallback, look-ahead without a pair at the top of the bound; chosen in 42, repaired in 43, blind in 44; the circle match | Ours; development 42, 43; blind 44, review pending |
+| Elsewhere | 44 in the comparators' "used in" column, the series and shift-group cards, the footer's sources and limits; the stamp key has "blind; review pending" again | |
+
+**Checks, all in `build_page.py`, all passed:** the area and image gains of the repaired fit over the committed fit, on all rows and on the dense rows, recomputed from both `per_row.csv` files, equal `primary.json` for discs and for ellipses; the repaired fit's and its selector's group means of image error equal `reading.json`. Intervals are read from `primary.json` and `reading.json`. The control area against April, +0.002 [−0.084, +0.080], and the dense area means agree with the coordinator's recount.
+
+**Sizes now:** 62 files, 0.61 MB; 56 panels; 5 videos (the new one 38 kB, 8 s); the page 92 kB.
+
+**Looked at** in a headless browser at 1,280 and 400 pixels wide, and the clip's frames. Fixed after the look: one label in the method card's picture nearly touched another.

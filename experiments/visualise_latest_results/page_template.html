@@ -34,6 +34,7 @@ h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.06; max-width: 22ch; }
 h2 { font-size: 24px; line-height: 1.15; }
 h3 { font-size: 18px; }
 h4 { font: 600 14px/1.3 var(--body); margin: 0 0 8px; color: var(--muted); }
+h4.sub { margin-top: 20px; } h4.sub:first-child { margin-top: 0; }
 p { margin: 0; }
 a { color: var(--blue); }
 img, video { max-width: 100%; }
@@ -130,7 +131,7 @@ code { font: 13px var(--mono); overflow-wrap: anywhere; }
     <h2 id="metric-h">How area error is read</h2>
     <p style="margin-top:10px">Take every pixel at or above half the truth's peak contrast: that is the <b>true area</b>. Take the map's pixels above the same level. <b>Area error</b> is the missing pixels plus the excess pixels, over the true area. A perfect map scores 0 and an empty map 1; a map can score above 1.</p>
     <p>It is <code>area()</code> and <code>supports()</code> of <code>rescore.py</code>, unchanged, as activity 33 set it. <b>It mixes shape and value:</b> a right shape with too low a material counts as missing. Image error, the normalised norm of the map minus the truth, stands small beside it.</p>
-    <p>Status stamps: <span class="tag blind">blind</span> fixed before the scenes were seen (<span class="tag blind">blind; reviewed</span> after its review); <span class="tag post">post hoc</span> read after unsealing; <span class="tag dev">development</span> rows seen with their truth; <span class="tag post">computed for this page</span> scored here from saved maps.</p>
+    <p>Status stamps: <span class="tag blind">blind</span> fixed before the scenes were seen (<span class="tag blind">blind; reviewed</span> after its review, <span class="tag pending">blind; review pending</span> before); <span class="tag post">post hoc</span> read after unsealing; <span class="tag dev">development</span> rows seen with their truth; <span class="tag post">computed for this page</span> scored here from saved maps.</p>
   </div>
   <figure>
     <div class="trio">{{TRIO}}</div>
@@ -215,6 +216,29 @@ code { font: 13px var(--mono); overflow-wrap: anywhere; }
     </article>
 
     <article class="method">
+      <h3>The repaired birth <span class="tag ours">ours</span> <span class="tag dev">development 42, 43</span> <span class="tag pending">blind 44, review pending</span></h3>
+      <svg viewBox="0 0 400 200" role="img" aria-label="At each site in air, discs of one, two and three birth radii are tried with the exact field of a disc over a ladder of materials, beside the first-Born disc; the birth takes whichever explains more of the row. A pair with a material at the top of the bound is refused.">
+        <rect x="0" y="22" width="120" height="120" fill="#123a6b"/>
+        <circle cx="62" cy="80" r="34" fill="#2a78d6" fill-opacity=".55"/>
+        <circle cx="60" cy="78" r="10" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <circle cx="60" cy="78" r="20" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <circle cx="60" cy="78" r="30" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="0" y="14">exact disc, three sizes</text>
+        <text x="0" y="162" class="mut">24 materials across</text><text x="0" y="178" class="mut">the bound, per size</text>
+        <text x="138" y="76" font-weight="600">or</text>
+        <rect x="164" y="22" width="120" height="120" fill="#123a6b"/>
+        <circle cx="236" cy="82" r="34" fill="#2a78d6" fill-opacity=".55"/>
+        <circle cx="244" cy="96" r="13" fill="none" stroke="#9cc7f2" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <text x="164" y="14">first-Born disc</text>
+        <text x="164" y="162" class="mut">continuous material:</text><text x="164" y="178" class="mut">finds weak discs</text>
+        <text x="300" y="60">keep the one</text><text x="300" y="76">that explains</text><text x="300" y="92">more of the row</text>
+        <text x="300" y="120" class="mut">pairs: none kept</text><text x="300" y="136" class="mut">at the top of</text><text x="300" y="152" class="mut">the bound</text>
+      </svg>
+      <p>At each site in air the birth prices two bodies by the share of the row they would explain: <b>the exact field of a disc, scanned over one, two and three birth radii and 24 materials across the bound</b>, and the solver's own first-Born disc, whose material is continuous. It keeps the larger. Inside a kept body the first-Born rule stays. Acceptance is look-ahead, but <b>no pair is kept with a material at the top of the bound</b>. The fitting steps are unchanged; nothing under <code>solvers/</code> changed.</p>
+      <p>Chosen on development rows in activity 42 (the exact scan, the pair rule); repaired in 43 after activity 40's rows held a disc at 1.006 that no scanned material could start (the first-Born fallback); tested blind in 44. <b>On disc rows it scans the scenes' own model</b>, exact circles; the ellipse rows are the check of that.</p>
+    </article>
+
+    <article class="method">
       <h3>The selector <span class="tag ours">ours</span></h3>
       <svg viewBox="0 0 400 170" role="img" aria-label="The boundary fit's map and the network's map are each replayed through the pixel solver; the one whose predicted field is closer to the 32 measured values is kept.">
         <defs><marker id="ar2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="currentColor"/></marker></defs>
@@ -235,13 +259,13 @@ code { font: 13px var(--mono); overflow-wrap: anywhere; }
         <rect x="150" y="74" width="120" height="36" rx="4" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="210" y="97" text-anchor="middle">pixel solver</text>
         <text x="282" y="33" class="mut">our fits</text><text x="282" y="97" class="mut">BIM, replay</text>
       </svg>
-      <p>Fields of circular discs from the classical Bessel and Hankel series, with the order raised until the field and the interface jumps settle (order 42 to 47). <b>Used in activities 38 to 40 so that neither our boundary elements nor the pixel solver made the test rows:</b> no inverse crime. The scenes are still true circles, the fit's own shape class.</p>
+      <p>Fields of circular discs from the classical Bessel and Hankel series, with the order raised until the field and the interface jumps settle (order 42 to 47). <b>Used in activities 38 to 40 and for 44's disc rows so that neither our boundary elements nor the pixel solver made the test rows:</b> no inverse crime. The scenes are still true circles, the fit's own shape class. Activity 44's ellipse rows come from the pixel solver at a quarter of its step.</p>
     </article>
 
     <article class="method">
       <h3>The shift groups <span class="tag ours">our test design</span></h3>
       <div class="shifts">{{SHIFTS}}</div>
-      <p>The same 72 geometries of one to three separated discs, drawn at 1.001 to 1.5 like the networks' training scenes, then every disc raised by 0.5, 1.0 and 2.0; and the control with 30% noise. <b>Read against the 5%-trained network weights;</b> the release's 30%-trained weights were not run.</p>
+      <p>The same 72 geometries of one to three separated discs, drawn at 1.001 to 1.5 like the networks' training scenes, then every disc raised by 0.5, 1.0 and 2.0; and the control with 30% noise. <b>Read against the 5%-trained network weights;</b> the release's 30%-trained weights were not run. Activity 44 drew 72 fresh geometries the same way, and 72 separated ellipses in the control and at +1.0.</p>
     </article>
 
     <article class="method wide">
@@ -253,9 +277,9 @@ code { font: 13px var(--mono); overflow-wrap: anywhere; }
         <table class="stack">
           <thead><tr><th>Method</th><th>What it is</th><th>Used in</th></tr></thead>
           <tbody>
-            <tr><td data-l="Method"><b>April network</b></td><td data-l="What it is">The SingleTX authors' April 2026 release: one network per transmitter, trained at 5% noise. On the cylinder scenes it cannot draw above 1.6.</td><td data-l="Used in">12, 37, 38, 40</td></tr>
-            <tr><td data-l="Method"><b>October network</b></td><td data-l="What it is">The same authors' October 2026 one-transmitter checkpoint, 5% noise.</td><td data-l="Used in">12, 38, 40; 37 on two rows</td></tr>
-            <tr><td data-l="Method"><b>BIM</b></td><td data-l="What it is">The Born iterative method of the <code>eispy2d</code> library; 10 updates in 38 and 40. Training-free.</td><td data-l="Used in">12, 37, 38, 40</td></tr>
+            <tr><td data-l="Method"><b>April network</b></td><td data-l="What it is">The SingleTX authors' April 2026 release: one network per transmitter, trained at 5% noise. On the cylinder scenes it cannot draw above 1.6.</td><td data-l="Used in">12, 37, 38, 40, 44</td></tr>
+            <tr><td data-l="Method"><b>October network</b></td><td data-l="What it is">The same authors' October 2026 one-transmitter checkpoint, 5% noise.</td><td data-l="Used in">12, 38, 40, 44; 37 on two rows</td></tr>
+            <tr><td data-l="Method"><b>BIM</b></td><td data-l="What it is">The Born iterative method of the <code>eispy2d</code> library; 10 updates in 38, 40 and 44. Training-free.</td><td data-l="Used in">12, 37, 38, 40, 44</td></tr>
             <tr><td data-l="Method"><b>MR-CSI</b></td><td data-l="What it is">Multiplicative-regularised contrast-source inversion, the CC-CSI package with two local edits; 2,048 iterations. Training-free.</td><td data-l="Used in">37</td></tr>
             <tr><td data-l="Method"><b>GauGal</b></td><td data-l="What it is">Its authors' code and per-target configs, reported apart. Training-free.</td><td data-l="Used in">37</td></tr>
           </tbody>
@@ -266,8 +290,8 @@ code { font: 13px var(--mono); overflow-wrap: anywhere; }
 </section>
 
 <footer>
-  <p><b>Drawn from saved results. No new fit, network run or forward solve was run for this page.</b> Every number is recomputed from the score files of activities 33, 37, 38 and 40. Activity 39's area errors are computed here with <code>rescore.py</code> unchanged, after it reproduced activity 38's saved area errors exactly.</p>
-  <p>Limits: simulated data except activity 37; one transmitter and one frequency throughout; area error mixes shape and value; separated true circles in 38 to 40; post hoc and development readings are not claims. Sources under <code>docs/iterations/recover_multiple_interfaces/</code>: activities 12, 33, 37, 38, 39 and 40; this page is activity 41.</p>
+  <p><b>Drawn from saved results. No new fit, network run or forward solve was run for this page.</b> Every number is recomputed from the score files of activities 33, 37, 38, 40 and 44. Activity 39's area errors are computed here with <code>rescore.py</code> unchanged, after it reproduced activity 38's saved area errors exactly.</p>
+  <p>Limits: simulated data except activity 37; one transmitter and one frequency throughout; area error mixes shape and value; separated true circles in 38 to 40 and 44, and separated ellipses in 44; post hoc and development readings are not claims. Sources under <code>docs/iterations/recover_multiple_interfaces/</code>: activities 12, 33, 37, 38, 39, 40 and 44, with 42 and 43 for the repaired birth; this page is activity 41.</p>
 </footer>
 </div>
 <script>{ if (location.protocol !== "file:") for (const a of document.querySelectorAll("a.rep")) { a.removeAttribute("href"); a.title = "In the repository, beside this page"; } }</script>
