@@ -2,7 +2,7 @@
 
 Written 1 December 2026 by `investigator-claude`. Revised on 2 December after the [final review](codex_final_review.md).
 **Revised again on 2 December 2026 under the user's clarified objective.** The text before this revision is at commit `540984960`.
-**Updated by the coordinator on 2 December 2026, about 14:00 UTC, with activities 34 to 38** (section "Since this summary"). A full revision follows activity 39.
+**Updated by the coordinator on 2 December 2026 (13:12 and 15:20 UTC) with activities 34 to 40** (section "Since this summary"). A full revision follows.
 It runs nothing; every number links to its report. The user asked to "summarise our innovation and advantages if there are any or potential ones".
 
 **The objective, in the user's words,** typed to the coordinator on 2 December 2026: "okay now, the objective of inverse is never identifying the number of holes, or identifying the topology in general. it is to recover the actual material distribution. so its always image error/area error instead of holes identified etc. undertand?"
@@ -34,6 +34,8 @@ All of this is simulated data from one release, one transmitter, one frequency.
 | [36](../36_refine_network_maps_with_the_boundary_fit/results.md), open cases | Starting our fit from the network's map passed neither go rule: cylinders 0.258 against the selector's 0.261; on MNIST rings the network stays ahead |
 | [37](../37_test_the_fit_on_measured_fresnel_targets/results.md), measured Fresnel targets, frozen before any measured row | **No measured advantage.** Nested target (8 rows): fit 1.069, MR-CSI 0.856, BIM 0.953, GauGal 0.850; the trained Fresnel network 0.379. The fit finds the rod's size and material but places it 13 to 24 mm too far from the transmitter. Codex's review of this report is pending |
 | [38](../38_test_the_fit_off_the_training_distribution/results.md), fresh separated discs from an exact series, frozen before any scene | **Above the training permittivity and at 30% noise, no advantage, and neither of ours keeps its image error.** Inside the training range the selector leads both networks and BIM, 10 updates: 0.325 against April's 0.358, lower end only +0.003. That is a second cohort for the claim below, on separated discs with exact fields and a wide material bound. The fit alone trails April there (0.483), ahead on one disc and behind on two and three |
+| [39](../39_find_why_the_fit_drops_separated_discs/results.md), the 360 rows of 38, development | **The search, not the objective, loses the discs.** Started from the true discs the fit holds them (0.228 against its own 0.715). The held-out rule refuses true discs on 136 of 360 rows. Of four driver changes only look-ahead passed on these rows (+0.050 [+0.023, +0.080]) |
+| [40](../40_retest_the_look_ahead_fit_blind/results.md), fresh separated discs, frozen before any scene | **Look-ahead fails the one-disc guard** on fresh rows (gain +0.028 [+0.006, +0.054], not held: it keeps wrong pairs on one-disc rows at high permittivity). **The selector leads both networks and BIM, 10 updates, in the control and at permittivity +0.5,** above the training range, on image error by the frozen rule: 0.405 against April's 0.582 at +0.5, though its own error rises from the control. Area error, a preregistered secondary: 0.283 against 0.491. In activity 38 the same +0.5 line led all three but its mean, 0.508, sat just over the 0.5 recovery line. Above +0.5 no method recovers the scenes |
 
 ## Shown, on image or area error
 
@@ -92,7 +94,7 @@ All come from [activity 33](../33_rescore_the_blind_tests_by_image_and_area_erro
 
 - **A boundary fit on cylinders without its few large misses.** If the misses have one cause that a general change removes, the fit alone could lead on image and area error. Activities 34 to 36 found the cause (touching cylinders) but no change that removes it; activity 39 studies the separated-disc losses of activity 38. The 23-case CYLINDER reserve is still sealed for such a test.
 - **A check that never touches the network's input.** The replay arm had no cost on rings, but it is not held-out and was run on zeros only.
-- **Robustness off the training distribution.** Tested in [activity 38](../38_test_the_fit_off_the_training_distribution/results.md): not supported (see "Since this summary").
+- **Robustness off the training distribution.** Tested in [activity 38](../38_test_the_fit_off_the_training_distribution/results.md) and [40](../40_retest_the_look_ahead_fit_blind/results.md): nothing of ours keeps its error; the selector leads at permittivity +0.5 in activity 40 and just misses the recovery line there in 38 (see "Since this summary").
 - **Measured data.** Tested in [activity 37](../37_test_the_fit_on_measured_fresnel_targets/results.md): no advantage (see "Since this summary").
 
 ## What the loop taught, beyond the scores
