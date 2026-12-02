@@ -329,13 +329,15 @@ def main():
     for m, label, _ in names37:
         panel(T.clip(load(A37/"maps"/m/case/"map.npz")), 3.2, box37, circles37, PAGE/"panels"/f"a37_{m}.png")
         items.append((f"a37_{m}", html.unescape(label.replace("<b>", "").replace("</b>", "")), float(row37[m]["area_error_strongest"])))
-    out["a37"] = act(37, "Measured Fresnel targets: the fit scores worse than an empty map", tags("blind; review pending", "measured"),
+    out["a37"] = act(37, "Measured Fresnel targets: the fit scores worse than an empty map", tags("blind; reviewed", "measured"),
         f"<b>On the nested target the fit's area error is {data['boundary_fit', 'FoamDielInt'][0]:.2f}; an empty map scores 1.00.</b> "
         f"No training-free method recovers these maps from one transmitter; the trained April network is far ahead ({data['network_april', 'FoamDielInt'][0]:.2f}).",
         matrix(tuple((t, t) for t in targets), names37, data,
                "Area error at the truth level: the rod or rods, at half the rod's contrast. The report calls it \"area error, rod\"; "
                "it equals rescore.py's truth-level reading on every saved map, checked here."),
         ["The call rested on image error and is unchanged: <b>no measured advantage</b>. Area errors did not enter it.",
+         "<b>Codex's review: the verdict stands.</b> The call rests on the frozen FoamDielInt comparison. With the paper's position correction, "
+         "BIM's FoamDielExt verdict becomes unresolved (a post-score check).",
          f"Counting the whole target, foam included, the fit is {whole['boundary_fit']:.2f} against MR-CSI's {whole['mrcsi']:.2f} on the nested target; every such value of ours is above 0.5.",
          "In all eight nested views the fit finds a body of the rod's size and material, but 13 to 24 mm too far from the transmitter, and never the foam.",
          "Three targets from one laboratory, 5 GHz, one transmitter per row; no noise bound, so no intervals."],
@@ -512,7 +514,7 @@ def main():
     states = fit_states(record37, gx, gy, T.clip(load(A37/"maps/boundary_fit"/case/"map.npz")),
                         f"area error {float(row37['boundary_fit']['area_error_strongest']):.2f} · image error {float(row37['boundary_fit']['image_error']):.2f}")
     clip([("Fitted curves over the published target", states, "over_truth"), ("The map these curves give", states, "map_only")],
-         "A measured row: the rod is found, too far from the transmitter", "Activity 37, blind; review pending · FoamDielInt, transmitter 1, measured at 5 GHz · colour scale 1.0 to 3.2",
+         "A measured row: the rod is found, too far from the transmitter", "Activity 37, blind; reviewed · FoamDielInt, transmitter 1, measured at 5 GHz · colour scale 1.0 to 3.2",
          3.2, box37, circles37, PAGE/"videos/a37_fresnel.mp4", truth=truth37)
     clips.append(("a37_fresnel.mp4", "A measured row: the rod is found, too far from the transmitter",
                   "Activity 37, the nested target, transmitter 1, measured. The first body takes the rod's material at the 3.2 bound; later bodies add a weak one and a second dense one. "
@@ -539,7 +541,7 @@ def main():
              (f"{group_mean(s40, 'selector_look_ahead', 'control', 'area_error'):.3f} <span>vs {group_mean(s40, 'april', 'control', 'area_error'):.3f}</span>",
               "Selector on the look-ahead fit against the April network, 72 fresh control scenes. Activity 40; blind, reviewed; area a secondary."),
              (f"{mean(float(r['area_error_strongest']) for r in r37 if r['method'] == 'boundary_fit' and r['target'] == 'FoamDielInt'):.2f} <span>vs 1.00 empty</span>",
-              "The fit on the measured nested target. Activity 37; blind, review pending. Worse than drawing nothing."),
+              "The fit on the measured nested target. Activity 37; blind, reviewed. Worse than drawing nothing."),
              (f"{m39['floor']['all']:.3f} <span>vs {m39['committed']['all']:.3f}</span>",
               "The fit started at the truth against its own search, 360 rows. Activity 39; development; computed for this page.")]
     facts_html = "".join(f"<div><strong>{v}</strong><p>{esc(t)}</p></div>" for v, t in facts)
