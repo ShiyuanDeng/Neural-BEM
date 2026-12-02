@@ -34,6 +34,24 @@ I also report how many distinct values a truth holds, which answers "piecewise o
 
 **The gate, fixed here.** A data set stays in this activity only if its lowest floor is at least 0.05 below the network's mean image error on the same rows. Otherwise it is dropped before any fit, and the report says a piecewise fit cannot lead there.
 
+## Step 0 result, recorded before any fit
+
+Run on 2 December 2026, about 06:50 UTC. Record: `results/multiple_interfaces/2026-12-02_refine_network_maps/floors.json` and `floors.csv`.
+
+| Rows | Distinct values in a truth | One material | Two nested | Gap | Network | Gate |
+|---|---|---|---|---|---|---|
+| CYLINDER, all 64 scenes | 1 to 3 | 0.090 | | 0.124 | 0.356 | passes |
+| CYLINDER, 30 touching scenes | 2 to 3 | 0.192 | | 0.264 | 0.377 | passes |
+| MNIST, 20 rings | about 240 | 0.295 | 0.178 | | 0.267 | passes |
+| MNIST, 20 filled copies | about 225 | 0.188 | 0.116 | | 0.321 | passes |
+
+Mean image error of the best piecewise stand-in with perfect shapes; clean rows.
+
+- **CYLINDER truths are piecewise constant. MNIST truths are graded**: a digit holds over two hundred distinct values.
+- **On touching cylinders, one body over the whole cluster with one value (0.192) is a better stand-in than separate bodies kept 2.6 pixels apart (0.264).** That favours a seed taken from the network's blob.
+- **On MNIST rings a one-material scene cannot lead.** Its floor, 0.295, is above the network's 0.267. Only two nested materials with perfect shapes would (0.178).
+- **The gate passes for both data sets as written**, MNIST by its two-material floor. But this plan's seed gives each body one material. So on MNIST rings `R` cannot lead on the mean, whatever the fit does; only `S3` could, by choosing row by row. I keep MNIST in, as the gate says, run it second, and expect a fail on rings. Filled copies have room: 0.188 against 0.321.
+
 ## The method
 
 **Seed: a scene read off the network's map.**
