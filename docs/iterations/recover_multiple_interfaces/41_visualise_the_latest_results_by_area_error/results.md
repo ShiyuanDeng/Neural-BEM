@@ -107,3 +107,13 @@ PYTHONPATH=solvers:. /home/drdeng/miniconda3/envs/EMNerf/bin/python -B -m experi
 ```
 
 They need the extracted map and record folders of activities 37 to 40, which are on this machine and not in Git; both scripts stop if a check fails.
+
+## Addendum: activity 44 added to the page
+
+Asked by the coordinator on 2 December 2026, after activity 44 was reported at `553f2c578`: add it as "blind; review pending", area error first, every number recomputed from its score files; a method card for the repaired birth; one clip of a dense disc found by the new birth if the records allow; the headline changed only as far as the reports say.
+
+**Rules for its pictures, written here before I looked at any of its rows:**
+
+- **Clip, a dense disc found by the new birth.** Discs, +2.0, the 24 one-disc geometries: the row at the median of the repaired fit's area error, taken as the 12th from the lowest (ties to the lower geometry number), if its first body was born by the exact scan; if not, the next row up. The clip steps the committed fit and the repaired fit body by body, as clip 1 does.
+- **Disc strip:** the same row: truth, committed fit, repaired fit, its selector, April network, October network.
+- **Ellipse strip:** ellipses, +1.0, all 72 rows: the 36th from the lowest by the repaired fit's area error (ties to the lower geometry number); the same six pictures.
