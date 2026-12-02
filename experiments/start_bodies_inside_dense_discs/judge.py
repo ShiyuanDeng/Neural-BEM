@@ -161,6 +161,39 @@ def judge(which):
     return out, rows
 
 
+def floors():
+    """Step 2: the two floors on the 144 dense rows, beside the committed fit and activity 39's truth-start floor."""
+    which, scored = "development", R.scored("development")
+    with (RUN_39/"floors/per_row.csv").open() as handle:
+        truth_start = {(r["group"], r["scene"]): float(r["floor_image_error"]) for r in csv.DictReader(handle)}
+    out = dict(schema="birth-floors/1", plan=R.PLAN, note="they use the truth: what a birth could reach, not what a method does", floors={})
+    for floor in D.FLOORS:
+        block = {}
+        for group in R.DENSE:
+            errors, bodies, reasons, discs = [], [], {}, []
+            for sid in sorted(R.scenes(which)):
+                folder = R.RUN/"floors"/D.name_of(floor=floor)/which/group/sid
+                record = SC.read_json(folder/"record.json")
+                errors.append(score_map(SC.load_map(folder/"prediction.npz"), R.truth(which, group, sid))["image_error"])
+                bodies.append(record["bodies"])
+                reasons[record["fit_status"]] = reasons.get(record["fit_status"], 0)+1
+                discs.append(R.scenes(which)[sid]["discs"])
+            errors, bodies, discs = np.array(errors), np.array(bodies), np.array(discs)
+            keys = [(group, s) for s in sorted(R.scenes(which))]
+            block[group] = dict(mean=float(errors.mean()), median=float(np.median(errors)), by_discs={str(c): float(errors[discs == c].mean()) for c in (1, 2, 3)},
+                                no_body=int((bodies == 0).sum()), how_the_runs_ended=reasons,
+                                committed=float(np.mean([float(scored["fit", g, s]["image_error"]) for g, s in keys])),
+                                committed_by_discs={str(c): float(np.mean([float(scored["fit", g, s]["image_error"]) for (g, s), d in zip(keys, discs) if d == c])) for c in (1, 2, 3)},
+                                truth_start=float(np.mean([truth_start[k] for k in keys])),
+                                truth_start_by_discs={str(c): float(np.mean([truth_start[k] for k, d in zip(keys, discs) if d == c])) for c in (1, 2, 3)})
+        out["floors"][floor] = block
+    SC.write_json(R.RUN/"floors.json", out)
+    for floor, block in out["floors"].items():
+        for group, b in block.items():
+            print(f"{floor:14s} {group}: {b['mean']:.3f} (median {b['median']:.3f}) by discs { {c: round(v, 3) for c, v in b['by_discs'].items()} } | no body {b['no_body']} | {b['how_the_runs_ended']}"
+                  f" | committed {b['committed']:.3f} { {c: round(v, 3) for c, v in b['committed_by_discs'].items()} } | truth start {b['truth_start']:.3f} { {c: round(v, 3) for c, v in b['truth_start_by_discs'].items()} }")
+
+
 def ends(i):
     return f"{i['mean']:+.3f} [{i['low']:+.3f}, {i['high']:+.3f}]"
 
@@ -168,7 +201,10 @@ def ends(i):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--rows", choices=tuple(R.SETS), default="development")
+    parser.add_argument("--floors", action="store_true", help="score the two floors of step 2 instead")
     args = parser.parse_args()
+    if args.floors:
+        return floors()
     out, rows = judge(args.rows)
     folder = R.RUN if args.rows == "development" else R.RUN/"check"
     folder.mkdir(parents=True, exist_ok=True)

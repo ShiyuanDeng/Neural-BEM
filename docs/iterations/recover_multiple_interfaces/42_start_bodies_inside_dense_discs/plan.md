@@ -178,3 +178,71 @@ $PY $E/driver.py --switch NAME --rows check --workers 6 && $PY $E/judge.py --row
 - **The floors use the truth.** They say what a birth could reach, not what a method does.
 - **A short pool.** A cause it does not reach stays open.
 - **Driver changes only.** The fit of one body, its work allowance and the gain thresholds live in `solvers/`.
+
+## Addendum, 2 December 2026: what steps 1 and 2 showed, and the three runs
+
+Written after steps 1 and 2 and before any step 3 run. The selection rule above is unchanged.
+
+**Step 1, where the first body would be born** ([`birth/development/summary.json`](../../../../results/multiple_interfaces/2026-12-02_start_bodies_inside_dense_discs/birth/development/summary.json)). Rows of 72 whose first birth site lies inside a true disc:
+
+| Rule or data | Control | +0.5 | +1.0 | +2.0 | Noise 30% |
+|---|---|---|---|---|---|
+| Committed score | 60 | 16 | 5 | 5 | 63 |
+| The same on the clean row | 60 | 20 | 5 | 6 | 60 |
+| The same on first-Born data of the true scene | 72 | 72 | 72 | 72 | 72 |
+| Bounded disc birth | 59 | 18 | 5 | 4 | 59 |
+| Exact disc birth | 71 | 62 | 50 | 32 | 70 |
+| Exact disc birth, three sizes | 62 | 59 | 58 | 50 | 65 |
+| Three starts: any of the three inside | 71 | 49 | 20 | 14 | 71 |
+
+- **The cause is the first-Born model, not the noise and not the single view.** Given first-Born data the committed score puts the body inside a disc on every row. Given the exact data it does not.
+- **The peak is pushed away from the transmitter.** Its median offset from the disc's centre along the line from the transmitter is +0.23 m in the control and +0.31 to +0.32 m at +0.5 and +1.0. Across that line it is 0.02 to 0.05 m. In the control the discs are large enough to still hold it.
+- **That direction is the weak one.** The peak of a first-Born map is 0.4 m long along the line from the transmitter and 0.17 m across it.
+- **At the true centres the score is low**: 0.05 at +2.0 against the peak's 0.35. A median of 552 sites score above every true centre there.
+- **The exact disc at the birth size finds the site but not the material**: its start is 3.8 against a truth of 2.3 at +1.0, since a 0.15 m disc must be denser to stand in for a larger one. **With three sizes the start is near the truth**: 2.24 against 2.32 at +1.0 and 3.34 against 3.28 at +2.0, radius 0.30 m against 0.28 m. On one-disc rows it is inside on 24 of 24 in every group.
+- **A caution for the guards.** On control rows with three discs the three-size scan is inside on 17 of 24, the committed score on 20: one large disc can stand between several small ones.
+
+**Step 1, the kept pairs** ([`pairs/summary.json`](../../../../results/multiple_interfaces/2026-12-02_start_bodies_inside_dense_discs/pairs/summary.json)). Development rows, activity 39's look-ahead run:
+
+| | 47 pairs that made the map better | 18 that made it worse |
+|---|---|---|
+| A material at the top of the bound | 1 | 8 |
+| Both bodies born inside a true disc | 18 | 0 |
+| Neither born inside one | 14 | 9 |
+| Error left on all 32 receivers, median | 0.09 | 0.48 |
+
+The check rows show the same pattern (11 of 24 worse pairs at the top, 1 of 30 better ones). They chose nothing.
+
+**Step 2, the floors** ([`floors.json`](../../../../results/multiple_interfaces/2026-12-02_start_bodies_inside_dense_discs/floors.json)). Mean image error on the 72 rows of each dense group:
+
+| | +1.0 | +2.0 |
+|---|---|---|
+| Committed fit | 0.861 | 0.952 |
+| **Right site**, committed size and material start | 0.788 | 0.976 |
+| **Right site and material**, committed size | 0.836 | 0.909 |
+| Truth start of activity 39: right site, size and material | 0.195 | 0.173 |
+
+- **Both floors are poor, so the size matters.** A 0.15 m body at the true centre, even with the true material, does not grow into the disc: the held-out rule refuses it on 66 and 63 of the 72 rows.
+- **At the true centre the committed start often cannot begin at all.** On 25 rows at +1.0 and 51 at +2.0 the first-Born match there is negative, which asks for a material below air.
+- One disc alone: the right-site floor reaches 0.408 at +1.0 (committed 0.591), and 0.911 at +2.0 (0.852).
+
+**The three runs of 360 rows**, by the size of their cause:
+
+| Run | Why |
+|---|---|
+| **Exact disc birth** | The first-Born model is the cause of the wrong site. The floors say the birth size will hold it back; this run measures that |
+| **Exact disc birth, three sizes** | Site, size and material must all be near: the floors and the truth start |
+| **One combination**: the birth change with the lower mean of those two, with the acceptance change that has the lowest mean on the committed birth | A true disc still needs its partner (activity 39), and wrong pairs sit at the top of the bound |
+
+- **The acceptance part is chosen from three changes that need no fit**, replayed from saved maps: look-ahead, the joint held-out gain, and look-ahead with no pair at the top of the bound. Where look-ahead keeps no pair its map equals the committed fit's, so the third is the look-ahead map unless the kept pair's fitted scene has a material within 0.005 of the top of the bound, and then the committed fit's map.
+- **I had seen those three replayed scores before writing this.** On the development rows: look-ahead 0.665, joint gain 0.695, no pair at the top 0.659. So the combination's acceptance part will be "look-ahead, no pair at the top". Its ground is the table of kept pairs above.
+- **Not run:** bounded disc birth and three starts (their cause is absent: the site does not move, or rarely), and the second split (the records give no ground for it). So three runs of the five are used.
+
+**Faults and wording, told plainly.**
+
+- **A fault of mine in the right-site floor.** Where the committed start asks for a material below air, my driver wrote no reason into the record, and 76 rows ended as "failed" before any fit. They are kept as `floors/floor_site_record_fault/`, the driver is fixed, and the 76 rows were run again: each ends with no body and the reason "no feasible material". No fit was lost.
+- **"The true disc that scatters most alone"** is activity 39's order: contrast times area.
+- **Scripts as written.** `driver.py --birth NAME`, `--accept NAME`, `--floor NAME`, `--rows development|check`; `judge.py --floors` scores the floors. `rows.py` reads both sets from the committed tarballs.
+- **The driver with nothing switched** returns the saved activity 38 maps on 24 of 24 rows.
+
+**Budget so far: 236 fits.** 24 for the driver check, 68 for the right-site floor, 144 for the other. Planned from here: 1,080 for the three runs and 360 for the check on activity 40's rows: **1,676 in all**, of 2,472.
