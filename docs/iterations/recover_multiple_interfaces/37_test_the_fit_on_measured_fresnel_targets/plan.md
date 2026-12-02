@@ -1,0 +1,247 @@
+# Test the boundary fit on the measured Fresnel targets, one transmitter at a time
+
+Written 2 December 2026 by `investigator-claude`, before any code of this activity exists and before any measured row is read for it.
+It follows activities [33](../33_rescore_the_blind_tests_by_image_and_area_error/results.md) to [36](../36_refine_network_maps_with_the_boundary_fit/results.md): the boundary fit leads on solid, uniform bodies that stand apart, and loses where bodies touch.
+
+**Nothing is run yet.** This plan fixes the method, the comparators and the scoring. A synthetic test run comes first. The measured rows are scored once, after a freeze and the coordinator's go.
+
+## Questions
+
+1. From one transmitter's measured row at 5 GHz, does the training-free boundary fit recover the published material map with a lower image error than BIM and CSI on the identical row?
+2. On the same views, how does it compare with the released Fresnel networks, which were trained on simulated scenes in this layout?
+3. Do the two targets with touching bodies behave differently from the one whose bodies do not touch?
+
+The answer covers three measured targets at one frequency. It is not a general claim about measured data.
+
+## Can the released networks take Fresnel geometry?
+
+**Partly, and never without training.** I read this in the release files; nothing was run.
+
+| Network | Takes a Fresnel row? | Evidence |
+|---|---|---|
+| The CYLINDER and MNIST networks used in activities 12 to 36 | **No.** They expect 32 receivers on a 3 m ring at 0.4 GHz over a 2 m box | `experiments/reconstruct_single_view/neutral_inputs.py`; the release manifest gives `receivers: 32` |
+| April release, Fresnel networks | **Yes, the three foam targets at 5 GHz.** One network per transmitter: 8 for FoamDielInt and FoamDielExt, 18 for FoamTwinDiel. Output clamped to 1 to 3.2 | `/home/Haibing/projects/Gussian-scattering/baselines/SingleTX-EISP/model/FDI/FDI_0..7.pth`, `model/FTD/FTD_0..17.pth`, `config/IF_*.yaml` |
+| October release, one-transmitter Fresnel network | **Yes, transmitter 0 of FoamDielInt and FoamDielExt only.** No one-transmitter checkpoint for FoamTwinDiel is in `models_2d.zip` | `~/neural_bem_external/SingleTX-EISP-release-2026-10/runs/if8_noise00_N1/last.pt`, `runs/models_2d_manifest.json` |
+| Any released network on the 2001 tables (one rod, two rods) | **No.** Those tables have 49 receivers at other radii | The same manifest: every Fresnel network expects 241 receivers |
+
+The Fresnel networks are **not training-free**. The April config trains on `IF_train_data_10000_ch0_grid224.pkl`, 10,000 simulated scenes in this layout. They are run here as a labelled, trained comparator, apart from the training-free ones.
+
+## Who chose what
+
+| Choice | Who |
+|---|---|
+| The objective: image error or area error of the material map; hole counts and topology are diagnostics | The user, 2 December 2026 |
+| Keep iterating overnight | The user, 2 December 2026: "yes keep iterating overnight, you have all my permission and 'go's" |
+| This activity and its terms: measured Fresnel targets, one transmitter, training-free; a real comparator on identical rows such as BIM and CSI or GauGal; say if the released networks cannot take the geometry; image and area error against the published geometry; method fixed before any measured row is scored; touching targets as their own group | The coordinator, 2 December 2026 |
+| Plan first and pushed; Codex reviews the plan before the measured rows are released; a report of at most eight lines | The coordinator, standing limits |
+| The three targets and 5 GHz; every transmitter as its own case; the fit's settings; the material range; the comparators' entry points and how their settings are picked; the synthetic test run and its go rule; the metrics' supports; the reading rule; the registered reading; what is left out | Mine, fixed here |
+
+This work is outside TG-002. It is the one-transmitter, one-frequency setting of activities 06 to 36, on measured data.
+
+## What has been opened before
+
+Nothing here is sealed: the tables and the target geometry are public. **"Blind" in this activity means one thing: the method and every setting are frozen and pushed before the first measured row is scored, and the rows are scored once.**
+
+| Earlier work | What it saw |
+|---|---|
+| [Activity 05](../05_compare_held_out_views/results_measured_circular_models.md) | `FoamDielIntTM` at 5 GHz, all eight views, fitted with exact circle models. A nested circle model reaches 8% to 10%. The fitted target sits about 2.4 mm from its published place |
+| CC-CSI runs of 17 November (`results/csi/examples/`) | `FoamTwinDielTM` with 18 views at 7 to 10 GHz, and a TE table. Not one view, not 5 GHz |
+| Any free-shape single-view fit on a foam table | **None.** `FoamDielExtTM` and `FoamTwinDielTM` at 5 GHz have not been fitted with our solver |
+
+The fit used here is the committed code, unchanged. So what activity 05 saw cannot steer it.
+
+## Rows
+
+All three dielectric foam targets of the 2005 Fresnel database, TM, at 5 GHz. **Each transmitter is its own one-transmitter case: 34 rows.**
+
+| Target | Table, SHA-256 | Transmitters | Receivers per row | Bodies | Group |
+|---|---|---|---|---|---|
+| FoamDielInt | `FoamDielIntTM.txt`, `fc12518b…9b3a6b` | 8, every 45° | 241 | A plastic rod inside the foam. Walls 19.5 mm apart | **Not touching** |
+| FoamDielExt | `FoamDielExtTM.txt`, `178de5c1…fb46c96` | 8, every 45° | 241 | A plastic rod against the foam | **Touching** |
+| FoamTwinDiel | `FoamTwinDielTM.txt`, `d2949c59…fba32d` | 18, every 20° | 241 | One rod inside, one against the foam | **Touching** |
+
+The tables are in `~/neural_bem_external/CC-CSI/FresnelData/The_second_opus/`. Receivers sit 60° to 300° from the transmitter, 1° apart, at 1.67 m.
+
+- **Why 5 GHz.** It is the frequency of the release's Fresnel networks, so the trained comparator can run on the same views. The box is 2.5 wavelengths wide, close to the 2.67 of the CYLINDER setting the fit was built in.
+- **Why every transmitter.** One view per target would give three cases. Each transmitter sees the same target from another side, which is a different one-view problem. Views of one target are not independent scenes, and the report says so.
+
+## Published geometry and the truth image
+
+From the measurement paper, section 3.2, section 4 and Figure 5 (`The_second_opus/pdf2II.pdf`, pages S123 and S124). Transmitter 1 is on the positive x axis.
+
+| Body | Radius | Permittivity | Centre |
+|---|---|---|---|
+| Foam cylinder | 40 mm | 1.45 ± 0.15 | (0, 0) |
+| Plastic rod, inside (FoamDielInt, FoamTwinDiel) | 15.5 mm | 3 ± 0.3 | (−5, 0) mm |
+| Plastic rod, outside (FoamDielExt, FoamTwinDiel) | 15.5 mm | 3 ± 0.3 | (−55.5, 0) mm |
+
+- **The sign of x.** Figure 5 draws x pointing left, so the rods are on the negative side. The release's truth images, GauGal's loader and the saved activity 05 fit (core 4.2 mm towards negative x) agree.
+- **Truth image.** The circles above, sampled at pixel centres on the release's 64 × 64 grid over the published 0.15 m box (pixel 2.38 mm). Values 1, 1.45 and 3. The scoring step reports how many pixels differ from the release's own `epsilon_gt`.
+- **The published place is not exact.** The saved six-view fit of activity 05 puts the whole FoamDielInt target about 2.4 mm from its published place. **A perfect map shifted by 2.4 mm scores an image error of 0.33 to 0.37** (computed from the truth images alone). Every method carries this. A second reading below shows how much of each score is placement.
+
+## Input: the same row for every training-free method
+
+- **Reader.** [`measured_rows.py`](../../../../experiments/compare_measured_circular_models/measured_rows.py) of activity 05, with FoamDielExt and FoamTwinDiel added (the 20° step for 18 transmitters). Every value is conjugated once.
+- **Layout and calibration.** The incident-only rule of activity 05, applied to each table at 5 GHz: the layout (`labels` or `cc_csi`) whose line source is closer to the measured incident field, a tie going to `labels`; then one complex factor per table, set at the receiver opposite transmitter 1. No scattered field and no target is used. Data = (total − incident) ÷ factor.
+- **One file per row**, schema `fresnel-observation/1`: the transmitter position, the 241 receiver positions, the wavenumber, the calibrated scattered values, the box, the grid axes and the material range. No truth, no other transmitter. **The fit, BIM, CSI and GauGal read these files and nothing else.**
+- **The networks read the release's own processed rows**, since they need the release's scaling: `/home/Haibing/projects/Gussian-scattering/data/eisp_clean/data/test/IF/{FDI,FDE,FTD}_test.pkl`, pinned by SHA-256 (`376a2fce…`, `e743cf31…`, `c97403a2…`), read only. After the freeze, each release row is compared with our row for the same transmitter: one complex factor per target, then the relative misfit. Under 5%, they are the same data. Above it, the network's result is labelled "the release's own preprocessing".
+
+## Methods
+
+### The boundary fit (ours, training-free)
+
+The committed single-view fit, with no change under `solvers/` (last solver commit `20c1257fb`):
+
+```python
+reconstruct_single_view(observation, bounds_m=((-0.075, -0.075), (0.075, 0.075)), background=1.0,
+                        arm="bounded_raw", budget_endpoint="last_accepted", material_bounds=(1.0, 3.2))
+```
+
+| Setting | Value here | Where it comes from |
+|---|---|---|
+| Box | The published 0.15 m square | The measurement paper |
+| Material range | 1.0 to 3.2 | The range the Fresnel literature here already uses: the April network's clamp and GauGal's `contrast_max` 2.2. **Every method gets the same range** |
+| Bodies | At most three, each born on a 49 × 49 grid with radius 12 mm (a fifth of a wavelength) | Fixed in `single_view.py`; unchanged |
+| Curve | 64 nodes, shape order 2; each fit at most 16 steps and 160 work units | Fixed in `single_view.py`; unchanged |
+| Acceptance | Every fourth receiver is kept out of the fit; a new body must cut the error on both held-out halves | Fixed in `single_view.py`; unchanged |
+| Map | `rasterize_scene` on the 64 × 64 grid. No accepted body gives the background map | As activity 12 |
+
+This is the opt-in region path of the [solver README](../../../../solvers/bem_inverse/README.md) (`fit_regions`: the slider on each free interface and one joint step for curves and materials). It is not the default `modal_muller` + `slider` path of TG-002.
+
+**What the solver cannot draw.** Two walls must stay apart by two node spacings of the larger curve: **7.85 mm around a body of the foam's size**, plus a hundredth of a wavelength. I computed this from the solver's own clearance rule with the published circles; no data was used.
+
+- FoamDielInt is inside the limit: its walls are 19.5 mm apart.
+- FoamDielExt and FoamTwinDiel are outside it: the rod touches the foam. **A map with both bodies perfect but 8.5 mm apart would score 0.66 on FoamDielExt and 0.50 on FoamTwinDiel.** So I expect the fit to do poorly on the touching group unless it gives up some shape. That is the reason the group is reported apart.
+
+### Comparators
+
+| Method | Kind | Entry point | Settings |
+|---|---|---|---|
+| **BIM** | Training-free, classical. **Required** | `eispy2d`'s Born iterative method through the adapter of activities 07 to 12 ([`classical.py`](../../../../experiments/single_view_development_baselines/classical.py), [`classical_geometry.py`](../../../../experiments/single_view_development_baselines/classical_geometry.py)), with a new reader for this layout. 64 × 64 grid over the box, real contrast in 0 to 2.2 | Updates from {10, 30} and spectral cutoff from {0.02, 0.05, 0.1}, picked on the synthetic rows |
+| **MR-CSI** | Training-free, classical. **Required** | The CC-CSI package's own Fresnel driver (`~/neural_bem_external/CC-CSI/Inv_Fresnel_II.m`, `MR_CSI_Brent`), cut to one transmitter and 5 GHz. The package ran here on 17 November on foam tables with all views and several frequencies. If it cannot run one transmitter, `eispy2d`'s CSI through the BIM adapter takes its place, and the report says so | Iterations from {512, 2048}, picked on the synthetic rows; the rest as shipped |
+| **GauGal** | Training-free, a collaborator's method. Reported apart, origin stated | `~/Gau-Gal` at commit `3ec2627`, its Fresnel solver with the data and mask cut to one transmitter | Its authors' 5 GHz settings for each target (`configs/fresnel_{int,ext,twin}_5ghz.json`). They differ by target and were made with all transmitters. I change nothing |
+| **April Fresnel networks** | **Trained** on 10,000 simulated scenes in this layout. Reported apart | One network per transmitter, all 34 rows | As released |
+| **October Fresnel network** | **Trained**, as above | `if8_noise00_N1`, transmitter 0 of FoamDielInt and FoamDielExt: 2 rows | As released |
+
+Rules for every method:
+
+- No per-row tuning. One setting per method for all 34 rows (GauGal: its authors' one setting per target).
+- Every map is clipped to 1.0 to 3.2. A map on another grid is sampled at the 64 × 64 pixel centres by bilinear interpolation.
+- A run that fails or returns nothing is scored as the background map, as in activity 33, and counted.
+- A comparator that cannot be made to run is reported as "not run" with the error. BIM must run. If neither MR-CSI nor GauGal runs, I stop and tell the coordinator before the measured step.
+
+**A caveat on fairness, as in activity 06.** The comparators' settings are picked on synthetic rows with the truth in hand, and GauGal's were made on these very targets. The fit gets no such pick. Both lean towards the comparators.
+
+## Synthetic test run, before any measured row
+
+Its purpose: prove the reader, the frame and every pipeline in this layout, pick the comparators' settings, and stop a broken or weak method before it meets measured data.
+
+**Scenes.** Circles that are not the published targets, computed with the exact series of activities [02](../../../../experiments/predict_separated_rods/cylinder_series.py) and [03](../../../../experiments/verify_nested_forward/nested_cylinder_series.py), which share no code with the solver.
+
+| Scene | Bodies (radius, permittivity, centre in mm) |
+|---|---|
+| One disk | 22, 2.2, (18, −12) |
+| Nested | Host 34, 1.6, (−8, 6); core 11, 2.7, (2, 12) |
+| Two apart | 13, 2.8, (−32, 14) and 24, 1.5, (22, −10) |
+
+- Transmitters 1 and 4 of the eight-view layout: **6 synthetic rows.**
+- Complex Gaussian noise at 5% of the row's root-mean-square value, fixed seed.
+- The rows are written as a table in the measured format with a known factor, then read through the same reader, as the dry run of activity 05 did.
+
+**What is fixed from it.** The BIM and MR-CSI settings: the choice with the lowest mean image error over the six rows; a tie goes to the choice listed first. Nothing of the fit.
+
+**Go rule for the measured step.** All three must hold.
+
+1. Every required pipeline runs on all six rows.
+2. **Frame check.** On the one-disk rows the fit's map has an image error under 0.5 and its centre of mass is within two pixels of the truth's. A flipped or rotated frame fails this.
+3. **The fit is not behind.** Its mean image error over the six rows is no higher than the better of BIM and MR-CSI.
+
+If rule 3 fails, I stop and report to the coordinator before any measured row. A change to the method would be made on synthetic rows only, and this plan would be edited before the freeze.
+
+## Freeze, then the measured rows
+
+1. `freeze.json`: the commit, the SHA-256 of every code file and input table, each method's settings, and the synthetic scores. Committed and pushed.
+2. **The coordinator's go**, after Codex's review of this plan.
+3. Export the 34 rows. This is the first time this activity parses a measured scattered value.
+4. Each method runs once on each row. The method runners never import the scoring code or the truth.
+5. Scoring, once. A rerun is allowed only after a recorded code fix, once per method, and both outputs are kept.
+
+## Scoring
+
+All on the 64 × 64 map of relative permittivity. Lower is better.
+
+| Metric | Definition |
+|---|---|
+| **Image error (primary)** | The norm of the map minus the truth, over the norm of the truth minus the background. As activities 12 and 33 ([`rescore.py`](../../../../experiments/rescore_blind_tests/rescore.py)) |
+| **Area error, rod** | Missing plus excess area over the true area. Truth: the plastic pixels. Map: contrast at or above 1.0, half the plastic's. This is the truth-level reading of activity 33 |
+| **Area error, whole target** | The same. Truth: every pixel above background. Map: contrast at or above 0.225, half the foam's. This is the every-cylinder reading of activity 33 |
+| Image error, registered (sensitivity) | The lowest image error over shifts of the published circles by up to 5 mm in x and y, on a 0.5 mm lattice. The shift is reported |
+
+Diagnostics only: the number of bodies, their fitted radii and materials, the fit's held-out receiver error.
+
+**Reporting.**
+
+- One table per target: each method's mean, lowest and highest score over the views, and the per-view scores in a CSV.
+- **Two groups, never pooled: not touching (FoamDielInt, 8 rows) and touching (FoamDielExt and FoamTwinDiel, 26 rows).**
+- Training-free methods in one block. GauGal and the trained networks in their own blocks, labelled.
+
+**Reading rule, per target and per comparator.** The fit *leads* if its mean image error is lower and it is lower on at least 7 of 8 views (13 of 18 for FoamTwinDiel). The comparator leads by the same rule the other way. Anything else is "no clear difference". Views share one target, so this rule measures consistency across views, not across targets.
+
+**What would count as a measured advantage.** The fit leads both BIM and MR-CSI on FoamDielInt, and the registered reading does not reverse either lead. If the two readings disagree, that comparison is "unresolved". The touching group and the trained networks are reported beside it and do not enter this call. There is no pooled verdict over the three targets.
+
+## Budget
+
+| Runs | Count |
+|---|---|
+| Single-view fits, synthetic | 6 |
+| Single-view fits, measured | 34 |
+| Reruns of the fit | At most 40, only after a recorded code fix |
+| BIM | 36 on synthetic rows (6 settings), 34 measured |
+| MR-CSI | 12 on synthetic rows (2 settings), 34 measured |
+| GauGal | 6 synthetic (adapter check), 34 measured |
+| Networks | 34 April, 2 October; inference only |
+
+- The investigation has used 5,094 fits. This activity adds 40, or 80 with every rerun.
+- At most 5 fit workers, under the 8 GB guard. One row is timed first and the total is quoted from it. No run is stopped for time.
+- No branch, no worktree. Nothing under `solvers/` changes.
+
+## Commands
+
+The entry points below are planned; none exists yet.
+
+```bash
+cd /home/drdeng/Neural_SDF_BEM_AD_organised
+PY=/home/drdeng/miniconda3/envs/EMNerf/bin/python
+RUN=results/multiple_interfaces/2026-12-02_test_measured_fresnel_targets
+export PYTHONPATH=solvers:. OMP_NUM_THREADS=1
+$PY -m pytest experiments/test_measured_fresnel_targets -q
+$PY experiments/test_measured_fresnel_targets/run_synthetic.py --output $RUN/synthetic
+$PY experiments/test_measured_fresnel_targets/freeze.py --synthetic $RUN/synthetic --output $RUN/freeze.json
+# commit and push; wait for the coordinator's go
+$PY experiments/test_measured_fresnel_targets/export_rows.py --freeze $RUN/freeze.json --output $RUN/inputs
+$PY experiments/test_measured_fresnel_targets/run_methods.py --freeze $RUN/freeze.json --inputs $RUN/inputs --output $RUN/maps
+$PY experiments/test_measured_fresnel_targets/score.py --freeze $RUN/freeze.json --maps $RUN/maps --output $RUN/scores
+```
+
+## Outputs
+
+- `results/multiple_interfaces/2026-12-02_test_measured_fresnel_targets/`: `synthetic/`, `freeze.json`, `inputs/`, `maps/`, `scores/`. Run records are committed as `records.tar.gz` and `maps.tar.gz`, as in activities 34 to 36.
+- `docs/iterations/recover_multiple_interfaces/37_test_the_fit_on_measured_fresnel_targets/results.md`, with figures in `figures/`.
+- Code in `experiments/test_measured_fresnel_targets/`.
+
+Code, documents and results are committed and pushed by path on `organised` after each step, failures included.
+
+## Left out, and why
+
+| Left out | Why |
+|---|---|
+| The 2001 tables (one rod, two rods apart) | The papers do not fix where those rods sit in the frame. A saved best circle for the single rod is 4.3 mm from the nominal place and scores a 37% area error there. Scores against "published geometry" would mostly measure placement. No released network takes them. They would be the "bodies apart" group; I can open them as the next activity with a placement-free score if the coordinator wants |
+| Several frequencies on one transmitter | A training-free method could use them and the networks cannot. It changes the setting and the method, so it is a later question |
+| 3 and 4 GHz, TE, FoamMetExt | Outside the release's network setting; TE and metal are outside the fit |
+
+## What this cannot show
+
+- Three targets from one laboratory at one frequency. Views of a target share the target.
+- A defensible noise bound for these tables is still missing, as in activity 05. Scores are reported as measured, with no interval across targets.
+- The pixel methods reconstruct on the scoring grid; the fit draws curves and is sampled onto it.
+- A lead over BIM and MR-CSI is a lead over these two implementations at these settings.
