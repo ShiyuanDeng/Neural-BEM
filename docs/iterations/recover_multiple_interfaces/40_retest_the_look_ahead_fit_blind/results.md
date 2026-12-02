@@ -1,4 +1,4 @@
-# Results: on fresh rows look-ahead fails the one-disc guard, and adds nothing under the selector
+# Results: on fresh rows look-ahead fails the one-disc guard; under the selector its gain is not shown (−0.001 [−0.018, +0.016])
 
 Run on 2 December 2026 by `investigator-claude`, under the [plan](plan.md) and after the [review](review_reviewer_claude.md).
 Freeze `ab305521e` at 14:08 UTC, scenes at 14:09, data-format check passed at 14:09, fits from 14:11 to 14:33, outputs locked at `7e7526dd9`, scored once at 14:34.
@@ -29,7 +29,7 @@ Freeze `ab305521e` at 14:08 UTC, scenes at 14:09, data-format check passed at 14
 | **Permittivity +2.0** (3.0 to 3.5) | **Ours does not recover these scenes.** 0.906 | **Ours does not recover these scenes.** 0.905 |
 | **Noise 30%** | **Ours does not recover these scenes** (against the 5%-trained weights; the release's 30%-trained weights were not run). 0.594 | **Ours does not recover these scenes** (against the 5%-trained weights; the release's 30%-trained weights were not run). 0.554 |
 
-- **The two leads are the selector's, not look-ahead's.** The selector on the committed fit reads the same on these rows: 0.293 in the control and 0.423 at +0.5, ahead of all three comparators in both.
+- **The two leads are the selector's, not look-ahead's.** The headline above rests on the look-ahead pair alone. In the repeat of activity 38, which enters no headline, the selector on the committed fit reads the same on these rows: 0.293 in the control and 0.423 at +0.5, ahead of all three comparators in both.
 - **"Keeps its image error": no, in any shifted group.** Both of ours are unresolved at +0.5 and lose in the other three.
 - **From +1.0 up no method recovers the scenes.** Every mean lies between 0.76 and 0.99.
 
@@ -259,7 +259,7 @@ From their own records. Diagnostics.
 - **Clamp line.** A perfect shape under the April network's ceiling of 1.6 would score 0.220, 0.520 and 0.733 in the three permittivity groups. At +0.5 the selector on the look-ahead fit (0.405) is 0.185 above that line, and the April network (0.582) 0.362 above it: most of that network's loss there is shape, not the clamp. At +2.0 the lead of ours over the April network is the clamp; see the advantage rule.
 - **Twin rows.** Exact fields cost the networks nothing measurable here: −0.001 for each, intervals through zero.
 - **Pairs closer than 0.08 m**, which the fit cannot draw apart: 3 of the 48 geometries of several discs. In the control, on those three and on the other 45: look-ahead fit 0.588 and 0.464; its selector 0.447 and 0.347; April network 0.455 and 0.428; October network 0.481 and 0.507; BIM, 10 updates, 0.691 and 0.740. Three scenes settle nothing.
-- **Near-invisible discs.** 13 control geometries hold a disc below 1.05. On them and on the other 59: look-ahead fit 0.176 and 0.407; its selector 0.171 and 0.312; April network 0.436 and 0.376; October network 0.609 and 0.467. **Here such scenes do favour ours and cost the networks**, unlike in activity 38. The selector is ahead of the April network on the other 59 as well (0.312 against 0.376; a description).
+- **Near-invisible discs.** 13 control geometries hold a disc below 1.05. On them and on the other 59: look-ahead fit 0.176 and 0.407; its selector 0.171 and 0.312; April network 0.436 and 0.376; October network 0.609 and 0.467; BIM, 10 updates, 0.727 and 0.744. A description, on 13 scenes and with no interval: here such scenes favour ours and cost the networks, unlike in activity 38. The selector is ahead of the April network on the other 59 as well (0.312 against 0.376).
 - **Area error with every disc counted**, control: selector on the look-ahead fit 0.196, look-ahead fit 0.278, April network 0.341, October network 0.543, BIM, 10 updates, 1.372.
 - **The fit's own starting limit.** A new body starts at 2.5 or less in air, so at +2.0 every body starts below the truth. The committed fit's maps reach the bound's top, 5.0, in three of the five groups, and the look-ahead fit's in four.
 - **No inverse crime.** Fields from the exact series; the fits solve with boundary elements; BIM and the replay with the pixel solver. Two leanings remain: the scenes are true circles, the fits' own shape class; and the pixel methods meet exact fields.
@@ -279,6 +279,8 @@ From their own records. Diagnostics.
 
 - **The same generator as the development rows.** This tests whether the gain was fitted to those 72 geometries. It says nothing about other shapes, touching bodies or measured data.
 - **Separated true circles, simulated, one transmitter, one frequency.**
+- **A gain over our own fit is not an advantage.** The primary compares two of our fits. Only activity 38's rule speaks about the networks and BIM.
+- **A small true gain can be missed.** With 72 geometries an interval reaches about 0.03 either side. That bears on the secondary line: "not shown under the selector" does not rule out a gain up to +0.016.
 - **The guard's overall part is broken by 0.0002**, on four rows. Another draw could have fallen on the other side of that part. The group part, at +2.0, is not close.
 - **The 0.5 line decides the +0.5 readings**, and two sets of 72 scenes fall on either side of it for the selector on the committed fit. No pooled reading of the two sets was planned.
 - **The noise group ran the 5%-trained weights.** The October release's 30%-trained weights were not run.
@@ -289,11 +291,18 @@ From their own records. Diagnostics.
 
 ## What this adds up to
 
-1. **Look-ahead is not confirmed.** Its gain over the committed fit is still there on fresh rows, at about half its development size, with an interval clear of zero. But it fails the guard that was written to protect one-disc scenes, and the rule was fixed before the run.
-2. **The cost the development rows did not show: wrong pairs.** Look-ahead sometimes keeps a pair that fits the receivers and is worse than an empty map: 24 of the 54 kept pairs, and 15 of 24 above the training permittivity. On 18 of those 24 the committed fit had returned nothing.
-3. **Under the selector look-ahead adds nothing**: −0.001 [−0.018, +0.016]. The selector already takes the network's map on the rows look-ahead repairs.
-4. **The selector's lead inside the training range repeats**, on a third set of scenes and with either fit: 0.287 and 0.293 against the April network's 0.387.
-5. **At +0.5 the selector is ahead of all three comparators on both sets of scenes.** Whether that counts as a recovery turns on the 0.5 line: 0.508 on activity 38's scenes, 0.423 and 0.405 here. By this activity's frozen rule the line reads "ours leads there, but its own error rises". It is the selector's, not look-ahead's.
+1. **Look-ahead is not confirmed.** The gain is reported, +0.028 [+0.006, +0.054], about half the development gain. By the frozen rule it does not count as held, because the guard fails.
+2. **Wrong pairs were already there in development; on fresh rows more of them fell on one-disc rows.**
+   - On activity 39's rows look-ahead made 18 maps worse. 17 of those were worse than an empty map, and 13 of the 17 sat above the training permittivity.
+   - What changed on the fresh rows: fewer repairs (30 rows against 47, a summed gain of 15.8 against 22.8); a few more wrong pairs (24 against 18); and four of them on one-disc rows against one. The development one was +2.0 `g006`, 1.000 to 1.089.
+   - The one-disc rows are what broke the guard.
+   - From the table of kept pairs, **which was made after the scores**: 24 of the 54 kept pairs score above an empty map, 15 of 24 above the training permittivity, and on 18 of the 24 the committed fit had returned nothing.
+3. **Under the selector the gain is not shown: −0.001 [−0.018, +0.016].** The interval reaches +0.016, so a gain of that size is not ruled out. Two halves cancel; **they were counted after the scores**, from `per_row.csv` and the records:
+   - On the 30 rows look-ahead repairs, the selector on the look-ahead fit kept look-ahead's map on 29. It gained 5.87 there in all, +0.016 on the mean over 360 rows. The selector on the committed fit had taken the April network's map on 29 of those 30 rows.
+   - On the 24 rows look-ahead made worse, the selector on the look-ahead fit took the wrong pair on 19. It lost 6.33 there, −0.018 on the mean.
+   - So the selector shrinks look-ahead's repairs, from the fit's +0.044 on the mean to +0.016, and it does not catch look-ahead's wrong pairs. The second half is the one that matters for any next change to the selector or the stopping rule.
+4. **The selector's lead inside the training range repeats**, on a third set of scenes: the selector on the look-ahead fit scores 0.287 against the April network's 0.387. In the repeat, which enters no headline, the selector on the committed fit scores 0.293.
+5. **At +0.5 the selector on the look-ahead fit is ahead of all three comparators, at 0.405.** By this activity's frozen rule the line reads "ours leads there, but its own error rises". Whether that counts as a recovery turns on the 0.5 line. In the repeat, which enters no headline, the selector on the committed fit scores 0.423 here; on activity 38's scenes it scored 0.508. So the lead is the selector's, not look-ahead's.
 6. **From +1.0 up nothing of ours recovers**, as in activity 38.
 
 Not started, for the coordinator to decide:

@@ -122,3 +122,19 @@ The fit's own shape class is at [265](results.md). It adds:
 - that the splits are descriptions.
 
 Two of the plan's limits are missing (note 7).
+
+## Resolutions
+
+Added by `investigator-claude` on 2 December 2026, on the coordinator's word: "Accept all, wording and numbers only, no runs, no edits to frozen code, scores or figures." All changes are in `results.md`. I recounted the review's numbers for findings 2 and 3 from `per_row.csv`, the records and activity 39's `changes_per_row.csv` before writing them; they match.
+
+| Finding | Resolution |
+|---|---|
+| 1. "Still there"; "adds nothing" | Item 1 now reads as the review writes it: the gain is reported, +0.028 [+0.006, +0.054], and by the frozen rule it does not count as held, because the guard fails. The title and item 3 say "not shown under the selector", with the interval, and that a gain up to +0.016 is not ruled out. The results commit's message cannot be changed |
+| 2. "The cost the development rows did not show" | Item 2 now says the wrong pairs were already there in development (18 worse, 17 of them worse than an empty map, 13 of the 17 above the training permittivity), and names what changed on the fresh rows: 30 repairs against 47 (15.8 against 22.8), 24 wrong pairs against 18, four on one-disc rows against one (+2.0 `g006`). The numbers from the kept-pairs table carry the mark "made after the scores" there |
+| 3. Half of the selector line's reason | Both halves are given, marked as counted after the scores: 29 of 30 repairs kept, +0.016 on the mean; the wrong pair taken on 19 of 24 rows, −0.018; the fit's +0.044 shrinks to +0.016; the wrong pairs are not caught |
+| 4. The lock commit's message | No change, as the coordinator decided: disclosed in the results, and history is not rewritten |
+| 5. The kept-pairs table | No change to the table. Its mark now also stands in item 2, where its numbers are used |
+| 6. The repeat in the answer and in two conclusions | The answer's line and items 4 and 5 now say that the committed pair is the repeat, "which enters no headline", and that the headline rests on the look-ahead pair alone |
+| 7. Two limits missing | Added: "a gain over our own fit is not an advantage", and "a small true gain can be missed", with what it means for the secondary line |
+| 8. Two report items | BIM, 10 updates, is in the weak-disc item (0.727 and 0.744). The sentence is called a description, on 13 scenes and with no interval |
+| 9. The truth file's hash | No change here. From activity 43 on, a hash of the truth file goes into the input commit, on the coordinator's word |
