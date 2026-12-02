@@ -34,6 +34,7 @@ The Fresnel networks are **not training-free**. The April config trains on `IF_t
 | Keep iterating overnight | The user, 2 December 2026: "yes keep iterating overnight, you have all my permission and 'go's" |
 | This activity and its terms: measured Fresnel targets, one transmitter, training-free; a real comparator on identical rows such as BIM and CSI or GauGal; say if the released networks cannot take the geometry; image and area error against the published geometry; method fixed before any measured row is scored; touching targets as their own group | The coordinator, 2 December 2026 |
 | Plan first and pushed; Codex reviews the plan before the measured rows are released; a report of at most eight lines | The coordinator, standing limits |
+| Go for the code, the synthetic run and the freeze; the measured rows wait for Codex's review and the coordinator's go; leaving out the 2001 rods is fine; the nested check in the go-rule record | The coordinator, on reading this plan, 2 December 2026 |
 | The three targets and 5 GHz; every transmitter as its own case; the fit's settings; the material range; the comparators' entry points and how their settings are picked; the synthetic test run and its go rule; the metrics' supports; the reading rule; the registered reading; what is left out | Mine, fixed here |
 
 This work is outside TG-002. It is the one-transmitter, one-frequency setting of activities 06 to 36, on measured data.
@@ -157,6 +158,8 @@ Its purpose: prove the reader, the frame and every pipeline in this layout, pick
 3. **The fit is not behind.** Its mean image error over the six rows is no higher than the better of BIM and MR-CSI.
 
 If rule 3 fails, I stop and report to the coordinator before any measured row. A change to the method would be made on synthetic rows only, and this plan would be edited before the freeze.
+
+**Nested check, recorded with the go rule** (added on the coordinator's reading of this plan, 2 December 2026, before any code existed). FoamDielInt is a rod inside the foam. So the go-rule record states, for each of the two nested rows, whether the fit's final scene holds a body inside another body, with that body's radius, material and place beside the true core's. If neither row does, the record says "the fit did not place a body inside another" and the report to the coordinator leads with it.
 
 ## Freeze, then the measured rows
 
