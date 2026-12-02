@@ -3,12 +3,14 @@
 It calls experiments/reconstruct_single_view/run.py unchanged: arm bounded_raw, endpoint last_accepted,
 the box of the file, and the material bound of the file's range field. That field is the one wide bound
 in every group; only the control_locked rows carry the release's range, for the control diagnostics.
-A row that has an output folder is never run again.
+A row that has an output folder is never run again. Each finished row adds a line to fit_state.jsonl,
+so a detached run can be followed; the script has no time stop.
 
     PYTHONPATH=solvers:. python experiments/test_off_distribution_cylinders/run_fit.py [--throwaway] [--groups ...] [--workers N]
 Rules: docs/iterations/recover_multiple_interfaces/38_test_the_fit_off_the_training_distribution/plan.md.
 """
 import argparse
+import json
 import os
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -52,9 +54,17 @@ def main():
             for group in args.groups for p in SC.input_files(run_root, group, args.only)]
     for _, folder, _ in jobs:
         Path(folder).parent.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        for done in pool.map(run, jobs):
-            print(*done, flush=True)
+    state = run_root/"fit_state.jsonl"                         # one line per event, for a detached run
+    with state.open("a") as log:
+        def note(**event):
+            log.write(json.dumps(event)+"\n")
+            log.flush()
+        note(event="start", pid=os.getpid(), workers=args.workers, rows=len(jobs), groups=args.groups)
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            for count, done in enumerate(pool.map(run, jobs), 1):
+                print(*done, flush=True)
+                note(event="row", done=count, of=len(jobs), group=done[0], scene=done[1], status=done[2], detail=done[3], seconds=done[4])
+        note(event="end", rows=len(jobs))
 
 
 if __name__ == "__main__":
