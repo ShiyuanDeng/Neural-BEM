@@ -2,6 +2,10 @@
 
 Run on 1 December 2026 by `investigator-claude` (custodian: locks, cohorts, freezes, scores) and `opus-diagnostic` (blind runner: fits, network runs, endpoint freezes, checks). [Plan](plan.md), as revised after two reviews by `investigator-codex` and released by the coordinator. The two strata were run, frozen and scored apart and are never pooled. Revised on 2 December after the [final review](../30_summarise_innovation_and_advantages/codex_final_review.md): wording and numbers only; no score changed.
 
+> **Note, 2 December 2026: this verdict is a diagnostic.** The user's objective is to judge recovery by image error or area error; hole counts and cavity calls are diagnostics only.
+> The saved maps of this test were rescored on both errors in [activity 33](../33_rescore_the_blind_tests_by_image_and_area_error/results.md). There the check lowers both errors a little on filled copies, in both strata, and changes no ring map.
+> The "failed transfer" below does not appear on those errors: the added false positives are signed calls on maps the check left unchanged.
+
 ## What is counted
 
 A **scored false positive** is a filled-copy row that counts against a method under the locked rule:
