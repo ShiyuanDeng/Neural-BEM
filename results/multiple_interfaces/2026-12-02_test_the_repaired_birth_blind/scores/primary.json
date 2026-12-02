@@ -1,0 +1,319 @@
+{
+ "schema": "blind-primary/1",
+ "plan": "docs/iterations/recover_multiple_interfaces/44_test_the_repaired_birth_blind/plan.md",
+ "set": "discs",
+ "throwaway": false,
+ "note": null,
+ "freeze_sha256": "e9019e01c309474a4bfd358c792bdc927dd252f9d1b6b4cfab9ee96c3c049e85",
+ "checks": {
+  "passed": true,
+  "format_check": {
+   "passed": true,
+   "field_control_median": 0.0171698993520389,
+   "networks": {
+    "april": {
+     "difference": 0.027545130789338956,
+     "passes": true
+    },
+    "october": {
+     "difference": 0.0664705752566982,
+     "passes": true
+    }
+   }
+  },
+  "refinement_check": null
+ },
+ "rule": {
+  "resamples": 10000,
+  "seed": 20261202,
+  "guard_all": 0.01,
+  "guard_group": 0.02,
+  "guard_control": 0.01
+ },
+ "primary": {
+  "set": "discs",
+  "rows": 360,
+  "geometries": 72,
+  "one_body_rows": 120,
+  "dense_groups": [
+   "eps_plus_1.0",
+   "eps_plus_2.0"
+  ],
+  "committed_mean": 0.6756962099098859,
+  "repaired_mean": 0.5422920082420011,
+  "dense_gain": {
+   "mean": 0.2191875282799798,
+   "low": 0.13159432588410613,
+   "high": 0.3062455088214114
+  },
+  "all_rows_gain": {
+   "mean": 0.13340420166788486,
+   "low": 0.08507897011817842,
+   "high": 0.18091246748484083
+  },
+  "one_body_change": -0.20201771086793358,
+  "one_body_change_by_group": {
+   "control": -1.3611895502974036e-06,
+   "eps_plus_0.5": -0.0008854757067191521,
+   "eps_plus_1.0": -0.33333396539177534,
+   "eps_plus_2.0": -0.6317671567325269,
+   "noise_30": -0.044100595319095326
+  },
+  "control_change": -0.06754372903004541,
+  "limits": {
+   "guard_all": 0.01,
+   "guard_group": 0.02,
+   "guard_control": 0.01
+  },
+  "points": {
+   "dense": true,
+   "all_rows": true,
+   "one_body_guard": true,
+   "control_guard": true
+  },
+  "holds": true,
+  "wording": "The repaired birth's gain holds on fresh discs",
+  "rows_better": 170,
+  "rows_worse": 104,
+  "rows_same": 86,
+  "by_group": {
+   "control": {
+    "committed": 0.3810580327515892,
+    "repaired": 0.3135143037215438,
+    "gain": {
+     "mean": 0.06754372903004548,
+     "low": 0.004352643541291831,
+     "high": 0.13632326341694845
+    }
+   },
+   "eps_plus_0.5": {
+    "committed": 0.6101582898971204,
+    "repaired": 0.5361713683960903,
+    "gain": {
+     "mean": 0.07398692150103017,
+     "low": -0.014028558716844941,
+     "high": 0.16672112796066502
+    }
+   },
+   "eps_plus_1.0": {
+    "committed": 0.8131083035764289,
+    "repaired": 0.6259558529610066,
+    "gain": {
+     "mean": 0.18715245061542218,
+     "low": 0.06737640443192935,
+     "high": 0.30090028109126116
+    }
+   },
+   "eps_plus_2.0": {
+    "committed": 0.9541823020377076,
+    "repaired": 0.7029596960931703,
+    "gain": {
+     "mean": 0.2512226059445374,
+     "low": 0.1446898919461973,
+     "high": 0.358550461114637
+    }
+   },
+   "noise_30": {
+    "committed": 0.6199741212865836,
+    "repaired": 0.5328588200381945,
+    "gain": {
+     "mean": 0.08711530124838901,
+     "low": 0.03507731448539045,
+     "high": 0.14351436941594214
+    }
+   }
+  },
+  "by_bodies": {
+   "1": {
+    "committed": 0.3852582683710748,
+    "repaired": 0.18324055750314122,
+    "gain": 0.20201771086793344
+   },
+   "2": {
+    "committed": 0.7603924369714925,
+    "repaired": 0.5796139850289362,
+    "gain": 0.1807784519425562
+   },
+   "3": {
+    "committed": 0.8814379243870908,
+    "repaired": 0.8640214821939257,
+    "gain": 0.017416442193164926
+   }
+  },
+  "dense_by_bodies": {
+   "1": {
+    "committed": 0.6438649819857809,
+    "repaired": 0.16131442092362971
+   },
+   "2": {
+    "committed": 0.981445579378389,
+    "repaired": 0.7956432492960115
+   },
+   "3": {
+    "committed": 1.025625347057035,
+    "repaired": 1.0364156533616244
+   }
+  },
+  "area_error": {
+   "note": "secondary; it enters no rule",
+   "dense_gain": {
+    "mean": 0.2722077700128078,
+    "low": 0.1907661616367448,
+    "high": 0.3570836462685149
+   },
+   "all_rows_gain": {
+    "mean": 0.11969234534246079,
+    "low": 0.05259458267947045,
+    "high": 0.18121024881489065
+   }
+  }
+ },
+ "under_selector": {
+  "note": "secondary: not the primary answer, and it changes no other reading; on the ellipse rows it is a description",
+  "selector_on_committed_mean": 0.5939413063792712,
+  "selector_on_repaired_mean": 0.5023369034528004,
+  "gain": {
+   "mean": 0.09160440292647078,
+   "low": 0.04783558186834078,
+   "high": 0.13535991348323065
+  },
+  "wording": "The repaired birth also helps under the selector",
+  "by_group": {
+   "control": {
+    "mean": 0.02591298424742343,
+    "low": -0.014020738947129172,
+    "high": 0.07311376723827484
+   },
+   "eps_plus_0.5": {
+    "mean": -0.0022624921135327345,
+    "low": -0.0758895751269387,
+    "high": 0.07491813678425872
+   },
+   "eps_plus_1.0": {
+    "mean": 0.14441711076447789,
+    "low": 0.024279722448967783,
+    "high": 0.25471033692233913
+   },
+   "eps_plus_2.0": {
+    "mean": 0.2493597969686487,
+    "low": 0.14306097195601183,
+    "high": 0.3566814529566973
+   },
+   "noise_30": {
+    "mean": 0.040594614765336684,
+    "low": 0.013800864081116446,
+    "high": 0.07170026443964592
+   }
+  }
+ },
+ "drawn": {
+  "note": "from each fit's own records; diagnostics. First bodies inside a true body are counted here, at scoring time, and nowhere earlier",
+  "fits": {
+   "fit": {
+    "rows": 360,
+    "failed": 0,
+    "no_body": 126,
+    "bodies": {
+     "1": 152,
+     "2": 57,
+     "0": 126,
+     "3": 25
+    },
+    "worse_than_an_empty_map": 44,
+    "first_body_inside_a_true_body": 157,
+    "work_units": 110049.0,
+    "seconds": 3014.8010328896344
+   },
+   "repaired": {
+    "rows": 360,
+    "failed": 0,
+    "no_body": 42,
+    "bodies": {
+     "1": 174,
+     "2": 105,
+     "3": 39,
+     "0": 42
+    },
+    "worse_than_an_empty_map": 35,
+    "first_body_inside_a_true_body": 299,
+    "work_units": 151210.0,
+    "seconds": 6498.689715008251
+   }
+  },
+  "births_of_the_repaired_fit": {
+   "by_the_exact_scan": 658,
+   "by_the_first_born_disc": 349,
+   "first_body_by_the_first_born_disc": 10
+  },
+  "pairs_of_the_repaired_fit": {
+   "tried": 245,
+   "kept": 60,
+   "refused_at_the_top": 8,
+   "rows_with_a_kept_pair": 60
+  }
+ },
+ "report_items": {
+  "weak_discs": {
+   "note": "one-disc rows whose disc is below 1.069, the exact scan's first material: the hole of activity 42, looked for on fresh rows",
+   "rows": [
+    {
+     "group": "control",
+     "scene": "g000",
+     "permittivity": 1.0148479373825103,
+     "committed": 0.10977315399653854,
+     "repaired": 0.10977315399648643
+    },
+    {
+     "group": "control",
+     "scene": "g012",
+     "permittivity": 1.0312540665862169,
+     "committed": 0.15453363255546093,
+     "repaired": 0.15453363255454347
+    },
+    {
+     "group": "control",
+     "scene": "g014",
+     "permittivity": 1.0456226931796204,
+     "committed": 0.10820008535682006,
+     "repaired": 0.10820008535490197
+    },
+    {
+     "group": "control",
+     "scene": "g019",
+     "permittivity": 1.016854683602678,
+     "committed": 0.15009819755021142,
+     "repaired": 0.15009819755016973
+    },
+    {
+     "group": "noise_30",
+     "scene": "g000",
+     "permittivity": 1.0148479373825103,
+     "committed": 0.30081419745805654,
+     "repaired": 0.30081419768449985
+    },
+    {
+     "group": "noise_30",
+     "scene": "g012",
+     "permittivity": 1.0312540665862169,
+     "committed": 0.3430871227981789,
+     "repaired": 0.3430871227840254
+    },
+    {
+     "group": "noise_30",
+     "scene": "g014",
+     "permittivity": 1.0456226931796204,
+     "committed": 0.2899484600548389,
+     "repaired": 0.28994845970907024
+    },
+    {
+     "group": "noise_30",
+     "scene": "g019",
+     "permittivity": 1.016854683602678,
+     "committed": 0.21192855995437507,
+     "repaired": 0.21192855995494078
+    }
+   ],
+   "repaired_worse_by_more_than_0_1": []
+  }
+ }
+}
