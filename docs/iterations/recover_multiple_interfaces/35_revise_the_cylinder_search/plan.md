@@ -37,6 +37,26 @@ Nothing in A, B or C uses the data set, the truth or a case identity. The held-o
 
 **Step 2: the open rows.** A is the main change; B and C are each tried on their own beside it, and once together. So four variants run on all 128 open rows: `A`, `A+B`, `A+C` and `A+B+C`. The `baseline` runs on a subset, as the check. If step 0 shows A's bodies are not better maps, I stop and rethink before step 2.
 
+## Step 0 result, and the change of course it forces
+
+Run on 2 December 2026, about 05:55 UTC, with no fit. Record: `results/multiple_interfaces/2026-12-02_revise_the_cylinder_search/precheck.json` and `precheck.csv`.
+
+**Change A fails its check, so it is dropped before any fit**, as this plan said it would be.
+
+| Rows that ended "too close" | Rows | A's body is the better map | Mean image error: returned | A's body | April |
+|---|---|---|---|---|---|
+| Clean | 23 | 7 | 0.363 | 0.376 | 0.338 |
+| 5% noise | 15 | 10 | 0.571 | 0.550 | 0.402 |
+
+- In 9 of the 23 clean rows the last step that clears the neighbour is the birth disc itself. The fit moved into its neighbour at once and stayed there.
+- So a body taken from before the contact is an unfitted body. **What these scenes need is a fit that can press one body against another and go on fitting.** The solver's fit refuses a step that leaves the box, but it checks the distance between bodies only at the end. Refusing a step that breaks that distance, inside the fit, is a change under `solvers/`. I put it to the coordinator and Codex; it is not made here.
+
+**What still runs in this activity, at experiment level:** B and C, which do not depend on A.
+
+- Variants on all 128 open rows: **`B`, `C` and `B+C`**. The `baseline` subset stays as the check.
+- The candidates for the lock are now `B`, `C` and `B+C`. The selection rule, the guard and the go rule are unchanged.
+- Fits, as upper bounds: `B` 640, `C` 768, `B+C` 896, baseline check 64. **At most 2,368.**
+
 ## Cases
 
 The 64 open scenes of activity 34, clean and with 5% noise: 128 rows. The saved inputs are used unchanged. **The reserve and every unopened case stay sealed.**
