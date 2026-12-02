@@ -7,13 +7,13 @@ Made on 2 December 2026 by `visualiser-claude`, under the [plan](plan.md) (edite
 ## Where it is
 
 - **In the repository:** [page/index.html](page/index.html), with `page/panels/` and `page/videos/`. Open it in a browser from a checkout; the "report" links work there.
-- **As a link:** https://claude.ai/artifact/K7MeiRUHgc9jY46TBwoeDL, version `1796235948-ae44`. A private Artifact: only its owner, and people the owner shares it with, can open it. Its "report" links are switched off, since the reports are not in the Artifact.
+- **As a link:** https://claude.ai/artifact/K7MeiRUHgc9jY46TBwoeDL, version `1796237074-7f49`. A private Artifact: only its owner, and people the owner shares it with, can open it. Its "report" links are switched off, since the reports are not in the Artifact.
 
 ## What is on it
 
 | Part | Content | Status shown |
 |---|---|---|
-| Opening | Title: "Area error: the selector leads inside the training range; from +1.0 up nothing recovers by the 0.5 line". The paragraph: the selector has the lowest area error in all four blind sets of cylinder scenes, clear of April in three (12, 40, 44) and level in one (38); at +0.5 it leads in 40 and 44 (in 44 0.028 under the line) and narrowly misses the line in 38 (0.508); from +1.0 up nothing recovers by the line, though with the repaired birth ours is far ahead on area there (0.497 and 0.639 against 0.94 to 1.18), with April's clamp beside it; the training-free fit alone now leads in one place, the disc control on image error, level with April there on area. Five figures: 12, 40, 37, 44 and 39 | Each figure carries its stamp |
+| Opening | Title: "Area error: the selector leads inside the training range; from +1.0 up nothing recovers by the 0.5 line". The paragraph: the selector has the lowest area error in all four blind sets of cylinder scenes, clear of April in three (12, 40, 44) and level in one (38); at +0.5 it leads in 40 and 44 (in 44 0.028 under the line) and narrowly misses the line in 38 (0.508); from +1.0 up nothing recovers by the line, though with the repaired birth ours is far ahead on area there (0.497 and 0.639 against 0.94 to 1.18), with April's clamp beside it; the training-free fit alone now leads in one place, the disc control on image error, level with April there on area; that lead is the repaired change, its new birth and its look-ahead tested together, with the circle match beside it and, on the ellipse control, no advantage for the fit alone (0.488 against 0.519, +0.030 [−0.033, +0.091]). Five figures: 12, 40, 37, 44 and 39 | Each figure carries its stamp |
 | How area error is read | The definition, `rescore.py` unchanged, a three-picture example (true area, the map's area, missing and excess) and the status stamps | The example's upper disc is below half the peak contrast, so the reading does not count it; the caption says so |
 | Activity 12, rescored in 33 | Bar chart, six arms, clean and 5% noise; the pair against April and against its own fit | Blind; area post hoc. Numbers only: its truths are outside the checkout |
 | Activity 37 | Bar chart by target; maps of FoamDielInt, transmitter 1, for every method; one line from Codex's review: the call rests on the frozen FoamDielInt comparison; with the paper's position correction, BIM's FoamDielExt verdict becomes unresolved (post score) | **Blind; reviewed** (`c91db4731`), measured. Area did not enter the call |
@@ -99,7 +99,8 @@ Each frame comes from a fit's own record: for every body, its birth site, its fi
 | `baaaf7444` | Activity 37 "blind; reviewed", with one line from the review | Codex's review of 37 resolved at `c91db4731` |
 | `51da73d35`, `88d9fb426` | Activity 44 added as "blind; review pending": its section, the repaired birth's card, clip 5, a fifth figure; title ends "by the 0.5 line"; opening updated as far as the reports say | The coordinator's request after 44 was reported |
 | `9cc9206eb` | Clip 6, chosen after the look | Clip 5's row was atypical; the coordinator agreed a stated rule |
-| This commit | Activity 44 "blind; reviewed", with the reviewed wording: the ellipse sentence, the four lines near 0.5, the shared solver | The review of 44 resolved at `2b20ba8b9` |
+| `5757d5702` | Activity 44 "blind; reviewed", with the reviewed wording: the ellipse sentence, the four lines near 0.5, the shared solver | The review of 44 resolved at `2b20ba8b9` |
+| This commit | The opening's line on the fit alone gains, in the final summary's words, the circle match, the ellipse control's "no advantage" (0.488 against 0.519, +0.030 [−0.033, +0.091]) and "the repaired change, its new birth and its look-ahead, tested together"; "plain look-ahead" for activity 40's | The final summary's review, `feee3962e`, asked for consistency |
 
 The coordinator checked `76e28282a` (two fixes) and `a6b8a0e01` (right) against the reports.
 

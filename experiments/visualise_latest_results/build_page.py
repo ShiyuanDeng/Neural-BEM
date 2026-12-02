@@ -724,8 +724,12 @@ def main():
             "<b>From +1.0 up nothing of ours recovers the scenes by the 0.5 line.</b> With the repaired birth (activity 44) ours is far ahead on area there, "
             f"{d44['repaired', 'eps_plus_1.0'][0]:.3f} and {d44['repaired', 'eps_plus_2.0'][0]:.3f} against {min(dense):.2f} to {max(dense):.2f}, but its image errors stay "
             "above the line, and April's area there is set largely by its 1.6 clamp. On measured data the fit draws worse than an empty map. "
-            "<b>The training-free fit alone now leads in one place:</b> with the repaired birth, in the disc control on image error, the rule's reading; "
-            "on area it is level with April there. Look-ahead failed its one-disc guard on fresh rows; the repaired birth's gain held on fresh discs and carried "
+            "<b>The training-free fit alone now leads in one place:</b> with the repaired change, its new birth and its look-ahead tested together, "
+            "in the disc control on image error, the rule's reading; on area it is level with April there. "
+            "<b>The circle match stands beside it:</b> the fit's start scans the exact field of discs on scenes of exact discs, the scenes' own model. "
+            f"On the ellipse control, the only measure of how much that helps, the fit alone shows no advantage: {de44['repaired', 'control'][1]:.3f} against "
+            f"{de44['april', 'control'][1]:.3f}, {iv(reade44['control']['fit']['comparator_minus_ours']['april']['image_error'])}. "
+            "Plain look-ahead failed its one-disc guard on fresh rows; the repaired change's gain held on fresh discs and carried "
             "over to separated ellipses. Simulated data except activity 37; one transmitter, one frequency.")
     template = (Path(__file__).with_name("page_template.html")).read_text()
     page = (template.replace("{{TITLE}}", "Area error: the selector leads inside the training range; from +1.0 up nothing recovers by the 0.5 line")
