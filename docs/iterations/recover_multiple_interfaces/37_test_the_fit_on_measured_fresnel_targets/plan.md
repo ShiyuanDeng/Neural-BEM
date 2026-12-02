@@ -77,7 +77,7 @@ From the measurement paper, section 3.2, section 4 and Figure 5 (`The_second_opu
 | Plastic rod, outside (FoamDielExt, FoamTwinDiel) | 15.5 mm | 3 ± 0.3 | (−55.5, 0) mm |
 
 - **The sign of x.** Figure 5 draws x pointing left, so the rods are on the negative side. The release's truth images, GauGal's loader and the saved activity 05 fit (core 4.2 mm towards negative x) agree.
-- **Truth image.** The circles above, sampled at pixel centres on the release's 64 × 64 grid over the published 0.15 m box (pixel 2.38 mm). Values 1, 1.45 and 3. The scoring step reports how many pixels differ from the release's own `epsilon_gt`.
+- **Truth image.** The circles above, sampled at pixel centres on the release's 64 × 64 grid over the published 0.15 m box (pixel 2.38 mm). Values 1, 1.45 and 3. After the export, a check compares it with the release's own `epsilon_gt` and the release's transmitter positions with ours (review fix F4 below).
 - **The published place is not exact.** The saved six-view fit of activity 05 puts the whole FoamDielInt target about 2.4 mm from its published place. **A perfect map shifted by 2.4 mm scores an image error of 0.33 to 0.37** (computed from the truth images alone). Every method carries this. A second reading below shows how much of each score is placement.
 
 ## Input: the same row for every training-free method
@@ -199,7 +199,7 @@ Written 2 December 2026, before the freeze, from the build of the GauGal runner 
 2. **The coordinator's go**, after Codex's review of this plan.
 3. Export the 34 rows. This is the first time this activity parses a measured scattered value.
 4. Each method runs once on each row. The method runners never import the scoring code or the truth.
-5. Scoring, once. A rerun is allowed only after a recorded code fix, once per method, and both outputs are kept.
+5. Scoring, once. Reruns follow review fix F3 below, which replaces the earlier one-line rule.
 
 ## Scoring
 
@@ -217,12 +217,61 @@ Diagnostics only: the number of bodies, their fitted radii and materials, the fi
 **Reporting.**
 
 - One table per target: each method's mean, lowest and highest score over the views, and the per-view scores in a CSV.
-- **Two groups, never pooled: not touching (FoamDielInt, 8 rows) and touching (FoamDielExt and FoamTwinDiel, 26 rows).**
+- **Two groups, never pooled: not touching (FoamDielInt, 8 rows) and touching (FoamDielExt and FoamTwinDiel, 26 rows).** No mean over all 34 rows is reported (review fix F5 below).
 - Training-free methods in one block. GauGal and the trained networks in their own blocks, labelled.
 
-**Reading rule, per target and per comparator.** The fit *leads* if its mean image error is lower and it is lower on at least 7 of 8 views (13 of 18 for FoamTwinDiel). The comparator leads by the same rule the other way. Anything else is "no clear difference". Views share one target, so this rule measures consistency across views, not across targets.
+**Reading rule, per target and per comparator.** On one reading, the fit *leads* if its mean is lower and it is lower on at least 7 of 8 views (13 of 18 for FoamTwinDiel). The comparator leads by the same rule the other way. Anything else is "no clear difference". Views share one target, so this rule measures consistency across views, not across targets.
 
-**What would count as a measured advantage.** The fit leads both BIM and MR-CSI on FoamDielInt, and the registered reading does not reverse either lead. If the two readings disagree, that comparison is "unresolved". The touching group and the trained networks are reported beside it and do not enter this call. There is no pooled verdict over the three targets.
+**Two readings, and both must agree** (review fix F1 below; this replaces the earlier wording). The rule is applied to the image error and to the registered image error. A lead stands only if both readings give it. If both say "no clear difference", that is the verdict. **Any other pair is "unresolved".**
+
+**What would count as a measured advantage.** The verdict is "the fit leads" against both BIM and MR-CSI on FoamDielInt: on the image error and on the registered image error alike. The touching group and the trained networks are reported beside it and do not enter this call. There is no pooled verdict over the three targets.
+
+## Review fixes before the go
+
+Written 2 December 2026, after the freeze and **before any measured row is exported**. No fit ran for them. `freeze.json`, the frozen method, every comparator setting and every frozen runner are unchanged.
+
+[`reviewer-claude`'s review](review_reviewer_claude.md) said hold until five fixes land. **The coordinator's decision, 2 December 2026, in its words:** "Decided: accept F1 to F5, in one commit that touches nothing else (no fit, no freeze.json change, no frozen runner)".
+
+**F1. A lead needs both readings.** The coordinator: "the stricter reading. A comparison counts towards the advantage only if both the main and the registered reading say the fit leads; any other pair with a lead on one side is 'unresolved'." The reading rule above now says so, and [`report.py`](../../../../experiments/test_measured_fresnel_targets/report.py) implements it. The reason: the published place is off by 2 to 3 mm, so a lead on the main reading alone may come from placement.
+
+**F2. A freeze addendum.** `freeze_addendum.json`, beside `freeze.json`, made by [`freeze_addendum.py`](../../../../experiments/test_measured_fresnel_targets/freeze_addendum.py). `freeze.py` is not rerun.
+
+- It holds the SHA-256 of what the freeze did not hash: `report.py` (after F1), `check_before_report.py`, `check_release_frame.py`, `plot_results.py`, `freeze_addendum.py`, the shared reader `measured_rows.py`, and the BIM operator files `classical_geometry.py` and `2D-MOM-ESI/src/mom_esi/solver.py`.
+- It holds the external code named by the frozen synthetic comparator runs: the eispy2d files, the CC-CSI commit with its local edits and files, GauGal's commit and core files.
+- It holds the size of each table's incident-only factor at 5 GHz, under both layout rules.
+- **The results step must pass a guard before the reading rule runs** ([`check_before_report.py`](../../../../experiments/test_measured_fresnel_targets/check_before_report.py), called by `report.py`): the addendum is committed, its hashed files are unchanged, and every measured BIM, MR-CSI and GauGal record names the same external code as the synthetic runs.
+
+**F3. Reruns.** This replaces "a rerun is allowed only after a recorded code fix".
+
+1. The reading rule uses each method's first complete output.
+2. A rerun is allowed only for a run with status `failed`, or for a fault found by a check that uses no score, such as an input-hash mismatch.
+3. Rerun outputs are reported beside the first. A verdict that changes is shown both ways.
+4. No change to the fit after the export counts towards the call.
+
+**F4. The release's frame against ours.** [`check_release_frame.py`](../../../../experiments/test_measured_fresnel_targets/check_release_frame.py) runs after the export and before any network map is made. The release files hold measured rows, so it cannot run before the go.
+
+- **Truth.** The release's `epsilon_gt`, placed by its own `x_dom` and `y_dom`, against our truth image. It passes if the differing pixels are at most 5% of the truth's pixels above background. The count is reported, with the counts a mirrored or turned frame would give.
+- **Transmitters.** The direction of each release position `xy_t[i]` against our transmitter of label i+1. It passes if every one agrees within 1°. Our layout rule may add 0.5°. Radii are reported.
+- The export's comparison of the rows themselves, with its best convention, is reported beside them.
+- **If a target fails either check, its network maps are not made into the scored folder.** Its network rows are reported as "not scored: the release frame does not match ours".
+
+**F5. No pooled mean.** `score.py` is frozen and its `summary.json` holds an `all` entry over every row of a method. **That entry is not reported for measured rows.** Target means and group means come from `per_row.csv`, with the group taken from the manifest; `report.py` writes them.
+
+**The measured step, in order.** The exact lines for steps 1, 3 and 4 are in `freeze.json` under `measured_commands`.
+
+1. `export_rows.py`, with the coordinator's go in its words.
+2. `check_release_frame.py --inputs RUN/inputs --output RUN/inputs/release_frame_check.json`.
+3. The runs: the fit, BIM, MR-CSI, GauGal, and the networks for the targets that passed step 2 (`run_networks.py --targets …`).
+4. `score.py`, once.
+5. `report.py --scores RUN/scores --manifest RUN/inputs/manifest.json --addendum RUN/freeze_addendum.json --maps RUN/maps --output RUN/scores`. It runs the guard first.
+
+**To carry into the results, from the review's lower findings.**
+
+- N1: the dry network runs before the freeze unpickled the release files, which hold the release's processed rows and the truth. Both were dropped unread. `measured_scattered_values_parsed: 0` counts our reader only.
+- N2: by the reviewer's run, a perfect map shifted 2.4 mm scores 0.33 to 0.34 on FoamDielInt, 0.40 to 0.42 on FoamDielExt and 0.38 to 0.39 on FoamTwinDiel. The 0.33 to 0.37 above came from one shift direction.
+- N3: BIM's best setting lies on the edge of its list (fewest updates, smallest cutoff), and MR-CSI's on the other edge (most iterations). The lists are not widened.
+- N6: FoamDielInt is a rod inside the foam. The results call its group "nested, walls 19.5 mm apart" and lead with the failed nested check.
+- The measurement paper's section 5.1 gives its authors' own correction for FoamDielExt: the target 2 mm towards +x and 1 mm towards +y, and a rod permittivity of 3.3. The results cite it. The registered reading's ±5 mm covers the shift, not the 3.3.
 
 ## Budget
 
