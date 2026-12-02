@@ -27,6 +27,7 @@ The answer covers separated bodies, simulated, one transmitter at one frequency.
 | "Activity 44 budget: up to 1,100 fits including throwaway and tests; ask before 1,200" | The coordinator |
 | "plan 44340d887 read; it meets my terms." The three things below and the two ellipse groups accepted. "GO for everything before the freeze: code, tests (as in 40, plus the truth-hash and ellipse-generator tests), the pixel-solver validation on circles and by refinement with its limits fixed in the plan, the replay, the throwaway. HOLD at the freeze" | The coordinator, on plan `44340d887` |
 | "accept must-fix 1 and 2", notes 3, 6, 7, 8, 9, 10, 11 and 13 adopted, notes 4, 5 and 12 unchanged. "Budget raised to 1,150 fits for this; ask before 1,200". Its words are under "Changes before the freeze" | The coordinator, on the [review](review_reviewer_claude.md) |
+| "GO for the freeze and the main run as the plan writes it", on `338a979bc`. "Stop before fit 1,151. Detached, state file, no time stop, under the memory guard." Its words are under "Changes before the freeze" | The coordinator |
 | The seeds. The primary rule's wording. Ellipses, their draw rule and their two groups. The finer grid, its two sizes and its limits. The reading of the ellipse rows. How the frozen code is driven. The tests before the freeze | Mine, in this plan |
 | Three things the coordinator has not named: the locked-range control diagnostic is left out, as in activity 40; one secondary line compares the two selectors; the selector is replayed on activity 43's saved maps before the freeze, to write down what to expect | Mine. **The coordinator accepted all three** |
 
@@ -505,6 +506,10 @@ What was done, in one commit with the code and the tests:
 | Note 11 | The power line now uses the standard error of two rows per geometry: about one time in six for a true gain of 0.05 |
 | Note 13 | The review is named as `reviewer-claude`'s |
 | Notes 4, 5, 12 | No change |
+
+**The coordinator's go for the freeze, on `338a979bc`, 2 December 2026:**
+
+> 338a979bc checked: 56 of 56 maps reproduce, with all 7 first-Born rows and both weak-disc rows in (32 added rows instead of 26: accepted); ellipse limits calibrated at 0.00085 and 0.0034 and passed at 256; the rehearsal is a sensible addition; 'the same solver' wording right. GO for the freeze and the main run as the plan writes it: freeze and push, both sets' scenes with truth hashes in the input commit, format check and the ellipse refinement check (stop as written if either fails), every arm once, lock and push, score once, primary, 38's readings, the ellipse reading, results.md. Stop before fit 1,151. Detached, state file, no time stop, under the memory guard. Commit and push after the run, failed rows included. Report the primary first, then the ellipse reading, then the readings per group, the repaired fit and its selector side by side.
 
 **Mine, found while writing the code:**
 
