@@ -6,7 +6,7 @@ Generated from [`summary.json`](../../../../results/multiple_interfaces/2026-12-
 - An arm's cell shows **mean image error / mean area error at the truth level**. Lower is better.
 - A pair's cell shows the mean of the second arm minus the first, with its 95% paired interval. **Positive favours the first arm.**
 - "All rows" is each scene's mean over its rows.
-- Everything is post hoc, except the image error of activity 12.
+- Every recovery reading is post hoc, except the selector of activity 12 against each control on image error, clean and noisy apart.
 
 ## Activity 12, CYLINDER, 24 scenes 
 

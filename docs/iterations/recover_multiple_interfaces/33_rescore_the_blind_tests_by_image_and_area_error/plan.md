@@ -11,6 +11,8 @@ The user clarified the objective on 2 December 2026, through the coordinator:
 
 > recover the actual spatial material distribution. Judge inverse recovery by image error or area error. Hole counts and topology are diagnostics only. Carry this into the final review, summary and handoff. Recheck what the saved blind evidence supports on these metrics; do not count fewer false holes as a recovery gain on its own.
 
+*Note added after the run, 2 December 2026, on Codex's review:* the quotation above is the coordinator's paraphrase. The user's own words, typed to the coordinator that day, were: "okay now, the objective of inverse is never identifying the number of holes, or identifying the topology in general. it is to recover the actual material distribution. so its always image error/area error instead of holes identified etc. undertand?"
+
 Activities 16 to 32 were judged on hole counts and cavity calls. Their saved maps have not been compared on image or area error, except for one mean in activity 29.
 
 ## Questions
@@ -69,6 +71,7 @@ All maps are already saved under `results/multiple_interfaces/` and are on disk.
 - A curve arm: the map named by its signed call (`selected_topology`), with the file's hash checked against the call. Each cohort keeps its own deciding call: `primary` everywhere, except `at_fit_resolution` for `nodes128` in activity 19.
 - A component map (solid fit always, nested fit always): scored to show what the selection adds. It is not a method.
 - **A missing, unusable or mismatched map is scored as the background map**, as in activity 12: image error 1 and area error 1. Each such row is listed. A hash mismatch stops the run instead.
+- *Clarified after the run, 2 December 2026, on Codex's review:* "mismatched" in the line above was a slip. A missing or unusable map is scored as the background map. A map whose hash differs from its freeze record stops the scoring. No delivered row failed, so no score depends on this.
 
 The CYLINDER truth is read for the 24 final cases only. **The 23-case reserve stays sealed.**
 

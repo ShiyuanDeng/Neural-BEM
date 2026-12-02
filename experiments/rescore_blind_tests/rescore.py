@@ -47,7 +47,10 @@ PAIRS = dict(                                   # (first, second): the differenc
     a32_zeros=[("checked_held_out", "network"), ("checked_held_out", "network_interpolated"), ("checked_replay", "network"),
                ("network_interpolated", "network"), ("two_fit", "network")],
     a32_transfer=[("checked_held_out", "network"), ("checked_held_out", "network_interpolated"), ("network_interpolated", "network")])
-POST_HOC = "post hoc: the endpoint was set after the scenes were unsealed"
+POST_HOC = ("post hoc recovery reading: set after the scenes were unsealed. Contrast error was a secondary number in the plans of "
+            "activities 16, 18, 19 and 29; no verdict rested on it")
+LOCKED = ("locked primary for the selector against each control, clean and noisy apart (activity 12). The all-rows line and any other "
+          "pair are exploratory")
 ADDED = dict(a12=[("bounded_raw", "april"), ("bounded_raw", "october"), ("bounded_raw", "bim")])   # not in the plan: see added()
 
 
@@ -237,10 +240,11 @@ def mnist_cohorts(checks):
                 cohort.add(base, "network_interpolated", "method", run/"verifier/maps_held_out/fresh"/f"{case}.npz", truth,
                            net["held_out_inputs_map"], **seen("network_interpolated", case))
                 for arm in ("held_out",)+(("replay",) if key == "a32_zeros" else ()):
-                    check = checked[f"{arm}/fresh/{case}"]
-                    decision = "none proposed" if not check["holes"] else "kept" if check["cavity"] else "filled"
+                    check = checked.get(f"{arm}/fresh/{case}")
+                    failed = check is None or bool(check.get("failed"))        # a failed check may lack its hole count: read nothing from it
+                    decision = "check failed" if failed else "none proposed" if not check["holes"] else "kept" if check["cavity"] else "filled"
                     cohort.add(base, f"checked_{arm}", "method", run/"verifier/selected"/arm/"fresh"/f"{case}.npz", truth,
-                               freeze["verifier"][f"{arm}/{case}"], usable=not check.get("failed"), decision=decision, **seen(f"checked_{arm}", case))
+                               freeze["verifier"].get(f"{arm}/{case}"), usable=not failed, decision=decision, **seen(f"checked_{arm}", case))
     return cohorts
 
 
@@ -353,13 +357,16 @@ def check_effect(cohort):
         groups, surprises = {}, []
         for r in mine:
             b = by[r["case"], baseline]
+            g = groups.setdefault(f"{r['object']}_{'noisy' if r['noise_level'] > 0 else 'clean'}",
+                                  dict(rows=0, unevaluable=0, decisions={}, changed=0, change={m: [] for m in metrics_of(cohort.key)}))
+            g["rows"] += 1
+            g["decisions"][r["decision"]] = g["decisions"].get(r["decision"], 0)+1
+            if r["failed"] or b["failed"]:                    # a background score stands in for a missing map: whether it changed cannot be said
+                g["unevaluable"] += 1
+                continue
             changed = r["map_sha256"] != b["map_sha256"] and not np.array_equal(load_map_of(cohort, r), load_map_of(cohort, b))
             if changed != (r["decision"] == "filled"):       # the map changed without a fill, or a fill left it unchanged
                 surprises.append(dict(case=r["case"], decision=r["decision"], changed=bool(changed)))
-            g = groups.setdefault(f"{r['object']}_{'noisy' if r['noise_level'] > 0 else 'clean'}",
-                                  dict(rows=0, decisions={}, changed=0, change={m: [] for m in metrics_of(cohort.key)}))
-            g["rows"] += 1
-            g["decisions"][r["decision"]] = g["decisions"].get(r["decision"], 0)+1
             if changed:
                 g["changed"] += 1
                 for metric in g["change"]:
@@ -435,7 +442,7 @@ def main():
         block.update(label=LABELS[key], status={m: POST_HOC for m in metrics_of(key)}, maps_scored=len(cohort.rows),
                      maps_with_hash_checked=cohort.hashes_checked, failed_maps=[(r["case"], r["arm"]) for r in cohort.rows if r["failed"]])
         if key == "a12":
-            block["status"]["image_error"] = "the locked primary endpoint of activity 12"
+            block["status"]["image_error"] = LOCKED
             # check 2: the interval code reproduces the saved intervals of activity 12
             old, worst = read_json(cohort.run/"scores/summary.json")["conditions"], 0.
             for cell, condition in (("clean", "evaluation"), ("noisy", "evaluation_noise05")):
