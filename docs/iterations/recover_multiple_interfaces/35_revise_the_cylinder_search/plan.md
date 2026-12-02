@@ -57,6 +57,20 @@ Run on 2 December 2026, about 05:55 UTC, with no fit. Record: `results/multiple_
 - The candidates for the lock are now `B`, `C` and `B+C`. The selection rule, the guard and the go rule are unchanged.
 - Fits, as upper bounds: `B` 640, `C` 768, `B+C` 896, baseline check 64. **At most 2,368.**
 
+## A correction, and the prototype P, added before any fit
+
+**I misread the solver in the section above.** The fit does refuse a trial step that brings two bodies closer than the quadrature limit (`validate_scene` in `region_update.py`, through `region_scene.py`). What throws the update away is a second, wider rule applied only to the endpoint: `endpoint_bounds` asks for a hundredth of a wavelength, 0.0075 m, beyond that limit.
+
+- All 38 endpoints thrown away as "too close" on the open rows are valid for the solver. 37 of them sit on the quadrature limit itself: the fit had already pressed one body against the other.
+- The coordinator approved the solver change in principle on 2 December 2026 and asked for a prototype first, "without touching solvers/".
+
+**Prototype P, at experiment level: an endpoint pressed to the quadrature limit is not thrown away.** The driver accepts an endpoint whose only fault is that wider margin, and the same held-out rule then judges it. A box contact, an invalid nesting or an intersection still disqualifies. No file under `solvers/` changes.
+
+**Variants on the 128 open rows, final list:** `B`, `C`, `B+C`, `P`, `P+B`, `P+C`, `P+B+C`. One run takes about 9 s, so all seven are cheap. The selection rule, the guard and the go rule are unchanged.
+
+- Fits, as upper bounds: `P` 512, `B` 640, `C` 768, `P+B` 640, `P+C` 768, `B+C` 896, `P+B+C` 896, baseline check 64. **At most 5,184.**
+- **P is a prototype.** If a variant with P goes forward, the change is first requested from Codex (`request_solver_clearance.md` in this folder), and the blind test runs on the committed solver, never on the prototype.
+
 ## Cases
 
 The 64 open scenes of activity 34, clean and with 5% noise: 128 rows. The saved inputs are used unchanged. **The reserve and every unopened case stay sealed.**
