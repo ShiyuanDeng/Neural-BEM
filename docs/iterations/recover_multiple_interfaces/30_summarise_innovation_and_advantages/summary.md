@@ -2,7 +2,7 @@
 
 Written 1 December 2026 by `investigator-claude`. Revised on 2 December after the [final review](codex_final_review.md).
 **Revised again on 2 December 2026 under the user's clarified objective.** The text before this revision is at commit `540984960`.
-**Updated by the coordinator on 2 December 2026 (13:12 and 15:20 UTC) with activities 34 to 40** (section "Since this summary"). A full revision follows.
+**Updated by the coordinator on 2 December 2026 (13:12 and 14:52 UTC) with activities 34 to 40** (section "Since this summary"). A full revision follows.
 It runs nothing; every number links to its report. The user asked to "summarise our innovation and advantages if there are any or potential ones".
 
 **The objective, in the user's words,** typed to the coordinator on 2 December 2026: "okay now, the objective of inverse is never identifying the number of holes, or identifying the topology in general. it is to recover the actual material distribution. so its always image error/area error instead of holes identified etc. undertand?"
