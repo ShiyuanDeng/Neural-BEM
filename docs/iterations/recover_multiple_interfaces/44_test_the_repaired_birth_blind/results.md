@@ -402,6 +402,7 @@ On the disc rows unless said otherwise.
 - **The figure script was written after the freeze**, as the plan allows. One figure's footnote was cut off and was fixed.
 - **Made after the scores, and marked so above:** what happened on ellipse row `g019`; the counts under "The wrong maps that remain"; the table under "Why the selector adds little from +1.0 up"; and the resampled means under "Limits".
 - **Changed after the [results review](review_results_reviewer_claude.md)** (`reviewer-claude`, verdict: fix): wording and numbers only. No run, no score, no figure and no frozen file changed. Each change is listed under that review.
+- **Changed once more after the review of the final summary** ([review](../30_summarise_innovation_and_advantages/review_reviewer_claude.md), finding 2): conclusion item 3 now carries the circle match and the ellipse control's reading. Wording only.
 
 ## Against what the plan expected
 
@@ -447,7 +448,7 @@ On the disc rows unless said otherwise.
 
 1. **The repaired birth's gain holds on fresh discs**: +0.133 [+0.085, +0.181] on all rows and +0.219 [+0.132, +0.306] at +1.0 and +2.0, with both guards. The circle match stands beside it: the birth scans exact circles on scenes of exact circles.
 2. **The gain carries over to separated ellipses, so it is not only the circle match**: +0.130 [+0.081, +0.181] on all rows and +0.235 [+0.148, +0.324] at +1.0, with both guards. That speaks for ellipses of the discs' areas with a long axis 1.5 to 2 times the short one, in two groups. The control part alone is not shown: +0.025 [−0.035, +0.088]. A scan of circles gives a body that is not a circle a start the fit can use: the first body lands inside a true ellipse on 84% of the rows.
-3. **Inside the training range the repaired fit now leads on separated discs by itself**: 0.314 against the April network's 0.386, narrowly. With the selector it is 0.257.
+3. **Inside the training range the repaired fit now leads on separated discs by itself**: 0.314 against the April network's 0.386, narrowly. With the selector it is 0.257. The circle match stands beside it: the birth scans exact circles on scenes of exact circles. On the ellipse control, the only measure of how much that helps, the fit alone shows no advantage: 0.488 against 0.519, +0.030 [−0.033, +0.091].
 4. **Above the training range it leads every comparator and still does not recover the scenes by the 0.5 line.** At +1.0 and +2.0 it scores 0.63 and 0.70 against 0.85 to 0.98. What holds the mean up is two and three bodies: one disc scores 0.13 to 0.19 there.
 5. **The gain stays under the selector**: +0.092 [+0.048, +0.135] on discs, where the circle match stands beside it. At 30% noise the selector on the repaired fit leads the 5%-trained weights at 0.467, which is 0.033 under the 0.5 line.
 6. **What is still wrong.** Three dense bodies; maps with a body at the top of the bound, which neither the pair rule nor the selector catches; one-body guards that a single wrong pair can break; and a selector that from +1.0 up takes little of what the April map could give.
