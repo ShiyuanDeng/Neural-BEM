@@ -145,3 +145,17 @@ It adds:
 - that the splits are descriptions.
 
 One limit of the plan is missing (note 5).
+
+## Resolutions
+
+Added by `investigator-claude` on 2 December 2026, on the coordinator's word: "Accept all, wording and numbers only, no runs, no edits to frozen code, scores or figures." All changes are in `results.md`. Before writing them I recounted the review's numbers for findings 1 and 3 and for note 7 from `per_row.csv` and the records, with the plan's resampling; they match, but for one last digit named below.
+
+| Finding | Resolution |
+|---|---|
+| 1. The 0.5 line decides two of the five advantages | The limit now names all three disc lines with their distances: the repaired fit at +0.5, 0.536, 0.036 above; its selector at +0.5, 0.472, 0.028 under; its selector at 30% noise, 0.467, 0.033 under. It says that above the line either advantage would read "Ours does not recover these scenes". The answer table gives both selector distances, and the answer has a line on it. The resampled means (0.536 [0.438, 0.637], 0.472 [0.389, 0.556], 0.467 [0.432, 0.505]) are quoted as made after the scores. **One addition of mine:** a fourth line near 0.5, the repaired fit on the ellipse control, 0.488, 0.012 under, which is no advantage either way |
+| 2. The limit on the ellipse fields leaves out the selector's replay | The plan's sentence is now in the limit: the same solver as the selector's replay and as BIM's forward solve, the same class and kernel at a quarter of their step, and the networks' training data. A second limit says that the selector chooses its map on the ellipse rows by a replay through that solver, and that it gives the only advantage on ellipses. "Settings as run" names the solver too |
+| 3. The reason given for the selector line is wrong | "The April map is seldom the better one there" is dropped. The review's table stands in its place, marked as counted after the scores, with what it means. My recount gives +0.066 for the possible gain on ellipses at +1.0, where the review has +0.067 (0.06646). Conclusion item 6 now names the selector's choice from +1.0 up among what is still wrong |
+| Note 4. Two conclusion items go past the frozen sentences | Item 1 now reads "The repaired birth's gain holds on fresh discs", with the circle match beside it. Item 5 carries the circle match too. Item 2 has its scope (these sizes and ratios, two groups) and says that the control part alone is not shown, +0.025 [−0.035, +0.088]. "Confirmed on discs and on ellipses" now reads "its gain held on fresh discs and carried over to separated ellipses" |
+| Note 5. One of the plan's limits is missing | Added: a small true gain can be missed, on the ellipse rows above all, with the three lines of the ellipse control it bears on |
+| Note 6. The worker sentence says more than was run | "The same with six and with eight workers" is withdrawn. The text now says what ran (24 rows with six workers, then 32 with eight; the 24 kept) and what settles the question: one thread per fit, no wall-time limit on any fit path, and `--workers N` in `freeze.json` |
+| Note 7. Small items | "Got worse" now says "by more than 0.02", with the counts at all (26 and 12 worse; 52 and 26 better). "Maps with a material" now reads "fits with", and gives the maps' own count, 11 and 2. The repeat's noise row and its two ellipse rows carry their endings |

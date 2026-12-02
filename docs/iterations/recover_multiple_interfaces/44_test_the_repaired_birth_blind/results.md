@@ -39,14 +39,15 @@ Freeze `86a8df7de` at 17:33 UTC, scenes at 17:34, input commit with the truth ha
 | Group | Repaired fit | Selector on the repaired fit |
 |---|---|---|
 | **Discs, control** (1.001 to 1.5, 5% noise) | **Ours leads on separated discs under the wide bound.** 0.314 against 0.386, 0.509 and 0.752 | **Ours leads on separated discs under the wide bound.** 0.257 |
-| **Discs, +0.5** (1.5 to 2.0) | **Ours does not recover these scenes.** 0.536, above the 0.5 line by 0.036 | **Ours leads there, but its own error rises.** 0.472 against 0.602, 0.689 and 0.832 |
+| **Discs, +0.5** (1.5 to 2.0) | **Ours does not recover these scenes.** 0.536, above the 0.5 line by 0.036 | **Ours leads there, but its own error rises.** 0.472 against 0.602, 0.689 and 0.832; under the 0.5 line by 0.028 |
 | **Discs, +1.0** (2.0 to 2.5) | **Ours does not recover these scenes.** 0.626 | **Ours does not recover these scenes.** 0.617 |
 | **Discs, +2.0** (3.0 to 3.5) | **Ours does not recover these scenes.** 0.703 | **Ours does not recover these scenes.** 0.699 |
-| **Discs, noise 30%** | **Ours does not recover these scenes** (against the 5%-trained weights; the release's 30%-trained weights were not run). 0.533 | **At 30% noise, ours leads the 5%-trained weights, but its own error rises** (against the 5%-trained weights; the release's 30%-trained weights were not run). 0.467 against 0.535, 0.609 and 0.888 |
-| **Ellipses, control** | **No advantage shown** (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders). 0.488; no clear difference from the April network (0.519) | **On separated ellipses under the wide bound, ours leads** (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders). 0.414 against 0.519, 0.564 and 0.756 |
+| **Discs, noise 30%** | **Ours does not recover these scenes** (against the 5%-trained weights; the release's 30%-trained weights were not run). 0.533 | **At 30% noise, ours leads the 5%-trained weights, but its own error rises** (against the 5%-trained weights; the release's 30%-trained weights were not run). 0.467 against 0.535, 0.609 and 0.888; under the 0.5 line by 0.033 |
+| **Ellipses, control** | **No advantage shown** (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders). 0.488, under the 0.5 line by 0.012; no clear difference from the April network (0.519) | **On separated ellipses under the wide bound, ours leads** (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders). 0.414 against 0.519, 0.564 and 0.756 |
 | **Ellipses, +1.0** | **Ours does not recover these scenes** (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders). 0.659 | **Ours does not recover these scenes** (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders). 0.641 |
 
 - **At +1.0 and +2.0 both of ours are ahead of all three comparators, by +0.21 to +0.30 with every interval clear of zero, on discs and on ellipses.** By the rule fixed beforehand that is not a recovery: the means are 0.62 to 0.70, above the 0.5 line.
+- **Two of the five advantages turn on the 0.5 line.** The selector on the repaired fit is 0.028 under it at +0.5 and 0.033 under it at 30% noise. Above the line either would read "Ours does not recover these scenes". See "Limits".
 - **"Keeps its image error": no, in any shifted group.** On discs both of ours lose in all four. On ellipses the repaired fit is unresolved and its selector loses.
 - **Secondary: "The repaired birth also helps under the selector."** On the disc rows the selector on the committed fit minus the selector on the repaired fit is +0.092 [+0.048, +0.135]: 0.594 against 0.502.
 
@@ -63,7 +64,7 @@ Freeze `86a8df7de` at 17:33 UTC, scenes at 17:34, input commit with the truth ha
 | Disc scenes | 72 geometries from **seed 2026120244**: 24 each with one, two and three separated discs. Radius 0.16 to 0.39 m, inside ±0.92 m, permittivity 1.001 to 1.5 as drawn, every pair at least two pixels apart. Five groups on the same geometries: control; every disc raised by 0.5, by 1.0, by 2.0; noise 30%. 5% noise elsewhere |
 | Disc fields | The exact cylinder series, order 42 to 46. At most 16 draws for a separated scene |
 | Ellipse scenes | 72 geometries from the same seed, stream 44: 24 each with one, two and three separated ellipses. The discs' areas, axis ratio 1.5 to 2.0, any angle, inside ±0.92 m. Two groups: control, and every body raised by 1.0; 5% noise. At most 19 draws |
-| Ellipse fields | The pixel solver on 256 × 256 cells, a quarter of the release's step, with cell shares. 5 to 37 solver steps |
+| Ellipse fields | The pixel solver on 256 × 256 cells, a quarter of the release's step, with cell shares: the same solver as the selector's replay and as BIM's forward solve, which run at 64 × 64. 5 to 37 solver steps |
 | Material bound | 1.0 to 5.0 for both fits, BIM, 10 updates, and both selectors |
 | Committed fit | `bounded_raw`, `last_accepted`, through activity 38's runner, unchanged |
 | Repaired fit | Birth `exact_or_born`, acceptance `look_ahead_no_top`, through activity 42's driver, unchanged |
@@ -122,7 +123,7 @@ The lines by group and by discs are descriptions; only the first two lines and t
 | Control rows, every count | **−0.068** | | | | | |
 
 - **The gain sits where the circle match is closest.** At +1.0 and +2.0 the repaired fit scores 0.161 with one disc, 0.796 with two and 1.036 with three, against the committed fit's 0.644, 0.981 and 1.026.
-- **One-disc rows:** 31 of 120 got better by more than 0.02 and 4 got worse. The worst are at 30% noise: `g016`, 0.281 to 0.466, and `g020`, 0.287 to 0.405.
+- **One-disc rows:** 31 of 120 got better by more than 0.02 and 4 got worse by more than 0.02. At all, 52 got better and 26 worse. The worst are at 30% noise: `g016`, 0.281 to 0.466, and `g020`, 0.287 to 0.405.
 - **The hole of activity 42 did not open.** Four fresh one-disc geometries lie below 1.069, the scan's first material (1.015 to 1.046). On their eight rows in the control and at 30% noise the repaired fit's error equals the committed fit's.
 - **Area error (secondary):** the gain is +0.272 [+0.191, +0.357] at +1.0 and +2.0 and +0.120 [+0.053, +0.181] on all rows. It enters no rule.
 - **Rows:** 170 better, 104 worse, 86 the same.
@@ -141,7 +142,7 @@ The lines by group and by discs are descriptions; only the first two lines and t
 **The guards:** one-ellipse rows −0.002 in the control, −0.414 at +1.0, −0.208 over all 48; control rows −0.025.
 
 - **The pattern is the discs'.** At +1.0 the repaired fit scores 0.247 with one ellipse, 0.724 with two and 1.005 with three, against the committed fit's 0.661, 0.984 and 1.037. So a body that is not a circle still gets a usable start from the scan of circles.
-- **One-ellipse rows:** 15 of 48 got better by more than 0.02 and 1 got worse, the control row `g019`.
+- **One-ellipse rows:** 15 of 48 got better by more than 0.02 and 1 got worse by more than 0.02, the control row `g019`. At all, 26 got better and 12 worse.
 - **What happened on `g019`** (from its record, read after the scores): the first body was right. Then look-ahead kept a pair whose two materials ended at 4.99 and 4.96. The rule "no pair at the top of the bound" asks for 4.995 and missed it by 0.001. The selector also took that map.
 - **By axis ratio**, in thirds of the geometries, a description: the gain is +0.108 at a mean ratio of 1.60, +0.098 at 1.72 and +0.184 at 1.84. It does not fall as the ellipses get longer.
 - **Area error (secondary):** +0.300 [+0.194, +0.409] at +1.0 and +0.166 [+0.092, +0.239] on all rows.
@@ -253,7 +254,22 @@ Comparator's image error minus ours, with the paired 95% interval over the 72 ge
 - **The repaired fit's control lead over the April network is narrow**: +0.072 [+0.010, +0.133]. The plan expected "no advantage shown" there.
 - **At +2.0 the repaired fit is level with the clamp line.** A perfect shape under the April network's ceiling would score 0.732 there; the repaired fit scores 0.703 (the line minus ours: +0.029 [−0.082, +0.138]). At +1.0 the line is 0.516 and the repaired fit 0.626.
 
-**The selector adds to its own fit in every group.** The repaired fit's error minus its selector's, discs: +0.056 [+0.024, +0.094] Control; +0.064 [+0.026, +0.113] +0.5; +0.009 [+0.002, +0.019] +1.0; +0.004 [+0.001, +0.007] +2.0; +0.066 [+0.031, +0.107] Noise 30%. Ellipses: +0.075 [+0.041, +0.112] Control; +0.018 [+0.006, +0.033] +1.0. From +1.0 up it adds little: the April map is seldom the better one there.
+**The selector adds to its own fit in every group.** The repaired fit's error minus its selector's, discs: +0.056 [+0.024, +0.094] Control; +0.064 [+0.026, +0.113] +0.5; +0.009 [+0.002, +0.019] +1.0; +0.004 [+0.001, +0.007] +2.0; +0.066 [+0.031, +0.107] Noise 30%. Ellipses: +0.075 [+0.041, +0.112] Control; +0.018 [+0.006, +0.033] +1.0.
+
+**Why the selector adds little from +1.0 up** (counted after the scores, from `per_row.csv`; the [results review](review_results_reviewer_claude.md) found it and I recounted it). The selector's April map scores exactly as the April network's does. On the disc rows:
+
+| Group | Rows where the April map beats the repaired fit's | Rows where the selector took the April map | Gain per row taken | Gain on the mean with a perfect choice | Gain on the mean as taken |
+|---|---|---|---|---|---|
+| Control | 19 | 11 | +0.370 | +0.072 | +0.056 |
+| +0.5 | 28 | 12 | +0.386 | +0.115 | +0.064 |
+| +1.0 | 23 | 11 | +0.060 | +0.095 | +0.009 |
+| +2.0 | 33 | 12 | +0.023 | +0.054 | +0.004 |
+| Noise 30% | 32 | 23 | +0.206 | +0.088 | +0.066 |
+
+- **From +1.0 up the April map is the better one more often than in the control, not seldom.**
+- **The selector takes it about as often as in the control, but mostly where it is only a little better.**
+- **So it misses most of the gain there was**: +0.009 of +0.095 at +1.0 and +0.004 of +0.054 at +2.0. The three worst maps are among the misses.
+- On the ellipse rows at +1.0 it is the same: the April map is better on 24 rows and taken on 11, for +0.018 of a possible +0.066.
 
 ## Keeps its image error?
 
@@ -289,14 +305,14 @@ Read by the same code. **It enters no headline, and none of the answer or the co
 | +0.5 | 0.610; ours does not recover these scenes; against the April network -0.008 [-0.105, +0.084] | 0.469; ours leads there, but its own error rises; against the April network +0.132 [+0.065, +0.195] |
 | +1.0 | 0.813; ours does not recover these scenes; against the April network +0.053 [-0.031, +0.138] | 0.761; ours does not recover these scenes; against the April network +0.105 [+0.026, +0.183] |
 | +2.0 | 0.954; ours does not recover these scenes; against the April network +0.027 [-0.018, +0.081] | 0.948; ours does not recover these scenes; against the April network +0.033 [-0.012, +0.086] |
-| Noise 30% | 0.620; ours does not recover these scenes; against the April network -0.085 [-0.150, -0.022] | 0.508; ours does not recover these scenes; against the April network +0.027 [-0.014, +0.069] |
+| Noise 30% | 0.620; ours does not recover these scenes (against the 5%-trained weights; the release's 30%-trained weights were not run); against the April network -0.085 [-0.150, -0.022] | 0.508; ours does not recover these scenes (against the 5%-trained weights; the release's 30%-trained weights were not run); against the April network +0.027 [-0.014, +0.069] |
 
 Ellipses:
 
 | Group | Committed fit | Selector on the committed fit |
 |---|---|---|
-| Control | 0.513; ours does not recover these scenes; against the April network +0.005 [-0.074, +0.079] | 0.391; on separated ellipses under the wide bound, ours leads; against the April network +0.128 [+0.085, +0.166] |
-| +1.0 | 0.894; ours does not recover these scenes; against the April network -0.024 [-0.091, +0.046] | 0.835; ours does not recover these scenes; against the April network +0.035 [-0.028, +0.100] |
+| Control | 0.513; ours does not recover these scenes (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders); against the April network +0.005 [-0.074, +0.079] | 0.391; on separated ellipses under the wide bound, ours leads (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders); against the April network +0.128 [+0.085, +0.166] |
+| +1.0 | 0.894; ours does not recover these scenes (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders); against the April network -0.024 [-0.091, +0.046] | 0.835; ours does not recover these scenes (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders); against the April network +0.035 [-0.028, +0.100] |
 
 ## By the number of bodies
 
@@ -358,7 +374,7 @@ From their own records. Diagnostics.
 - **Rows with a kept pair.** Discs: 60, of which 38 are better than the committed fit and 22 worse; 15 are worse than an empty map, 7 of them at +2.0. Ellipses: 28, of which 15 are better and 13 worse; 12 are worse than an empty map, 9 of them at +1.0.
 - **The three worst disc maps** score 3.35, 2.28 and 2.19 (`g067` and `g047` at +1.0, `g051` at +2.0). Each holds a body whose material ended at 5.0, the top of the bound. Two of them kept no pair, so the rule against pairs at the top does not reach them.
 - **The selector does not catch them**: on all three it took the repaired fit's map.
-- **Maps with a material at 4.99 or more:** 11 of 360 on discs and 3 of 144 on ellipses.
+- **Fits with a material at 4.99 or more:** 11 of 360 on discs and 3 of 144 on ellipses, from the records. On the maps themselves it is 11 and 2: `g019`'s body at 4.994 covers no grid node, and its map's largest value is 4.964.
 
 **The selectors chose** the committed fit's map on 55, 43, 36, 49 and 42 of the 72 rows of the five disc groups, and the repaired fit's map on 61, 60, 61, 60 and 49. On ellipses: 52 and 38; 55 and 61.
 
@@ -380,10 +396,12 @@ On the disc rows unless said otherwise.
 - **No numerical failure.** BIM's largest forward solve took 79 steps on discs and 70 on ellipses; the replay's 120 and 34; the field check's 126. The limit is 4,000.
 - **Fits.** 1,008 in the main run, all with a record. With the 56 test fits and the 42 throwaway fits this activity used **1,106, as planned**, of the coordinator's 1,150. The investigation stands at 11,377.
 - **Time.** With ten workers the committed fit took 5.3 minutes on the discs and 2.6 on the ellipses; the repaired fit 11.0 and 4.9.
-- **Ten workers, not six.** The plan's command lines say six. The launcher [`main_run.sh`](../../../../results/multiple_interfaces/2026-12-02_test_the_repaired_birth_blind/main_run.sh) used ten for each fit arm. Each fit runs on one thread, and the 56 reproduced maps were the same with six and with eight workers.
+- **Ten workers, not six.** The plan's command lines say six; the commands in `freeze.json` say `--workers N`. The launcher [`main_run.sh`](../../../../results/multiple_interfaces/2026-12-02_test_the_repaired_birth_blind/main_run.sh), written before any score, used ten for each fit arm.
+- **What settles that the count cannot change a map:** each fit runs on one thread, and no fit path sets a wall-time limit. **The reproduction did not test it.** Its first 24 rows ran with six workers and its other 32 with eight; the 24 were kept, not run again.
 - **Tests.** 32 pass, before the freeze and again after the run.
 - **The figure script was written after the freeze**, as the plan allows. One figure's footnote was cut off and was fixed.
-- **Made after the scores, and marked so above:** what happened on ellipse row `g019`, and the counts under "The wrong maps that remain".
+- **Made after the scores, and marked so above:** what happened on ellipse row `g019`; the counts under "The wrong maps that remain"; the table under "Why the selector adds little from +1.0 up"; and the resampled means under "Limits".
+- **Changed after the [results review](review_results_reviewer_claude.md)** (`reviewer-claude`, verdict: fix): wording and numbers only. No run, no score, no figure and no frozen file changed. Each change is listed under that review.
 
 ## Against what the plan expected
 
@@ -402,10 +420,19 @@ On the disc rows unless said otherwise.
 
 - **The change was chosen on open rows.** Development picked it on activity 38's rows, and activity 40's rows showed the fault it repairs. The fresh disc rows differ from both by the draw only.
 - **The circle match, on the five disc groups.** The repaired birth uses those rows' own model. The ellipse rows speak to it for ellipses of ratio 1.5 to 2, in two groups. Other shapes, touching bodies and +2.0 on ellipses stay untested.
-- **The ellipse fields are not exact.** Their error is held under limits fixed beforehand, on circles and by a doubling of the grid. They come from the pixel methods' own solver at a quarter of its step, so any leaning is towards those methods.
+- **The ellipse fields are not exact.** Their error is held under limits fixed beforehand, on circles and by a doubling of the grid.
+- **The ellipse fields come from the same solver as the selector's replay and as BIM's forward solve**: the same class and kernel, at a quarter of their step, with cell shares in place of one value per node. The networks were trained on data of that solver. So any leaning is towards the pixel methods.
+- **That shared solver reaches one of ours.** The selector chooses its map on the ellipse rows by a replay through that solver, at 64 × 64, and the selector on the repaired fit gives the only advantage on ellipses. Both maps it compares go through the same replay, so I claim no lean in its favour; the reader should know the link.
 - **No release reference exists for ellipses.** The network part of the data-format check cannot be made for them, and the networks were trained on cylinders. The ellipse control is not inside their training distribution.
 - **A gain over our own fit is not an advantage.** Only activity 38's rule speaks about the networks and BIM.
-- **The 0.5 line decides the dense readings.** At +1.0 and +2.0 ours leads every comparator and reads "does not recover". One line sits near it: the repaired fit at +0.5 on discs, 0.536.
+- **A small true gain can be missed, on the ellipse rows above all.** With two rows per geometry a true gain of 0.05 would show about one time in six. That bears on three lines of the ellipse control: the gain of +0.025 [−0.035, +0.088], the selector line's −0.023 [−0.064, +0.014], and "no advantage shown" for the repaired fit. None of them reads "no gain".
+- **The 0.5 line decides the dense readings, and two of the five advantages.** At +1.0 and +2.0 ours leads every comparator and reads "does not recover". Three disc lines sit near the line:
+  - the repaired fit at +0.5, 0.536: 0.036 above it, so "does not recover";
+  - the selector on the repaired fit at +0.5, 0.472: 0.028 under it, an advantage;
+  - the selector on the repaired fit at 30% noise, 0.467: 0.033 under it, an advantage.
+- **Above the line either advantage would read "Ours does not recover these scenes".** The plan said beforehand that the +0.5 line could fall on either side.
+- **For scale, the resampled means of those three**, 10,000 resamples of the geometries. **Made after the scores; a description:** 0.536 [0.438, 0.637], 0.472 [0.389, 0.556] and 0.467 [0.432, 0.505]. All three intervals hold the line, the third only just.
+- **A fourth line is near it and is no advantage either way:** the repaired fit on the ellipse control, 0.488, 0.012 under the line ([0.416, 0.563], also made after the scores). Above it the reading would be "does not recover" in place of "no advantage shown".
 - **The guards are exacting, and one held by luck.** One row of 24 moves a group's one-body mean by 0.04. On ellipses a wrong pair on one control row was offset by another row.
 - **Wrong maps remain.** 35 of the 360 disc maps and 17 of the 144 ellipse maps of the repaired fit are worse than an empty map, and the selector does not catch the worst.
 - **Three dense bodies are unsolved.**
@@ -418,23 +445,23 @@ On the disc rows unless said otherwise.
 
 ## What this adds up to
 
-1. **The repaired birth is confirmed on fresh rows.** Its gain over the committed fit holds on discs, +0.133 [+0.085, +0.181] on all rows and +0.219 [+0.132, +0.306] at +1.0 and +2.0, with both guards.
-2. **It is not only the circle match.** On separated ellipses the gain is +0.130 [+0.081, +0.181] on all rows and +0.235 [+0.148, +0.324] at +1.0, with both guards. A scan of circles gives a body that is not a circle a start the fit can use: the first body lands inside a true ellipse on 84% of the rows.
+1. **The repaired birth's gain holds on fresh discs**: +0.133 [+0.085, +0.181] on all rows and +0.219 [+0.132, +0.306] at +1.0 and +2.0, with both guards. The circle match stands beside it: the birth scans exact circles on scenes of exact circles.
+2. **The gain carries over to separated ellipses, so it is not only the circle match**: +0.130 [+0.081, +0.181] on all rows and +0.235 [+0.148, +0.324] at +1.0, with both guards. That speaks for ellipses of the discs' areas with a long axis 1.5 to 2 times the short one, in two groups. The control part alone is not shown: +0.025 [−0.035, +0.088]. A scan of circles gives a body that is not a circle a start the fit can use: the first body lands inside a true ellipse on 84% of the rows.
 3. **Inside the training range the repaired fit now leads on separated discs by itself**: 0.314 against the April network's 0.386, narrowly. With the selector it is 0.257.
 4. **Above the training range it leads every comparator and still does not recover the scenes by the 0.5 line.** At +1.0 and +2.0 it scores 0.63 and 0.70 against 0.85 to 0.98. What holds the mean up is two and three bodies: one disc scores 0.13 to 0.19 there.
-5. **The gain survives the selector**: +0.092 [+0.048, +0.135] on discs. At 30% noise the selector on the repaired fit leads the 5%-trained weights, at 0.467.
-6. **What is still wrong.** Three dense bodies; maps with a body at the top of the bound, which neither the pair rule nor the selector catches; and one-body guards that a single wrong pair can break.
+5. **The gain stays under the selector**: +0.092 [+0.048, +0.135] on discs, where the circle match stands beside it. At 30% noise the selector on the repaired fit leads the 5%-trained weights at 0.467, which is 0.033 under the 0.5 line.
+6. **What is still wrong.** Three dense bodies; maps with a body at the top of the bound, which neither the pair rule nor the selector catches; one-body guards that a single wrong pair can break; and a selector that from +1.0 up takes little of what the April map could give.
 
 Not started, for the coordinator to decide:
 
-- **Whether the repaired birth now goes towards `solvers/`.** It is general in form: an exact scan beside the first-Born disc, with no constant fitted to these scenes. It was confirmed on discs and on ellipses. It is a driver change today.
+- **Whether the repaired birth now goes towards `solvers/`.** It is general in form: an exact scan beside the first-Born disc, with no constant fitted to these scenes. Its gain held on fresh discs and carried over to separated ellipses. It is a driver change today.
 - **A rule for a body that ends at the top of the bound**, beyond pairs. That would be a new method: development on open rows first, then another fresh seed.
 - **A stopping rule made for several bodies**, which activity 39 already named. Two and three dense bodies are where the mean stays above 0.5.
 - Whether the summary should now carry the repaired fit's lines.
 
 ## Evidence
 
-- Plan, review: [plan.md](plan.md), [review_reviewer_claude.md](review_reviewer_claude.md)
+- Plan, plan review, results review: [plan.md](plan.md), [review_reviewer_claude.md](review_reviewer_claude.md), [review_results_reviewer_claude.md](review_results_reviewer_claude.md)
 - Run folder: `results/multiple_interfaces/2026-12-02_test_the_repaired_birth_blind/`, with the ellipse set in the same layout under `ellipses/`
   - `freeze.json`, `inputs/manifest.json`, `inputs/truth_manifest.json`, `format_check.json`, `ellipses/refinement_check.json`, `outputs_manifest.json`
   - `scores/per_row.csv` (every row and method), `scores/primary.json` (the four points, the secondary line, what the fits drew, the report items), `scores/reading.json` (activity 38's readings for the repaired pair), `scores/reading_committed.json` (the repeat), `scores/reading.txt`
