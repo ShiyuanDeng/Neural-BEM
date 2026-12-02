@@ -553,10 +553,12 @@ def main():
         panel(load(A44/"ellipses/maps"/m/g/sid/name), vmax, box, shapes, PAGE/"panels"/f"a44e_{g}_{sid}_{m}.png")
         items.append((f"a44e_{g}_{sid}_{m}", label, float(e44[m, g, sid]["area_error"])))
     pictures.append(f"<h4>Ellipses, +1.0, two ellipses ({sid}), the median row; colour scale 1.0 to {vmax:.1f}</h4>{strip(items, f'a44e_{g}_{sid}_repaired')}")
-    out["a44"] = act(44, "The repaired birth, tested blind: its gain holds; from +1.0 up ours leads but does not recover", tags("blind; review pending", "simulated"),
+    out["a44"] = act(44, "The repaired birth, tested blind: its gain holds; from +1.0 up ours leads but does not recover", tags("blind; reviewed", "simulated"),
         f"<b>Primary: “{esc(p44['wording'])}.”</b> Over the committed fit, area error {iv(ga['all_rows_gain'])} on all 360 rows and "
         f"{iv(ga['dense_gain'])} at +1.0 and +2.0 (a secondary, entering no rule); image error, the rule, {iv(gi['all_rows_gain'])} and {iv(gi['dense_gain'])}. "
-        f"<b>Shape reading: “{esc(pe44['wording'])}.”</b> Area {iv(ea['all_rows_gain'])} on all 144 rows and {iv(ea['dense_gain'])} at +1.0. "
+        f"<b>Shape reading: “{esc(pe44['wording'])}”, so it is not only the circle match.</b> Area {iv(ea['all_rows_gain'])} on all 144 rows and {iv(ea['dense_gain'])} at +1.0 "
+        f"(image error {iv(ei['all_rows_gain'])} and {iv(ei['dense_gain'])}). That speaks for ellipses of the discs' areas with a long axis 1.5 to 2 times the short one, "
+        f"in two groups; the control part alone is not shown: {iv(ei['by_group']['control']['gain'])}. "
         "A gain over our own fit is not an advantage; the readings below are.",
         '<h4 class="sub">Discs, 72 fresh geometries per group</h4>' + matrix(tuple((g, GROUP[g]) for g in GROUPS), rows44, d44)
         + '<h4 class="sub">Separated ellipses, 72 geometries per group</h4>' + matrix(tuple((g, GROUP[g]) for g in EGROUPS), rows44, de44,
@@ -574,11 +576,20 @@ def main():
          "weights at 30% noise. On ellipses the repaired fit shows no advantage in the control; its selector leads there.",
          f"Counting every disc, control: repaired fit {group_mean(s44, 'repaired', 'control', 'area_error_every_cylinder'):.3f}, its selector "
          f"{group_mean(s44, 'selector_repaired', 'control', 'area_error_every_cylinder'):.3f}, April {group_mean(s44, 'april', 'control', 'area_error_every_cylinder'):.3f}.",
-         "<b>Limits.</b> The circle match: on the disc rows the birth scans exact circles on scenes of exact circles. The ellipse fields come from the pixel "
-         "solver, the same solver as BIM's forward and the selector's replay, at a quarter of its step. <b>Three dense bodies are still unsolved</b>: at +1.0 and "
+         "<b>Four lines sit near the 0.5 line.</b> " + "; ".join(
+             f"{who} {where}, {v:.3f}: {abs(v-.5):.3f} {'above' if v > .5 else 'under'} it, “{esc(plain(w))}”"
+             for who, where, v, w in (("The repaired fit", "at +0.5", read44["eps_plus_0.5"]["fit"]["mean_image_error"], read44["eps_plus_0.5"]["fit"]["wording"]),
+                                      ("its selector", "at +0.5", read44["eps_plus_0.5"]["selector"]["mean_image_error"], read44["eps_plus_0.5"]["selector"]["wording"]),
+                                      ("its selector", "at 30% noise", read44["noise_30"]["selector"]["mean_image_error"], read44["noise_30"]["selector"]["wording"]),
+                                      ("the repaired fit", "on the ellipse control", reade44["control"]["fit"]["mean_image_error"], reade44["control"]["fit"]["wording"])))
+         + ". So two of the five advantages turn on the line; above it either would read “Ours does not recover these scenes”.",
+         "<b>The ellipse fields come from the same solver as the selector's replay and BIM's forward solve</b>, at a quarter of their step, and the selector chooses its "
+         "ellipse maps by a replay through that solver; the selector on the repaired fit gives the only advantage on ellipses. Both maps it compares go through the same "
+         "replay, so the report claims no lean in its favour; the link is stated.",
+         "<b>Limits.</b> The circle match: on the disc rows the birth scans exact circles on scenes of exact circles. <b>Three dense bodies are still unsolved</b>: at +1.0 and "
          f"+2.0 both fits score near or above an empty map on them. {sum(float(r['image_error']) > 1 for (m, _, _), r in s44.items() if m == 'repaired')} of the 360 "
          "repaired disc maps are worse than an empty map on image error, and the selector does not catch the worst.",
-         "The repaired birth was chosen on development rows (activities 42 and 43); this is its first blind test. Separated bodies, simulated, one transmitter, one frequency."],
+         "The repaired birth was chosen on development rows (activities 42 and 43); this is its first blind test, reviewed. Separated bodies, simulated, one transmitter, one frequency."],
         f'<div class="strips">{"".join(pictures)}</div>', "44_test_the_repaired_birth_blind/results.md")
 
     # --- the metric picture: activity 38's April map on the control row of its strip ---
@@ -660,7 +671,7 @@ def main():
         raise SystemExit("The clip rule needs a first body born by the exact scan.")
     clip([("Committed fit", fit_states(committed, x, y, load(A44/"maps/fit"/g/sid/"prediction.npz"), final(s44, "fit", g, sid)), "fit"),
           ("Repaired fit", fit_states(repaired, x, y, load(A44/"maps/repaired"/g/sid/"map.npz"), final(s44, "repaired", g, sid)), "fit")],
-         "The repaired birth finds a dense disc", f"Activity 44, blind; review pending · +2.0, one disc ({sid}) · colour scale 1.0 to {top(t):.1f}",
+         "The repaired birth finds a dense disc", f"Activity 44, blind; reviewed · +2.0, one disc ({sid}) · colour scale 1.0 to {top(t):.1f}",
          top(t), box, circles, PAGE/"videos/a44_dense_disc.mp4")
     ones = [s_ for (m, g_, s_) in s44 if m == "fit" and g_ == g and s44[m, g_, s_]["discs"] == "1"]
     poor = {m: sum(float(s44[m, g, s_]["area_error"]) > .5 for s_ in ones) for m in ("fit", "repaired")}
@@ -680,7 +691,7 @@ def main():
     clip([("Committed fit", fit_states(committed, x, y, load(A44/"maps/fit"/g/sid/"prediction.npz"), final(s44, "fit", g, sid)), "fit"),
           ("Repaired fit", fit_states(repaired, x, y, load(A44/"maps/repaired"/g/sid/"map.npz"), final(s44, "repaired", g, sid)), "fit")],
          "Where the committed fit ends empty, the repaired birth finds the disc",
-         f"Activity 44, blind; review pending \u00b7 +2.0, one disc ({sid}) \u00b7 chosen after the look, illustration only \u00b7 colour scale 1.0 to {top(t):.1f}",
+         f"Activity 44, blind; reviewed \u00b7 +2.0, one disc ({sid}) \u00b7 chosen after the look, illustration only \u00b7 colour scale 1.0 to {top(t):.1f}",
          top(t), box, circles, PAGE/"videos/a44_committed_empty.mp4")
     clips.append(("a44_committed_empty.mp4", "Where the committed fit ends empty, the repaired birth finds the disc",
                   "Activity 44, +2.0, one disc. Chosen after the look, illustration only: of the "
@@ -698,7 +709,7 @@ def main():
              (f"{mean(float(r['area_error_strongest']) for r in r37 if r['method'] == 'boundary_fit' and r['target'] == 'FoamDielInt'):.2f} <span>vs 1.00 empty</span>",
               "The fit on the measured nested target. Activity 37; blind, reviewed. Worse than drawing nothing."),
              (f"{d44['repaired', 'control'][0]:.3f} <span>vs {d44['april', 'control'][0]:.3f}</span>",
-              "The repaired fit alone against the April network, 72 fresh disc control scenes: level on area; it leads on image error, the rule. Activity 44; blind, review pending."),
+              "The repaired fit alone against the April network, 72 fresh disc control scenes: level on area; it leads on image error, the rule. Activity 44; blind, reviewed."),
              (f"{m39['floor']['all']:.3f} <span>vs {m39['committed']['all']:.3f}</span>",
               "The fit started at the truth against its own search, 360 rows. Activity 39; development; computed for this page.")]
     facts_html = "".join(f"<div><strong>{v}</strong><p>{esc(t)}</p></div>" for v, t in facts)
@@ -707,7 +718,7 @@ def main():
     lede = ("<b>Inside the training range the selector leads:</b> it has the lowest area error in all four blind sets of cylinder scenes, "
             "clear of the April network in three (activities 12, 40 and 44) and level with it in one (38). "
             f"<b>At +0.5 it leads in activities 40 and 44</b> (\u201c{esc(half40['wording'])}\u201d: image error {half40['mean_image_error']:.3f} and "
-            f"{half44['mean_image_error']:.3f}; area {group_mean(s40, 'selector_look_ahead', 'eps_plus_0.5', 'area_error'):.3f} and "
+            f"{half44['mean_image_error']:.3f}, the second {.5-half44['mean_image_error']:.3f} under the line; area {group_mean(s40, 'selector_look_ahead', 'eps_plus_0.5', 'area_error'):.3f} and "
             f"{d44['selector_repaired', 'eps_plus_0.5'][0]:.3f} against April's {group_mean(s40, 'april', 'eps_plus_0.5', 'area_error'):.3f} and {d44['april', 'eps_plus_0.5'][0]:.3f}) "
             f"<b>and narrowly misses the recovery line in activity 38</b> (ahead of all three comparators, at image error {half38['mean_image_error']:.3f} against the rule's 0.5). "
             "<b>From +1.0 up nothing of ours recovers the scenes by the 0.5 line.</b> With the repaired birth (activity 44) ours is far ahead on area there, "
