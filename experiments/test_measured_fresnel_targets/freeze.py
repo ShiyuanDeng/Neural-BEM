@@ -35,6 +35,13 @@ def commit_of(folder):
     return subprocess.check_output(["git", "-C", str(folder), "rev-parse", "HEAD"], text=True).strip()
 
 
+def local_edits(folder):
+    """Files a third-party checkout has changed against its commit, and the hash of that diff."""
+    changed = subprocess.check_output(["git", "-C", str(folder), "status", "--short"], text=True).split("\n")
+    diff = subprocess.check_output(["git", "-C", str(folder), "diff"])
+    return dict(changed_files=[line.strip() for line in changed if line.strip()], diff_sha256=hashlib.sha256(diff).hexdigest())
+
+
 def pick(summary, names):
     """The first listed setting with the lowest mean image error over the six rows, among those that ran."""
     ran = [name for name in names if name in summary]
@@ -115,7 +122,8 @@ def main():
         code_sha256={name: sha(ROOT/name) for name in code},
         tables_sha256={target: sha(R.FOLDER/spec["file"]) for target, spec in R.TARGETS.items()},
         release_rows_sha256={target: sha(RELEASE/name) for target, (name, _) in RELEASE_ROWS.items()},
-        external=dict(cc_csi_commit=commit_of(EXTERNAL["cc_csi"]), gaugal_commit=commit_of(EXTERNAL["gaugal"]),
+        external=dict(cc_csi_commit=commit_of(EXTERNAL["cc_csi"]), cc_csi_local_edits=local_edits(EXTERNAL["cc_csi"]),
+                      gaugal_commit=commit_of(EXTERNAL["gaugal"]), gaugal_local_edits=local_edits(EXTERNAL["gaugal"]),
                       october_checkpoint_sha256=sha(EXTERNAL["october_checkpoint"]),
                       april_checkpoints_sha256={str(p.relative_to(EXTERNAL["april"])): sha(p)
                                                 for p in sorted((EXTERNAL["april"]/"model").glob("F*/F*_*.pth"))}),
