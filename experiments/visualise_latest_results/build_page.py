@@ -329,7 +329,7 @@ def main():
     for m, label, _ in names37:
         panel(T.clip(load(A37/"maps"/m/case/"map.npz")), 3.2, box37, circles37, PAGE/"panels"/f"a37_{m}.png")
         items.append((f"a37_{m}", html.unescape(label.replace("<b>", "").replace("</b>", "")), float(row37[m]["area_error_strongest"])))
-    out["a37"] = act(37, "Measured Fresnel targets: the fit scores worse than an empty map", tags("blind", "measured"),
+    out["a37"] = act(37, "Measured Fresnel targets: the fit scores worse than an empty map", tags("blind; review pending", "measured"),
         f"<b>On the nested target the fit's area error is {data['boundary_fit', 'FoamDielInt'][0]:.2f}; an empty map scores 1.00.</b> "
         f"No training-free method recovers these maps from one transmitter; the trained April network is far ahead ({data['network_april', 'FoamDielInt'][0]:.2f}).",
         matrix(tuple((t, t) for t in targets), names37, data,
@@ -348,6 +348,7 @@ def main():
     data = {(m, g): (group_mean(s38 if m != "april_ceiling" else ref38, m, g, "area_error"),
                      group_mean(s38 if m != "april_ceiling" else ref38, m, g, "image_error")) for m, _, _ in rows38 for g in GROUPS}
     sel = {g: read38[g]["selector"]["comparator_minus_ours"]["april"]["area_error"] for g in GROUPS}
+    half38 = read38["eps_plus_0.5"]["selector"]
     pictures = []
     for g in ("control", "eps_plus_1.0"):
         t = truth38(g, "g024")
@@ -367,6 +368,9 @@ def main():
          "Its image-error lead in the control (the rule's reading) stands.",
          f"At +1.0 the selector's area error is lower than April's by {sel['eps_plus_1.0']['mean']:.3f} [{sel['eps_plus_1.0']['low']:+.3f}, {sel['eps_plus_1.0']['high']:+.3f}], "
          f"<b>but every method is poor there, and April's area is set largely by its 1.6 clamp</b>: even the truth cut at 1.6 scores {data['april_ceiling', 'eps_plus_1.0'][0]:.2f}.",
+         f"<b>+0.5, the selector: ahead of all three comparators, but its image error is {half38['mean_image_error']:.3f}, just over the rule's 0.5 line: "
+         f"\u201c{esc(half38['wording'])}.\u201d</b> Area {data['selector', 'eps_plus_0.5'][0]:.3f} against April's {data['april', 'eps_plus_0.5'][0]:.3f}: "
+         f"{sel['eps_plus_0.5']['mean']:+.3f} [{sel['eps_plus_0.5']['low']:+.3f}, {sel['eps_plus_0.5']['high']:+.3f}].",
          "The fit's failure is mostly nothing returned: rows with no body grow from 15 to 51 of 72 with the permittivity.",
          "72 geometries of one to three separated true circles, simulated by the exact series; one transmitter, one frequency. Noise group read against the 5%-trained weights."],
         f'<div class="strips">{"".join(pictures)}</div>', "38_test_the_fit_off_the_training_distribution/results.md")
@@ -416,6 +420,7 @@ def main():
     data = {(m, g): (group_mean(s40 if m != "april_ceiling" else ref40, m, g, "area_error"),
                      group_mean(s40 if m != "april_ceiling" else ref40, m, g, "image_error")) for m, _, _ in rows40 for g in GROUPS}
     sel = {g: read40[g]["selector"]["comparator_minus_ours"]["april"]["area_error"] for g in GROUPS}
+    half40 = read40["eps_plus_0.5"]["selector"]
     la = [float(s40["look_ahead", g, s]["area_error"])-float(s40["fit", g, s]["area_error"]) for (m, g, s) in s40 if m == "look_ahead"]
     guard, area_gain = primary40["guard"], primary40["area_error"]["gain"]
     if abs(-mean(la)-area_gain["mean"]) > 1e-12:
@@ -438,8 +443,13 @@ def main():
         f"in the repeat, which enters no headline, the selector on the committed fit reads the same ({data['selector', 'control'][0]:.3f}).",
         matrix(tuple((g, GROUP[g]) for g in GROUPS), rows40, data,
                "Area error was a preregistered secondary in activities 38 and 40: reported with intervals, entering no rule. Mean over 72 scenes per group."),
-        [f"Selector on the look-ahead fit minus April, area, control: {sel['control']['mean']:+.3f} [{sel['control']['low']:+.3f}, {sel['control']['high']:+.3f}]; "
-         f"+0.5: {sel['eps_plus_0.5']['mean']:+.3f} [{sel['eps_plus_0.5']['low']:+.3f}, {sel['eps_plus_0.5']['high']:+.3f}].",
+        [f"Selector on the look-ahead fit minus April, area, control: {sel['control']['mean']:+.3f} [{sel['control']['low']:+.3f}, {sel['control']['high']:+.3f}].",
+         f"<b>+0.5, the selector on the look-ahead fit: \u201c{esc(half40['wording'])}.\u201d</b> Image error {half40['mean_image_error']:.3f}, under the rule's 0.5 line, "
+         f"against {data['april', 'eps_plus_0.5'][1]:.3f}, {data['october', 'eps_plus_0.5'][1]:.3f} and {data['bim', 'eps_plus_0.5'][1]:.3f}. "
+         f"Area {data['selector_look_ahead', 'eps_plus_0.5'][0]:.3f} against {data['april', 'eps_plus_0.5'][0]:.3f}, {data['october', 'eps_plus_0.5'][0]:.3f} and "
+         f"{data['bim', 'eps_plus_0.5'][0]:.3f}; comparator minus ours " + ", ".join(
+             f"{c} {half40['comparator_minus_ours'][k]['area_error']['mean']:+.3f} [{half40['comparator_minus_ours'][k]['area_error']['low']:+.3f}, "
+             f"{half40['comparator_minus_ours'][k]['area_error']['high']:+.3f}]" for k, c in (("april", "April"), ("october", "October"), ("bim", "BIM"))) + ".",
          f"<b>At +1.0 and +2.0 every method is poor, and April's area there is set largely by its 1.6 clamp</b>: the truth cut at 1.6 scores "
          f"{data['april_ceiling', 'eps_plus_1.0'][0]:.2f} and {data['april_ceiling', 'eps_plus_2.0'][0]:.2f}. Our lower area there is not a recovery.",
          f"Committed fit minus look-ahead fit, area: {-mean(la):+.3f} [{area_gain['low']:+.3f}, {area_gain['high']:+.3f}], in look-ahead's favour. "
@@ -502,7 +512,7 @@ def main():
     states = fit_states(record37, gx, gy, T.clip(load(A37/"maps/boundary_fit"/case/"map.npz")),
                         f"area error {float(row37['boundary_fit']['area_error_strongest']):.2f} · image error {float(row37['boundary_fit']['image_error']):.2f}")
     clip([("Fitted curves over the published target", states, "over_truth"), ("The map these curves give", states, "map_only")],
-         "A measured row: the rod is found, too far from the transmitter", "Activity 37, blind · FoamDielInt, transmitter 1, measured at 5 GHz · colour scale 1.0 to 3.2",
+         "A measured row: the rod is found, too far from the transmitter", "Activity 37, blind; review pending · FoamDielInt, transmitter 1, measured at 5 GHz · colour scale 1.0 to 3.2",
          3.2, box37, circles37, PAGE/"videos/a37_fresnel.mp4", truth=truth37)
     clips.append(("a37_fresnel.mp4", "A measured row: the rod is found, too far from the transmitter",
                   "Activity 37, the nested target, transmitter 1, measured. The first body takes the rod's material at the 3.2 bound; later bodies add a weak one and a second dense one. "
@@ -529,16 +539,21 @@ def main():
              (f"{group_mean(s40, 'selector_look_ahead', 'control', 'area_error'):.3f} <span>vs {group_mean(s40, 'april', 'control', 'area_error'):.3f}</span>",
               "Selector on the look-ahead fit against the April network, 72 fresh control scenes. Activity 40; blind, reviewed; area a secondary."),
              (f"{mean(float(r['area_error_strongest']) for r in r37 if r['method'] == 'boundary_fit' and r['target'] == 'FoamDielInt'):.2f} <span>vs 1.00 empty</span>",
-              "The fit on the measured nested target. Activity 37; blind. Worse than drawing nothing."),
+              "The fit on the measured nested target. Activity 37; blind, review pending. Worse than drawing nothing."),
              (f"{m39['floor']['all']:.3f} <span>vs {m39['committed']['all']:.3f}</span>",
               "The fit started at the truth against its own search, 360 rows. Activity 39; development; computed for this page.")]
     facts_html = "".join(f"<div><strong>{v}</strong><p>{esc(t)}</p></div>" for v, t in facts)
-    lede = ("<b>Inside the training range the selector has the lowest area error in all three blind sets of cylinder scenes</b>, "
+    half38, half40 = read38["eps_plus_0.5"]["selector"], read40["eps_plus_0.5"]["selector"]
+    lede = ("<b>Inside the training range the selector leads:</b> it has the lowest area error in all three blind sets of cylinder scenes, "
             "clear of the April network in two (activities 12 and 40) and level with it in one (38). "
-            "<b>Outside it nothing of ours recovers the scenes:</b> above the training permittivity, and on measured data, where the fit draws worse than an empty map. "
-            "Look-ahead lowers the fit's area error but failed its one-disc guard on fresh rows. Simulated data except activity 37; one transmitter, one frequency.")
+            f"<b>At +0.5 it leads in activity 40</b> (\u201c{esc(half40['wording'])}\u201d: image error {half40['mean_image_error']:.3f}, area "
+            f"{group_mean(s40, 'selector_look_ahead', 'eps_plus_0.5', 'area_error'):.3f} against April's {group_mean(s40, 'april', 'eps_plus_0.5', 'area_error'):.3f}) "
+            f"<b>and narrowly misses the recovery line in activity 38</b> (ahead of all three comparators, at image error {half38['mean_image_error']:.3f} against the rule's 0.5). "
+            "<b>From +1.0 up nothing of ours recovers the scenes</b>, and on measured data the fit draws worse than an empty map. "
+            "<b>The training-free fit alone does not lead.</b> Look-ahead lowers the fit's area error but failed its one-disc guard on fresh rows. "
+            "Simulated data except activity 37; one transmitter, one frequency.")
     template = (Path(__file__).with_name("page_template.html")).read_text()
-    page = (template.replace("{{TITLE}}", "Area error: the selector leads inside the training range, and nothing recovers beyond it")
+    page = (template.replace("{{TITLE}}", "Area error: the selector leads inside the training range; from +1.0 up nothing recovers")
             .replace("{{LEDE}}", lede).replace("{{FACTS}}", facts_html).replace("{{TRIO}}", trio).replace("{{TRIO_CAPTION}}", esc(trio_caption))
             .replace("{{ACTIVITIES}}", "\n".join(out[k] for k in ("a12", "a37", "a38", "a39", "a40")))
             .replace("{{CLIPS}}", clip_html).replace("{{SHIFTS}}", "".join(shifts)).replace("{{RECEIVERS}}", receivers_svg()))

@@ -2,6 +2,7 @@
 
 Made on 2 December 2026 by `visualiser-claude`. [Plan](plan.md), edited once before this report.
 **No new fit, network run or forward solve.** Everything on the page is drawn or scored from saved results.
+Revised the same day after the coordinator's check of `76e28282a`: the title and opening now say the selector leads at +0.5 in activity 40 and narrowly misses the recovery line in 38, and that from +1.0 up nothing recovers; activity 37 is labelled "blind; review pending". Republished to the same Artifact.
 
 ## Where it is
 
@@ -12,13 +13,13 @@ Made on 2 December 2026 by `visualiser-claude`. [Plan](plan.md), edited once bef
 
 | Part | Content | Status shown |
 |---|---|---|
-| Opening | The finding as the title; four figures: selector 0.111 against April 0.181 (activity 12), selector 0.135 against April 0.238 (activity 40, control), the fit's 1.40 on the measured nested target against 1.00 for an empty map (37), the truth-start floor 0.074 against the committed fit's 0.633 (39) | Each figure carries its stamp |
+| Opening | The finding as the title, "the selector leads inside the training range; from +1.0 up nothing recovers". The opening paragraph gives +0.5 apart: the selector leads there in activity 40 ("Ours leads there, but its own error rises", image error 0.405) and narrowly misses the 0.5 line in 38 (0.508); the training-free fit alone does not lead. Four figures: selector 0.111 against April 0.181 (activity 12), selector 0.135 against April 0.238 (activity 40, control), the fit's 1.40 on the measured nested target against 1.00 for an empty map (37), the truth-start floor 0.074 against the committed fit's 0.633 (39) | Each figure carries its stamp |
 | How area error is read | The definition, `rescore.py` unchanged, a three-picture example (true area, the map's area, missing and excess) and the status stamps | The example's upper disc is below half the peak contrast, so the reading does not count it; the caption says so |
 | Activity 12, rescored in 33 | Bar matrix, six arms, clean and 5% noise; the pair against April and against its own fit | Blind; area post hoc. Numbers only: its truths are outside the checkout |
-| Activity 37 | Bar matrix by target; maps of FoamDielInt, transmitter 1, for every method | Blind, measured. Area did not enter the call |
-| Activity 38 | Bar matrix by group, with the "truth cut at 1.6" line; maps of g024 in the control and at +1.0 | Blind; area a preregistered secondary with intervals, entering no rule; the clamp beside the +1.0 lead |
+| Activity 37 | Bar matrix by target; maps of FoamDielInt, transmitter 1, for every method | **Blind; review pending** (Codex's review of its report is not finished), measured. Area did not enter the call |
+| Activity 38 | Bar matrix by group, with the "truth cut at 1.6" line; the +0.5 reading (ahead of all three, image error 0.508, "Ours does not recover these scenes"); maps of g024 in the control and at +1.0 | Blind; area a preregistered secondary with intervals, entering no rule; the clamp beside the +1.0 lead |
 | Activity 39 | Bar matrix by group: floor, look-ahead, joint held-out gain, committed fit, April, selector; maps of the two clip rows | Development; **computed for this page** |
-| Activity 40 | Bar matrix by group, seven arms and the clamp line; maps of g024 (control) and g018 (+2.0) | **Blind; reviewed**, wording from its results.md at `3578ab81a`: primary "Look-ahead fails the one-disc guard"; secondary "not shown under the selector"; wrong pairs already there in development |
+| Activity 40 | Bar matrix by group, seven arms and the clamp line; maps of g024 (control) and g018 (+2.0) | **Blind; reviewed**, wording from its results.md at `3578ab81a`: primary "Look-ahead fails the one-disc guard"; secondary "not shown under the selector"; wrong pairs already there in development; the +0.5 reading "Ours leads there, but its own error rises" with its area intervals |
 | Clips | Four, body by body; the page says why | See below |
 | Methods | The boundary fit with the A–C12 steps it uses, look-ahead, the selector, the exact series, the shift groups, the comparators | Each marked ours or standard or external; "priority is not established" |
 
@@ -55,7 +56,7 @@ Committed fit minus each switch, with activity 39's resampling (10,000 resamples
 | Activity 37's "area error, rod" is the truth-level reading of `rescore.py` on its clipped maps | 204 rows, every method; largest difference 0 |
 | Activity 40's area gain of look-ahead from its per-row scores equals `primary.json` | Equal |
 
-Every other number on the page is recomputed from the score files of activities 33, 37, 38 and 40 by `build_page.py`; intervals are read from their `summary.json`, `reading.json` and `primary.json`. Activity 40's group means agree with the coordinator's recount, except the April network's control mean: 0.238 here (0.23807) against 0.237.
+Every other number on the page is recomputed from the score files of activities 33, 37, 38 and 40 by `build_page.py`; intervals are read from their `summary.json`, `reading.json` and `primary.json`. Activity 40's group means agree with the coordinator's recount; its April control mean of 0.237 had mixed in the twin rows, and 0.238 (0.23807) stands.
 
 ## The clips
 
@@ -84,7 +85,7 @@ Every image and video the page links exists beside it and is tracked under `docs
 ## Checks of the page
 
 - I looked at the page in a headless browser at 1,280 and 400 pixels wide, and at frames from all four clips. Fixed after that look: charts too narrow beside their notes, bar values in the series colour, the receiver diagram's labels, one clip caption that said "between the discs" where the birth centre lies outside both discs at the edge of one.
-- The coordinator checks the page before it goes to the user.
+- The coordinator checked `76e28282a` against the reports: numbers, stamps, methods and clips good; two fixes, made in the revision above.
 
 ## Limits
 
