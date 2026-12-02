@@ -1,0 +1,467 @@
+{
+  "frozen": true,
+  "activity": "recover_multiple_interfaces/37_test_the_fit_on_measured_fresnel_targets",
+  "utc": "2026-12-02T07:46:32.980514+00:00",
+  "commit": "c33b93472726bed932a55796db57eb54294607bb",
+  "note": "the fit did not place a body inside another on the nested synthetic rows; P+B fails the plan's rule, so the plain committed fit is frozen",
+  "method": {
+    "name": "boundary_fit",
+    "variant": "plain",
+    "switches": [],
+    "settings": {
+      "arm": "bounded_raw",
+      "budget_endpoint": "last_accepted",
+      "background": 1.0,
+      "material_bounds": [
+        1.0,
+        3.2
+      ],
+      "bounds_m": [
+        [
+          -0.075,
+          -0.075
+        ],
+        [
+          0.075,
+          0.075
+        ]
+      ]
+    }
+  },
+  "comparators": {
+    "bim": {
+      "chosen": "bim_u10_c0.02",
+      "means": {
+        "bim_u10_c0.02": 0.7904893797074474,
+        "bim_u10_c0.05": 0.8111053774172735,
+        "bim_u10_c0.1": 0.8168132249137875,
+        "bim_u30_c0.02": 0.8032425695054285,
+        "bim_u30_c0.05": 0.81695978167663,
+        "bim_u30_c0.1": 0.8173338284948328
+      },
+      "grid": [
+        [
+          10,
+          0.02
+        ],
+        [
+          10,
+          0.05
+        ],
+        [
+          10,
+          0.1
+        ],
+        [
+          30,
+          0.02
+        ],
+        [
+          30,
+          0.05
+        ],
+        [
+          30,
+          0.1
+        ]
+      ],
+      "status": "required"
+    },
+    "mrcsi": {
+      "chosen": "mrcsi_i2048",
+      "means": {
+        "mrcsi_i512": 0.6671776893328856,
+        "mrcsi_i2048": 0.6529262225775185
+      },
+      "grid": [
+        512,
+        2048
+      ],
+      "status": "required"
+    },
+    "gaugal": {
+      "means": {
+        "gaugal": 0.5778531887414592,
+        "gaugal_int": 0.986039411363984,
+        "gaugal_int_origin": 0.5777960810966266
+      },
+      "setting": "its authors' 5 GHz config for each target",
+      "commit": "3ec2627d3ff7329453ec7b76469a0761d6f6e3de"
+    },
+    "networks": {
+      "april": "one network per transmitter, as released",
+      "october": "if8_noise00_N1, transmitter 0, as released"
+    }
+  },
+  "go_rule": {
+    "plain_fit": {
+      "method": "boundary_fit",
+      "mean_image_error": 0.38951406947826417,
+      "rule_1_pipelines_ran": true,
+      "rule_2_frame": {
+        "one_disk_tx01": {
+          "image_error": 0.005683271661594731,
+          "centre_offset_pixels": 3.0040282115302114e-15,
+          "passes": true
+        },
+        "one_disk_tx04": {
+          "image_error": 0.08621078569344495,
+          "centre_offset_pixels": 0.033457249070633105,
+          "passes": true
+        }
+      },
+      "rule_2_passes": true,
+      "rule_3_better_comparator": 0.6529262225775185,
+      "rule_3_not_behind": true,
+      "nested_rows": {
+        "nested_tx01": false,
+        "nested_tx04": false
+      },
+      "nested_on_both_rows": false,
+      "nested_detail": {
+        "nested_tx01": {
+          "placed_a_body_inside_another": false,
+          "fitted_inner_bodies": [],
+          "true_core": {
+            "centre_m": [
+              0.002,
+              0.012
+            ],
+            "radius_m": 0.011,
+            "relative_permittivity": 2.7
+          },
+          "fit_status": "ineligible_update",
+          "fitted_bodies": [
+            {
+              "inside": "body1",
+              "outside": "exterior",
+              "nested": false,
+              "radius_m": 0.030004929323595747,
+              "centre_m": [
+                -0.0056089704275146,
+                0.00820777433652938
+              ],
+              "relative_permittivity": 1.766654856334336
+            },
+            {
+              "inside": "body2",
+              "outside": "exterior",
+              "nested": false,
+              "radius_m": 0.009360784505720377,
+              "centre_m": [
+                -0.009210720412742112,
+                -0.037899164805484886
+              ],
+              "relative_permittivity": 1.67146315739471
+            }
+          ]
+        },
+        "nested_tx04": {
+          "placed_a_body_inside_another": false,
+          "fitted_inner_bodies": [],
+          "true_core": {
+            "centre_m": [
+              0.002,
+              0.012
+            ],
+            "radius_m": 0.011,
+            "relative_permittivity": 2.7
+          },
+          "fit_status": "ineligible_update",
+          "fitted_bodies": [
+            {
+              "inside": "body1",
+              "outside": "exterior",
+              "nested": false,
+              "radius_m": 0.031130513327287817,
+              "centre_m": [
+                -0.008510878426054871,
+                0.009885500814236952
+              ],
+              "relative_permittivity": 1.90145271571336
+            }
+          ]
+        }
+      }
+    },
+    "candidate_PB": {
+      "method": "boundary_fit_PB",
+      "mean_image_error": 0.3951307657405814,
+      "rule_1_pipelines_ran": true,
+      "rule_2_frame": {
+        "one_disk_tx01": {
+          "image_error": 0.005683271661594731,
+          "centre_offset_pixels": 3.0040282115302114e-15,
+          "passes": true
+        },
+        "one_disk_tx04": {
+          "image_error": 0.08621078569344495,
+          "centre_offset_pixels": 0.033457249070633105,
+          "passes": true
+        }
+      },
+      "rule_2_passes": true,
+      "rule_3_better_comparator": 0.6529262225775185,
+      "rule_3_not_behind": true,
+      "nested_rows": {
+        "nested_tx01": false,
+        "nested_tx04": false
+      },
+      "nested_on_both_rows": false,
+      "nested_detail": {
+        "nested_tx01": {
+          "placed_a_body_inside_another": false,
+          "fitted_inner_bodies": [],
+          "true_core": {
+            "centre_m": [
+              0.002,
+              0.012
+            ],
+            "radius_m": 0.011,
+            "relative_permittivity": 2.7
+          },
+          "fit_status": "insufficient_receiver_gain",
+          "fitted_bodies": [
+            {
+              "inside": "body1",
+              "outside": "exterior",
+              "nested": false,
+              "radius_m": 0.030004929323595747,
+              "centre_m": [
+                -0.0056089704275146,
+                0.00820777433652938
+              ],
+              "relative_permittivity": 1.766654856334336
+            },
+            {
+              "inside": "body2",
+              "outside": "exterior",
+              "nested": false,
+              "radius_m": 0.009360784505720377,
+              "centre_m": [
+                -0.009210720412742112,
+                -0.037899164805484886
+              ],
+              "relative_permittivity": 1.67146315739471
+            }
+          ]
+        },
+        "nested_tx04": {
+          "placed_a_body_inside_another": false,
+          "fitted_inner_bodies": [],
+          "true_core": {
+            "centre_m": [
+              0.002,
+              0.012
+            ],
+            "radius_m": 0.011,
+            "relative_permittivity": 2.7
+          },
+          "fit_status": "insufficient_receiver_gain",
+          "fitted_bodies": [
+            {
+              "inside": "body1",
+              "outside": "exterior",
+              "nested": false,
+              "radius_m": 0.031130513327287817,
+              "centre_m": [
+                -0.008510878426054871,
+                0.009885500814236952
+              ],
+              "relative_permittivity": 1.90145271571336
+            }
+          ]
+        }
+      }
+    },
+    "candidate_passes": false,
+    "diagnostics": {
+      "boundary_fit_P": 0.3951307657405814,
+      "boundary_fit_B": 0.38951406947826417
+    }
+  },
+  "synthetic_scores": {
+    "bim_u10_c0.02": {
+      "all": 0.7904893797074474,
+      "nested": 0.7427696735345481,
+      "one_disk": 0.7956068388011694,
+      "two_apart": 0.8330916267866246
+    },
+    "bim_u10_c0.05": {
+      "all": 0.8111053774172735,
+      "nested": 0.7384864453693325,
+      "one_disk": 0.8393985314413851,
+      "two_apart": 0.8554311554411029
+    },
+    "bim_u10_c0.1": {
+      "all": 0.8168132249137875,
+      "nested": 0.7423461947306071,
+      "one_disk": 0.8435781978669674,
+      "two_apart": 0.864515282143788
+    },
+    "bim_u30_c0.02": {
+      "all": 0.8032425695054285,
+      "nested": 0.7596033511585079,
+      "one_disk": 0.8093333431103037,
+      "two_apart": 0.8407910142474739
+    },
+    "bim_u30_c0.05": {
+      "all": 0.81695978167663,
+      "nested": 0.7678374122868088,
+      "one_disk": 0.837033352460958,
+      "two_apart": 0.8460085802821231
+    },
+    "bim_u30_c0.1": {
+      "all": 0.8173338284948328,
+      "nested": 0.7629627054656942,
+      "one_disk": 0.8378394966214878,
+      "two_apart": 0.8511992833973164
+    },
+    "boundary_fit": {
+      "all": 0.38951406947826417,
+      "nested": 0.6215031423413888,
+      "one_disk": 0.04594702867751984,
+      "two_apart": 0.5010920374158838
+    },
+    "boundary_fit_B": {
+      "all": 0.38951406947826417,
+      "nested": 0.6215031423413888,
+      "one_disk": 0.04594702867751984,
+      "two_apart": 0.5010920374158838
+    },
+    "boundary_fit_P": {
+      "all": 0.3951307657405814,
+      "nested": 0.6215031423413888,
+      "one_disk": 0.04594702867751984,
+      "two_apart": 0.5179421262028356
+    },
+    "boundary_fit_PB": {
+      "all": 0.3951307657405814,
+      "nested": 0.6215031423413888,
+      "one_disk": 0.04594702867751984,
+      "two_apart": 0.5179421262028356
+    },
+    "gaugal": {
+      "all": 0.5778531887414592,
+      "nested": 0.6729260076689152,
+      "one_disk": 0.5307200820522482,
+      "two_apart": 0.529913476503214
+    },
+    "gaugal_int": {
+      "all": 0.986039411363984,
+      "nested": 0.9845579724782697,
+      "one_disk": 0.9859799918763115,
+      "two_apart": 0.9875802697373703
+    },
+    "gaugal_int_origin": {
+      "all": 0.5777960810966266,
+      "nested": 0.6725716614933515,
+      "one_disk": 0.5306981915367772,
+      "two_apart": 0.530118390259751
+    },
+    "mrcsi_i2048": {
+      "all": 0.6529262225775185,
+      "nested": 0.7167930278346923,
+      "one_disk": 0.6191571495072608,
+      "two_apart": 0.6228284903906025
+    },
+    "mrcsi_i512": {
+      "all": 0.6671776893328856,
+      "nested": 0.7210470583637072,
+      "one_disk": 0.6496348649700243,
+      "two_apart": 0.6308511446649252
+    }
+  },
+  "code_sha256": {
+    "experiments/test_measured_fresnel_targets/check_bim_forward.py": "7ff1875e1331359463a92a99dc5eedad339108ec81e4729ab87907143beec1ec",
+    "experiments/test_measured_fresnel_targets/export_rows.py": "f31659b6906eaaf77b9840a375bf2918927fe959818594c6d3c0f184b0f4294c",
+    "experiments/test_measured_fresnel_targets/freeze.py": "1f772d641e9dbe5e5949e4dd3a046eb00fbcbfa1dc9e75f6a9561b2a6b9918fe",
+    "experiments/test_measured_fresnel_targets/fresnel_rows.py": "19209da5525a84bd91b4a27143428feaf3012164a543a091776ba3331b7fd50d",
+    "experiments/test_measured_fresnel_targets/run_bim.py": "1d5707b919114a3d67e994b406b58b3b99a40ca872bd1d5bd428cbb9e82f582a",
+    "experiments/test_measured_fresnel_targets/run_fit.py": "26529a8fc455f916572b563d5efd54d55ccbed1b17e1a984923af2d16ede8298",
+    "experiments/test_measured_fresnel_targets/run_gaugal.py": "1b2814d43e7ef965cd046de02b05e63ea17f90972f6e7b2ea1f6b5e4f78d858c",
+    "experiments/test_measured_fresnel_targets/run_mrcsi.m": "3140cf546cad6c018b671de7ec9e62265d1db742cc8d974abff31f1032753818",
+    "experiments/test_measured_fresnel_targets/run_mrcsi.py": "4abb99cbbaba95d3bd63c971d161fad959f6030d073b0c07def39e60df35d6de",
+    "experiments/test_measured_fresnel_targets/run_networks.py": "b67e125407a6d6962c82ff8f34e4e351ea176ff3ddebaa4333c5acf57f862dcd",
+    "experiments/test_measured_fresnel_targets/score.py": "b4531bd40736189265dbe7ee912b5b35138e6aaae66391ea88dc99b36507394c",
+    "experiments/test_measured_fresnel_targets/synthetic.py": "2f72a6e21da661524b1fb21cbd5ea59af524d40602518f5aa783fea19c82a180",
+    "experiments/test_measured_fresnel_targets/test_pipeline.py": "5a970333947a5985c80651c5abecdaaa1c6468d64a157254ebb6c7df20e819b7",
+    "experiments/test_measured_fresnel_targets/truth.py": "d795385d1088e1a7301d4eed16b95c08246b6e5f5a2d51c4e77166d1146c242a",
+    "solvers/bem_inverse/single_view.py": "5e23de70c30e487f62b81063e8178a53e0f152c46d489e5f3ad9a88f25f410ce",
+    "solvers/bem_inverse/inclusion_score.py": "fb283830ef8d000e05c07bac558b427f764a107f92202fb7dfb85bb34b66dd6e",
+    "solvers/bem_inverse/inclusion_geometry.py": "711b7c565dc9a00dcf8786363cb8db2177e1591bc25a9d3061826ee20f1b13be",
+    "solvers/bem_inverse/region_fit.py": "918960071778de9acc3070d172766b245c35b3d2776ae9dd3870bb4cda1022f2",
+    "solvers/bem_inverse/bounded_inclusion.py": "e5c006811a9c5b55dae12d33c41c4564854c6ebe99c5090af0b7310cb7c06cd2",
+    "solvers/bem_inverse/region_update.py": "504135e0a8f2b35f84d1bfbd1779edbee627ad9f57dc6a3d392b5f618cea9e6b",
+    "solvers/bem_inverse/region_scene.py": "7c1c06e653a5f02165e39b34e5b58e826d4fe1fa57ca959ef1c197f2734e32ed",
+    "experiments/revise_cylinder_search/search.py": "6e5155fa84f96f36ef31093be9f46d3ce3555892cb902fa5f8a9a3e8cf903923"
+  },
+  "tables_sha256": {
+    "FoamDielInt": "fc12518b4ecdac3baa183717d8bc14bf9f464ce05744d2ae842bd50cc89b3a6b",
+    "FoamDielExt": "178de5c1ba74177ded3ee79f03b50622f4e5a8fc9e4dacdb2a78fca40fb46c96",
+    "FoamTwinDiel": "d2949c5998a4cb0ae756fde3de3fcea822dd17b1ae6961a6b9dca94a4ffba32d"
+  },
+  "release_rows_sha256": {
+    "FoamDielInt": "376a2fced265ef15fe85f76577d1037095615688af11c80f6da831987e79504f",
+    "FoamDielExt": "e743cf318b3f5a4d70c7531967e0e184a09c2630c62454b5738d42df7a0094b6",
+    "FoamTwinDiel": "c97403a2a6bcef0c7c29de5d826ca045befb950cc4ff303fbf88c2b22c7bee41"
+  },
+  "external": {
+    "cc_csi_commit": "73a64e163da34e63fa33f8abe196b9004f45d342",
+    "cc_csi_local_edits": {
+      "changed_files": [
+        "M functions/MR_CSI_Brent.m",
+        "M show_InitGuess.m"
+      ],
+      "diff_sha256": "864a96ac38bfdbd0049d825bd8ede195bd9f1ff905f2c648131f35636b3a8c86"
+    },
+    "gaugal_commit": "3ec2627d3ff7329453ec7b76469a0761d6f6e3de",
+    "gaugal_local_edits": {
+      "changed_files": [],
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "october_checkpoint_sha256": "bec239d4275eb646f363365cae371220b1a5b413731d48e6e578e0b4a78b6756",
+    "april_checkpoints_sha256": {
+      "model/FDI/FDI_0.pth": "dfe2b087fb48fc595cd4ba909ec2ea2296762ae4c29b33ea3b6615df54cff16b",
+      "model/FDI/FDI_1.pth": "f90b3c723a1d746fa8cfaaf31ca2641755839979d4fbca001a56dc57ecdae570",
+      "model/FDI/FDI_2.pth": "5265bc84634688f8848dc13e8ff4cd27d2dc47d5feb801c6b43db506785e030a",
+      "model/FDI/FDI_3.pth": "c1ddc6db9519c0d1642a99d34fd897546edf4d200947b892de96838eaf2fef76",
+      "model/FDI/FDI_4.pth": "eda09c3bcd0e12a795223315665beccedcad78a033d33b3c8247c063a79d85ec",
+      "model/FDI/FDI_5.pth": "253b4d351b2a8573fd2204a075bf8b8fdba82dd6b8a4e05a4a36b10369209df6",
+      "model/FDI/FDI_6.pth": "761f5e57d078fe7b751fb4b028933a2b00bccad15e8d3228369398006026ec07",
+      "model/FDI/FDI_7.pth": "8f7e7bb7b462ccd5ab6dbed18f91ab29d3d561b043666ed1c26897d9f5649af6",
+      "model/FTD/FTD_0.pth": "a1045e9c9890cd5ce762c4e22c8422bc2f20e63fe3e3c33d45a3077b90ee47aa",
+      "model/FTD/FTD_1.pth": "db1683ed4a03f7d0e9e356ce8380d3c8c1cfcd45e0c49e741da0c3ed8e3bc514",
+      "model/FTD/FTD_10.pth": "fb47845d10e2ab97780a5427c7ff40035eecdffb84a24db7a97095c5d867e84a",
+      "model/FTD/FTD_11.pth": "bfae4517f6eba5074a7cb6fc14fd4d4b605620e032c5dc35588c1322e589f9b1",
+      "model/FTD/FTD_12.pth": "15962be378bde169b4c1d3438da787d9bfbdeadf0f90b2469494fe2f8b9ccadc",
+      "model/FTD/FTD_13.pth": "50dd11d93a000047862bc202fd6a8896639a34a75230fe5a1d0c04c62da1892b",
+      "model/FTD/FTD_14.pth": "34e6ae9b2a347cbac3bfc481b43c48c41cc1f074644832d6c2097d30ddfc3d01",
+      "model/FTD/FTD_15.pth": "4960930be30e335dfb4a81d28a7e4cab0caeef9dd0c3e9b898523b4fe987e9dd",
+      "model/FTD/FTD_16.pth": "d009e83211be9bd0f53ccd27cdca86c22ce0956221a16af5a6dbc352d599efe4",
+      "model/FTD/FTD_17.pth": "7224f553cf810019133cad6cf58b024d3fa491e9142e07208c3f9d604ea3cf2d",
+      "model/FTD/FTD_2.pth": "84b6e732316f8250a51e89651f3236987359570615b8dc4d8551a4f54174d250",
+      "model/FTD/FTD_3.pth": "852195f1a01d9ee57562898e6ef80004aa5dd135f56a1c932f36ba841994413d",
+      "model/FTD/FTD_4.pth": "a8216402239408548cc0d354aa361915dea3961c12bf03ea65939bd795268114",
+      "model/FTD/FTD_5.pth": "d927a2e165d85c7e998fa71e47a081389da4fc1fe67a47b3e3c8b5bc598d48c8",
+      "model/FTD/FTD_6.pth": "0502fddcbab797d38721a6e1c057001253edcaa60f78024f6cf39024c4f60169",
+      "model/FTD/FTD_7.pth": "a6c9b7c429662eb6b5d867fd3649d62680f7b88f5afa056993a010e157d4a997",
+      "model/FTD/FTD_8.pth": "63b4d3655d11063f8c0f1f873a3dad5a128232d66ebe0617b176a3968609ce62",
+      "model/FTD/FTD_9.pth": "a0025102f3285a50e672ab3b7db0363b2c93519182a28c5bb66bf0d4ec6673ec"
+    }
+  },
+  "measured_commands": [
+    "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/test_measured_fresnel_targets/export_rows.py --freeze RUN/freeze.json --go '<the coordinator's words>' --output RUN/inputs",
+    "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/test_measured_fresnel_targets/run_fit.py --inputs RUN/inputs --output RUN/maps --variant plain --workers 5",
+    "/home/Haibing/miniconda3/envs/Neural_SDF_BEM_AD/bin/python experiments/test_measured_fresnel_targets/run_bim.py --inputs RUN/inputs --output RUN/maps/bim --updates 10 --cutoff 0.02",
+    "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/test_measured_fresnel_targets/run_mrcsi.py --inputs RUN/inputs --output RUN/maps/mrcsi --iterations 2048 --workers 6",
+    "PYTHONPATH=solvers:.:/home/drdeng/Gau-Gal/src /home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/test_measured_fresnel_targets/run_gaugal.py --inputs RUN/inputs --output RUN/maps/gaugal --config int --amplitude authors --only <the FoamDielInt rows>",
+    "PYTHONPATH=solvers:.:/home/drdeng/Gau-Gal/src /home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/test_measured_fresnel_targets/run_gaugal.py --inputs RUN/inputs --output RUN/maps/gaugal --config ext --amplitude authors --only <the FoamDielExt rows>",
+    "PYTHONPATH=solvers:.:/home/drdeng/Gau-Gal/src /home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/test_measured_fresnel_targets/run_gaugal.py --inputs RUN/inputs --output RUN/maps/gaugal --config twin --amplitude authors --only <the FoamTwinDiel rows>",
+    "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/test_measured_fresnel_targets/run_networks.py --release april --output RUN/maps --release-rows --freeze RUN/freeze.json",
+    "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/test_measured_fresnel_targets/run_networks.py --release october --output RUN/maps --release-rows --freeze RUN/freeze.json",
+    "/home/drdeng/miniconda3/envs/EMNerf/bin/python experiments/test_measured_fresnel_targets/score.py --maps RUN/maps --manifest RUN/inputs/manifest.json --kind measured --output RUN/scores"
+  ],
+  "measured_commands_note": "each runner is launched directly, from the repository root with PYTHONPATH=solvers:. and OMP_NUM_THREADS=1; the plan's single run_methods.py launcher was not written",
+  "measured_scattered_values_parsed": 0
+}
