@@ -106,6 +106,51 @@ Reported per group and per number of discs, with the size of each cause: the gro
 
 **No dataset tuning.** Every constant above is a multiple of the method's own (the allowance, the start limit, the birth radius) or a regrouping of its own receivers. None was set from the 38 ranges. The choice is still made on 360 development rows, which is why activity 40 follows.
 
+## Addendum, 2 December 2026: what steps 1 and 2 showed, and the four switches
+
+Written after steps 1 and 2 and before the step 3 runs on the 360 rows. The selection rule above is unchanged.
+
+**Step 1, from the saved records** ([`causes/summary.json`](../../../../results/multiple_interfaces/2026-12-02_find_why_the_fit_drops_discs/causes/summary.json)). 226 of the 360 rows are losses.
+
+| Cause | Losses |
+|---|---|
+| Nothing returned | 137 |
+| Too few bodies | 59 |
+| Local minimum or shape | 19 |
+| Start | 10 |
+| Material at a bound | 1 |
+
+How the 196 "nothing" and "too few" losses ended: 100 on the held-out rule at the work limit, 73 on the held-out rule after a finished fit, 23 on a collision. **In 122 of the 173 held-out refusals one of the two groups of four receivers had passed.** The first body was born outside every true disc on 211 of 360 rows: 12 in the control, 56, 67 and 67 in the three permittivity groups, 9 at 30% noise.
+
+**Step 2, floors** ([`floors/per_row.csv`](../../../../results/multiple_interfaces/2026-12-02_find_why_the_fit_drops_discs/floors/per_row.csv)). 360 truth-start refits, none failed.
+
+| Group | Floor from the true discs | Committed fit | April network |
+|---|---|---|---|
+| Control | 0.183 | 0.483 | 0.358 |
+| +0.5 | 0.201 | 0.644 | 0.620 |
+| +1.0 | 0.195 | 0.861 | 0.877 |
+| +2.0 | 0.173 | 0.952 | 0.988 |
+| Noise 30% | 0.387 | 0.637 | 0.534 |
+
+- **The fit's last stage holds the true discs in every group, at +2.0 too.** The objective is not what fails.
+- **The search fails on 190 of the 226 losses**: the returned scene misses the row by more than the noise allows, against a truth-start endpoint at the noise level. The other 36 are mostly at 30% noise (26).
+- **The held-out rule itself refuses true discs.** Offered one at a time, strongest first, with no fit, every true disc is kept on only 224 of 360 rows, and the first one on 257. With one disc the rule never refuses (120 of 120). With two it keeps all on 69 of 120 rows; with three on 35 of 120. A joint rule over all eight receivers keeps all on 296 rows.
+
+**The four switches that are run**, by the size of their cause:
+
+| Switch | Cause, and its size |
+|---|---|
+| **Joint held-out gain** | The rule refuses true discs: 136 rows under the committed rule against 64 under a joint one |
+| **Look-ahead** | The first true disc alone is refused on 103 rows, 43 even under a joint rule: a body whose partner is missing |
+| **More work** | 100 losses ended at the work limit |
+| **Second site** | The first body is born outside every true disc on 211 rows |
+
+**Not run:** the start ladder (the truth lies above the start limit only at +2.0, and the fit fails as often at +1.0, where it does not) and the two birth sizes (their cause was not measured apart).
+
+**A fault of order, told plainly.** The plan says the list is pushed "before any step 3 fit". I ran each of the four switches on the 24 check rows as a code test before pushing this addendum: 96 fits. I saw their body counts and how many maps differed from the committed ones, not a score. The four were already chosen from steps 1 and 2; the driver holds no other switch. Those 96 rows are part of each switch's 360 and are not run again.
+
+**Budget so far:** 360 floors; 48 fits with every switch off (the first 24 lost their records to a fault in my record line; their maps were identical, and they are kept as `changes/none_first_try_record_fault/`); 4 × 360 for the switches. **1,848 of 2,000.**
+
 ## Budget
 
 A fit is one run of the fit on one row. Work units are reported beside it, since a switch can cost more work per fit.
