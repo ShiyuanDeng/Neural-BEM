@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latest Results by Area</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* VOICE work: a lab brief, read once by the person who ordered the tests
+   IDEA a printed results sheet: every number with its status stamp beside it
+   PICTURE bar matrices of area error per test, real maps, and clips of the fit body by body
+   COLOUR light surface, blue ramp for maps and our bars, grey for comparators, amber for the truth outline (activity 23's look)
+   TYPE Space Grotesk 600 for titles, Inter for text
+   LAYOUT title and four figures across the top; one block per activity; clips; methods; phone: one column */
+:root { color-scheme: light dark;
+  --bg: #fcfcfb; --fg: #0b0b0b; --muted: #52514e; --line: #c9c8c2; --panel: #f4f4f1; --track: #e9e8e3;
+  --blue: #2a78d6; --grey: #9a9893; --amber: #c9541f; --green: #12835b; --plate: #fcfcfb;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0c1420; --fg: #eef2f6; --muted: #a7b0bb; --line: #2b3644; --panel: #131e2d; --track: #1f2b3b;
+    --blue: #6aa6ee; --grey: #6f7783; --amber: #f08a5d; --green: #45c996; }
+}
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0c1420; --fg: #eef2f6; --muted: #a7b0bb; --line: #2b3644; --panel: #131e2d; --track: #1f2b3b;
+  --blue: #6aa6ee; --grey: #6f7783; --amber: #f08a5d; --green: #45c996; }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--body); overflow-x: clip;
+  padding: 40px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 52px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.06; max-width: 22ch; }
+h2 { font-size: 24px; line-height: 1.15; }
+h3 { font-size: 18px; }
+h4 { font: 600 14px/1.3 var(--body); margin: 0 0 8px; color: var(--muted); }
+p { margin: 0; }
+a { color: var(--blue); }
+img, video { max-width: 100%; }
+.lede { max-width: 70ch; color: var(--muted); font-size: 17px; margin-top: 14px; }
+.lede b { color: var(--fg); font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 26px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.facts div { padding: 16px 18px 16px 0; display: grid; gap: 4px; align-content: start; }
+.facts strong { font: 600 30px/1.1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.facts strong span { color: var(--muted); font-size: 20px; }
+.facts p { color: var(--muted); font-size: 14px; }
+.tag { display: inline-block; font: 600 12px/1 var(--body); padding: 4px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; margin: 2px 4px 2px 0; }
+.blind { color: var(--green); } .post { color: var(--amber); } .dev { color: var(--muted); } .pending { color: var(--blue); }
+.ours { color: var(--blue); } .std { color: var(--muted); }
+.metric { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px; }
+.metric p { color: var(--muted); }
+.metric p + p { margin-top: 10px; }
+.metric b { color: var(--fg); font-weight: 600; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+figure { margin: 0; }
+.trio img, .strip img, .shifts img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 2px; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+figcaption b { color: var(--fg); font-weight: 600; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 13px; color: var(--muted); }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+.dash { display: inline-block; width: 20px; border-top: 2px dashed #eb6834; vertical-align: middle; margin-right: 6px; }
+.ramp { display: inline-block; width: 120px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #0a1628, #123a6b, #2a78d6, #9cc7f2, #f2f8fe); border: 1px solid var(--line); vertical-align: -1px; }
+section.act { display: grid; gap: 16px; border-top: 1px solid var(--line); padding-top: 26px; }
+.act header { display: grid; gap: 6px; }
+.act header h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.act header h2 small { font: 500 14px var(--body); color: var(--muted); }
+.find { font-size: 17px; max-width: 74ch; }
+.find b { font-weight: 600; }
+.cols { display: grid; gap: 16px; }
+.cols ul { display: block; columns: 2 380px; column-gap: 36px; }
+.cols li { break-inside: avoid; margin-bottom: 6px; }
+ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted); font-size: 15px; }
+ul b { color: var(--fg); font-weight: 600; }
+.scroll { overflow-x: auto; }
+.mx { display: grid; max-width: calc(12em + var(--n) * 250px); grid-template-columns: minmax(9em, 12em) repeat(var(--n), minmax(104px, 1fr)); gap: 7px 14px; align-items: center; min-width: calc(9em + var(--n) * 118px); font-size: 13px; }
+.mh { font-weight: 600; color: var(--muted); font-size: 12.5px; padding-bottom: 2px; border-bottom: 1px solid var(--line); }
+.ml { color: var(--fg); line-height: 1.25; }
+.ml.cmp, .ml.ref { color: var(--muted); }
+.mc { display: flex; align-items: center; gap: 6px; }
+.mc .t { flex: 1; height: 10px; background: var(--track); position: relative; border-radius: 0 3px 3px 0; }
+.mc .t i { display: block; height: 100%; background: var(--grey); border-radius: 0 3px 3px 0; }
+.mc.ours .t i { background: var(--blue); }
+.mc.ref .t i { background: transparent; border: 1px dashed var(--muted); }
+.mc .t::after { content: ""; position: absolute; left: var(--one); top: -3px; bottom: -3px; border-left: 1.5px dotted var(--fg); }
+.mc b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; width: 2.4em; text-align: right; }
+.mc small { color: var(--muted); font-variant-numeric: tabular-nums; width: 2.4em; text-align: right; font-size: 11.5px; }
+.mnote { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.strip { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 8px; }
+.strip figure.lead img { outline: 3px solid var(--blue); outline-offset: -3px; }
+.strips { display: grid; gap: 14px; }
+.clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 26px; }
+.clip video { display: block; width: 100%; height: auto; aspect-ratio: 880 / 500; background: var(--plate); border: 1px solid var(--line); border-radius: 4px; }
+.clip figcaption { font-size: 14px; max-width: 64ch; }
+.methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; }
+.method { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; gap: 10px; align-content: start; }
+.method h3 { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.method p, .method li { color: var(--muted); font-size: 14.5px; }
+.method p b, .method li b { color: var(--fg); font-weight: 600; }
+.method svg { width: 100%; height: auto; color: var(--fg); }
+.method svg text { font: 12px var(--body); fill: currentColor; }
+.method svg .mut { fill: var(--muted); }
+.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.chain { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chain li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: 8px; }
+.chain code { font: 600 12px var(--mono); color: var(--blue); padding-top: 2px; }
+.shifts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+td small { color: var(--muted); }
+footer { border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); font-size: 14px; display: grid; gap: 8px; max-width: 86ch; }
+code { font: 13px var(--mono); overflow-wrap: anywhere; }
+@media (max-width: 860px) { .metric, .wide { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .clips { grid-template-columns: minmax(0, 1fr); } .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  table { font-size: 13px; } .stack thead { display: none } .stack tr { display: grid; padding-block: 8px; border-bottom: 1px solid var(--line); }
+  .stack td { border: 0; padding: 2px 0; } .stack td::before { content: attr(data-l) ": "; color: var(--muted); font-weight: 600; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>{{TITLE}}</h1>
+  <p class="lede">{{LEDE}}</p>
+  <div class="facts">{{FACTS}}</div>
+</header>
+
+<section class="metric" aria-labelledby="metric-h">
+  <div>
+    <h2 id="metric-h">How area error is read</h2>
+    <p style="margin-top:10px">Take every pixel at or above half the truth's peak contrast: that is the <b>true area</b>. Take the map's pixels above the same level. <b>Area error</b> is the missing pixels plus the excess pixels, over the true area. A perfect map scores 0 and an empty map 1; a map can score above 1.</p>
+    <p>It is <code>area()</code> and <code>supports()</code> of <code>rescore.py</code>, unchanged, as activity 33 set it. <b>It mixes shape and value:</b> a right shape with too low a material counts as missing. Image error, the normalised norm of the map minus the truth, stands small beside it.</p>
+    <p>Status stamps: <span class="tag blind">blind</span> fixed before the scenes were seen (<span class="tag blind">blind; reviewed</span> after its review); <span class="tag post">post hoc</span> read after unsealing; <span class="tag dev">development</span> rows seen with their truth; <span class="tag post">computed for this page</span> scored here from saved maps.</p>
+  </div>
+  <figure>
+    <div class="trio">{{TRIO}}</div>
+    <figcaption>{{TRIO_CAPTION}}</figcaption>
+  </figure>
+</section>
+
+<div class="key">
+  <span><span class="sw" style="background:var(--blue)"></span>ours</span>
+  <span><span class="sw" style="background:var(--grey)"></span>comparator</span>
+  <span><span class="sw" style="border:1px dashed var(--muted)"></span>reference line</span>
+  <span>bar and bold number: area error · small number: image error · dotted tick: the empty map, 1.0 · bars stop at 1.25</span>
+  <span><span class="ramp" role="img" aria-label="Colour ramp of the maps, background to highest material"></span> maps, background to the row's top value</span>
+  <span><span class="dash"></span>true discs</span>
+</div>
+
+{{ACTIVITIES}}
+
+<section class="act" aria-labelledby="clips-h">
+  <header>
+    <h2 id="clips-h">How the fitted shapes evolve</h2>
+    <p class="find">Each clip replays saved records: no fit or solve was run. <b>The records keep each body's birth site and fitted end, not its inner moves, so the clips step body by body.</b> Amber dashed circles are the truth; white curves the fitted bodies; a white dashed circle a body at birth. The transmitter is to the right of every panel.</p>
+  </header>
+  <div class="clips">
+{{CLIPS}}
+  </div>
+</section>
+
+<section class="act" aria-labelledby="methods-h">
+  <header>
+    <h2 id="methods-h">The methods, briefly</h2>
+    <p class="find">Marked <span class="tag ours">ours</span> or <span class="tag std">standard or external</span>. For ours, <b>priority is not established</b>: no search has shown them new in the literature.</p>
+  </header>
+  <div class="methods">
+
+    <article class="method wide">
+      <div>
+        <h3>The boundary fit <span class="tag ours">ours</span></h3>
+        <svg viewBox="0 0 440 300" role="img" aria-label="One transmitter to the right of a ring of 32 receivers: 24 fit the bodies, 8 are held out in two groups of four. A body inside is a smooth closed curve.">
+          <circle cx="200" cy="140" r="104" fill="none" stroke="currentColor" stroke-opacity=".18"/>
+          {{RECEIVERS}}
+          <path d="M168 128 C 180 96, 228 98, 236 126 C 246 158, 222 186, 196 182 C 170 178, 154 156, 168 128 Z" fill="#2a78d6" fill-opacity=".28" stroke="#2a78d6" stroke-width="2"/>
+          <path d="M150 176 C 158 164, 176 166, 178 180 C 180 194, 162 200, 154 192 C 148 186, 146 182, 150 176 Z" fill="#2a78d6" fill-opacity=".18" stroke="#2a78d6" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <polygon points="426,140 412,132 412,148" fill="#eb6834"/>
+          <text x="430" y="168" text-anchor="end">transmitter</text>
+          <text x="200" y="20" text-anchor="middle">32 receivers on a ring</text>
+          <circle cx="16" cy="284" r="5" fill="#2a78d6"/><text x="26" y="288">24 fit the bodies</text>
+          <circle cx="160" cy="284" r="5" fill="#eb6834"/><circle cx="174" cy="284" r="5" fill="none" stroke="#eb6834" stroke-width="2"/><text x="186" y="288">8 held out, two groups of 4</text>
+          <text x="164" y="218" text-anchor="middle" class="mut">next body, at birth</text>
+        </svg>
+      </div>
+      <div>
+        <p>Bodies are closed curves stored as short Fourier series, each with one material value. One transmitter, one frequency, 32 receivers. <b>It starts from an empty box and adds one body at a time, at most three.</b> Not the TG-002 default path: it uses the nodal boundary-element solver, and its steps follow the chain of <code>docs/reference/inverse_information_chain.md</code>.</p>
+        <ol class="chain" style="margin-top:12px">
+          <li><code>birth</code><span>A score map of the misfit picks the site of the next body, a small disc.</span></li>
+          <li><code>A</code><span>Stored curves to predicted receiver values: a boundary-element forward solve.</span></li>
+          <li><code>B5–B8</code><span>Misfit on the 24 fitting receivers; its derivative in shape and material.</span></li>
+          <li><code>C9, C11</code><span>An LM step on shape and material, kept only if the misfit falls.</span></li>
+          <li><code>C12</code><span>Stop at the work limit, or when the steps stop helping.</span></li>
+          <li><code>held out</code><span><b>Keep the body only if both held-out groups improve</b> by at least 0.02 or a tenth of their error. Else the run ends.</span></li>
+          <li><code>last</code><span>A last stage refits the kept bodies on all 32 receivers.</span></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="method">
+      <h3>Look-ahead <span class="tag ours">ours</span> <span class="tag dev">development</span></h3>
+      <svg viewBox="0 0 400 190" role="img" aria-label="Committed rule: a refused first body ends the run with an empty map. Look-ahead: the refused body stays once, a partner is born, and the pair is kept if it passes the same check.">
+        <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="currentColor"/></marker></defs>
+        <text x="0" y="16">Committed</text>
+        <rect x="0" y="26" width="60" height="60" fill="none" stroke="currentColor" stroke-opacity=".4"/><circle cx="22" cy="54" r="11" fill="#2a78d6" fill-opacity=".5"/>
+        <line x1="68" y1="56" x2="138" y2="56" stroke="currentColor" marker-end="url(#ar)"/><text x="72" y="48" class="mut">refused</text>
+        <rect x="146" y="26" width="60" height="60" fill="none" stroke="currentColor" stroke-opacity=".4"/><text x="176" y="60" text-anchor="middle" class="mut">empty</text>
+        <text x="0" y="116">Look-ahead</text>
+        <rect x="0" y="126" width="60" height="60" fill="none" stroke="currentColor" stroke-opacity=".4"/><circle cx="22" cy="154" r="11" fill="#2a78d6" fill-opacity=".5"/>
+        <line x1="68" y1="156" x2="138" y2="156" stroke="currentColor" marker-end="url(#ar)"/><text x="66" y="148" class="mut">kept once</text>
+        <rect x="146" y="126" width="60" height="60" fill="none" stroke="currentColor" stroke-opacity=".4"/><circle cx="168" cy="154" r="11" fill="#2a78d6" fill-opacity=".5"/><circle cx="188" cy="168" r="9" fill="none" stroke="#2a78d6" stroke-width="2" stroke-dasharray="3 2"/>
+        <line x1="214" y1="156" x2="284" y2="156" stroke="currentColor" marker-end="url(#ar)"/><text x="216" y="148" class="mut">pair passes</text>
+        <rect x="292" y="126" width="60" height="60" fill="none" stroke="currentColor" stroke-opacity=".4"/><circle cx="314" cy="154" r="11" fill="#2a78d6" fill-opacity=".5"/><circle cx="334" cy="168" r="9" fill="#2a78d6" fill-opacity=".5"/>
+      </svg>
+      <p>When the held-out check refuses a body, the body stays once and a partner is born beside it; the pair is kept if it passes the same check against the last kept scene. It acts while at most one body is kept. <b>Chosen on development rows (activity 39); on fresh rows it failed its one-disc guard (activity 40).</b></p>
+    </article>
+
+    <article class="method">
+      <h3>The selector <span class="tag ours">ours</span></h3>
+      <svg viewBox="0 0 400 170" role="img" aria-label="The boundary fit's map and the network's map are each replayed through the pixel solver; the one whose predicted field is closer to the 32 measured values is kept.">
+        <defs><marker id="ar2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="currentColor"/></marker></defs>
+        <rect x="0" y="14" width="56" height="56" fill="#123a6b"/><circle cx="24" cy="38" r="12" fill="#9cc7f2"/><text x="64" y="46">boundary-fit map</text>
+        <rect x="0" y="98" width="56" height="56" fill="#123a6b"/><circle cx="26" cy="128" r="15" fill="#2a78d6"/><text x="64" y="130">April network map</text>
+        <line x1="182" y1="42" x2="232" y2="78" stroke="currentColor" marker-end="url(#ar2)"/><line x1="188" y1="126" x2="232" y2="94" stroke="currentColor" marker-end="url(#ar2)"/>
+        <text x="240" y="76">replay each map,</text><text x="240" y="92">compare with the</text><text x="240" y="108">32 measured values:</text><text x="240" y="130" font-weight="600">keep the closer</text>
+      </svg>
+      <p>Both maps are replayed through the pixel solver; the map whose predicted field is closer to the measured row is kept, a tie goes to the network. <b>It uses a learned map as one of two candidates.</b> The pairing is ours; selection by data misfit is a standard idea.</p>
+    </article>
+
+    <article class="method">
+      <h3>The exact cylinder series <span class="tag std">standard</span></h3>
+      <svg viewBox="0 0 400 120" role="img" aria-label="Three independent solvers: the series makes the test rows; our boundary elements and the pixel solver only reconstruct.">
+        <rect x="0" y="40" width="120" height="40" rx="4" fill="none" stroke="#eb6834" stroke-width="2"/><text x="60" y="65" text-anchor="middle">exact series</text>
+        <text x="60" y="100" text-anchor="middle" class="mut">makes the test rows</text>
+        <rect x="150" y="10" width="120" height="36" rx="4" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="210" y="33" text-anchor="middle">boundary elements</text>
+        <rect x="150" y="74" width="120" height="36" rx="4" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="210" y="97" text-anchor="middle">pixel solver</text>
+        <text x="282" y="33" class="mut">our fits</text><text x="282" y="97" class="mut">BIM, replay</text>
+      </svg>
+      <p>Fields of circular discs from the classical Bessel and Hankel series, with the order raised until the field and the interface jumps settle (order 42 to 47). <b>Used in activities 38 to 40 so that neither our boundary elements nor the pixel solver made the test rows:</b> no inverse crime. The scenes are still true circles, the fit's own shape class.</p>
+    </article>
+
+    <article class="method">
+      <h3>The shift groups <span class="tag ours">our test design</span></h3>
+      <div class="shifts">{{SHIFTS}}</div>
+      <p>The same 72 geometries of one to three separated discs, drawn at 1.001 to 1.5 like the networks' training scenes, then every disc raised by 0.5, 1.0 and 2.0; and the control with 30% noise. <b>Read against the 5%-trained network weights;</b> the release's 30%-trained weights were not run.</p>
+    </article>
+
+    <article class="method wide">
+      <div>
+        <h3>The comparators <span class="tag std">external</span></h3>
+        <p style="margin-top:8px">None were trained or tuned by us. In activity 37 the comparators' settings were picked on six synthetic rows with the truth in hand, and GauGal's on the targets; the fit got no such pick.</p>
+      </div>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>Method</th><th>What it is</th><th>Used in</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Method"><b>April network</b></td><td data-l="What it is">The SingleTX authors' April 2026 release: one network per transmitter, trained at 5% noise. On the cylinder scenes it cannot draw above 1.6.</td><td data-l="Used in">12, 37, 38, 40</td></tr>
+            <tr><td data-l="Method"><b>October network</b></td><td data-l="What it is">The same authors' October 2026 one-transmitter checkpoint, 5% noise.</td><td data-l="Used in">12, 38, 40; 37 on two rows</td></tr>
+            <tr><td data-l="Method"><b>BIM</b></td><td data-l="What it is">The Born iterative method of the <code>eispy2d</code> library; 10 updates in 38 and 40. Training-free.</td><td data-l="Used in">12, 37, 38, 40</td></tr>
+            <tr><td data-l="Method"><b>MR-CSI</b></td><td data-l="What it is">Multiplicative-regularised contrast-source inversion, the CC-CSI package with two local edits; 2,048 iterations. Training-free.</td><td data-l="Used in">37</td></tr>
+            <tr><td data-l="Method"><b>GauGal</b></td><td data-l="What it is">Its authors' code and per-target configs, reported apart. Training-free.</td><td data-l="Used in">37</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+</section>
+
+<footer>
+  <p><b>Drawn from saved results. No new fit, network run or forward solve was run for this page.</b> Every number is recomputed from the score files of activities 33, 37, 38 and 40. Activity 39's area errors are computed here with <code>rescore.py</code> unchanged, after it reproduced activity 38's saved area errors exactly.</p>
+  <p>Limits: simulated data except activity 37; one transmitter and one frequency throughout; area error mixes shape and value; separated true circles in 38 to 40; post hoc and development readings are not claims. Sources under <code>docs/iterations/recover_multiple_interfaces/</code>: activities 12, 33, 37, 38, 39 and 40; this page is activity 41.</p>
+</footer>
+</div>
+<script>{ if (location.protocol !== "file:") for (const a of document.querySelectorAll("a.rep")) { a.removeAttribute("href"); a.title = "In the repository, beside this page"; } }</script>
+</body>
+</html>

@@ -7,10 +7,13 @@ The second one-page brief of this investigation. The first is [activity 23](../2
 
 ## Who chose what
 
+This plan was edited once, before `results.md`, after the coordinator reported activity 40: its slot, clip 4, the strips, and activity 12 as numbers only.
+
 | Choice | Who |
 |---|---|
 | "prepare another one page, visual website to brief me latest results, this time using area error as metric, with some videos. and brief visual explanation of the methods used/invented" | The user, 2 December 2026, to the coordinator |
 | Activity 41 here; code in `experiments/visualise_latest_results/`. Content: activities 37 to 40, with activity 12's selector as rescored in 33 for context; a slot for 40 until its report is checked. Area error at the truth level is the headline, image error small beside it. Where a report has no area numbers, compute them from saved maps with `rescore.py` unchanged, and label them. Keep each report's status words and limits. Videos from saved records only. Methods: the boundary fit, look-ahead, the selector, the exact cylinder series, the shift groups, the comparators, marked ours or standard. Look and rules of activity 23. Also a private Artifact | The coordinator |
+| Activity 40: "label it 'blind; review pending'", later "Label 40 'blind; reviewed' and take its wording from results.md as it stands now"; area "a preregistered secondary in 38 and 40: reported with intervals, entering no rule; say so"; "at +1.0 and +2.0 every method is poor, and April's area there is set largely by its 1.6 clamp; say that beside any lead"; "recompute any number you show from the score files" | The coordinator, after activity 40's report |
 | Which rows get a picture or a video, the layout and the wording | Me, below |
 
 ## Questions the page answers
@@ -27,11 +30,11 @@ Area error at the truth level, as `area()` and `supports()` in [`rescore.py`](..
 
 | Part | Source | Area numbers |
 |---|---|---|
-| Standing result: activity 12's selector on 24 CYLINDER scenes | [Activity 33](../33_rescore_the_blind_tests_by_image_and_area_error/results.md), `summary.json` | Saved. Image error locked; area error post hoc |
+| Standing result: activity 12's selector on 24 CYLINDER scenes | [Activity 33](../33_rescore_the_blind_tests_by_image_and_area_error/results.md), `summary.json` | Saved. Image error locked; area error post hoc. **Numbers only: its truth maps are in the release archive outside the checkout** |
 | Activity 37, measured Fresnel targets | Its `scores/per_row.csv` | Saved as "area error, rod" (`strongest`). Its definition equals the truth-level reading; I check that on its saved maps with `rescore.py` and say so |
 | Activity 38, off the training distribution | Its `scores/per_row.csv` | Saved: its scorer imports `rescore.py`'s functions. Blind; area secondary |
 | Activity 39, why the fit drops discs | Its `changes_maps.tar.gz`, `floors_maps.tar.gz`; truths by activity 38's `truth_map` | **Not in the report. Computed here** with `rescore.py` unchanged and labelled "computed for this page". Development rows |
-| Activity 40, blind retest of look-ahead | A slot, filled when the coordinator says its report is checked | Its own scores |
+| Activity 40, blind retest of look-ahead | Its `scores/per_row.csv`, `reading.json`, `primary.json` | Saved, with intervals; a preregistered secondary. **Labelled "blind; reviewed"**: the review was resolved at `3578ab81a` before the page was finished; wording from its results.md as it stands there |
 
 Check before any number is used: the same computation on activity 38's committed fit maps must return its saved area errors exactly.
 
@@ -44,10 +47,11 @@ Maps are drawn with one colour scale per row, the blue ramp, with the true circl
 | 1. The committed fit drops a disc; look-ahead keeps the pair | Activity 39, control, two discs: the row where look-ahead lowers the area error most against the committed fit; ties go to the lower geometry number | Both fits' `record.json` / `inference.json`: per body, the birth site, the fitted shape, the held-out gains and the kept or refused call; then the last stage |
 | 2. Above the training permittivity the first body is born outside the discs; the truth start holds them | Activity 39, +1.0 group: the lowest-numbered two-disc row whose first body is born outside every true disc and that returns nothing | The committed record, body by body; beside it the truth-start floor of the same row. The floor saves its start (the true discs) and its endpoint map only, so it shows two states |
 | 3. A measured Fresnel row | Activity 37, FoamDielInt, transmitter 1 (the row of its figure) | The fit's `inference.json`, body by body, over the published circles |
+| 4. Look-ahead keeps a wrong pair | Activity 40, the four one-disc rows that break the guard: the one with the largest look-ahead area error | Both fits' records, body by body. **Added after activity 40 was reported (coordinator's message); I listed the four rows' area errors before writing this rule** |
 
-The records save each body's endpoint, not each inner move. So a clip steps body by body, unlike activity 23's move-by-move clips. If a chosen row cannot make its clip, I stop and ask the coordinator before any run.
+The records save each body's endpoint, not each inner move. So a clip steps body by body, unlike activity 23's move-by-move clips; the coordinator agreed, "say so on the page". If a chosen row cannot make its clip, I stop and ask the coordinator before any run.
 
-Map strips: activity 12's first case; activity 37's FoamDielInt transmitter 1; activity 38's first two-disc row in the control and at +1.0; the clip rows of activity 39.
+Map strips: activity 37's FoamDielInt transmitter 1; activity 38's first two-disc row (g024) in the control and at +1.0; the clip rows of activity 39; activity 40's first two-disc control row (g024) and the clip 4 row. No strip for activity 12 (see above).
 
 ## Methods drawn
 
