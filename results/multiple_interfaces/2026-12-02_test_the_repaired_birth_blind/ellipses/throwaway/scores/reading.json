@@ -1,0 +1,975 @@
+{
+ "schema": "blind-reading/1",
+ "plan": "docs/iterations/recover_multiple_interfaces/44_test_the_repaired_birth_blind/plan.md",
+ "set": "ellipses",
+ "throwaway": true,
+ "note": "three throwaway geometries: the code runs, the numbers are not results",
+ "freeze_sha256": null,
+ "checks": {
+  "passed": true,
+  "format_check": {
+   "passed": true,
+   "field_control_median": 0.013159036405322032,
+   "networks": {
+    "april": {
+     "difference": 0.04891719096404895,
+     "passes": true
+    },
+    "october": {
+     "difference": 0.1353988506141785,
+     "passes": true
+    }
+   }
+  },
+  "refinement_check": {
+   "passed": true,
+   "by_group": {
+    "control": {
+     "rows": 3,
+     "not_converged": 0,
+     "median": 0.0002641697539126907,
+     "largest": 0.0004172825963428052,
+     "most_steps": 11,
+     "passes": true
+    },
+    "eps_plus_1.0": {
+     "rows": 3,
+     "not_converged": 0,
+     "median": 0.0006161165602205634,
+     "largest": 0.0006488000019936156,
+     "most_steps": 28,
+     "passes": true
+    }
+   }
+  }
+ },
+ "ours": {
+  "fit": "repaired fit",
+  "selector": "selector on the repaired fit"
+ },
+ "rules": {
+  "recovery_line": 0.5,
+  "keeps_margin": 0.1,
+  "resamples": 10000,
+  "seed": 20261202,
+  "comparators": [
+   "april",
+   "october",
+   "bim"
+  ],
+  "failed_rows_limit": 3,
+  "noise_group_note": "against the 5%-trained weights; the release's 30%-trained weights were not run",
+  "ellipse_note": "on ellipses; fields from the finer pixel solver; the networks were trained on cylinders"
+ },
+ "scenes": 3,
+ "groups": {
+  "control": {
+   "fit": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 3.4139394885209775,
+    "image_error": {
+     "mean": 0.47359099657426523,
+     "median": 0.32153437654573297
+    },
+    "area_error": {
+     "mean": 0.44736224850874534,
+     "median": 0.10476190476190476
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.3174697753904658,
+     "median": 0.10476190476190476
+    },
+    "absolute_error_norm": {
+     "mean": 1.9952148538793493,
+     "median": 1.459766339532877
+    },
+    "image_error_by_discs": {
+     "1": 0.239327498285127,
+     "2": 0.32153437654573297,
+     "3": 0.8599111148919356
+    }
+   },
+   "selector": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 3.4139394885209775,
+    "image_error": {
+     "mean": 0.364563482393174,
+     "median": 0.32153437654573297
+    },
+    "area_error": {
+     "mean": 0.18143632258281941,
+     "median": 0.10476190476190476
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.2885202303118884,
+     "median": 0.10476190476190476
+    },
+    "absolute_error_norm": {
+     "mean": 1.4398245625774553,
+     "median": 1.459766339532877
+    },
+    "image_error_by_discs": {
+     "1": 0.239327498285127,
+     "2": 0.32153437654573297,
+     "3": 0.532828572348662
+    }
+   },
+   "april": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 3.4139394885209775,
+    "image_error": {
+     "mean": 0.6671035158390008,
+     "median": 0.532828572348662
+    },
+    "area_error": {
+     "mean": 0.5676763387591414,
+     "median": 0.38222222222222224
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.6739665956945595,
+     "median": 0.7034739454094293
+    },
+    "absolute_error_norm": {
+     "mean": 1.8665636279461097,
+     "median": 2.300963309273148
+    },
+    "image_error_by_discs": {
+     "1": 0.9616619567409422,
+     "2": 0.5068200184273981,
+     "3": 0.532828572348662
+    }
+   },
+   "october": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 3.4139394885209775,
+    "image_error": {
+     "mean": 0.7753639912697565,
+     "median": 0.679120199605089
+    },
+    "area_error": {
+     "mean": 0.8167637245981195,
+     "median": 0.6799999999999999
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.8849353737375106,
+     "median": 0.8821339950372208
+    },
+    "absolute_error_norm": {
+     "mean": 2.2403554609733596,
+     "median": 2.6100145967974875
+    },
+    "image_error_by_discs": {
+     "1": 1.0720787975480064,
+     "2": 0.574892976656174,
+     "3": 0.679120199605089
+    }
+   },
+   "bim": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 3.4139394885209775,
+    "image_error": {
+     "mean": 0.730642027906682,
+     "median": 0.7339078169734862
+    },
+    "area_error": {
+     "mean": 0.7747757220368685,
+     "median": 0.7857142857142857
+    },
+    "area_error_every_cylinder": {
+     "mean": 1.0175097144482803,
+     "median": 0.8630573248407643
+    },
+    "absolute_error_norm": {
+     "mean": 2.47269745530923,
+     "median": 3.3319421053741385
+    },
+    "image_error_by_discs": {
+     "1": 0.7447297767658303,
+     "2": 0.7339078169734862,
+     "3": 0.7132884899807297
+    }
+   }
+  },
+  "eps_plus_1.0": {
+   "fit": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 25.44830205724976,
+    "image_error": {
+     "mean": 0.6003161430788214,
+     "median": 0.3062935221528116
+    },
+    "area_error": {
+     "mean": 0.37214608212142625,
+     "median": 0.09554140127388534
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.37214608212142625,
+     "median": 0.09554140127388534
+    },
+    "absolute_error_norm": {
+     "mean": 17.52469365619356,
+     "median": 7.667019431267333
+    },
+    "image_error_by_discs": {
+     "1": 0.2998323931418943,
+     "2": 0.3062935221528116,
+     "3": 1.1948225139417585
+    }
+   },
+   "selector": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 25.44830205724976,
+    "image_error": {
+     "mean": 0.6003161430788214,
+     "median": 0.3062935221528116
+    },
+    "area_error": {
+     "mean": 0.37214608212142625,
+     "median": 0.09554140127388534
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.37214608212142625,
+     "median": 0.09554140127388534
+    },
+    "absolute_error_norm": {
+     "mean": 17.52469365619356,
+     "median": 7.667019431267333
+    },
+    "image_error_by_discs": {
+     "1": 0.2998323931418943,
+     "2": 0.3062935221528116,
+     "3": 1.1948225139417585
+    }
+   },
+   "april": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 25.44830205724976,
+    "image_error": {
+     "mean": 0.88119418805076,
+     "median": 0.9278120281687436
+    },
+    "area_error": {
+     "mean": 0.9723991507430997,
+     "median": 1.0
+    },
+    "area_error_every_cylinder": {
+     "mean": 1.0092064294858625,
+     "median": 1.0
+    },
+    "absolute_error_norm": {
+     "mean": 22.919871190422583,
+     "median": 25.050911362941832
+    },
+    "image_error_by_discs": {
+     "1": 0.7149993832195433,
+     "2": 1.000771152763993,
+     "3": 0.9278120281687436
+    }
+   },
+   "october": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 25.44830205724976,
+    "image_error": {
+     "mean": 0.7236048331055381,
+     "median": 0.717465708161741
+    },
+    "area_error": {
+     "mean": 0.7102016445760025,
+     "median": 0.6836228287841191
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.707407127265356,
+     "median": 0.6823821339950372
+    },
+    "absolute_error_norm": {
+     "mean": 18.511785376637985,
+     "median": 17.477820053848173
+    },
+    "image_error_by_discs": {
+     "1": 0.717465708161741,
+     "2": 0.6982300112628396,
+     "3": 0.7551187798920337
+    }
+   },
+   "bim": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 25.44830205724976,
+    "image_error": {
+     "mean": 0.91317504228061,
+     "median": 0.9603486664032803
+    },
+    "area_error": {
+     "mean": 1.0328513552059884,
+     "median": 1.0428571428571427
+    },
+    "area_error_every_cylinder": {
+     "mean": 1.0540554199584402,
+     "median": 1.0642857142857143
+    },
+    "absolute_error_norm": {
+     "mean": 23.88273986640119,
+     "median": 24.039071523139075
+    },
+    "image_error_by_discs": {
+     "1": 0.7557712576745662,
+     "2": 0.9603486664032803,
+     "3": 1.0234052027639835
+    }
+   }
+  }
+ },
+ "change_from_control": {
+  "eps_plus_1.0": {
+   "fit": {
+    "verdict": "unresolved",
+    "image_error": {
+     "mean": 0.12672514650455627,
+     "low": -0.015240854392921388,
+     "high": 0.3349113990498229
+    },
+    "area_error": {
+     "mean": -0.07521616638731904,
+     "low": -0.25196029776674933,
+     "high": 0.03821656050955413
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.05467630673096052,
+     "low": -0.011904761904761904,
+     "high": 0.13771712158808935
+    },
+    "absolute_error_norm": {
+     "mean": 15.529478802314209,
+     "low": 5.349817190247543,
+     "high": 35.03136612496063
+    }
+   },
+   "selector": {
+    "verdict": "unresolved",
+    "image_error": {
+     "mean": 0.23575266068564749,
+     "low": -0.015240854392921388,
+     "high": 0.6619939415930965
+    },
+    "area_error": {
+     "mean": 0.1907097595386069,
+     "low": -0.011904761904761904,
+     "high": 0.5458174800110284
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.08362585180953784,
+     "low": -0.011904761904761904,
+     "high": 0.2245657568238213
+    },
+    "absolute_error_norm": {
+     "mean": 16.084869093616103,
+     "low": 5.349817190247543,
+     "high": 36.69753699886631
+    }
+   },
+   "april": {
+    "verdict": "unresolved",
+    "image_error": {
+     "mean": 0.21409067221175923,
+     "low": -0.24666257352139898,
+     "high": 0.493951134336595
+    },
+    "area_error": {
+     "mean": 0.4047228119839585,
+     "low": -0.13694267515923575,
+     "high": 0.7333333333333334
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.3352398337913029,
+     "low": -0.13694267515923575,
+     "high": 0.7357142857142858
+    },
+    "absolute_error_norm": {
+     "mean": 21.053307562476473,
+     "low": 12.51990484353829,
+     "high": 27.89006979022244
+    }
+   },
+   "october": {
+    "verdict": "unresolved",
+    "image_error": {
+     "mean": -0.051759158164218354,
+     "low": -0.35461308938626535,
+     "high": 0.12333703460666556
+    },
+    "area_error": {
+     "mean": -0.10656208002211702,
+     "low": -0.5923566878980893,
+     "high": 0.2690476190476191
+    },
+    "area_error_every_cylinder": {
+     "mean": -0.17752824647215446,
+     "low": -0.5923566878980893,
+     "high": 0.2595238095238095
+    },
+    "absolute_error_norm": {
+     "mean": 16.271429915664626,
+     "low": 12.497998099830602,
+     "high": 21.448486190112586
+    }
+   },
+   "bim": {
+    "verdict": "unresolved",
+    "image_error": {
+     "mean": 0.18253301437392797,
+     "low": 0.011041480908735912,
+     "high": 0.3101167127832538
+    },
+    "area_error": {
+     "mean": 0.2580756331691199,
+     "low": 0.012738853503184822,
+     "high": 0.5043451888613179
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.036545705510160044,
+     "low": -0.25310173697270466,
+     "high": 0.3499999999999999
+    },
+    "absolute_error_norm": {
+     "mean": 21.41004241109196,
+     "low": 13.399011594592933,
+     "high": 30.123986220918013
+    }
+   }
+  }
+ },
+ "verdicts": {
+  "control": {
+   "fit": {
+    "verdict": "no advantage shown",
+    "mean_image_error": 0.47359099657426523,
+    "own_numerical_failures": 0,
+    "comparator_minus_ours": {
+     "april": {
+      "image_error": {
+       "mean": 0.1935125192647356,
+       "low": -0.3270825425432736,
+       "high": 0.7223344584558152
+      },
+      "area_error": {
+       "mean": 0.12031409025039608,
+       "low": -0.7977777777777777,
+       "high": 0.9968152866242038
+      }
+     },
+     "october": {
+      "image_error": {
+       "mean": 0.3017729946954913,
+       "low": -0.18079091528684665,
+       "high": 0.8327512992628794
+      },
+      "area_error": {
+       "mean": 0.3694014760893742,
+       "low": -0.5,
+       "high": 1.334394904458599
+      }
+     },
+     "bim": {
+      "image_error": {
+       "mean": 0.25705103133241686,
+       "low": -0.14662262491120592,
+       "high": 0.5054022784807033
+      },
+      "area_error": {
+       "mean": 0.3274134735281232,
+       "low": -0.5044444444444444,
+       "high": 0.805732484076433
+      }
+     }
+    },
+    "against": {
+     "april": {
+      "numerical_failures": 0,
+      "reading": "no clear difference"
+     },
+     "october": {
+      "numerical_failures": 0,
+      "reading": "no clear difference"
+     },
+     "bim": {
+      "numerical_failures": 0,
+      "reading": "no clear difference"
+     }
+    },
+    "clamp_line_minus_ours": {
+     "mean": -0.47359099657426523,
+     "low": -0.8599111148919357,
+     "high": -0.239327498285127
+    },
+    "wording": "No advantage shown (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders)"
+   },
+   "selector": {
+    "verdict": "no advantage shown",
+    "mean_image_error": 0.364563482393174,
+    "own_numerical_failures": 0,
+    "comparator_minus_ours": {
+     "april": {
+      "image_error": {
+       "mean": 0.3025400334458268,
+       "low": 0.0,
+       "high": 0.7223344584558152
+      },
+      "area_error": {
+       "mean": 0.386240016176322,
+       "low": 0.0,
+       "high": 0.9968152866242038
+      }
+     },
+     "october": {
+      "image_error": {
+       "mean": 0.4108005088765825,
+       "low": 0.14629162725642697,
+       "high": 0.8327512992628794
+      },
+      "area_error": {
+       "mean": 0.6353274020153,
+       "low": 0.2738095238095238,
+       "high": 1.334394904458599
+      }
+     },
+     "bim": {
+      "image_error": {
+       "mean": 0.36607854551350805,
+       "low": 0.1804599176320677,
+       "high": 0.5054022784807033
+      },
+      "area_error": {
+       "mean": 0.5933393994540491,
+       "low": 0.29333333333333333,
+       "high": 0.805732484076433
+      }
+     }
+    },
+    "against": {
+     "april": {
+      "numerical_failures": 0,
+      "reading": "no clear difference"
+     },
+     "october": {
+      "numerical_failures": 0,
+      "reading": "ours leads"
+     },
+     "bim": {
+      "numerical_failures": 0,
+      "reading": "ours leads"
+     }
+    },
+    "clamp_line_minus_ours": {
+     "mean": -0.364563482393174,
+     "low": -0.532828572348662,
+     "high": -0.239327498285127
+    },
+    "wording": "No advantage shown (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders)"
+   }
+  },
+  "eps_plus_1.0": {
+   "fit": {
+    "verdict": "does not recover",
+    "mean_image_error": 0.6003161430788214,
+    "own_numerical_failures": 0,
+    "comparator_minus_ours": {
+     "april": {
+      "image_error": {
+       "mean": 0.2808780449719385,
+       "low": -0.2670104857730149,
+       "high": 0.6944776306111815
+      },
+      "area_error": {
+       "mean": 0.6002530686216735,
+       "low": 0.07196029776674939,
+       "high": 0.9071428571428571
+      }
+     },
+     "october": {
+      "image_error": {
+       "mean": 0.12328869002671661,
+       "low": -0.4397037340497249,
+       "high": 0.41763331501984674
+      },
+      "area_error": {
+       "mean": 0.3380555624545762,
+       "low": -0.24441687344913154,
+       "high": 0.7038216560509554
+      }
+     },
+     "bim": {
+      "image_error": {
+       "mean": 0.3128588992017885,
+       "low": -0.17141731117777503,
+       "high": 0.6540551442504687
+      },
+      "area_error": {
+       "mean": 0.6607052730845622,
+       "low": 0.2518610421836228,
+       "high": 0.9499999999999998
+      }
+     }
+    },
+    "against": {
+     "april": {
+      "numerical_failures": 0,
+      "reading": "no clear difference"
+     },
+     "october": {
+      "numerical_failures": 0,
+      "reading": "no clear difference"
+     },
+     "bim": {
+      "numerical_failures": 0,
+      "reading": "no clear difference"
+     }
+    },
+    "clamp_line_minus_ours": {
+     "mean": -0.12864293729687934,
+     "low": -0.7084868874089368,
+     "high": 0.20249351810584815
+    },
+    "keeps": "unresolved",
+    "wording": "Ours does not recover these scenes (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders)"
+   },
+   "selector": {
+    "verdict": "does not recover",
+    "mean_image_error": 0.6003161430788214,
+    "own_numerical_failures": 0,
+    "comparator_minus_ours": {
+     "april": {
+      "image_error": {
+       "mean": 0.2808780449719385,
+       "low": -0.2670104857730149,
+       "high": 0.6944776306111815
+      },
+      "area_error": {
+       "mean": 0.6002530686216735,
+       "low": 0.07196029776674939,
+       "high": 0.9071428571428571
+      }
+     },
+     "october": {
+      "image_error": {
+       "mean": 0.12328869002671661,
+       "low": -0.4397037340497249,
+       "high": 0.41763331501984674
+      },
+      "area_error": {
+       "mean": 0.3380555624545762,
+       "low": -0.24441687344913154,
+       "high": 0.7038216560509554
+      }
+     },
+     "bim": {
+      "image_error": {
+       "mean": 0.3128588992017885,
+       "low": -0.17141731117777503,
+       "high": 0.6540551442504687
+      },
+      "area_error": {
+       "mean": 0.6607052730845622,
+       "low": 0.2518610421836228,
+       "high": 0.9499999999999998
+      }
+     }
+    },
+    "against": {
+     "april": {
+      "numerical_failures": 0,
+      "reading": "no clear difference"
+     },
+     "october": {
+      "numerical_failures": 0,
+      "reading": "no clear difference"
+     },
+     "bim": {
+      "numerical_failures": 0,
+      "reading": "no clear difference"
+     }
+    },
+    "clamp_line_minus_ours": {
+     "mean": -0.12864293729687934,
+     "low": -0.7084868874089368,
+     "high": 0.20249351810584815
+    },
+    "keeps": "unresolved",
+    "wording": "Ours does not recover these scenes (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders)"
+   }
+  }
+ },
+ "selector_adds_to_fit": {
+  "control": {
+   "fit_minus_selector": {
+    "mean": 0.1090275141810912,
+    "low": 0.0,
+    "high": 0.3270825425432736
+   },
+   "adds": false
+  },
+  "eps_plus_1.0": {
+   "fit_minus_selector": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "adds": false
+  }
+ },
+ "references": {
+  "control": {
+   "april_ceiling": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 3.4139394885209775,
+    "image_error": {
+     "mean": 0.0,
+     "median": 0.0
+    },
+    "area_error": {
+     "mean": 0.0,
+     "median": 0.0
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.0,
+     "median": 0.0
+    },
+    "absolute_error_norm": {
+     "mean": 0.0,
+     "median": 0.0
+    },
+    "image_error_by_discs": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0
+    }
+   },
+   "empty": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 3.4139394885209775,
+    "image_error": {
+     "mean": 1.0,
+     "median": 1.0
+    },
+    "area_error": {
+     "mean": 1.0,
+     "median": 1.0
+    },
+    "area_error_every_cylinder": {
+     "mean": 1.0,
+     "median": 1.0
+    },
+    "absolute_error_norm": {
+     "mean": 3.4139394885209775,
+     "median": 4.540000839771014
+    },
+    "image_error_by_discs": {
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0
+    }
+   }
+  },
+  "eps_plus_1.0": {
+   "april_ceiling": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 25.44830205724976,
+    "image_error": {
+     "mean": 0.47167320578194216,
+     "median": 0.4863356265328216
+    },
+    "area_error": {
+     "mean": 0.6666666666666666,
+     "median": 1.0
+    },
+    "area_error_every_cylinder": {
+     "mean": 0.3333333333333333,
+     "median": 0.0
+    },
+    "absolute_error_norm": {
+     "mean": 12.157855449977902,
+     "median": 12.735757833278523
+    },
+    "image_error_by_discs": {
+     "1": 0.41989695055434506,
+     "2": 0.5087870402586597,
+     "3": 0.4863356265328216
+    }
+   },
+   "empty": {
+    "rows": 3,
+    "failed": 0,
+    "numerical_failures": 0,
+    "truth_contrast_norm_mean": 25.44830205724976,
+    "image_error": {
+     "mean": 1.0,
+     "median": 1.0
+    },
+    "area_error": {
+     "mean": 1.0,
+     "median": 1.0
+    },
+    "area_error_every_cylinder": {
+     "mean": 1.0,
+     "median": 1.0
+    },
+    "absolute_error_norm": {
+     "mean": 25.44830205724976,
+     "median": 25.031608169115028
+    },
+    "image_error_by_discs": {
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0
+    }
+   }
+  }
+ },
+ "summary_lines": {
+  "control": "repaired fit: No advantage shown (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders); selector on the repaired fit: No advantage shown (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders)",
+  "eps_plus_1.0": "repaired fit: Ours does not recover these scenes (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders); selector on the repaired fit: Ours does not recover these scenes (on ellipses; fields from the finer pixel solver; the networks were trained on cylinders)"
+ },
+ "report_items": {
+  "twin_rows": {
+   "note": "each network's image error on the series row minus on the pixel-solver row of the same control scene; to be read beside every lead over a network",
+   "paired_difference": null
+  },
+  "clamp_line": {
+   "note": "the truth cut off at 1.6 is the lowest error a map under the April network's clamp can have; a lead over that network at +1.0 and +2.0 is largely this line",
+   "mean": {
+    "control": 0.0,
+    "eps_plus_1.0": 0.47167320578194216
+   }
+  },
+  "close_pairs": {
+   "note": "geometries with two discs closer than 0.08 m, which the fit cannot draw apart; 'others' are the other geometries of several discs",
+   "geometries": 0,
+   "of_several_discs": 2,
+   "image_error": {
+    "control": {
+     "fit": {
+      "these": null,
+      "others": 0.5907227457188343
+     },
+     "selector": {
+      "these": null,
+      "others": 0.42718147444719745
+     },
+     "april": {
+      "these": null,
+      "others": 0.5198242953880301
+     },
+     "october": {
+      "these": null,
+      "others": 0.6270065881306315
+     },
+     "bim": {
+      "these": null,
+      "others": 0.7235981534771079
+     }
+    },
+    "eps_plus_1.0": {
+     "fit": {
+      "these": null,
+      "others": 0.7505580180472851
+     },
+     "selector": {
+      "these": null,
+      "others": 0.7505580180472851
+     },
+     "april": {
+      "these": null,
+      "others": 0.9642915904663684
+     },
+     "october": {
+      "these": null,
+      "others": 0.7266743955774366
+     },
+     "bim": {
+      "these": null,
+      "others": 0.9918769345836319
+     }
+    }
+   }
+  },
+  "weak_discs": {
+   "note": "control geometries with a disc drawn below 1.05: the noise follows each scene's own field, so such a disc is seen at full signal-to-noise",
+   "geometries": 1,
+   "image_error_in_the_control": {
+    "fit": {
+     "these": 0.239327498285127,
+     "others": 0.5907227457188343
+    },
+    "selector": {
+     "these": 0.239327498285127,
+     "others": 0.42718147444719745
+    },
+    "april": {
+     "these": 0.9616619567409422,
+     "others": 0.5198242953880301
+    },
+    "october": {
+     "these": 1.0720787975480064,
+     "others": 0.6270065881306315
+    },
+    "bim": {
+     "these": 0.7447297767658303,
+     "others": 0.7235981534771079
+    }
+   }
+  },
+  "area_error_every_cylinder": {
+   "note": "area error with every disc counted, down to half the weakest disc's contrast; the truth-level support changes with the group",
+   "mean": {
+    "control": {
+     "fit": 0.3174697753904658,
+     "selector": 0.2885202303118884,
+     "april": 0.6739665956945595,
+     "october": 0.8849353737375106,
+     "bim": 1.0175097144482803
+    },
+    "eps_plus_1.0": {
+     "fit": 0.37214608212142625,
+     "selector": 0.37214608212142625,
+     "april": 1.0092064294858625,
+     "october": 0.707407127265356,
+     "bim": 1.0540554199584402
+    }
+   }
+  }
+ },
+ "control_diagnostics": {
+  "note": "the locked activity 12 package, which knows the range 1 to 1.5; and the networks on the twin rows. Outside every rule",
+  "locked": {},
+  "wide_minus_locked": {},
+  "twin": {}
+ },
+ "labels": {
+  "fit": "repaired fit",
+  "selector": "selector on the repaired fit"
+ }
+}

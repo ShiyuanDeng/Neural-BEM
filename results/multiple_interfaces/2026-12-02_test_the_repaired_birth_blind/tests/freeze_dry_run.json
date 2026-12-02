@@ -1,0 +1,461 @@
+{
+ "schema": "blind-freeze/1",
+ "utc": "2026-12-02T17:26:18+00:00",
+ "plan": "docs/iterations/recover_multiple_interfaces/44_test_the_repaired_birth_blind/plan.md",
+ "plan_sha256": "0a794acdbae41321b8f8fc4ad2eb79b02e777c10665a2758f01d0c4daa891b21",
+ "commit_before_freeze": "b4445e262aeb09b60f869a092bd36c8c040699f9",
+ "scenes": {
+  "seed": 2026120244,
+  "draw": "numpy default_rng([seed, 38, geometry]); per disc: radius, centre x, centre y, permittivity",
+  "noise_draw": "numpy default_rng([seed, 38, geometry, 1]).standard_normal((2, 32, 16)), shared by every group",
+  "geometries": 72,
+  "per_disc_count": 24,
+  "disc_counts": [
+   1,
+   2,
+   3
+  ],
+  "permittivity": [
+   1.001,
+   1.5
+  ],
+  "smallest_gap_pixels": 2,
+  "tries": 1000,
+  "groups": {
+   "control": {
+    "permittivity_shift": 0.0,
+    "noise_level": 0.05
+   },
+   "eps_plus_0.5": {
+    "permittivity_shift": 0.5,
+    "noise_level": 0.05
+   },
+   "eps_plus_1.0": {
+    "permittivity_shift": 1.0,
+    "noise_level": 0.05
+   },
+   "eps_plus_2.0": {
+    "permittivity_shift": 2.0,
+    "noise_level": 0.05
+   },
+   "noise_30": {
+    "permittivity_shift": 0.0,
+    "noise_level": 0.3
+   }
+  },
+  "input_variants": {
+   "control_locked": "control",
+   "control_twin": "control"
+  },
+  "control_ranges": "...",
+  "control_ranges_sha256": "a6b97cfd40ca64c5a3102e40085fa6d3d9b726d50a82bda996dbf17bcc43ea4e",
+  "acquisition_sha256": "efbd3a70ee2cd1f3ac38d209ec117eb84610adb51998c1f83f50982ac218490c",
+  "series": {
+   "order_step": 20,
+   "field_change": 1e-09,
+   "interface_jump": 1e-08,
+   "order_limit": "scenes.finite_order: the largest order the double range allows for the scene, at most 140"
+  },
+  "failure": "a draw with no separated scene in the tries, or a series that does not converge, stops make_scenes with no input written; a new rule is frozen before any method sees a row"
+ },
+ "pixel_solver": {
+  "forward_limit": {
+   "rtol": 1e-09,
+   "atol": 0.0,
+   "restart": 40,
+   "maxiter": 100
+  },
+  "used_by": [
+   "BIM, 10 updates",
+   "the selector's replay",
+   "the field check",
+   "the twin rows"
+  ],
+  "failed_rows_rule": "a lead over a comparator that failed numerically on more than 3 rows of a group reads 'the comparator failed numerically', not an advantage",
+  "worst_cases_sha256": "e4eb598f5b72ec3b98b9190fe743674ef049ed947a3b0d2ee309b96315bf6d4d"
+ },
+ "bounds": {
+  "wide": [
+   1.0,
+   5.0
+  ],
+  "control_locked": [
+   1.0,
+   1.5
+  ]
+ },
+ "methods": {
+  "fit": {
+   "runner": "experiments/reconstruct_single_view/run.py",
+   "arm": "bounded_raw",
+   "budget_endpoint": "last_accepted",
+   "material_bounds": [
+    1.0,
+    5.0
+   ],
+   "box": "the file's sampling box, -1 to 1 m"
+  },
+  "selector": {
+   "rule": "prior_correction._select: lower relative residual of the pixel-solver replay on all 32 receivers",
+   "tie": "april_clipped",
+   "released_april_interval": [
+    1.0,
+    1.6
+   ],
+   "range": [
+    1.0,
+    5.0
+   ],
+   "no_fit_map": "the network's map"
+  },
+  "april": {
+   "method": "singletx_april_cylinder_noise05_tx0",
+   "method_commit": "10f91d7f1efd15688b1bd0bba6ce7fb780125a4e",
+   "runner_sha256": "ae2de10ced0ee82b0b2ea8561f20a76eb70541af34835648f36a3f238993e0f4",
+   "settings_sha256": "f033f6f4b1f58b282d3e780f63bbfe41430934b8bf226d786389d605d2f8ae32",
+   "checkpoint_sha256": "5f6d7adf1dd72a6fbf3349ffeacd69d063a8e2cb4c11ce747e13adfe11ab8d46",
+   "operator_asset_sha256": "03a9a6d29bd52f1434eac3d4e7af7ac8ba5a60024fcf51bee4decd6e52e2cfb9",
+   "clamp": [
+    1.0,
+    1.6
+   ]
+  },
+  "october": {
+   "settings_sha256": "0a57f5bde738b0dfa1a5763ab64ef398256fcf65b71af22d9899a432a8d8f069",
+   "adapter_sha256": "35419946444367b0e8e65f618ec0b11b72d6772685ef26187ec346ce81543551",
+   "provenance_sha256": "8dc8f9f5d769aa3278ff3e40578155f170457da7714f0906a032e4912f6583a0",
+   "runtime": {
+    "python": "3.10.8",
+    "numpy": "1.26.4",
+    "torch": "2.4.1+cu118"
+   },
+   "clip": null
+  },
+  "bim": {
+   "name": "BIM, 10 updates",
+   "settings_sha256": "51411b63d5e01a01a596bfdc0963d457d3d63237ef292ec510bc2c24bc6b7397",
+   "contrast_limit": 4.0,
+   "python": "/home/Haibing/miniconda3/envs/Neural_SDF_BEM_AD/bin/python"
+  }
+ },
+ "format_check": {
+  "field_median_limit": 0.1,
+  "network_mean_difference_limit": 0.15,
+  "reference": "..."
+ },
+ "reading": {
+  "ours": [
+   "fit",
+   "selector"
+  ],
+  "comparators": [
+   "april",
+   "october",
+   "bim"
+  ],
+  "recovery_line": 0.5,
+  "keeps_margin": 0.1,
+  "resamples": 10000,
+  "seed": 20261202,
+  "labels": {
+   "fit": "boundary fit",
+   "selector": "selector",
+   "april": "April network",
+   "october": "October network",
+   "bim": "BIM, 10 updates",
+   "empty": "empty map",
+   "april_ceiling": "truth cut off at 1.6"
+  }
+ },
+ "saved_maps_reproduced": {
+  "run_networks.py --release april": "april: 4 saved release rows reproduced exactly",
+  "run_networks.py --release october": "october: 4 saved release rows reproduced exactly",
+  "run_bim.py": "bim: 4 saved release rows reproduced exactly",
+  "run_selector.py": "selector: 48 saved release rows reproduced exactly"
+ },
+ "outside_code": "...",
+ "throwaway": {
+  "seed": 44000001,
+  "outputs_manifest_sha256": "55350839791e35b306ef28cb997224a9bb026bbcfc29150f95367afeb5bceea4",
+  "note": "three geometries that test the code; their scores are never results"
+ },
+ "commands": [
+  "experiments/test_repaired_birth_blind/pipeline.py make_scenes",
+  "experiments/test_repaired_birth_blind/make_ellipses.py",
+  "experiments/test_repaired_birth_blind/pipeline.py hash_truth",
+  "experiments/test_repaired_birth_blind/pipeline.py run_networks --release april --groups control control_twin",
+  "experiments/test_repaired_birth_blind/pipeline.py run_networks --release october --groups control control_twin",
+  "experiments/test_repaired_birth_blind/pipeline.py check_format",
+  "experiments/test_repaired_birth_blind/fine_solver.py --refine",
+  "experiments/test_repaired_birth_blind/for each set S: pipeline.py --set S run_networks --release april; ... --release october; pipeline.py --set S run_bim; pipeline.py --set S run_fit --workers N; run_repaired.py --set S --workers N; run_selectors.py --set S; pipeline.py --set S lock_outputs",
+  "experiments/test_repaired_birth_blind/for each set S: pipeline.py --set S score; read.py --set S",
+  "experiments/test_repaired_birth_blind/plot_results.py (outside the freeze)"
+ ],
+ "source_sha256": "108 files",
+ "activity_38": {
+  "freeze_sha256": "f8092c2c61f1abecb59e3edacee42ebbe076e1e450da4b490612b3cd4598d074",
+  "unchanged_files": 94,
+  "unchanged_blocks": [
+   "pixel_solver",
+   "bounds",
+   "methods",
+   "format_check",
+   "reading",
+   "outside_code",
+   "saved_maps_reproduced",
+   "scenes, but for the seed"
+  ],
+  "fixed_files_copied": {
+   "control_ranges.json": "a6b97cfd40ca64c5a3102e40085fa6d3d9b726d50a82bda996dbf17bcc43ea4e",
+   "acquisition.json": "efbd3a70ee2cd1f3ac38d209ec117eb84610adb51998c1f83f50982ac218490c",
+   "worst_cases/worst_cases.json": "e4eb598f5b72ec3b98b9190fe743674ef049ed947a3b0d2ee309b96315bf6d4d"
+  },
+  "left_out": "the locked-range control rows: the generator writes them and no method runs on them"
+ },
+ "seeds": {
+  "scenes": 2026120244,
+  "throwaway": 44000001,
+  "fallback_if_a_draw_or_a_solve_fails": 2026120245,
+  "resampling": 20261202,
+  "ellipse_stream": 44
+ },
+ "arms": {
+  "fit": "activity 38's run_fit.py through pipeline.py: bounded_raw, last_accepted, the file's range",
+  "repaired": {
+   "runner": "experiments/test_repaired_birth_blind/run_repaired.py",
+   "birth": "exact_or_born",
+   "accept": "look_ahead_no_top",
+   "code_sha256": {
+    "experiments/start_bodies_inside_dense_discs/driver.py": "a6f8d94ed284c10ec2431bdea10f47f85e23eb5d71d63911334eea8c91212966",
+    "experiments/start_bodies_inside_dense_discs/births.py": "35778bb95e222d8174e92d268b984557b1ed472397b9214b073aa62f949fd42d",
+    "experiments/start_bodies_inside_dense_discs/rows.py": "e0e206d623128dbb05c7f99aba38e978f3438675b45dc1c56e32ea997255a1ba",
+    "experiments/repair_the_weak_disc_birth/repair.py": "5c256b85b225706c4ecd841e03295694be4451b2453d9a836a018cf43a12713c"
+   },
+   "code_as_at_commit": {
+    "experiments/start_bodies_inside_dense_discs/driver.py": "ad4808f80",
+    "experiments/start_bodies_inside_dense_discs/births.py": "ad4808f80",
+    "experiments/start_bodies_inside_dense_discs/rows.py": "ad4808f80",
+    "experiments/repair_the_weak_disc_birth/repair.py": "d9502d13f"
+   },
+   "never_called": "driver.one and driver.main: after repair.install() they write into activity 43's run folder"
+  },
+  "selectors": {
+   "rule": "activity 38's run_selector.select, once per fit with the same April map",
+   "methods": {
+    "fit": "selector",
+    "repaired": "selector_repaired"
+   }
+  },
+  "comparators": [
+   "april",
+   "october",
+   "bim"
+  ],
+  "every_method": [
+   "fit",
+   "repaired",
+   "selector",
+   "selector_repaired",
+   "april",
+   "october",
+   "bim"
+  ],
+  "on": "every row of both sets"
+ },
+ "ellipses": {
+  "folder": "ellipses",
+  "groups": {
+   "control": {
+    "permittivity_shift": 0.0,
+    "noise_level": 0.05
+   },
+   "eps_plus_1.0": {
+    "permittivity_shift": 1.0,
+    "noise_level": 0.05
+   }
+  },
+  "geometries": 72,
+  "body_counts": [
+   1,
+   2,
+   3
+  ],
+  "draw": "numpy default_rng([seed, 44, geometry]); per body: equivalent radius, axis ratio, angle of the long axis, centre x, centre y, permittivity",
+  "noise_draw": "numpy default_rng([seed, 44, geometry, 1]).standard_normal((2, 32, 16)), shared by both groups",
+  "axis_ratio": [
+   1.5,
+   2.0
+  ],
+  "smallest_gap_pixels": 2,
+  "edge_points": 720,
+  "tries": 1000,
+  "truth_map": "a node of the 64 x 64 grid takes the permittivity of the ellipse it lies in",
+  "forward": {
+   "solver": "fine_solver.block: NativeOperator on a finer grid, with activity 38's step limit",
+   "factor": 4,
+   "cells": 256,
+   "sub_points_per_cell": 4,
+   "sizes_in_order": [
+    256,
+    512
+   ],
+   "limits_against_the_exact_series": {
+    "median": 0.005,
+    "largest": 0.02
+   },
+   "validation_on_open_circles": {
+    "control": {
+     "rows": 72,
+     "median": 0.000851168659149789,
+     "largest": 0.0013332230066848924,
+     "most_steps": 15,
+     "passes": true
+    },
+    "eps_plus_1.0": {
+     "rows": 72,
+     "median": 0.0009483050935203533,
+     "largest": 0.0017935429749826048,
+     "most_steps": 33,
+     "passes": true
+    }
+   },
+   "doubling_on_open_circles": {
+    "against_cells": 512,
+    "largest_ratio_of_error_to_difference": 5.8611357030211035,
+    "median_ratio": 2.2969641545540513,
+    "smallest_ratio": 0.41395925980588155,
+    "divisor": 5.8611357030211035,
+    "note": "the true error against the series over the difference between this grid and twice the grid, per row"
+   },
+   "ellipse_limits": {
+    "median": 0.0008530769894003249,
+    "largest": 0.0034123079576012997
+   },
+   "hand_made_ellipses": {
+    "median": 0.0006537338475596203,
+    "largest": 0.0008416670699070879,
+    "most_steps": 37,
+    "passes": true,
+    "against_cells": 512
+   },
+   "open_ellipses_from_the_throwaway_seed": {
+    "control": {
+     "rows": 72,
+     "median": 0.00034718672108371496,
+     "largest": 0.0009196788671784918,
+     "most_steps": 16,
+     "passes": true
+    },
+    "eps_plus_1.0": {
+     "rows": 72,
+     "median": 0.0005912350771607718,
+     "largest": 0.00112608161742562,
+     "most_steps": 30,
+     "passes": true
+    }
+   },
+   "validation_sha256": "412da7e358f08f16d23642fd3d64d9d1f49bf94f1a91f3ebbd6ff0bc65180245",
+   "worst_cases_sha256": "29185955d730dfd1de1b8294da245bf8131f91c709c90092a7a5305955e31481",
+   "refinement_check": "after the freeze, before any fit: the rows as made against twice the grid, within the ellipse limits per group; if it fails no method runs on the ellipse set"
+  },
+  "reading_sentences": {
+   "note": "the verdicts are activity 38's code's; these sentences are the plan's",
+   "words": {
+    "control": "On separated ellipses under the wide bound, ours leads",
+    "keeps": "On dense ellipses ours leads and keeps its error",
+    "rises": "On dense ellipses ours leads, but its own error rises"
+   },
+   "ending": "on ellipses; fields from the finer pixel solver; the networks were trained on cylinders"
+  },
+  "throwaway_outputs_manifest_sha256": "b7aa3529e40d84e2779eeb34b428640eb41d481f186f200df21c7435681aed7a"
+ },
+ "primary": {
+  "rule": "points.rule: activity 42's four points, the committed fit against the repaired fit",
+  "resamples": 10000,
+  "seed": 20261202,
+  "guard_all": 0.01,
+  "guard_group": 0.02,
+  "guard_control": 0.01,
+  "dense_groups": {
+   "discs": [
+    "eps_plus_1.0",
+    "eps_plus_2.0"
+   ],
+   "ellipses": [
+    "eps_plus_1.0"
+   ]
+  },
+  "wording": {
+   "discs": {
+    "holds": "The repaired birth's gain holds on fresh discs",
+    "not_shown": "The repaired birth's gain is not shown on fresh discs",
+    "behind": "On fresh discs the committed fit is ahead",
+    "fails": "The repaired birth fails {}",
+    "lead": "The gain",
+    "body_guard": "the one-disc guard",
+    "dense": "on dense discs",
+    "everything": "on all rows"
+   },
+   "ellipses": {
+    "holds": "The gain carries over to separated ellipses",
+    "not_shown": "On ellipses the gain is not shown",
+    "behind": "On ellipses the committed fit is ahead",
+    "fails": "On ellipses the repaired birth fails {}",
+    "lead": "On ellipses the gain",
+    "body_guard": "the one-body guard",
+    "dense": "at +1.0",
+    "everything": "on all rows"
+   }
+  },
+  "a_failed_guard": "wins over whatever the intervals say",
+  "secondary": {
+   "line": "the selector on the committed fit minus the selector on the repaired fit, over the disc rows",
+   "wording": [
+    "The repaired birth also helps under the selector",
+    "Not shown under the selector"
+   ]
+  }
+ },
+ "data_set_label": {
+  "dataset": "simulated separated bodies, activity 44",
+  "release_sha256": "none: simulated, no archive",
+  "note": "one label for both sets, true of both; no input file names its set"
+ },
+ "truth": {
+  "manifest": "inputs/truth_manifest.json",
+  "rule": "written by pipeline.py hash_truth for both sets and committed with the input manifests, before any method runs; the score step refuses a set whose truth differs from it"
+ },
+ "tests": {
+  "test_blind": "32 passed in 22.05s",
+  "repaired_runner": {
+   "rows": 56,
+   "identical": 56,
+   "by_part": {
+    "the 24 check rows of activity 42's driver": {
+     "rows": 24,
+     "identical": 24
+    },
+    "development rows where the repair's own choice shows": {
+     "rows": 30,
+     "identical": 30
+    },
+    "the weak disc of activity 40's rows": {
+     "rows": 2,
+     "identical": 2
+    }
+   },
+   "rows_with_a_kept_pair": 14,
+   "rows_whose_first_body_is_first_born": 9,
+   "passed": true
+  },
+  "selector_runner": {
+   "rows": 360,
+   "identical": 360,
+   "passed": true
+  },
+  "development_reading_sha256": "c1f5529d53f535209dd1c042027b25edc3810f6b2c21b6ba40d7e2a7def0ad81"
+ },
+ "outside_the_freeze": [
+  "experiments/test_repaired_birth_blind/plot_results.py"
+ ]
+}

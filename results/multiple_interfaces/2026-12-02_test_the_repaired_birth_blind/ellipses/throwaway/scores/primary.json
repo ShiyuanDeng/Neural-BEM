@@ -1,0 +1,249 @@
+{
+ "schema": "blind-primary/1",
+ "plan": "docs/iterations/recover_multiple_interfaces/44_test_the_repaired_birth_blind/plan.md",
+ "set": "ellipses",
+ "throwaway": true,
+ "note": "three throwaway geometries: the code runs, the numbers are not results",
+ "freeze_sha256": null,
+ "checks": {
+  "passed": true,
+  "format_check": {
+   "passed": true,
+   "field_control_median": 0.013159036405322032,
+   "networks": {
+    "april": {
+     "difference": 0.04891719096404895,
+     "passes": true
+    },
+    "october": {
+     "difference": 0.1353988506141785,
+     "passes": true
+    }
+   }
+  },
+  "refinement_check": {
+   "passed": true,
+   "by_group": {
+    "control": {
+     "rows": 3,
+     "not_converged": 0,
+     "median": 0.0002641697539126907,
+     "largest": 0.0004172825963428052,
+     "most_steps": 11,
+     "passes": true
+    },
+    "eps_plus_1.0": {
+     "rows": 3,
+     "not_converged": 0,
+     "median": 0.0006161165602205634,
+     "largest": 0.0006488000019936156,
+     "most_steps": 28,
+     "passes": true
+    }
+   }
+  }
+ },
+ "rule": {
+  "resamples": 10000,
+  "seed": 20261202,
+  "guard_all": 0.01,
+  "guard_group": 0.02,
+  "guard_control": 0.01
+ },
+ "primary": {
+  "set": "ellipses",
+  "rows": 6,
+  "geometries": 3,
+  "one_body_rows": 2,
+  "dense_groups": [
+   "eps_plus_1.0"
+  ],
+  "committed_mean": 0.7715985025167637,
+  "repaired_mean": 0.5369535698265433,
+  "dense_gain": {
+   "mean": 0.42259278730724614,
+   "low": -0.19482251394175853,
+   "high": 0.8503638550501096
+  },
+  "all_rows_gain": {
+   "mean": 0.23464493269022024,
+   "low": -0.027366814416847074,
+   "high": 0.4251817463077467
+  },
+  "one_body_change": -0.42518174630774674,
+  "one_body_change_by_group": {
+   "control": 3.624346161801295e-07,
+   "eps_plus_1.0": -0.8503638550501096
+  },
+  "control_change": -0.04669707807319429,
+  "limits": {
+   "guard_all": 0.01,
+   "guard_group": 0.02,
+   "guard_control": 0.01
+  },
+  "points": {
+   "dense": false,
+   "all_rows": false,
+   "one_body_guard": true,
+   "control_guard": true
+  },
+  "holds": false,
+  "wording": "On ellipses the gain is not shown",
+  "rows_better": 4,
+  "rows_worse": 2,
+  "rows_same": 0,
+  "by_group": {
+   "control": {
+    "committed": 0.5202880746474595,
+    "repaired": 0.47359099657426523,
+    "gain": {
+     "mean": 0.046697078073194315,
+     "low": -3.624346161801295e-07,
+     "high": 0.1400888851080644
+    }
+   },
+   "eps_plus_1.0": {
+    "committed": 1.0229089303860677,
+    "repaired": 0.6003161430788214,
+    "gain": {
+     "mean": 0.42259278730724614,
+     "low": -0.19482251394175853,
+     "high": 0.8503638550501096
+    }
+   }
+  },
+  "by_bodies": {
+   "1": {
+    "committed": 0.6947616920212574,
+    "repaired": 0.2695799457135106,
+    "gain": 0.4251817463077467
+   },
+   "2": {
+    "committed": 0.6200338155290334,
+    "repaired": 0.3139139493492723,
+    "gain": 0.3061198661797611
+   },
+   "3": {
+    "committed": 1.0,
+    "repaired": 1.027366814416847,
+    "gain": -0.027366814416847074
+   }
+  },
+  "dense_by_bodies": {
+   "1": {
+    "committed": 1.1501962481920038,
+    "repaired": 0.2998323931418943
+   },
+   "2": {
+    "committed": 0.9185305429661991,
+    "repaired": 0.3062935221528116
+   },
+   "3": {
+    "committed": 1.0,
+    "repaired": 1.1948225139417585
+   }
+  },
+  "area_error": {
+   "note": "secondary; it enters no rule",
+   "dense_gain": {
+    "mean": 0.7154183704111792,
+    "low": 0.07196029776674939,
+    "high": 1.6528662420382167
+   },
+   "all_rows_gain": {
+    "mean": 0.3277091852055896,
+    "low": -0.05401985111662527,
+    "high": 0.8264331210191084
+   }
+  }
+ },
+ "under_selector": {
+  "note": "secondary: not the primary answer, and it changes no other reading; on the ellipse rows it is a description",
+  "selector_on_committed_mean": 0.6817052692696647,
+  "selector_on_repaired_mean": 0.48243981273599773,
+  "gain": {
+   "mean": 0.19926545653366678,
+   "low": -0.13350524288650745,
+   "high": 0.4251817463077467
+  },
+  "wording": "Not shown under the selector",
+  "by_group": {
+   "control": {
+    "mean": 7.8303717285233e-07,
+    "low": -3.624346161801295e-07,
+    "high": 2.7115461347371195e-06
+   },
+   "eps_plus_1.0": {
+    "mean": 0.3985301300301607,
+    "low": -0.2670104857730149,
+    "high": 0.8503638550501096
+   }
+  }
+ },
+ "drawn": {
+  "note": "from each fit's own records; diagnostics. First bodies inside a true body are counted here, at scoring time, and nowhere earlier",
+  "fits": {
+   "fit": {
+    "rows": 6,
+    "failed": 0,
+    "no_body": 2,
+    "bodies": {
+     "1": 1,
+     "2": 2,
+     "0": 2,
+     "3": 1
+    },
+    "worse_than_an_empty_map": 1,
+    "first_body_inside_a_true_body": 3,
+    "work_units": 2329.0,
+    "seconds": 71.6990629946813
+   },
+   "repaired": {
+    "rows": 6,
+    "failed": 0,
+    "no_body": 0,
+    "bodies": {
+     "1": 2,
+     "2": 4
+    },
+    "worse_than_an_empty_map": 1,
+    "first_body_inside_a_true_body": 5,
+    "work_units": 2972.0,
+    "seconds": 115.29591216053814
+   }
+  },
+  "births_of_the_repaired_fit": {
+   "by_the_exact_scan": 12,
+   "by_the_first_born_disc": 5,
+   "first_body_by_the_first_born_disc": 0
+  },
+  "pairs_of_the_repaired_fit": {
+   "tried": 3,
+   "kept": 2,
+   "refused_at_the_top": 0,
+   "rows_with_a_kept_pair": 2
+  }
+ },
+ "report_items": {
+  "gain_by_axis_ratio": {
+   "note": "geometries in thirds by their mean axis ratio; the committed fit's image error minus the repaired fit's over each third's rows; a description",
+   "thirds": [
+    {
+     "geometries": 1,
+     "mean_axis_ratio": 1.6927443912998026,
+     "gain": -0.027366814416847074
+    },
+    {
+     "geometries": 1,
+     "mean_axis_ratio": 1.79969231987089,
+     "gain": 0.4251817463077467
+    },
+    {
+     "geometries": 1,
+     "mean_axis_ratio": 1.8252306970624637,
+     "gain": 0.3061198661797611
+    }
+   ]
+  }
+ }
+}

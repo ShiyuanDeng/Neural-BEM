@@ -3,9 +3,10 @@
 Written 2 December 2026 by `investigator-claude`, before any code of this activity exists and before any scene is made.
 It follows [activity 43](../43_repair_the_weak_disc_birth/results.md), which repaired the birth chosen in [activity 42](../42_start_bodies_inside_dense_discs/results.md). It reuses the pipeline of [activity 38](../38_test_the_fit_off_the_training_distribution/plan.md), driven as in [activity 40](../40_retest_the_look_ahead_fit_blind/plan.md).
 
-**Plan only. Nothing is run, and no test scene exists.** Codex (`investigator-codex`) reviews this plan. Code and tests wait for the coordinator's go; the freeze waits for its second word.
+**No test scene exists yet, and none is made before the freeze.** The freeze waits for the coordinator's word.
+This plan was changed once before the freeze, after `reviewer-claude`'s [review](review_reviewer_claude.md) (verdict: hold). Every change is listed under "Changes before the freeze" at the end; what the steps before the freeze gave is under "Tests and throwaway run".
 
-To write it I read this checkout only: the plans, results, reviews and code of activities 38, 40, 42 and 43, and their committed score files. I ran no fit, no solve and no scene. The new seeds were searched for as numbers; nothing was drawn from them.
+To write it I read this checkout only: the plans, results, reviews and code of activities 38, 40, 42 and 43, and their committed score files. I ran no fit, no solve and no scene before it was pushed. The new seeds were searched for as numbers; nothing has been drawn from the scene seed or the fallback seed.
 
 ## Questions
 
@@ -24,9 +25,10 @@ The answer covers separated bodies, simulated, one transmitter at one frequency.
 | "plan a check that the gain is not only that match: e.g. one extra group of non-circular separated bodies (ellipses or rounded squares) made by an independent forward model on a finer grid than any method uses, or say clearly why it cannot be done and keep it as a stated limit" | The coordinator |
 | "the 0.004 loss at +1.0 and +2.0 in activity 43 is accepted: it is inside the margin fixed before the run; no further development variant. The repaired change (exact_or_born birth with look_ahead_no_top) goes to the blind test as it stands" | The coordinator |
 | "Activity 44 budget: up to 1,100 fits including throwaway and tests; ask before 1,200" | The coordinator |
-| Plan only; "Codex (investigator-codex) reviews it before the freeze" | The coordinator |
+| "plan 44340d887 read; it meets my terms." The three things below and the two ellipse groups accepted. "GO for everything before the freeze: code, tests (as in 40, plus the truth-hash and ellipse-generator tests), the pixel-solver validation on circles and by refinement with its limits fixed in the plan, the replay, the throwaway. HOLD at the freeze" | The coordinator, on plan `44340d887` |
+| "accept must-fix 1 and 2", notes 3, 6, 7, 8, 9, 10, 11 and 13 adopted, notes 4, 5 and 12 unchanged. "Budget raised to 1,150 fits for this; ask before 1,200". Its words are under "Changes before the freeze" | The coordinator, on the [review](review_reviewer_claude.md) |
 | The seeds. The primary rule's wording. Ellipses, their draw rule and their two groups. The finer grid, its two sizes and its limits. The reading of the ellipse rows. How the frozen code is driven. The tests before the freeze | Mine, in this plan |
-| Three things the coordinator has not named: the locked-range control diagnostic is left out, as in activity 40; one secondary line compares the two selectors; the selector is replayed on activity 43's saved maps before the freeze, to write down what to expect | Mine. They are the coordinator's to accept |
+| Three things the coordinator has not named: the locked-range control diagnostic is left out, as in activity 40; one secondary line compares the two selectors; the selector is replayed on activity 43's saved maps before the freeze, to write down what to expect | Mine. **The coordinator accepted all three** |
 
 ## What is tested: the repaired change
 
@@ -36,7 +38,7 @@ A fit of our own, at experiment level. **Nothing under `solvers/` changes.**
 - **Acceptance.** Look-ahead: a body the held-out rule refuses is left in place once, and one more is born beside it; the pair is kept if it passes the same rule. A pair with a material at the top of the bound is refused.
 - **Code.** Rule `exact_or_born` of [`repair.py`](../../../../experiments/repair_the_weak_disc_birth/repair.py) with acceptance `look_ahead_no_top`, through [`driver.py`](../../../../experiments/start_bodies_inside_dense_discs/driver.py) and [`births.py`](../../../../experiments/start_bodies_inside_dense_discs/births.py) of activity 42. Its constants: 24 materials, three sizes, at most three bodies, 0.005 for "at the top".
 - **Which commits.** Activity 42's three files (`driver.py`, `births.py`, `rows.py`) have one commit, `ad4808f80`. Activity 43's `repair.py` has one commit, `d9502d13f`.
-- **No development row of activity 43 came from committed code.** Its 360 rows ended at 16:41 UTC; its code was first committed with its results at 16:42:57. No record carries a code hash. The 24-row test under "Tests before the freeze" is the check of this.
+- **No development row of activity 43 came from committed code.** Its 360 rows ended at 16:41 UTC; its code was first committed with its results at 16:42:57. No record carries a code hash. The 56-row test under "Tests before the freeze" is the check of this.
 
 ## What is reused, and what is new
 
@@ -71,7 +73,7 @@ A fit of our own, at experiment level. **Nothing under `solvers/` changes.**
 | `pipeline.py` | Runs a named activity 38 script on this activity's folder, for one set of scenes. Copied from activity 40's entry, with the set added. Its `prepare` step lists the run folders of activities 38, 40, 42 and 43 and copies the three fixed files. Its `hash_truth` step writes the truth manifest |
 | `run_repaired.py` | The repaired fit: `repair.install()`, then `driver.reconstruct(..., birth="exact_or_born", accept="look_ahead_no_top")`, called as activity 43 called it, writing a map in activity 38's layout |
 | `run_selectors.py` | Activity 38's `select()` once per fit, with the same April map |
-| `make_ellipses.py`, `fine_solver.py` | The ellipse scenes, and the pixel solver on a finer grid with its checks |
+| `ellipses.py`, `make_ellipses.py`, `fine_solver.py` | The ellipse geometry and its draw; the ellipse scenes; the pixel solver on a finer grid with its checks |
 | `points.py`, `read.py` | The four points as one function; then activity 38's `reading()` |
 | `freeze.py`, `test_blind.py`, `plot_results.py` | The freeze, the tests, the figures |
 
@@ -85,7 +87,7 @@ Activity 38's code fixes some values when a module is imported, and two runners 
 4. **For the ellipse set it also sets** `RUN` to the sub-folder `ellipses/`, and `GROUPS`, `FIT_GROUPS` and `NETWORK_GROUPS` to the two ellipse groups. They keep activity 38's names, `control` and `eps_plus_1.0`, so that the frozen reading code finds its control group. The folder tells the sets apart.
 5. **`report` is imported after `configure()`**, since it fixes its shifted groups and its seed at import. Then `report.SEED` is set back to 20261202. `readings()` refuses any other value.
 6. **`report.OURS` and `report.METHODS` are never changed.** `read.py` hands `reading()` rows in which the repaired fit is named `fit` and its selector `selector`, with the committed pair left out; and the rows as they are for the committed pair.
-7. **Activity 38's `make_scenes` and `check_format` are never called for the ellipse set.** `make_ellipses.py` writes its inputs with activity 38's `write_observation`, unchanged. So every input file of the activity carries the same data set label, and none names its set or group. It writes the truth in the layout the scorer reads.
+7. **Activity 38's `make_scenes` and `check_format` are never called for the ellipse set.** `make_ellipses.py` writes its inputs with activity 38's `write_observation`, unchanged. `configure()` gives both sets one data set label, "simulated separated bodies, activity 44", which is true of both. So no input file names its set or group, and none carries activity 38's label. It writes the truth in the layout the scorer reads.
 8. **`require_freeze` reads the freeze from the run root.** So `ellipses/` holds a byte-identical copy of `freeze.json`, committed in the same commit, and the three fixed files.
 9. **`run_repaired.py` never calls `driver.one` or `driver.main`.** After `repair.install()` those write into activity 43's run folder.
 10. **One value is not set back**, as in activity 40: `check_format.py` resamples the twin rows' interval with the scene seed. It is a diagnostic.
@@ -106,7 +108,7 @@ The tests that a setting arrived are under "Tests before the freeze".
 
 Seeds used or named before, and not used here: 20261202, 38000001, 20261240, 40000001, 20261241.
 
-**If a draw or a series fails after the freeze**, the scene script stops and has written no input file. The next seed, **2026120245**, is then frozen in a new commit before any method sees a row.
+**If a scene script of either set fails after the freeze**, it stops and has written no input file of its set. That covers a disc or an ellipse draw with no separated scene in 1,000 tries, a series that does not converge, and a finer solve that does not converge. No method has seen a row then. The next seed, **2026120245**, is frozen in a new commit and both sets are made from it; files already made from the first seed are set aside, unused.
 
 ### Ellipses: two groups
 
@@ -136,22 +138,26 @@ Seeds used or named before, and not used here: 20261202, 38000001, 20261240, 400
 **How independent it is, said plainly.**
 
 - **It shares no code and no discretisation with our boundary solver.** Our solver is the fit's own, so it cannot make the data.
-- **It is the same kind of solver as BIM's forward solve and the selector's replay**, at a quarter of their step, and the networks were trained on that kind of data. Any leaning is towards the pixel methods, not towards our fits.
-- **It is not exact.** No series exists for ellipses in this checkout. Its error is measured in three ways, below.
+- **It is the same solver as the selector's replay and as BIM's forward solve**: the same class and kernel, at a quarter of their step, with cell shares in place of one value per node. The networks were trained on data of that solver.
+- **What keeps this from an inverse crime** is the finer step and the shares, the usual way. The circle check measures the result against an exact model. Any leaning is towards the pixel methods, not towards our fits.
+- **It is not exact.** No series exists for ellipses in this checkout. Its error is measured in the ways below.
 
-**Before the freeze, on open circles: which grid.** The solver is run on activity 38's 72 development geometries, in the control and at +1.0, and compared with the exact series.
+**Before the freeze: which grid.** Two sizes are tried in this order, 256 then 512. The first that passes all four checks is used and goes into the freeze. No fit sees any of these scenes.
 
-| Check | Passes if, in each of the two groups |
+| Check | Passes if |
 |---|---|
-| Transmitter 0's clean row against the exact series, relative difference | The median is at most 0.005 and the largest is at most 0.02 |
+| 1. **Open circles against the exact series**: activity 38's 72 development geometries in the control and at +1.0, transmitter 0's clean row | In each group the median relative difference is at most 0.005 and the largest at most 0.02 |
+| 2. **What a doubling of the grid reads**, on the same circles: the row at this grid against the row at twice the grid | It sets the **ellipse limits**: the two limits above, divided by the largest ratio of the true error to that difference, or halved, whichever is stricter |
+| 3. **Hand-made ellipses**: two and three of the largest size and ratio, two pixels apart, and one of the smallest size, at 1.5 and at 2.5 | Each converges inside the step limit, and its rows at this grid and at twice the grid differ within the ellipse limits |
+| 4. **Open ellipses**, a rehearsal of the check after the freeze: 72 geometries drawn by the ellipse generator from the throwaway seed, in both groups | In each group the rows at this grid and at twice the grid differ within the ellipse limits |
 
-- **Why these limits.** The rows carry 5% noise. A data error of 0.02 is under half of that on every row, and a tenth of it at the median.
-- **Two sizes are tried, in this order: 256, then 512.** The first that passes is used and goes into the freeze. For scale: at 64 × 64, on activity 40's rows, the same difference had a median of 0.017 in the control and 0.025 at +1.0.
-- **If neither passes, the ellipse set is not made.** I tell the coordinator before the freeze. The results then give the measured numbers and keep the circle match as an untested limit. The disc set does not depend on this.
+- **Why 0.005 and 0.02.** The rows carry 5% noise. A data error of 0.02 is under half of that on every row, and a tenth of it at the median.
+- **Why the ellipse limits are stricter.** For ellipses there is no exact model, only a doubling of the grid, and a doubling reads a part of the error: half of it if the error halves with the step. Check 2 measures that part where the truth is known.
+- **If neither size passes, the ellipse set is not made.** I tell the coordinator before the freeze. The results then give the measured numbers and keep the circle match as an untested limit. The disc set does not depend on this.
 
-**Before the freeze, on hand-made ellipses.** Two and three ellipses of the largest size and ratio, two pixels apart, at 1.5 and at 2.5; and one of the smallest size. Each must converge inside the step limit, and its row at the chosen grid must differ from the row at twice that grid within the same two limits.
+**After the freeze, on the ellipse rows themselves, before any fit.** Transmitter 0's clean row as made, against the row at twice the grid, for all 144 rows, within the ellipse limits per group. **If it fails, no method runs on the ellipse set**, the disc set goes on, and the results say so.
 
-**After the freeze, on the ellipse rows themselves, before any fit.** Transmitter 0's clean row at the chosen grid against twice that grid, for all 144 rows, with the same two limits per group. **If it fails, no method runs on the ellipse set**, the disc set goes on, and the results say so.
+**Measured on 2 December 2026:** 256 × 256 passes all four checks, with ellipse limits of 0.00085 and 0.0034. The numbers are under "Tests and throwaway run".
 
 ## Arms and settings, fixed now
 
@@ -184,26 +190,39 @@ All on open rows, hand-made scenes or the throwaway sets. None uses a fresh scen
 | **The four points** | On activity 43's saved development rows `points.py` returns its `judge.json`: +0.2466 [+0.1485, +0.3454] at +1.0 and +2.0; +0.1475 [+0.0990, +0.1946] on all rows; one-disc change −0.2392, worst group −0.0012; control −0.0815; all four hold. On activity 42's check rows with its chosen change it returns that `judge.json`: the one-disc guard fails (+0.038 and +0.041), and the headline is the guard line | No fit |
 | **The wording, by case** | Every row of the two wording tables below comes out of made-up numbers for its case | No fit |
 | **The resampling index** | The index used by every rule equals `default_rng(20261202).integers(0, 72, (10000, 72))` | No fit |
-| **The repaired runner, and activity 43's maps** | On the 24 check rows of activity 42's driver (development rows: eight geometries in the control, at +1.0 and at 30% noise) the runner returns the saved activity 43 maps exactly. **If any of the 24 differs, the freeze does not go ahead and the coordinator decides**: activity 43's numbers would then rest on other code | **24 fits** |
+| **The repaired runner, and activity 43's maps** | On 56 rows that activity 43 ran, named below the table, the runner returns its saved maps exactly. **If any differs, the freeze does not go ahead and the coordinator decides**: activity 43's numbers would then rest on other code | **56 fits** |
 | **The birth's cases** | Activity 43's three no-fit tests still pass: the weak disc of activity 40 gets a body; a dense row keeps the exact scan's proposal; a row where the first-Born disc explains more takes it | No fit |
 | **The selector runner** | On activity 38's 360 rows, with its saved fit and April maps, it returns its saved selector maps exactly | Replays |
 | **The frozen runners** | Activity 38's four reproductions of saved activity 12 maps still pass | No fit |
 | **Unchanged files** | Every file of activity 38's freeze has that hash. `driver.py`, `births.py` and `rows.py` equal `ad4808f80`; `repair.py` equals `d9502d13f`. The three copied files have the hashes in activity 38's freeze | – |
 
+**The 56 rows of the runner test.** What `repair.py` adds is one choice: the first-Born disc where it explains more. The rows are picked so that the choice shows.
+
+- **24 check rows of activity 42's driver**, on the development rows: `g000 g001 g012 g024 g025 g048 g049 g060` in the control, at +1.0 and at 30% noise. The choice barely shows there: no first body is first-Born, and two maps differ from activity 42's.
+- **30 more development rows where it does show**: the 26 others on which activity 43's change differs from activity 42's, and the 4 others whose first body is born by the first-Born disc. They hold all 7 such first births of the 360 rows.
+  - Control: `g008 g014 g015 g029 g037 g038 g041 g045 g047 g051 g056 g064 g069`
+  - +0.5: `g031 g063`. +1.0: `g030 g038 g059 g070`. +2.0: `g015 g049 g071`
+  - Noise 30%: `g008 g014 g015 g029 g034 g037 g040 g047`
+- **2 rows of activity 40's set**: `g015` in the control and at 30% noise, the disc at 1.006 the repair was made for. This checks the code only; those rows judge nothing.
+
 **That the finer solver and the ellipse scenes are what this plan says:**
 
 | Test | Passes if |
 |---|---|
-| **At the release's grid** | With the release's own 64 × 64 arrays the finer solver's code returns activity 38's pixel solver's field exactly |
+| **At the release's grid** | With the release's own 64 × 64 arrays the finer solver's code returns activity 38's pixel solver's field: the same numbers with transmitter 0 alone, and to rounding with all 16 solved together |
 | **The maps** | An ellipse of ratio 1 gives activity 38's truth map of that disc exactly. The solver's map of an ellipse sums to its area within 0.1% |
-| **The circles and the hand-made ellipses** | The limits under "The forward model of the ellipse rows" |
+| **The four checks of the grid** | The limits under "The forward model of the ellipse rows", with the ellipse limits derived as written there |
+| **The ellipse draw** | On the throwaway seed it equals a direct draw written out in the test with numpy only. Sizes, ratios, extents and gaps are in range, and the gap of two bodies is their edge-to-edge distance |
+| **The ellipse sentences** | Every row of the ellipse sentence table, and its ending, comes out of a verdict of its case |
+| **The ellipse readings' first condition** | An advantage on ellipses needs both checks: with the refinement check marked failed, a verdict that was an advantage reads "no advantage shown" |
 
 **That the settings arrive in every script and every python, for both sets.** These run on the throwaway sets, after they have gone through `pipeline.py` for every script:
 
 | Test | Passes if |
 |---|---|
 | **The disc scenes** | The three geometries equal a direct draw, written out in the test with numpy only, from `[44000001, 38, geometry]`, and differ from activity 38's and activity 40's. The noise equals a direct draw from `[44000001, 38, geometry, 1]` |
-| **The ellipse scenes** | The three geometries equal a direct draw, written out in the test with numpy only, from `[44000001, 44, geometry]`; the noise likewise. Each input file records its seed, and the two sets' input files have the same fields and the same data set label |
+| **The ellipse scenes** | The three geometries equal a direct draw, written out in the test with numpy only, from `[44000001, 44, geometry]`; the noise likewise. Each input file records its seed, and the two sets' input files have the same fields and the one data set label |
+| **The ellipse scenes file** | It gives the scorer the count, the closest pair and the weakest body. The closest pair equals the edge-to-edge distance from ten times the generator's points |
 | **Where the maps are** | Every expected map is under this activity's folder: 111 files for the discs and 42 for the ellipses, for exactly the seven arms. No folder exists for a locked-range row |
 | **The lock and the scores** | Each set's outputs manifest and `per_row.csv` list exactly the seven arms over that set's groups. Nothing is missing or failed |
 | **The other run folders** | Nothing under the run folders of activities 38, 40, 42 and 43 was created, removed or changed: every path, modification time and size equals a listing made before the first run, and `git status` is clean there |
@@ -217,7 +236,7 @@ All on open rows, hand-made scenes or the throwaway sets. None uses a fresh scen
 
 ## Order of work
 
-1. **This plan, pushed.** Codex reviews it. Then the coordinator's go.
+1. **This plan, pushed.** Then the coordinator's go for everything before the freeze; `reviewer-claude` reads the plan meanwhile.
 2. **Code, tests, the development replay, the finer solver's checks, the throwaway run.** First of all `pipeline.py prepare`. Review fixes go into this plan and are listed at its end.
 3. **Freeze**, on the coordinator's word. `freeze.json` holds this plan's commit and hash, the seeds, every setting and rule, the grid chosen for the ellipse rows with its measured differences, the test results, and the hashes of the code, weights and outside sources. Committed and pushed. **No test scene exists before this commit.**
 4. **Scenes.** The disc rows and the ellipse rows. **One input commit holds, for both sets, the manifest of input hashes and the truth manifest**: the hash of each `truth_scoring_only/scenes.json` and of every truth array.
@@ -256,9 +275,10 @@ The repaired fit against the committed fit, image error:
 | Guards hold, one lower end above zero | "The gain holds on dense discs but is not shown on all rows", or the other way round |
 | Guards hold, neither lower end above zero | "The repaired birth's gain is not shown on fresh discs" |
 
-- A part whose upper end is below zero reads "there the committed fit is ahead" in place of "not shown".
+- **A part whose upper end is below zero** reads "the committed fit is ahead" in place of "not shown". In full: "The gain holds on dense discs, but on all rows the committed fit is ahead"; "The repaired birth's gain is not shown on fresh discs; on dense discs the committed fit is ahead"; and with both parts below zero, "On fresh discs the committed fit is ahead". The ellipse table takes the same three forms.
 - **"Holds" is about our own fit only.** It is not an advantage over any comparator; that is activity 38's rule, below.
 - **The circle match stands beside every gain on the disc rows**, in these words: the birth scans exact circles on scenes of exact circles, with its own code and the same physics.
+- **No "no inverse crime" line for the disc rows.** The repaired fit's birth uses the disc rows' own model, the exact field of a disc. Neither the committed fit nor any comparator does. The ellipse rows are the only measure of how much that helps.
 - The results give the fresh gains beside the development ones and say so plainly if they are smaller.
 
 ### The shape reading: the same four points, on the 144 ellipse rows
@@ -304,7 +324,7 @@ The selector on the committed fit minus the selector on the repaired fit, image 
 
 ### Reported beside the rules, deciding nothing
 
-- **The committed fit and its selector, read by the same code.** A repeat of activity 38 on fresh rows. It enters no headline.
+- **The committed fit and its selector, read by the same code.** A repeat of activity 38 on fresh rows. It enters no headline: in the results it has its own section, and stays out of the answer and the conclusions.
 - The gains per group and by number of bodies, and on area error.
 - **Weak discs.** Every one-disc row whose disc is below 1.069, the scan's first material, with both fits' errors: the hole of activity 42, looked for on fresh rows.
 - **Three dense bodies**, where the development rows were worse than an empty map.
@@ -325,24 +345,38 @@ From activity 43's saved rows, and from activity 42's run on activity 40's rows.
 - **The repaired fit alone will probably read "does not recover" in every shifted group**, also where it is far ahead. Its development means were 0.401, 0.531, 0.613, 0.707 and 0.587, against the committed fit's 0.483, 0.644, 0.861, 0.952 and 0.637. Four of the five are above the 0.5 line, which stays.
 - **Where that mean comes from.** At +1.0 and +2.0 activity 42's change scored 0.168 with one disc, 0.715 with two and 1.086 with three. The repaired change differs from it on 7 of those 144 rows.
 - **In the control** the repaired fit's 0.401 sat above the April network's 0.358, so "no advantage shown" is likely.
-- **Its selector:** not known yet. The development replay's means go here before the freeze.
+- **Its selector, from the development replay** (run 2 December 2026 on the 360 open rows; [`development_reading.json`](../../../../results/multiple_interfaces/2026-12-02_test_the_repaired_birth_blind/tests/development_reading.json)). Mean image error:
+
+| Group | Selector on the repaired fit | Selector on the committed fit | April network | Reading of the selector on the repaired fit, on these open rows |
+|---|---|---|---|---|
+| Control | 0.314 | 0.325 | 0.358 | Leads all three comparators; the April network by +0.044 [+0.006, +0.080] |
+| +0.5 | **0.469** | 0.508 | 0.620 | Leads all three, with its mean under the 0.5 line by 0.031 |
+| +1.0 | 0.603 | 0.820 | 0.877 | Does not recover, though ahead of all three by +0.25 to +0.33 |
+| +2.0 | 0.707 | 0.949 | 0.988 | Does not recover |
+| Noise 30% | 0.522 | 0.532 | 0.534 | Does not recover |
+
+- **Under the selector the gain stays on the development rows**: +0.104 [+0.060, +0.148]. So "also helps under the selector" is the likely reading, unlike look-ahead in activity 40.
+- **Two lines sit near the 0.5 line.** At +0.5 the selector reads as an advantage on the development rows because 0.469 is below it; on fresh rows it can fall on either side. The line stays at 0.5, unrounded.
+- The selector kept the repaired fit's map on 58, 60, 62, 67 and 51 of the 72 rows of the five groups.
+- These numbers changed no arm, setting or rule.
 - **The ellipses: no expectation.** No fit of ours has run on an ellipse, and nothing was chosen with one in view.
-- **What 72 geometries can resolve.** In development the standard error was 0.024 on all rows and 0.050 on the dense rows. If the ellipse rows are alike, a true gain of 0.05 on all rows is shown about half the time. So "not shown" never reads "no gain".
+- **What 72 geometries can resolve.** In development the standard error was 0.024 on all rows and 0.050 on the dense rows, which average two rows per geometry. The ellipse gain also averages two rows per geometry. If it is alike, a true gain of 0.05 over all ellipse rows would show about one time in six, and one of 0.10 about half the time. So "not shown" never reads "no gain".
 
 ## Budget
 
 | Fits | Count |
 |---|---|
-| The repaired runner's test: 24 development rows | 24 |
+| The repaired runner's test: 56 rows that activity 43 ran | 56 |
 | Throwaway run: 3 geometries × (5 + 2) groups × 2 fits | 42 |
 | Discs: 72 geometries × 5 groups × 2 fits | 720 |
 | Ellipses: 72 geometries × 2 groups × 2 fits | 288 |
-| **Total** | **1,074** |
+| **Total** | **1,106** |
 
-- The coordinator's budget is 1,100. **I stop and ask before fit 1,101.** The 26 between are for rows whose process died. The coordinator's line is 1,200.
-- The investigation stands at 10,271 fits; this would bring it to 11,345.
-- **Time, from saved runs with six workers.** 360 rows took 8.6 minutes with the committed fit, and 9 to 18 with a fit of this birth. The first fit of each arm and the first finer solve are timed before any total is quoted.
-- Other runs, none a fit: the networks, BIM and two selections on every row; 360 series scenes; the finer solver on 144 open circle scenes per size tried, on the hand-made ellipses, on the 144 ellipse rows and on their refinement; and the replays of the tests.
+- The coordinator's budget is 1,150, raised from 1,100 for the wider runner test. **I stop and ask before fit 1,151.** The 44 between are for rows whose process died. The coordinator's line is 1,200.
+- **Used before the freeze: 98.** The 56 test fits and the 42 throwaway fits. 1,008 remain.
+- The investigation stands at 10,271 fits; this would bring it to 11,377.
+- **Time, measured with six workers and one thread each.** The committed fit took 6 s alone, and 8.6 minutes for 360 rows in activity 40. The repaired fit took 16 s alone and a median of 21 s with six running; 360 rows should take about 20 minutes. The 144 ellipse rows take about two fifths of that.
+- Other runs, none a fit: the networks, BIM and two selections on every row; 360 series scenes; the finer solver on the open circles, the hand-made and open ellipses, the 144 ellipse rows and their refinement; and the replays of the tests. One ellipse row of 16 transmitters takes 2 to 3 s.
 - Fits run detached, in parallel under the memory guard, with a state file and no time stop.
 
 ## Commands
@@ -355,11 +389,10 @@ E=experiments/test_repaired_birth_blind
 RUN=results/multiple_interfaces/2026-12-02_test_the_repaired_birth_blind
 $PY $E/pipeline.py prepare                        # list four run folders; copy activity 38's three fixed files
 $PY -m pytest $E/test_blind.py -q                 # no fit: the rules on saved rows; after the throwaway run, that the settings arrived
-$PY $E/run_repaired.py --reproduce --workers 6    # 24 fits: the saved activity 43 maps
+$PY $E/run_repaired.py --reproduce --workers 6    # 56 fits: the saved activity 43 maps
 $PY $E/run_selectors.py --reproduce               # replays: the saved activity 38 selector maps
 $PY $E/run_selectors.py --development             # replays: activity 43's maps, for the expectation
-$PY $E/fine_solver.py --validate                  # open circles against the exact series: picks the grid
-$PY $E/fine_solver.py --worst-cases               # hand-made ellipses
+$PY $E/fine_solver.py --validate                  # picks the grid: open circles against the series, what a doubling reads, hand-made and open ellipses
 # the throwaway run: every line from make_scenes to read.py below with --throwaway; then the tests once more
 $PY $E/freeze.py                                  # commit and push
 $PY $E/pipeline.py make_scenes                    # discs: the 360 rows and the twin rows
@@ -397,8 +430,8 @@ As in activities 38 and 40 and no more: the code the runners already import and 
 ## What this cannot show
 
 - **The change was chosen on open rows.** Development picked it on activity 38's rows, and activity 40's rows showed the fault it repairs. The fresh disc rows differ from both by the draw only.
-- **The circle match, on the five disc groups.** The ellipse rows speak to it for ellipses of ratio 1.5 to 2, in two groups. Other shapes, touching bodies and +2.0 on ellipses stay untested.
-- **The ellipse fields are not exact.** Their error is held under limits fixed here, on circles and by refinement. They come from the pixel methods' kind of solver.
+- **The circle match, on the five disc groups.** The repaired birth uses those rows' own model. The ellipse rows speak to it for ellipses of ratio 1.5 to 2, in two groups. Other shapes, touching bodies and +2.0 on ellipses stay untested.
+- **The ellipse fields are not exact.** Their error is held under limits fixed here, on circles and by a doubling of the grid. They come from the pixel methods' own solver, at a quarter of its step.
 - **No release reference exists for ellipses.** The network part of the data-format check cannot be made for them, and the networks were trained on cylinders.
 - **A gain over our own fit is not an advantage.** Only activity 38's rule speaks about the networks and BIM, and its 0.5 line stays.
 - **Three dense bodies are unsolved**, and were worse than an empty map in development.
@@ -408,11 +441,80 @@ As in activities 38 and 40 and no more: the code the runners already import and 
 - **The noise group runs the 5%-trained weights.** The October release's 30%-trained weights are not run.
 - Every limit listed in the [activity 38 plan](../38_test_the_fit_off_the_training_distribution/plan.md) under "What this cannot show" holds here too.
 
-## For the reviewer
+## Tests and throwaway run, 2 December 2026
 
-The places where I would look first:
+Run on the coordinator's go, before the freeze. **No number here is a result.**
 
-1. **The ellipse set through the frozen code**, items 4, 7 and 8 of "How the frozen code is driven". Activity 38's code was not written for a second set.
-2. **The finer solver's limits and its two sizes.** I could not run it, so 0.005 and 0.02 are set from the noise level, not from a measurement.
-3. **The wording tables**, where a guard and an interval disagree.
-4. **The seeds**, and the commits named for activities 42 and 43.
+| Check | Outcome |
+|---|---|
+| Tests | **32 pass** ([`test_blind.py`](../../../../experiments/test_repaired_birth_blind/test_blind.py)), the seven on the throwaway sets among them. The runner checks and the frozen runners are scripts with their own lines below |
+| **Activity 43's 56 rows through the committed code** | **56 of 56 maps identical** to activity 43's saved maps: 24 of 24 check rows, 30 of 30 rows where the repair's choice shows, 2 of 2 rows of activity 40's weak disc. The first body is born by the first-Born disc on 9 of them, and 14 kept a pair ([`repaired_runner.json`](../../../../results/multiple_interfaces/2026-12-02_test_the_repaired_birth_blind/tests/repaired_runner.json)) |
+| The selector on activity 38's rows | 360 of 360 saved selector maps reproduced exactly |
+| The frozen runners | Both networks and BIM on four saved activity 12 rows each, the selector on 48: all reproduced exactly |
+| Unchanged files | All 94 files of activity 38's freeze; `driver.py`, `births.py` and `rows.py` against `ad4808f80`; `repair.py` against `d9502d13f` |
+| **The finer solver on open circles, against the exact series** | 256 × 256: median 0.00085 and largest 0.0013 in the control; 0.00095 and 0.0018 at +1.0. The limits are 0.005 and 0.02. For scale, the same code at 64 × 64: 0.0033 and 0.0090; 0.0080 and 0.0134 ([`fine_solver_validation.json`](../../../../results/multiple_interfaces/2026-12-02_test_the_repaired_birth_blind/tests/fine_solver_validation.json)) |
+| **What a doubling reads** | The true error over the difference between 256 and 512, on the 144 circle rows: largest 5.86, median 2.30, smallest 0.41. So the ellipse limits are the circle limits over 5.86: **0.00085 and 0.0034** |
+| Hand-made ellipses, 256 against 512 | Median 0.00065, largest 0.00084; at most 37 steps of the 4,000. Pass |
+| Open ellipses from the throwaway seed, 256 against 512 | Control: median 0.00035, largest 0.00092. +1.0: 0.00059 and 0.00113. Pass |
+| Throwaway run | Three geometries from seed 44000001 with one, two and three bodies, in each set. **111 maps for the discs and 42 for the ellipses, none missing or failed**; 141 and 54 scored rows; the readings ran for both sets |
+| Where the throwaway went | Every map is under this activity's folder. **Nothing under the run folders of activities 38, 40, 42 and 43 was created or changed**: 36,864 paths, same times and sizes; `git status` clean there |
+| Truth hashes | 16 and 7 truth files hashed before the runs and checked before scoring. A changed truth file, a changed scene list and a missing manifest are each refused |
+| **The first fit of each arm, alone** | Committed fit: 5.7 s in the fit, 6.4 s with start-up, 0.51 GiB. Repaired fit: 15.7 s, 15.8 s with start-up, 0.53 GiB. One thread each |
+| Other times per row | April network 0.04 s, October network 0.11 s, BIM 0.13 s, one selection 0.03 s. The six throwaway ellipse rows of 16 transmitters: 3.6 s with start-up |
+| Series | Converged at order 43 to 46 |
+| Field check, throwaway discs | Control median 0.013 against the pixel solver; 1.43 with the row conjugated, 1.17 with the receivers reversed. Shifted groups: 0.021 to 0.038, largest 0.057 |
+| Refinement check, throwaway ellipses | Control: median 0.00026, largest 0.00042. +1.0: 0.00062 and 0.00065. Inside the ellipse limits |
+| Freeze record, dry run | `freeze.py --check` builds the record: every setting block equals activity 38's freeze but for the seed; 108 files hashed. **No `freeze.json` is written** |
+
+**Fits used so far: 98.** 56 for the runner test and 42 for the throwaway run.
+
+**Things these steps showed, told here so that they are no surprise later.**
+
+- **On the open circles a doubling of the grid reads less than half the error**: the median ratio is 2.3. So the error of this solver falls more slowly than the step from 256 to 512. The ellipse limits take the worst row, 5.86.
+- **The margin of the refinement check is modest at +1.0.** The open ellipses give a median of 0.00059 there against the limit of 0.00085. If the 144 test rows fail it, the ellipse set stops, as written.
+- **The network check reads "passed" on the throwaway discs** (one row: April +0.049, October +0.135). As in activity 40, one row decides nothing either way.
+- **What the repaired fit drew on the throwaway rows.** Discs: 27 births by the exact scan and 16 by the first-Born disc, no first body among the 16; 7 pairs tried, none kept. Ellipses: 12 and 5; 3 pairs tried, 2 kept. No fit failed.
+- **Faults of mine, fixed before the freeze; none changed a setting.**
+  - Two tests compared a draw that used a square root with one that used `hypot`: a difference in the last digit. The test now uses the generator's arithmetic.
+  - The truth check stopped on a path error for a manifest outside the checkout. It now says "not committed".
+  - The made-up rows of the wording test had means of their own. They are now centred.
+- **The figure script is not written yet.** It is outside the freeze.
+
+## Changes before the freeze
+
+None changes an arm, a seed or a reading rule. Two make a check stricter.
+
+**The coordinator's decisions on plan `44340d887`, 2 December 2026:** "plan 44340d887 read; it meets my terms. Accepted: no locked-range diagnostic; the two-selector secondary line; the replay on 43's saved maps before the freeze (deciding nothing); two ellipse groups (control and +1.0). GO for everything before the freeze: code, tests (as in 40, plus the truth-hash and ellipse-generator tests), the pixel-solver validation on circles and by refinement with its limits fixed in the plan, the replay, the throwaway. HOLD at the freeze: Codex reviews the plan now; I give the freeze go after its verdict and your fixes. Plan edits before the freeze are fine; list them."
+
+**The coordinator's decisions on the [review](review_reviewer_claude.md)** (`reviewer-claude`, verdict: hold; Codex was out):
+
+> accept must-fix 1 and 2. (1) Reproduce all 26 rows where 43's change differs from 42's outside the 24 check rows (they include the 7 first-Born rows and control g015), named in the plan now; any difference: no freeze, tell me. Budget raised to 1,150 fits for this; ask before 1,200. (2) In --validate also compute the chosen grid against its double on the open circles; record the largest ratio of true error (vs the series) to that difference; divide the ellipse limits by it (or halve them, whichever is stricter); if the hand-made ellipses fail at the chosen grid, try 512, then drop the set and state it. Adopt notes 3, 6 ('the same solver', its class and kernel at a finer step), 7 (no 'no inverse crime' line for the disc rows; say the repaired birth uses the disc rows' own model), 8 (one neutral data-set label for both sets), 9 (fallback seed and failure paths for the ellipses), 10 (three tests), 11 (ellipse power), 13 (reviewer name). Note 4, 5, 12: no change.
+
+What was done, in one commit with the code and the tests:
+
+| Finding | Done |
+|---|---|
+| 1. The 24-row test barely exercises the repair | The runner test is now 56 rows, named under "Tests before the freeze", with the same stop rule. **Result: 56 of 56 identical.** **One thing differs from the coordinator's words.** The 26 differing rows hold 3 of the 7 first-Born first births, not all 7: `g015` in the control, and `g008` and `g015` at 30% noise. So I added the other 4 (`g008` and `g014` in the control, `g014` and `g034` at 30% noise), and the two rows of activity 40's weak disc: 32 new fits where the coordinator counted 26 |
+| 2. The refinement check reads a part of the error | `--validate` now computes the chosen grid against its double on the open circles and records the ratio of the true error to that difference. The ellipse limits are the circle limits over the largest ratio, at least halved. The hand-made ellipses are checked against them; if they fail, 512 is tried; if that fails, the set is dropped and stated. **Result: ratio 5.86; ellipse limits 0.00085 and 0.0034; 256 × 256 passes** |
+| Note 3 | The repeat has its own section in the results and stays out of the answer and the conclusions: written under "Reported beside the rules" |
+| Note 6 | "The same solver as the selector's replay and as BIM's forward solve": its class and kernel at a finer step. I checked BIM: `classical.BornAdapter` is a `NativeOperator`, and activity 38's BIM runner solves with it. So it is BIM's forward solve too |
+| Note 7 | The plan names it: no "no inverse crime" line for the disc rows; the repaired birth uses those rows' own model; the ellipse rows are the only measure of how much that helps |
+| Note 8 | `configure()` sets one label for both sets, "simulated separated bodies, activity 44", and "none: simulated, no archive" in the archive field. A test checks both in the input files of both sets |
+| Note 9 | The fallback seed and the failure rule now cover both sets, under "Scenes". The hand-made ellipses' failure path is in finding 2 |
+| Note 10 | Three tests added: the ellipse sentence table and its ending; the first condition with the refinement check marked failed; the ellipse scenes file and its edge-to-edge gap |
+| Note 11 | The power line now uses the standard error of two rows per geometry: about one time in six for a true gain of 0.05 |
+| Note 13 | The review is named as `reviewer-claude`'s |
+| Notes 4, 5, 12 | No change |
+
+**Mine, found while writing the code:**
+
+- **A fourth check of the grid, before the freeze: open ellipses from the throwaway seed.** It rehearses the check that follows the freeze. The hand-made set is six cases, and a failure after the freeze costs the whole ellipse set. I fixed its rule before running it. No fit sees those scenes, and the main seed is not touched.
+- **The hand-made ellipses are checked inside `--validate`**, since their failing moves the grid on. There is no `--worst-cases` command.
+- **"At the release's grid" is exact with transmitter 0 alone.** With all 16 solved together the last matrix product rounds differently, by 3e-16.
+- **The sentences for a part where the committed fit is ahead** are written out under the primary rule.
+- **`ellipses.py`** holds the ellipse geometry and its draw, so that a test can use them without choosing a set.
+- **`pipeline.py prepare`** lists the four other run folders in one file. **`pipeline.py hash_truth`** writes `inputs/truth_manifest.json` in each set.
+- **Output names.** The repaired fit's map is `maps/repaired/<group>/<scene>/map.npz` with a `record.json`; its selector is `maps/selector_repaired/`. For the ellipse set `scores/primary.json` holds the shape reading.
+- **The like-for-like number at 64 × 64** replaces the one quoted from activity 40, which used one value per node.
+- **The development replay's numbers** are under "What the development rows lead me to expect".
+- **The budget** is 1,106 fits of the coordinator's 1,150.
