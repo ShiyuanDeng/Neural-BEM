@@ -183,6 +183,16 @@ Written 2 December 2026, after the six plain synthetic fits (commit `41581b8fb`)
 - The frozen method's code is pinned by SHA-256 in `freeze.json` as experiment code. A port into `solvers/` goes to Codex later, for maintenance.
 - This adds 18 synthetic fits: three variants on six rows.
 
+## Comparator note before the freeze: the scale GauGal is given
+
+Written 2 December 2026, before the freeze, from the build of the GauGal runner on synthetic rows only.
+
+- **GauGal's result depends on the absolute size of the data.** Its update is a fixed step times a gradient that grows with the amplitude squared, and its linear solver has an absolute floor. At a unit source its maps stay at background (image error 0.986 on the six rows). This is a property of the method, read in its code and measured on synthetic rows; the adapter's forward check is at the noise level (0.056).
+- **So a scale must be chosen, and the rule is fixed here with no truth in it.** Each of GauGal's 5 GHz configs was set for every transmitter of its table, at that table's own scale. The measured tables' incident-only factor has size 22.8 at 5 GHz, the same for all three. One transmitter is therefore given at **22.8 × √(transmitters of that config's table)**: 64.5 for FoamDielInt and FoamDielExt, 96.7 for FoamTwinDiel. That keeps the amplitude squared times the number of transmitters, which is what the config's step was made for.
+- GauGal's config, step, iterations and regulariser are untouched.
+- The unit-source run and one earlier run at another scale stay in the records as diagnostics. They are not GauGal's result.
+- GauGal remains reported apart. It does not enter go rule 3 or the measured call.
+
 ## Freeze, then the measured rows
 
 1. `freeze.json`: the commit, the SHA-256 of every code file and input table, each method's settings, and the synthetic scores. Committed and pushed.
