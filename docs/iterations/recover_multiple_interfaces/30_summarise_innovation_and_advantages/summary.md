@@ -2,6 +2,7 @@
 
 Written 1 December 2026 by `investigator-claude`. Revised on 2 December after the [final review](codex_final_review.md).
 **Revised again on 2 December 2026 under the user's clarified objective.** The text before this revision is at commit `540984960`.
+**Updated by the coordinator on 2 December 2026, about 14:00 UTC, with activities 34 to 38** (section "Since this summary"). A full revision follows activity 39.
 It runs nothing; every number links to its report. The user asked to "summarise our innovation and advantages if there are any or potential ones".
 
 **The objective, in the user's words,** typed to the coordinator on 2 December 2026: "okay now, the objective of inverse is never identifying the number of holes, or identifying the topology in general. it is to recover the actual material distribution. so its always image error/area error instead of holes identified etc. undertand?"
@@ -23,6 +24,16 @@ So every advantage below rests on image error or area error. The saved blind map
 **One part is a candidate contribution, with priority not established:** deciding a cavity on receivers held out of the same view, with a matched filled control.
 
 All of this is simulated data from one release, one transmitter, one frequency.
+
+## Since this summary: activities 34 to 38
+
+| Activity | What it found, on image error |
+|---|---|
+| [34](../34_diagnose_the_cylinder_misses/results.md), open cases, diagnosis | The boundary fit's large cylinder misses are touching or overlapping cylinders (26 of 29 clean misses). Clean means, fit against April: one cylinder 0.099 against 0.289; several apart 0.270 against 0.408; several touching 0.576 against 0.377 |
+| [35](../35_revise_the_cylinder_search/results.md), open cases | No search change passed its go rule. The rule's choice gave 0.346 against April's 0.358 on the same rows, interval spanning zero |
+| [36](../36_refine_network_maps_with_the_boundary_fit/results.md), open cases | Starting our fit from the network's map passed neither go rule: cylinders 0.258 against the selector's 0.261; on MNIST rings the network stays ahead |
+| [37](../37_test_the_fit_on_measured_fresnel_targets/results.md), measured Fresnel targets, frozen before any measured row | **No measured advantage.** Nested target (8 rows): fit 1.069, MR-CSI 0.856, BIM 0.953, GauGal 0.850; the trained Fresnel network 0.379. The fit finds the rod's size and material but places it 13 to 24 mm too far from the transmitter. Codex's review of this report is pending |
+| [38](../38_test_the_fit_off_the_training_distribution/results.md), fresh separated discs from an exact series, frozen before any scene | **Above the training permittivity and at 30% noise, no advantage, and neither of ours keeps its image error.** Inside the training range the selector leads both networks and BIM, 10 updates: 0.325 against April's 0.358, lower end only +0.003. That is a second cohort for the claim below, on separated discs with exact fields and a wide material bound. The fit alone trails April there (0.483), ahead on one disc and behind on two and three |
 
 ## Shown, on image or area error
 
@@ -79,10 +90,10 @@ All come from [activity 33](../33_rescore_the_blind_tests_by_image_and_area_erro
 
 ## Possible, not tested
 
-- **A boundary fit on cylinders without its few large misses.** If the misses have one cause that a general change removes, the fit alone could lead on image and area error. The 23-case CYLINDER reserve is still sealed for such a test.
+- **A boundary fit on cylinders without its few large misses.** If the misses have one cause that a general change removes, the fit alone could lead on image and area error. Activities 34 to 36 found the cause (touching cylinders) but no change that removes it; activity 39 studies the separated-disc losses of activity 38. The 23-case CYLINDER reserve is still sealed for such a test.
 - **A check that never touches the network's input.** The replay arm had no cost on rings, but it is not held-out and was run on zeros only.
-- **Robustness off the training distribution.** Filled copies are the only such case tested.
-- **Measured data.** Nothing here has been tried on measured fields.
+- **Robustness off the training distribution.** Tested in [activity 38](../38_test_the_fit_off_the_training_distribution/results.md): not supported (see "Since this summary").
+- **Measured data.** Tested in [activity 37](../37_test_the_fit_on_measured_fresnel_targets/results.md): no advantage (see "Since this summary").
 
 ## What the loop taught, beyond the scores
 
