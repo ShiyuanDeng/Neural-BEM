@@ -1,0 +1,209 @@
+{
+ "schema": "retest-primary/1",
+ "plan": "docs/iterations/recover_multiple_interfaces/40_retest_the_look_ahead_fit_blind/plan.md",
+ "throwaway": false,
+ "note": null,
+ "freeze_sha256": "b86b749579d897e8cd0c95840ae30b3c18f383e1813914a7f095e265463bef3d",
+ "format_check": {
+  "passed": true,
+  "field_control_median": 0.016587715976751908,
+  "networks": {
+   "april": {
+    "difference": 0.003987399499475852,
+    "passes": true
+   },
+   "october": {
+    "difference": 0.04284088671903519,
+    "passes": true
+   }
+  }
+ },
+ "rule": {
+  "resamples": 10000,
+  "seed": 20261202,
+  "guard_all": 0.01,
+  "guard_group": 0.02
+ },
+ "primary": {
+  "rows": 360,
+  "geometries": 72,
+  "one_disc_rows": 120,
+  "committed_mean": 0.6641312669744279,
+  "look_ahead_mean": 0.6362661488253106,
+  "gain": {
+   "mean": 0.027865118149117258,
+   "low": 0.005717125945155218,
+   "high": 0.053658284491750155
+  },
+  "guard": {
+   "holds": false,
+   "one_disc_change": 0.010238841098148765,
+   "by_group": {
+    "control": 0.0,
+    "eps_plus_0.5": 0.0,
+    "eps_plus_1.0": 0.0157122197134284,
+    "eps_plus_2.0": 0.03548198577731532,
+    "noise_30": 0.0
+   },
+   "limit_all": 0.01,
+   "limit_group": 0.02
+  },
+  "holds": false,
+  "wording": "Look-ahead fails the one-disc guard",
+  "rows_better": 30,
+  "rows_worse": 24,
+  "rows_same": 306,
+  "by_group": {
+   "control": {
+    "committed": 0.4177651751295697,
+    "look_ahead": 0.3656391450314369,
+    "gain": {
+     "mean": 0.0521260300981328,
+     "low": -0.002187469194595083,
+     "high": 0.10977831325881224
+    }
+   },
+   "eps_plus_0.5": {
+    "committed": 0.5738999648333523,
+    "look_ahead": 0.5057244980011624,
+    "gain": {
+     "mean": 0.0681754668321899,
+     "low": 0.0210682821057025,
+     "high": 0.12314001992241257
+    }
+   },
+   "eps_plus_1.0": {
+    "committed": 0.8115356380611475,
+    "look_ahead": 0.8093324879863568,
+    "gain": {
+     "mean": 0.0022031500747907887,
+     "low": -0.046590453400104016,
+     "high": 0.05360967215318488
+    }
+   },
+   "eps_plus_2.0": {
+    "committed": 0.9107638375983294,
+    "look_ahead": 0.9061963136974802,
+    "gain": {
+     "mean": 0.004567523900849312,
+     "low": -0.021389644412181122,
+     "high": 0.03549959572822623
+    }
+   },
+   "noise_30": {
+    "committed": 0.6066917192497405,
+    "look_ahead": 0.5944382994101169,
+    "gain": {
+     "mean": 0.012253419839623502,
+     "low": -0.0035224513435687744,
+     "high": 0.032792583500011456
+    }
+   }
+  },
+  "by_discs": {
+   "1": {
+    "committed": 0.40619523631018534,
+    "look_ahead": 0.4164340774083341,
+    "gain": -0.01023884109814872
+   },
+   "2": {
+    "committed": 0.7064405822559202,
+    "look_ahead": 0.6252758595463822,
+    "gain": 0.08116472270953798
+   },
+   "3": {
+    "committed": 0.8797579823571781,
+    "look_ahead": 0.8670885095212156,
+    "gain": 0.012669472835962526
+   }
+  },
+  "area_error": {
+   "note": "secondary; it enters no rule",
+   "gain": {
+    "mean": 0.05498329056337173,
+    "low": 0.026684454212675658,
+    "high": 0.08746430896583034
+   }
+  }
+ },
+ "under_selector": {
+  "note": "secondary: not the primary answer, and it changes no other reading",
+  "selector_on_committed_mean": 0.5838471016335556,
+  "selector_on_look_ahead_mean": 0.5851410346159398,
+  "gain": {
+   "mean": -0.0012939329823841233,
+   "low": -0.017626443182111234,
+   "high": 0.015744749507855677
+  },
+  "wording": "Not shown under the selector",
+  "by_group": {
+   "control": {
+    "mean": 0.006420469225263588,
+    "low": -0.02476427514780012,
+    "high": 0.03205011711537102
+   },
+   "eps_plus_0.5": {
+    "mean": 0.01835666599883838,
+    "low": -0.0067353886019753265,
+    "high": 0.04559734216758324
+   },
+   "eps_plus_1.0": {
+    "mean": -0.014604687309302046,
+    "low": -0.06296158133315338,
+    "high": 0.031971910240004967
+   },
+   "eps_plus_2.0": {
+    "mean": 0.0035741160675097916,
+    "low": -0.02163153224312523,
+    "high": 0.032922802530742645
+   },
+   "noise_30": {
+    "mean": -0.020216228894230335,
+    "low": -0.044804147817027226,
+    "high": -0.00028854402568954013
+   }
+  }
+ },
+ "drawn": {
+  "note": "from each fit's own records; diagnostics",
+  "fits": {
+   "fit": {
+    "rows": 360,
+    "failed": 0,
+    "no_body": 118,
+    "bodies": {
+     "1": 144,
+     "2": 80,
+     "3": 18,
+     "0": 118
+    },
+    "work_units": 113104.0,
+    "seconds": 2990.5593006862327
+   },
+   "look_ahead": {
+    "rows": 360,
+    "failed": 0,
+    "no_body": 73,
+    "bodies": {
+     "1": 135,
+     "2": 111,
+     "3": 41,
+     "0": 73
+    },
+    "work_units": 156991.0,
+    "seconds": 4819.81575507205
+   }
+  },
+  "pairs": {
+   "tried": 235,
+   "kept": 54,
+   "rows_with_a_kept_pair": 54
+  },
+  "identity_check": {
+   "note": "on every row where look-ahead kept no pair, its map must equal the committed fit's map",
+   "rows_checked": 306,
+   "rows_different": [],
+   "holds": true
+  }
+ }
+}
