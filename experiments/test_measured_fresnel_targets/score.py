@@ -62,9 +62,9 @@ def main():
                              failed=failed, **{k: v for k, v in score.items() if not isinstance(v, (list, type(None)))},
                              shift_x_mm=1e3*score["shift_m"][0], shift_y_mm=1e3*score["shift_m"][1],
                              wall_seconds=record.get("wall_seconds")))
-            if method == "boundary_fit" and len(bodies) > 1 and bodies[1][2] < bodies[0][2] and np.hypot(
+            if method.startswith("boundary_fit") and len(bodies) > 1 and bodies[1][2] < bodies[0][2] and np.hypot(
                     bodies[1][0]-bodies[0][0], bodies[1][1]-bodies[0][1]) < bodies[0][2]:
-                nested[case] = nested_check(record, bodies)
+                nested.setdefault(method, {})[case] = nested_check(record, bodies)
     with (args.output/"per_row.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
         writer.writeheader()
@@ -79,8 +79,8 @@ def main():
     write_json(args.output/"summary.json", dict(kind=args.kind, summary=summary, nested_check=nested))
     for method, groups in summary.items():
         print(method, {name: round(g["image_error"]["mean"], 3) for name, g in groups.items()})
-    for case, check in nested.items():
-        print("nested check", case, check["placed_a_body_inside_another"])
+    for method, cases in nested.items():
+        print("nested check", method, {case: check["placed_a_body_inside_another"] for case, check in cases.items()})
 
 
 if __name__ == "__main__":

@@ -161,6 +161,28 @@ If rule 3 fails, I stop and report to the coordinator before any measured row. A
 
 **Nested check, recorded with the go rule** (added on the coordinator's reading of this plan, 2 December 2026, before any code existed). FoamDielInt is a rod inside the foam. So the go-rule record states, for each of the two nested rows, whether the fit's final scene holds a body inside another body, with that body's radius, material and place beside the true core's. If neither row does, the record says "the fit did not place a body inside another" and the report to the coordinator leads with it.
 
+## Change before the freeze: one candidate, P+B
+
+Written 2 December 2026, after the six plain synthetic fits (commit `41581b8fb`) and **before any fit with a switch**. No measured scattered value has been parsed.
+
+**What the plain fit showed on the six synthetic rows.** One disk: image error 0.006 and 0.086. Two apart: 0.148 and 0.854. Nested: 0.651 and 0.592. Mean 0.390. **The nested check is negative on both rows.** On one nested row the fit proposed a body inside the host, but the fit pressed it onto the host's wall and the endpoint rule threw the update away. On the other it only proposed bodies outside. The second body of one two-apart row was thrown away the same way.
+
+**The coordinator's decision, 2 December 2026, in its words:**
+
+> B, with these rules so the six synthetic rows do not become a tuning set:
+> 1. The one candidate is P+B, the variant activity 35's own rule chose on the 128 open cylinder rows. Run P and B alone too if cheap, as diagnostics only; they cannot be chosen.
+> 2. Write this into the 37 plan before the fits: if P+B passes the synthetic go rule (all three rules, and the nested rows place a body inside the host), the frozen method is the committed fit with your activity 35 driver switches P+B, hash-frozen as experiment code. It needs no solvers/ change before the measured rows; the solver port goes to Codex later for maintenance. If P+B fails, freeze the plain fit as is and we take the negative.
+> 3. Either way the measured rows wait for Codex's review of the plan (after 09:54 UTC) and my go.
+
+**The rule, fixed here.**
+
+- **The candidate is `P+B` and nothing else.** It is the search loop of [activity 35](../35_revise_the_cylinder_search/results.md) ([`search.py`](../../../../experiments/revise_cylinder_search/search.py), `reconstruct(..., pressed=True, look_ahead=True)`), built on the solver's own pieces with nothing under `solvers/` changed. **P**: an endpoint pressed to the solver's wall limit is not thrown away. **B**: after a refusal by the held-out rule, one more body is tried on the refused scene, and both are kept only if the pair passes the same rule. Every other setting is the plain fit's.
+- **`P+B` is frozen as the method if all of these hold on the six synthetic rows:** go rules 1 to 3 with `P+B` as the fit, **and on both nested rows its final scene holds a body inside another**. I read the coordinator's "the nested rows" as both rows, the stricter reading.
+- **Otherwise the plain committed fit is frozen**, and the measured result is taken as it comes.
+- `P` alone and `B` alone are run as diagnostics. They cannot be chosen. No other variant, switch or setting is tried on these rows.
+- The frozen method's code is pinned by SHA-256 in `freeze.json` as experiment code. A port into `solvers/` goes to Codex later, for maintenance.
+- This adds 18 synthetic fits: three variants on six rows.
+
 ## Freeze, then the measured rows
 
 1. `freeze.json`: the commit, the SHA-256 of every code file and input table, each method's settings, and the synthetic scores. Committed and pushed.
