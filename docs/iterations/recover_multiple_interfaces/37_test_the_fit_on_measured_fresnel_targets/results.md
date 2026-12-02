@@ -10,9 +10,9 @@ Freeze `92de46450`, review fixes `af92fb2a2`, then the coordinator's go. Export 
 
 - **FoamDielInt, the group "nested, walls 19.5 mm apart".** The fit did not place a body inside another on the synthetic rows before the freeze (the nested check was negative, with and without the P+B switches). **It did not on any measured row either.** Its mean image error is **1.069**, above the 1.000 of an empty map. MR-CSI has 0.856 and BIM 0.953.
 - **The call, by the plan's rule:** against MR-CSI "the comparator leads" on both readings; against BIM "unresolved" (BIM leads on the image error, no clear difference after registration). The advantage needed "the fit leads" against both.
-- **Touching group.** Fit 1.161 on FoamDielExt and 1.090 on FoamTwinDiel. BIM leads on both; MR-CSI leads on FoamDielExt and shows no clear difference on FoamTwinDiel.
-- **No training-free method recovers these maps from one transmitter.** MR-CSI, BIM and GauGal lie between 0.80 and 0.98 on every target, close to an empty map.
-- **The trained April network is far ahead**: 0.379, 0.400 and 0.520. A perfect map misplaced by 2.4 mm would score 0.33 to 0.42 here.
+- **Touching group.** Fit 1.161 on FoamDielExt and 1.090 on FoamTwinDiel. BIM leads on both; MR-CSI leads on FoamDielExt and shows no clear difference on FoamTwinDiel. With the paper's own correction of the FoamDielExt geometry, BIM's lead there becomes "unresolved": see "Carried from the review".
+- **None of the four training-free methods tested here is far from an empty map, from one transmitter.** MR-CSI, BIM and GauGal lie between 0.80 and 0.98 on every target. The plan set a comparative rule and no absolute line for a recovery, and four methods scoring poorly do not show that every method without a learned prior must.
+- **The trained April network is far ahead**: 0.379, 0.400 and 0.520. A perfect map misplaced by 2.4 mm would score 0.33 to 0.42 here, over the four cardinal shifts tested.
 - **What the fit does find on FoamDielInt:** in all eight views a body of the rod's size and material (radius 16.5 to 17.2 mm against 15.5; permittivity 2.85 to 3.20 against 3), within 1 mm across the line of sight, but **13 to 24 mm too far from the transmitter**. It never draws the foam around it.
 
 ![Measured rows, transmitter 1](figures/measured_rows_tx01.png)
@@ -39,10 +39,11 @@ Maps for transmitter 1; the dots are all transmitters. [Transmitter 5](figures/m
 - **The release's rows are our rows.** After one complex factor per target, the misfit is 3.6e-16 (FoamDielInt), 1.2e-16 (FoamDielExt) and 1.7e-5 (FoamTwinDiel), in the stored convention. So the networks and the training-free methods saw the same data.
 - **Frame check: all three targets pass.** 0 truth pixels differ from the release's own truth. A frame mirrored in x would differ in 108, 264 and 372 pixels. Transmitter directions agree within 0.5°, which is our layout rule's own offset.
 - The truth check cannot see a mirror in y, since all three targets are symmetric about the x axis. The transmitter directions cover that case.
+- **The two sets of rows do not share a transmitter radius.** The release uses 1.670 m and our neutral rows 1.81407 m (`radius_difference_m` of −0.144 in the [frame check](../../../../results/multiple_interfaces/2026-12-02_test_measured_fresnel_targets/inputs/release_frame_check.json)). The directions pass the 1° test and the scattered samples agree after one factor per target. By Codex's reading of the same file, the chosen layout's incident field still differs from the release's by a relative 2.120 to 2.122. **So the samples agree; the acquisition geometry does not.** Read every statement about range below with that in mind.
 
 ## FoamDielInt: nested, walls 19.5 mm apart (8 rows)
 
-Mean over the eight transmitters, with the lowest and highest in brackets. Lower is better. An empty map scores 1.000 on every column.
+Mean over the eight transmitters, with the lowest and highest in brackets. Lower is better. An empty map scores 1.000 on the image error and on both area errors. **On the registered image error it scores below 1**: 0.984 on FoamDielInt, 0.984 on FoamDielExt and 0.991 on FoamTwinDiel (Codex's check after the scores). The frozen code shifts the raster and keeps the unshifted truth's norm; with the shifted norm two registered view counts change and no verdict does. The answer's comparison with an empty map is on each target's mean image error.
 
 | Method | Image error | Image error, registered | Area error, rod | Area error, whole target |
 |---|---|---|---|---|
@@ -116,6 +117,7 @@ The area errors do not enter the call and do not change it. On the whole-target 
 | the same, registered | 0.309 | 0.265 | 1.156 | 1.147 | 1.059 | 1.197 |
 
 - One shared view is "numbers only" under the plan's rule. No call is made for the October network.
+- **Eligibility: the October network's three machine verdicts are not eligible for reuse.** `per_row.csv` holds two measured October outputs and 32 background placeholders, and the machine report counts all 34. There is one shared view on FoamDielInt, one on FoamDielExt and none on FoamTwinDiel. The frozen files are kept as they are; [`scores/october_eligibility.md`](../../../../results/multiple_interfaces/2026-12-02_test_measured_fresnel_targets/scores/october_eligibility.md) says the same beside them.
 - **Do not read the October lines in `scores/reading.json` or `scores/summary.json`.** The frozen scorer fills each of the 32 rows without an October map with an empty map, so those lines compare the fit with 7 or 18 empty maps. The two rows above are its only results.
 - The October network was fed the April release's processed rows. October's own Fresnel test files are not on this machine.
 - It is left out of the figure for the same reason: the frozen figure script would draw the 32 empty rows as dots.
@@ -124,7 +126,7 @@ The area errors do not enter the call and do not change it. On the whole-target 
 
 From the saved records and maps. Diagnostics, outside the call.
 
-- **Bodies.** One to three separate bodies per row, never one inside another. Share of bodies at the upper material limit of 3.2: 6 of 20 on FoamDielInt, 4 of 16 on FoamDielExt, 14 of 25 on FoamTwinDiel.
+- **Bodies.** Zero to three separate bodies per row, never one inside another; the four rows with none are on FoamTwinDiel. Share of bodies at the upper material limit of 3.2: 6 of 20 on FoamDielInt, 3 of 16 on FoamDielExt, 14 of 25 on FoamTwinDiel. A fourth FoamDielExt body, the first of transmitter 1, ended just under the limit, at 3.195.
 - **Four FoamTwinDiel rows kept no body** (transmitters 1, 5, 9 and 10): the first body did not cut the held-out error enough. Their map is the empty map, 1.000.
 - **Why each fit stopped.**
 
@@ -134,7 +136,7 @@ From the saved records and maps. Diagnostics, outside the call.
 | FoamDielExt | 3 | 0 | 5 |
 | FoamTwinDiel | 4 | 9 | 5 |
 
-- **The fit explains the row while drawing the wrong map.** Its held-out receiver error ends at 0.08 to 0.25 on FoamDielInt (mean 0.12), 0.20 to 0.47 on FoamDielExt, and 0.08 to 0.86 on the 14 FoamTwinDiel rows with a body. MR-CSI's own residual is 0.014 to 0.040 on every row, with image errors of 0.71 to 1.34. **One row at one frequency does not pin the map down.**
+- **The fit explains the row while drawing the wrong map.** Its held-out receiver error ends at 0.08 to 0.25 on FoamDielInt (mean 0.12), 0.20 to 0.47 on FoamDielExt, and 0.08 to 0.86 on the 14 FoamTwinDiel rows with a body. MR-CSI's own residual is 0.014 to 0.040 on every row, with image errors of 0.71 to 1.34. **For these methods a low residual did not mean a right map.**
 - **Views that mirror each other give nearly mirrored maps** (transmitters 2 and 8, 3 and 7 of FoamDielInt). So the miss is not a flipped frame.
 
 **Every training-free method puts the dense part of FoamDielInt too far from the transmitter.** A check written after the scores ([`locate_dense_region.py`](../../../../experiments/test_measured_fresnel_targets/locate_dense_region.py), `scores/dense_region.json`): the centre of each map's dense region, measured from the published rod along the line from the transmitter.
@@ -148,6 +150,7 @@ From the saved records and maps. Diagnostics, outside the call.
 | April network (trained) | −7 to +2 mm | 3.2 mm |
 
 - On the synthetic one-disk rows, read through the same reader, the fit, MR-CSI and GauGal place the disk within 1.5 mm. So the reader does not push a lone body downstream. BIM is 6 and 18 mm downstream even there.
+- **The offsets show where these methods put the rod. They do not show what caused the displacement.**
 - **Why downstream is not tested here.** One reading: the foam delays the rod's wave, and a body in air mimics that delay by sitting further away. The other: one view does not fix range. The synthetic nested rows cannot tell these apart, because no method found the core there.
 
 ## Checks and failures
@@ -156,15 +159,16 @@ From the saved records and maps. Diagnostics, outside the call.
 - **The guard passed before the reading rule ran**: the addendum is committed, its 8 hashed files are unchanged, and the 102 measured BIM, MR-CSI and GauGal records name the same external code as the synthetic runs.
 - **Time per row.** Fit 1 to 33 s at 0.53 GiB. BIM 1.2 s. MR-CSI 346 to 404 s (six rows at a time, four threads each). GauGal 36 to 208 s on the GPU. Networks under 0.2 s.
 - **Fits.** 34 measured fits, 15,120 work units. With the 6 plain synthetic fits, 1 smoke fit and 18 switched fits, this activity adds 59 fits to the investigation's 5,094.
+- **Codex's review reproduced the scores** ([codex_review.md](codex_review.md)): every image and area column within 7e-16, all 180 values of the target tables, the view counts and the 12 printed verdicts; all 172 archived maps equal the run's outputs.
 - **A fault in the figure, left as it is.** On FoamTwinDiel one fit dot (1.48) sits under the printed mean. The figure script is hashed in the freeze addendum, so I did not edit it after the scores.
 
 ## Carried from the review
 
 - **N1.** The dry network runs before the freeze unpickled the release files, which hold the release's processed rows and the truth. Both entries were dropped unread. `measured_scattered_values_parsed: 0` in the freeze counts our reader only.
-- **N2.** By the reviewer's run, a perfect map shifted 2.4 mm scores 0.33 to 0.34 on FoamDielInt, 0.40 to 0.42 on FoamDielExt and 0.38 to 0.39 on FoamTwinDiel. The plan's 0.33 to 0.37 came from one shift direction.
+- **N2.** By the reviewer's run over the four cardinal shifts, a perfect map shifted 2.4 mm scores 0.33 to 0.34 on FoamDielInt, 0.40 to 0.42 on FoamDielExt and 0.38 to 0.39 on FoamTwinDiel. The plan's 0.33 to 0.37 came from one shift direction.
 - **N3.** BIM's chosen setting lies on the edge of its list (fewest updates, smallest cutoff) and MR-CSI's on the other edge (most iterations). The lists were not widened, so neither is shown to be at its best.
 - **N6.** FoamDielInt is called "nested, walls 19.5 mm apart" here, and the answer leads with the failed nested check.
-- **The paper's own correction.** Section 5.1 of the measurement paper moves FoamDielExt 2 mm towards +x and 1 mm towards +y, and gives the rod a permittivity of 3.3. The registered reading's ±5 mm covers the shift, not the 3.3. The fit's registered score on FoamDielExt is 1.113, so this changes nothing.
+- **The paper's own correction.** Section 5.1 of the measurement paper moves FoamDielExt 2 mm towards +x and 1 mm towards +y, and gives the rod a permittivity of 3.3. The registered reading's ±5 mm covers the shift, not the 3.3. **This leaves the frozen FoamDielInt headline as it is. It changes one secondary verdict.** In Codex's check after the scores, on the eight saved FoamDielExt maps, with both circle centres moved by (+2, +1) mm and the rod at 3.3: the fit and BIM score 1.096 and 0.939, and 1.042 and 0.895 after registration about the corrected centres. BIM is lower on seven views before registration and on six after. So against BIM the FoamDielExt verdict becomes "unresolved", where the table above says "the comparator leads". The frozen scores and verdicts above use the published geometry and are not changed.
 - **GauGal's scale** is the truth-free rule of the plan: 22.8 times the square root of the transmitters its config was made for. GauGal stays reported apart.
 
 ## Limits
@@ -179,15 +183,15 @@ From the saved records and maps. Diagnostics, outside the call.
 ## What this adds up to
 
 1. **The claim "the fit leads training-free methods on measured data" is not supported.** On the one measured target without touching bodies it is behind MR-CSI on every view.
-2. **The synthetic go rule did not warn of this; the nested check did.** The fit led the six synthetic rows 0.390 to 0.653, but on its one-disk rows (0.046). On the synthetic nested rows it had 0.622 against MR-CSI's 0.717 and placed no inner body. The measured nested target shows the same gap, larger.
-3. **The gap between training-free and trained is the main measured fact**: 0.80 to 1.16 against 0.38 to 0.52. On these targets, one view carries too little for any method without a learned prior.
+2. **The synthetic go rule did not warn of this; the nested check did.** A synthetic test declared beforehand chose between the plain fit and P+B. On its six rows the fit led MR-CSI 0.390 to 0.653. The largest lead was on the single disks (0.046 against 0.619); it also led on the two disks apart (0.501 against 0.623) and on the nested disks (0.622 against 0.717), where it placed no inner body. The measured nested target shows that gap, larger.
+3. **The gap between the four training-free methods tested and the trained network is the main measured fact**: 0.80 to 1.16 against 0.38 to 0.52. It is a fact about these four methods at these settings. It does not show that one view carries too little for every method without a learned prior.
 4. **What the fit has is a part of the answer**: the rod's size, material and cross-range, in every FoamDielInt view. What it lacks is the host and the range.
 
 Not started, for the coordinator to decide: a synthetic copy of the published nested geometry to test the foam-delay reading; the 2001 two-rod tables with a placement-free score as the "bodies apart" measured group; a way for the fit to keep a body inside a host, which the P+B switches of activity 35 did not give.
 
 ## Evidence
 
-- Plan and review: [plan.md](plan.md), [review_reviewer_claude.md](review_reviewer_claude.md)
+- Plan and reviews: [plan.md](plan.md), [review_reviewer_claude.md](review_reviewer_claude.md), [codex_review.md](codex_review.md)
 - Run folder: `results/multiple_interfaces/2026-12-02_test_measured_fresnel_targets/`
   - `freeze.json`, `freeze_addendum.json`
   - `inputs/manifest.json`, `inputs/release_frame_check.json`

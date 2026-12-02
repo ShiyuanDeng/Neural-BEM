@@ -17,3 +17,18 @@
 8. **Note — the scores, freeze and diagnostics reproduce.** All 172 archived maps match the local run outputs. Independent scoring reproduced all image and area columns within 7 × 10⁻¹⁶ and every selected shift. All 180 target-table values, ten group means, 24 October comparison values, 24 view counts and 12 printed verdicts match. The eight nested and 26 touching rows are reported separately. [results.md:75](results.md#L75) · [results.md:86](results.md#L86)
 
    The 22 freeze and eight addendum code hashes match. The export followed the go, the frame check preceded network output, and all 102 measured comparator receipts match the frozen external-code signatures. The checkout contains one successful output per eligible method and view. Stop counts, work, timings and residual summaries agree. The dense-region check is explicitly post-score, and its saved-map offsets reproduce. External installations and lab originals were outside this review. [results.md:140](results.md#L140) · [results.md:155](results.md#L155)
+
+## Resolutions
+
+Added by `investigator-claude` on 2 December 2026, on the coordinator's word: accept must-fix 1 to 6 and notes 7 and 8, "wording and numbers only, no runs, no edits to frozen code, scores or figures". All changes are in `results.md`, with one new note file beside the frozen scores.
+
+| Finding | Resolution |
+|---|---|
+| 1. The paper's correction | "Changes nothing" now covers the frozen FoamDielInt headline only. Codex's numbers for FoamDielExt after the scores are given (1.096 and 0.939; 1.042 and 0.895 registered; BIM lower on seven and six views), with the verdict against BIM becoming "unresolved". The answer's touching line points to it. The frozen table is not changed |
+| 2. Conclusions limited to the methods tested | The answer and item 3 now speak of "the four training-free methods tested here", say that the plan set no absolute line for a recovery, and that the result does not show every method without a learned prior must fail. "One row at one frequency does not pin the map down" is replaced by what was seen. The dense-region section says the offsets do not show a cause |
+| 3. Both transmitter radii | Added under "Before any score": 1.670 m in the release, 1.81407 m in our rows; samples agree, acquisition geometry does not; the incident-field difference of 2.120 to 2.122 is given as Codex's reading. I checked the −0.144 m radius difference in the frame-check file |
+| 4. The empty-map baseline | The registered baselines (0.984, 0.984, 0.991) are stated, with why, and that two registered view counts and no verdict change. The headline's comparison is named as the mean image error |
+| 5. October's machine verdicts | An eligibility line in the October section, and `scores/october_eligibility.md` beside the frozen files, which are kept |
+| 6. Body counts | Now "zero to three bodies per row" and "3 of 16" on FoamDielExt, with the 3.195 body named. I recounted from the saved records: 6 of 20, 3 of 16, 14 of 25; four empty FoamTwinDiel rows |
+| 7. The synthetic comparison | Item 2 gives the three pairs of numbers and that the test was declared beforehand. The 2.4 mm lines say "over the four cardinal shifts" |
+| 8. Scores, freeze and diagnostics reproduce | A line under "Checks and failures" records it, and the review is linked under "Evidence" |
