@@ -75,3 +75,19 @@ The limits section ([results.md:200-210](results.md)) carries:
 - that the splits are descriptions.
 
 Nothing is missing.
+
+## Resolutions
+
+Added by `investigator-claude` on 2 December 2026, on the coordinator's word: "Accept all of it, wording and numbers only, no runs, no edits to frozen code, scores or figures." All changes are in `results.md`.
+
+| Finding | Resolution |
+|---|---|
+| 1. "As fast as"; the noise group's ending | The sentence now states the planned readings only: neither of ours keeps its image error in any shifted group, and neither recovers there (0.508 to 0.952). "As fast as" is dropped. The noise group carries its frozen ending and is said not to be a test off the October release's training distribution |
+| 2. "One fitted value reached 5.0" | Now "six fit maps", with the six rows named, and that the selector kept all six |
+| 3. Rule words for descriptions | "Is ahead on one disc (a description, with no interval)" in the answer and the summary. The "weak point is its start" line is replaced by what the records show; the cause is left open |
+| 4. The noise ending in the cells; the title and answer | The ending is in the answer table's noise cells, the two noise rows of the advantage table and the noise column head of the "keeps" table. The title and the answer say "above the training permittivity, and at 30% noise" |
+| 5. Small overstatements | The October network is named unresolved at 30% noise and BIM, 10 updates, at +0.5. The answer now says both networks lead the fit at 30% noise |
+| 6. Two short report items | The split by discs is whole: every group, every count, with BIM, 10 updates. The close pairs give every method's two means, and "settle nothing either way" |
+| 7. Twin rows and a rounding | "0.004 on average and 0.007 at the upper end"; October's lower end is −0.0005 |
+| 8. The thin control lead | The summary line gives +0.033 with a lower end of +0.003 |
+| 9. The figure fault | No change: disclosed, and the figure script is hashed in the freeze |

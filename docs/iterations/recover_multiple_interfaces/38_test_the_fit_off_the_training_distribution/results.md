@@ -1,4 +1,4 @@
-# Results: off the training distribution, neither the boundary fit nor the selector keeps its image error
+# Results: above the training permittivity, and at 30% noise, neither the boundary fit nor the selector keeps its image error
 
 Run on 2 December 2026 by `investigator-claude`, under the [plan](plan.md) and after the [review](review_reviewer_claude.md).
 Freeze `265435c87` at 12:46 UTC, scenes at 12:47, data-format check passed at 12:48, fits from 12:48 to 12:57, outputs locked at `3334ddb75`, scored once.
@@ -6,7 +6,7 @@ Freeze `265435c87` at 12:46 UTC, scenes at 12:47, data-format check passed at 12
 
 ## Answer
 
-**No advantage off the training distribution, and nothing of ours keeps its image error there.**
+**No advantage above the training permittivity or at 30% noise, and nothing of ours keeps its image error there.** The noise group is not called "off the training distribution": the October release also has 30%-trained weights, which were not run.
 
 | Group | Boundary fit | Selector |
 |---|---|---|
@@ -14,15 +14,16 @@ Freeze `265435c87` at 12:46 UTC, scenes at 12:47, data-format check passed at 12
 | **Permittivity +0.5** (1.5 to 2.0) | **Ours does not recover these scenes.** 0.644 | **Ours does not recover these scenes.** 0.508, above the 0.5 line by 0.008 |
 | **Permittivity +1.0** (2.0 to 2.5) | **Ours does not recover these scenes.** 0.861 | **Ours does not recover these scenes.** 0.820 |
 | **Permittivity +2.0** (3.0 to 3.5) | **Ours does not recover these scenes.** 0.952 | **Ours does not recover these scenes.** 0.949 |
-| **Noise 30%** | **Ours does not recover these scenes.** 0.637 | **Ours does not recover these scenes.** 0.532 |
+| **Noise 30%** | **Ours does not recover these scenes** (against the 5%-trained weights; the release's 30%-trained weights were not run). 0.637 | **Ours does not recover these scenes** (against the 5%-trained weights; the release's 30%-trained weights were not run). 0.532 |
 
 Mean image error over the 72 geometries of each group; an empty map scores 1.000. The noise group is read against the 5%-trained weights; the release's 30%-trained weights were not run.
 
-- **"Keeps its image error": no, for either of ours, in any shifted group.** The selector loses in all four. The fit loses in three and is unresolved at +0.5. The networks lose too.
+- **"Keeps its image error": no, for either of ours, in any shifted group.** The selector loses in all four. The fit loses in three and is unresolved at +0.5. The April network loses in all four. The October network loses in the three permittivity groups and is unresolved at 30% noise; BIM, 10 updates, is unresolved at +0.5 and loses in the other three.
 - **In the +0.5 group the selector is ahead of all three comparators** (the April network by 0.112, interval 0.061 to 0.161). Its mean is 0.508, so by the plan's rule this is not a recovery and not an advantage. I do not round it down.
 - **At +1.0 and +2.0 no method recovers the scenes.** Every mean lies between 0.82 and 0.99. At +2.0 the October network leads both of ours.
+- **At 30% noise both networks lead the fit** (the April network by 0.102, interval 0.051 to 0.156; the October network by 0.063, interval 0.016 to 0.111). The selector shows no clear difference from the April network there.
 - **The one lead is in the control, and it is the selector's.** The fit alone is behind the April network there.
-- **The fit is ahead where the scene is one disc.** Its loss is in the scenes of two and three discs, where it often keeps too few bodies or none.
+- **The fit is ahead where the scene is one disc (a description, with no interval).** Its loss is in the scenes of two and three discs, where it often keeps too few bodies or none.
 
 ![Image error of every geometry, by group and method](figures/image_error_by_group.png)
 
@@ -53,7 +54,7 @@ Maps of the first geometry with [one disc](figures/maps_g000.png), [two discs](f
 | April network, 24 one-disc control rows against 20 release rows | 0.242 against 0.296: −0.054 | 0.15 |
 | October network, 24 one-disc control rows against 12 release rows | 0.355 against 0.425: −0.071 | 0.15 |
 
-- **Twin rows, deciding nothing.** The networks' error on the series row minus on the pixel solver's row of the same scene: April +0.004 (interval +0.001 to +0.007), October +0.002 (−0.001 to +0.004). Exact fields cost the networks nothing that matters.
+- **Twin rows, deciding nothing.** The networks' error on the series row minus on the pixel solver's row of the same scene: April +0.004 (interval +0.001 to +0.007), October +0.002 (−0.0005 to +0.004). Exact fields cost the networks 0.007 at most, at the upper end of the April network's interval.
 - The field difference grows with the permittivity: median 0.021, 0.026 and 0.044 in the three shifted groups, largest 0.106. The pixel solver never failed.
 
 ## Each group
@@ -104,8 +105,8 @@ Comparator's image error minus ours, with the paired 95% interval over the 72 ge
 | +1.0 | Selector | +0.058 [−0.010, +0.128] | +0.032 [−0.046, +0.113] | +0.116 [+0.039, +0.195] | 0.820 | Ours does not recover these scenes |
 | +2.0 | Fit | +0.036 [−0.012, +0.090] | **−0.067** [−0.120, −0.010] | +0.030 [−0.020, +0.086] | 0.952 | Ours does not recover these scenes |
 | +2.0 | Selector | +0.039 [−0.009, +0.093] | **−0.064** [−0.117, −0.007] | +0.033 [−0.016, +0.089] | 0.949 | Ours does not recover these scenes |
-| Noise 30% | Fit | **−0.102** [−0.156, −0.051] | **−0.063** [−0.111, −0.016] | +0.259 [+0.191, +0.322] | 0.637 | Ours does not recover these scenes |
-| Noise 30% | Selector | +0.002 [−0.027, +0.030] | +0.042 [+0.015, +0.067] | +0.363 [+0.323, +0.403] | 0.532 | Ours does not recover these scenes |
+| Noise 30% | Fit | **−0.102** [−0.156, −0.051] | **−0.063** [−0.111, −0.016] | +0.259 [+0.191, +0.322] | 0.637 | Ours does not recover these scenes (against the 5%-trained weights; the release's 30%-trained weights were not run) |
+| Noise 30% | Selector | +0.002 [−0.027, +0.030] | +0.042 [+0.015, +0.067] | +0.363 [+0.323, +0.403] | 0.532 | Ours does not recover these scenes (against the 5%-trained weights; the release's 30%-trained weights were not run) |
 
 - No comparator failed numerically on any row, so that rule was not used.
 - The noise group's readings are against the 5%-trained weights; the release's 30%-trained weights were not run.
@@ -119,7 +120,7 @@ Comparator's image error minus ours, with the paired 95% interval over the 72 ge
 
 Change from the control, paired by geometry. "Keeps" needs an upper end of at most 0.10; "loses" a lower end above 0.10. The change of the absolute error norm stands beside it.
 
-| Method | +0.5 | +1.0 | +2.0 | Noise 30% |
+| Method | +0.5 | +1.0 | +2.0 | Noise 30% (5%-trained weights; 30%-trained not run) |
 |---|---|---|---|---|
 | **Boundary fit** | +0.161 [+0.075, +0.251] unresolved; norm +8.27 | +0.379 [+0.272, +0.484] **loses**; +21.02 | +0.470 [+0.372, +0.566] **loses**; +42.17 | +0.154 [+0.106, +0.201] **loses**; +0.92 |
 | **Selector** | +0.183 [+0.121, +0.245] **loses**; +6.91 | +0.494 [+0.412, +0.577] **loses**; +20.97 | +0.624 [+0.559, +0.688] **loses**; +43.02 | +0.207 [+0.168, +0.245] **loses**; +1.25 |
@@ -134,19 +135,23 @@ Change from the control, paired by geometry. "Keeps" needs an upper end of at mo
 
 A description, as the plan allows; no interval was planned for it. Mean image error over the 24 geometries of each count.
 
-| Group | Discs | Fit | Selector | April | October |
-|---|---|---|---|---|---|
-| Control | 1 | **0.152** | **0.152** | 0.242 | 0.355 |
-| Control | 2 | 0.515 | 0.329 | 0.352 | 0.445 |
-| Control | 3 | 0.782 | 0.495 | 0.481 | 0.576 |
-| +0.5 | 1 | **0.232** | **0.193** | 0.465 | 0.553 |
-| +0.5 | 2 | 0.749 | 0.581 | 0.672 | 0.765 |
-| +0.5 | 3 | 0.951 | 0.751 | 0.723 | 0.883 |
-| +1.0 | 1 | 0.591 | 0.566 | 0.790 | 0.793 |
-| +1.0 | 2 | 0.961 | 0.895 | 0.890 | 0.839 |
-| +1.0 | 3 | 1.032 | 0.999 | 0.952 | 0.925 |
-| +2.0 | 1 | 0.852 | 0.851 | 0.979 | 0.877 |
-| Noise 30% | 1 | 0.417 | 0.417 | 0.443 | 0.484 |
+| Group | Discs | Fit | Selector | April | October | BIM, 10 updates |
+|---|---|---|---|---|---|---|
+| Control | 1 | 0.152 | 0.152 | 0.242 | 0.355 | 0.769 |
+| Control | 2 | 0.515 | 0.329 | 0.352 | 0.445 | 0.747 |
+| Control | 3 | 0.782 | 0.495 | 0.481 | 0.576 | 0.740 |
+| +0.5 | 1 | 0.232 | 0.193 | 0.465 | 0.553 | 0.781 |
+| +0.5 | 2 | 0.749 | 0.581 | 0.672 | 0.765 | 0.838 |
+| +0.5 | 3 | 0.951 | 0.751 | 0.723 | 0.883 | 0.869 |
+| +1.0 | 1 | 0.591 | 0.566 | 0.790 | 0.793 | 0.858 |
+| +1.0 | 2 | 0.961 | 0.895 | 0.890 | 0.839 | 0.954 |
+| +1.0 | 3 | 1.032 | 0.999 | 0.952 | 0.925 | 0.995 |
+| +2.0 | 1 | 0.852 | 0.851 | 0.979 | 0.877 | 0.979 |
+| +2.0 | 2 | 0.995 | 0.989 | 0.990 | 0.876 | 0.979 |
+| +2.0 | 3 | 1.010 | 1.008 | 0.995 | 0.901 | 0.988 |
+| Noise 30% | 1 | 0.417 | 0.417 | 0.443 | 0.484 | 0.894 |
+| Noise 30% | 2 | 0.651 | 0.525 | 0.519 | 0.567 | 0.891 |
+| Noise 30% | 3 | 0.842 | 0.654 | 0.641 | 0.671 | 0.901 |
 
 - **One disc: the fit is ahead in the control and at +0.5**: its error is about two thirds of the April network's in the control and half of it at +0.5. This repeats activity 34's one-cylinder finding on independent data (there 0.132 against 0.296 at 5% noise).
 - **Two and three discs: the fit is behind the April network already in the control.** Activity 34's lead on release scenes of "several cylinders, none touching" (0.344 against 0.410 on 14 rows) is **not repeated** on these 48 geometries.
@@ -166,16 +171,16 @@ From its own records. Diagnostics.
 - **The fit's failure is mostly "nothing returned".** A row with no body scores exactly 1.000. Their share grows from 15 to 51 of 72 with the permittivity.
 - **Why, in the records:** 56 to 68 of the 72 runs of a group end because the next body did not lower the held-out receivers' error enough.
 - **The fit's own starting limit** (review note 8). A new body starts at 2.5 or less in air, before the bound, so at +2.0 every body starts below the truth. Where the fit did keep a body at +2.0, its largest material averaged 3.69, so the refit can climb. The gain thresholds and work limits were set on scenes at 1 to 1.5.
-- **The bound was not what held it.** One fitted value reached 5.0.
+- **The bound was not what held it.** Six fit maps reach the bound's top, 5.0: at +1.0 `g039` and `g070`; at +2.0 `g000`, `g018`, `g045` and `g062`. There the fit went past the truth (3.5 at most) to the bound. The selector kept all six.
 - **The selector chose** the fit's map on 49, 42, 35, 53 and 49 of the 72 rows of the five groups. At +2.0 both maps are near empty, and the choice hardly matters.
 
 ## Report items from the review
 
 - **Clamp line.** The April network cannot exceed 1.6. A perfect shape under that ceiling would score 0.246, 0.531 and 0.737 in the three permittivity groups. At +1.0 and +2.0 nobody leads that network, so no lead needs this caveat. At +0.5 its error of 0.620 is 0.374 above the line: most of its loss there is shape, not the clamp.
-- **Pairs closer than 0.08 m**, which the fit cannot draw apart: 4 of the 48 geometries of several discs. In the control the fit scores 0.550 on them and 0.657 on the other 44. Four scenes show no penalty.
+- **Pairs closer than 0.08 m**, which the fit cannot draw apart: 4 of the 48 geometries of several discs. In the control, on those four and on the other 44: fit 0.550 and 0.657; selector 0.500 and 0.404; April network 0.438 and 0.415; October network 0.526 and 0.509; BIM, 10 updates, 0.754 and 0.742. Four scenes settle nothing either way.
 - **Near-invisible discs.** 13 control geometries hold a disc below 1.05. The fit scores 0.425 on them and 0.495 on the others; the April network 0.355 and 0.359. No sign here that they tilt the control.
 - **Area error with every disc counted.** Control: selector 0.260, April network 0.324, fit 0.401, October network 0.772. The October network draws weak discs poorly; the truth-level reading (0.334) hides that.
-- **No inverse crime.** Fields from the exact series; the fit solves with boundary elements; BIM and the replay with the pixel solver. Two leanings remain: the scenes are true circles, the fit's own shape class; and the pixel methods meet exact fields, which the twin rows show costs the networks 0.004 at most.
+- **No inverse crime.** Fields from the exact series; the fit solves with boundary elements; BIM and the replay with the pixel solver. Two leanings remain: the scenes are true circles, the fit's own shape class; and the pixel methods meet exact fields, which the twin rows show costs the networks 0.004 on average and 0.007 at the upper end.
 
 ## Control diagnostics: the locked activity 12 package
 
@@ -211,10 +216,10 @@ Outside every rule. It knows the range 1 to 1.5.
 
 ## What this adds up to
 
-1. **"Robustness off the training distribution" is tested and not supported.** The summary's "Possible, not tested" line can be closed with that. Above the training permittivity, and at six times the training noise, our error rises as fast as the networks'.
-2. **The selector's activity 12 lead repeats on independent data**, inside the training ranges and for separated discs: 0.325 against 0.358 for the April network, with every interval clear of zero. This is a second cohort, 72 scenes, with fields from another solver.
-3. **The fit alone does not lead on separated discs in general.** It leads on one disc. With two or three it is behind the April network, mostly by returning too few bodies or none.
-4. **The fit's weak point off the range is its start.** It refuses the first body on 38 and 51 of 72 rows at +1.0 and +2.0. That is a `solvers/` matter, for the coordinator.
+1. **"Robustness off the training distribution" is tested and not supported.** The summary's "Possible, not tested" line can be closed with that. By the planned readings: neither of ours keeps its image error in any shifted group, and neither recovers there (means 0.508 to 0.952). The noise group is read against the 5%-trained weights; the release's 30%-trained weights were not run; it is not a test off the October release's training distribution.
+2. **The selector's activity 12 lead repeats on independent data**, inside the training ranges and for separated discs: 0.325 against 0.358 for the April network. Every interval is clear of zero, but that one thinly: +0.033 with a lower end of +0.003. This is a second cohort, 72 scenes, with fields from another solver.
+3. **The fit alone does not lead on separated discs in general.** It is ahead on one disc (a description, with no interval). With two or three it is behind the April network, mostly by returning too few bodies or none.
+4. **At +1.0 and +2.0 the fit's first body is not kept on 38 and 51 of 72 rows.** The records show why the runs stop: too little gain on the held-out receivers. They do not isolate a cause. Where a body was kept at +2.0 it did climb, to 3.69 on average and to 5.0 on four rows, so the starting value alone is not shown to be it. The cause is left open here; activity 39 looks for it.
 
 Not started, for the coordinator to decide: a start for dense bodies (the legacy work used a damped start for them); the same test with the 30%-trained weights, which needs the user; closing the summary's line.
 
