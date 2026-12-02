@@ -1,6 +1,6 @@
 # Revise the cylinder search so a body can end against its neighbour
 
-Written 2 December 2026 by `investigator-claude`, before any run of this activity.
+Written 2 December 2026 by `investigator-claude`, before any run of this activity. Revised the same day on the coordinator's four points, still before any run; the changes are listed at the end.
 It follows [activity 34](../34_diagnose_the_cylinder_misses/results.md): the boundary fit misses cylinder scenes where true cylinders touch, because its run stops early.
 
 **Development on open cases only.** No sealed case is read. **Nothing under `solvers/` is changed**: the revised loop is written in `experiments/` on the solver's own pieces.
@@ -35,7 +35,7 @@ Nothing in A, B or C uses the data set, the truth or a case identity. The held-o
 
 **Step 1: the driver.** `experiments/revise_cylinder_search/search.py` runs the loop with switches for A, B and C. With all switches off it must reproduce the saved fits.
 
-**Step 2: the open rows.** Variants `baseline` (a subset, as the check), `A`, `A+B`, and `A+B+C`, on all 128 open rows. If step 0 shows A's bodies are not better maps, I stop and rethink before step 2.
+**Step 2: the open rows.** A is the main change; B and C are each tried on their own beside it, and once together. So four variants run on all 128 open rows: `A`, `A+B`, `A+C` and `A+B+C`. The `baseline` runs on a subset, as the check. If step 0 shows A's bodies are not better maps, I stop and rethink before step 2.
 
 ## Cases
 
@@ -43,11 +43,15 @@ The 64 open scenes of activity 34, clean and with 5% noise: 128 rows. The saved 
 
 ## Measures and rules, fixed here
 
-- **Image error** is the measure; area error at the truth level is beside it. Both as in activity 33.
-- **The variant that goes forward** is the one with the lowest mean image error over the 128 open rows, if it passes the guard. If two are within 0.005, the simpler one goes forward.
-- **The guard:** on the 40 one-cylinder rows, the mean image error may not rise by more than 0.01 against the saved fits, and no row may rise by more than 0.05.
+- **Each variant is judged on its mean image error over all 128 open rows**, clean and noisy together. Area error at the truth level is reported beside it. Both as in activity 33.
+- **At most one variant goes forward**: of `A`, `A+B`, `A+C` and `A+B+C`, the one with the lowest mean image error over the 128 rows among those that pass the guard. If two are within 0.005, the one with fewer changes goes forward. **It is then locked for activity 36**: its code and settings are hashed and not touched again.
+- **The guard, on two truth-defined groups**, each against the saved fits of the same rows:
+  - the 40 one-cylinder rows: the mean image error may not rise by more than 0.01, and no row by more than 0.05;
+  - the 28 rows with several cylinders, none touching: the mean image error may not rise by more than 0.02.
+- **The touching group is reported on its own**: 60 rows, against the saved fits and against the April network.
 - **Go to a blind test only if** the chosen variant's mean image error is below the April network's on the clean open rows and on the noisy ones, with the 95% paired interval over the 64 scenes clear of zero in both. The interval is that of activity 12: 10,000 resamples, seed 20261201.
 - **If no variant passes**, I report that and propose the next change or a stop. I do not tune thresholds on these rows.
+- **If the touching group stays behind the April network**, the report says so plainly. The likely next step would then be a scene model in which two regions can share an edge. That is a change under `solvers/`, and it goes to the coordinator and Codex first.
 
 These rows are development. **A pass here is not evidence of an advantage**; it only earns the blind test.
 
@@ -61,8 +65,10 @@ These rows are development. **A pass here is not evidence of an advantage**; it 
 ## Budget
 
 - Step 0: no fit.
-- Steps 1 and 2: at most 16 + 3 × 128 = 400 runs, each of up to four fits with the saved work caps. The coordinator lifted the fit limit on 2 December 2026; the memory guard sets the number of workers. One run is timed first, and the batch is launched detached with a state file and no time stop.
-- Fits used so far: 704.
+- **Fits per run:** today's loop makes up to three body fits and one refit on all receivers: four. B adds at most one body fit. C adds one finer fit and repeats the refit: two.
+- **Fits per variant, 128 runs each, as upper bounds:** `A` 512; `A+B` 640; `A+C` 768; `A+B+C` 896. The baseline check: 16 runs, 64 fits. **At most 2,880 fits in all.** Each fit keeps its saved work cap of 160.
+- **Workers follow the memory guard, not a fixed count.** One run is timed first and its peak memory read. The number of workers is the free memory divided by that peak, with 8 GB taken as the peak if the reading is lower, and never more than the idle cores. The batch is launched detached, with a state file and no time stop.
+- The coordinator lifted the fit limit on 2 December 2026. Fits used so far: 704.
 
 ## Commands and outputs
 
@@ -70,7 +76,7 @@ These rows are development. **A pass here is not evidence of an advantage**; it 
 cd /home/drdeng/Neural_SDF_BEM_AD_organised
 PY=/home/drdeng/miniconda3/envs/EMNerf/bin/python
 PYTHONPATH=solvers:. OMP_NUM_THREADS=1 $PY -m experiments.revise_cylinder_search.precheck          # step 0
-PYTHONPATH=solvers:. OMP_NUM_THREADS=1 $PY -m experiments.revise_cylinder_search.search run --variant A --workers 8
+PYTHONPATH=solvers:. OMP_NUM_THREADS=1 $PY -m experiments.revise_cylinder_search.search run --variant A      # workers from the memory guard
 PYTHONPATH=solvers:. OMP_NUM_THREADS=1 $PY -m experiments.revise_cylinder_search.search score
 ```
 
@@ -85,4 +91,16 @@ PYTHONPATH=solvers:. OMP_NUM_THREADS=1 $PY -m experiments.revise_cylinder_search
 | Choice | Who |
 |---|---|
 | The aim; a general fix with no per-case or dataset tuning; experiment-level changes are mine; any `solvers/` change goes through the coordinator after Codex's review; the blind test afterwards | The coordinator, 2 December 2026, under the user's overnight permission |
-| The three changes; the saved-file check first; the selection rule, the guard and the go rule; the variants run | Me, fixed here |
+| Approval of this activity as proposed; each variant judged on all 128 rows; a guard on the one-cylinder and the several-apart groups; fits counted per variant; workers set by the memory guard; at most one variant, locked for activity 36; the touching group reported plainly | The coordinator, 2 December 2026, before any run |
+| The three changes; the saved-file check first; the tolerances of the guard; the go rule; the four variants | Me, fixed here |
+
+## For activity 36, noted now
+
+The coordinator asked that the blind test report the three truth-defined groups (one cylinder, several apart, several touching) beside the all-scene primary, since the mix of scenes drives the mean.
+
+## Changes after the coordinator's points, before any run
+
+1. The judging measure is stated as the mean over all 128 rows. The guard now also covers the several-apart group, with a tolerance of 0.02.
+2. Fits are counted per variant, and workers follow the memory guard.
+3. The candidates are named: `A`, `A+B`, `A+C`, `A+B+C`. At most one goes forward and is then locked.
+4. A line says what happens if the touching group stays behind the network.
