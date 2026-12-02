@@ -138,3 +138,5 @@ Asked by the coordinator on 2 December 2026, after activity 44 was reported at `
 **Sizes now:** 62 files, 0.61 MB; 56 panels; 5 videos (the new one 38 kB, 8 s); the page 92 kB.
 
 **Looked at** in a headless browser at 1,280 and 400 pixels wide, and the clip's frames. Fixed after the look: one label in the method card's picture nearly touched another.
+
+**A second clip, chosen after the look** (the coordinator agreed to it after I reported that the rule's row was atypical): of the 14 one-disc rows at +2.0 where the committed fit ends empty, the median by the repaired fit's area error, taken as the 7th from the lowest (ties to the lower geometry number). It gave `g009`: the committed fit's first body is born outside the disc and refused (area 1.00); the repaired fit's ends at 0.01. **Labelled on the page "chosen after the look, illustration only."** The first clip stays. The builder checks that the row is the stated rule's row. The clip's verdict line now also says when look-ahead's pair was refused too; no earlier clip changed. Artifact version `1796235471-2932`; 63 files, 0.65 MB; 6 videos.

@@ -37,7 +37,8 @@ SURFACE, INK, MUTED, SPINE, BLUE, AMBER, GREEN, GOLD = "#fcfcfb", "#0b0b0b", "#5
 RAMP = LinearSegmentedColormap.from_list("blue", ["#0a1628", "#123a6b", "#2a78d6", "#9cc7f2", "#f2f8fe"])
 CLIP_ROWS = dict(lookahead39=("control", "g037"), born_outside39=("eps_plus_1.0", "g024"), guard40=("eps_plus_2.0", "g018"),
                  fresnel37="FoamDielInt_tx01",          # chosen by the plan's rules; see results.md
-                 dense44=("eps_plus_2.0", "g019"), ellipse44=("eps_plus_1.0", "g046"))   # by the addendum's rules, written first
+                 dense44=("eps_plus_2.0", "g019"), ellipse44=("eps_plus_1.0", "g046"),   # by the addendum's rules, written first
+                 empty44=("eps_plus_2.0", "g009"))      # chosen after the look, with the coordinator's agreement: illustration only
 esc = html.escape
 
 
@@ -167,6 +168,8 @@ def fit_states(record, x, y, final_image, final_line):
             verdict, tone, refused = "Refused, but left in place once (look-ahead)", GOLD, scene
         elif attempt["accepted"]:
             verdict, tone, kept = "Kept", GREEN, scene
+        elif attempt.get("look_ahead") not in (None, "kept"):
+            verdict, tone = "Refused, and look-ahead's pair too: the run ends", AMBER
         else:
             verdict, tone = "Refused: the run ends", AMBER
         out.append(dict(scene=scene, image=raster(scene), step=f"Body {n} fitted · materials {materials(scene)}", check=check, verdict=verdict, tone=tone))
@@ -667,6 +670,23 @@ def main():
                   "inside the disc. On this row the committed fit's first body is born outside the disc and still reaches it. That is not typical: over the "
                   f"{len(ones)} one-disc rows at +2.0 the committed fit ends above 0.5 area error on {poor['fit']} ({empty} with nothing kept), the repaired fit on {poor['repaired']}. "
                   "Chosen as the median row by the repaired fit's area error, by a rule written before looking; one-disc rows are where the circle match is closest."))
+    g, sid = CLIP_ROWS["empty44"]
+    picked = sorted((s_ for s_ in ones if s44["fit", g, s_]["bodies"] == "0"), key=lambda s_: (float(s44["repaired", g, s_]["area_error"]), s_))
+    if picked[(len(picked)-1)//2] != sid:
+        raise SystemExit("The after-the-look clip row is not the stated rule's row.")
+    t, circles = load(A44/"truth_scoring_only"/g/f"{sid}.npz"), discs(A44, sid)
+    committed = json.loads((A44/"maps/fit"/g/sid/"trajectory/inference.json").read_text())
+    repaired = json.loads((A44/"maps/repaired"/g/sid/"record.json").read_text())
+    clip([("Committed fit", fit_states(committed, x, y, load(A44/"maps/fit"/g/sid/"prediction.npz"), final(s44, "fit", g, sid)), "fit"),
+          ("Repaired fit", fit_states(repaired, x, y, load(A44/"maps/repaired"/g/sid/"map.npz"), final(s44, "repaired", g, sid)), "fit")],
+         "Where the committed fit ends empty, the repaired birth finds the disc",
+         f"Activity 44, blind; review pending \u00b7 +2.0, one disc ({sid}) \u00b7 chosen after the look, illustration only \u00b7 colour scale 1.0 to {top(t):.1f}",
+         top(t), box, circles, PAGE/"videos/a44_committed_empty.mp4")
+    clips.append(("a44_committed_empty.mp4", "Where the committed fit ends empty, the repaired birth finds the disc",
+                  "Activity 44, +2.0, one disc. Chosen after the look, illustration only: of the "
+                  f"{len(picked)} one-disc rows at +2.0 where the committed fit ends empty, the median by the repaired fit's area error. "
+                  "The committed fit's first body is born outside the disc, at the peak of the first-Born score map, and refused, so its map stays empty; the repaired birth starts a body "
+                  "inside the disc and the fit holds it."))
     clip_html = "\n".join(f'<figure class="clip"><video controls muted loop playsinline preload="metadata" src="videos/{n}" width="880" height="500"></video>'
                           f'<figcaption><b>{esc(t)}.</b> {esc(c)}</figcaption></figure>' for n, t, c in clips)
 
