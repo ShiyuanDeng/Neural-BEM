@@ -96,6 +96,22 @@ def main():
                     nested_on_both_rows=bool(checks) and all(c["placed_a_body_inside_another"] for c in checks.values()),
                     nested_detail=checks)
 
+    def commands(variant):
+        """The measured step, one line per run, with the frozen settings. RUN is the run folder."""
+        py, haibing = "/home/drdeng/miniconda3/envs/EMNerf/bin/python", "/home/Haibing/miniconda3/envs/Neural_SDF_BEM_AD/bin/python"
+        updates, cutoff = (bim or "bim_u10_c0.02")[5:].split("_c")
+        lines = [f"{py} {HERE}/export_rows.py --freeze RUN/freeze.json --go '<the coordinator's words>' --output RUN/inputs",
+                 f"{py} {HERE}/run_fit.py --inputs RUN/inputs --output RUN/maps --variant {variant} --workers 5",
+                 f"{haibing} {HERE}/run_bim.py --inputs RUN/inputs --output RUN/maps/bim --updates {updates} --cutoff {cutoff}"]
+        if mrcsi:
+            lines.append(f"{py} {HERE}/run_mrcsi.py --inputs RUN/inputs --output RUN/maps/mrcsi --iterations {mrcsi[7:]} --workers 6")
+        lines += [f"PYTHONPATH=solvers:.:/home/drdeng/Gau-Gal/src {py} {HERE}/run_gaugal.py --inputs RUN/inputs --output RUN/maps/gaugal "
+                  f"--config {config} --amplitude authors --only <the {target} rows>"
+                  for config, target in (("int", "FoamDielInt"), ("ext", "FoamDielExt"), ("twin", "FoamTwinDiel"))]
+        lines += [f"{py} {HERE}/run_networks.py --release {release} --output RUN/maps --release-rows --freeze RUN/freeze.json"
+                  for release in ("april", "october")]
+        return lines+[f"{py} {HERE}/score.py --maps RUN/maps --manifest RUN/inputs/manifest.json --kind measured --output RUN/scores"]
+
     plain, candidate = go("boundary_fit"), go("boundary_fit_PB")
     candidate_passes = all(candidate[key] for key in ("rule_1_pipelines_ran", "rule_2_passes", "rule_3_not_behind", "nested_on_both_rows"))
     variant = "PB" if candidate_passes else "plain"
@@ -127,6 +143,9 @@ def main():
                       october_checkpoint_sha256=sha(EXTERNAL["october_checkpoint"]),
                       april_checkpoints_sha256={str(p.relative_to(EXTERNAL["april"])): sha(p)
                                                 for p in sorted((EXTERNAL["april"]/"model").glob("F*/F*_*.pth"))}),
+        measured_commands=commands(variant),
+        measured_commands_note=("each runner is launched directly, from the repository root with PYTHONPATH=solvers:. and "
+                                "OMP_NUM_THREADS=1; the plan's single run_methods.py launcher was not written"),
         measured_scattered_values_parsed=0)
     for target, (_, digest) in RELEASE_ROWS.items():
         if freeze["release_rows_sha256"][target] != digest or freeze["tables_sha256"][target] != R.TARGETS[target]["sha256"]:
