@@ -1,0 +1,72 @@
+CHECK 1 (E0): the code of a disc of radius 0.5, two routes
+  raster   300: z00 = +0.250291   z20 = -0.562936
+  raster  1200: z00 = +0.250043   z20 = -0.562565
+  boundary    : z00 = +0.250000   z20 = -0.562500
+  exact       : z00 = +0.250000   z20 = -0.562500
+  kite, orders 0 to 8: largest |boundary - raster 1200| = 9.72e-05
+
+CHECK 2 (E1): two centred discs, radius 0.5 and 0.6
+  mismatch area = 0.3456; order 0 carries 0.0380 (11.0%); order 2 carries 0.0173 (5.0%)
+  share of the mismatch area at radial orders up to  2: 16.0%
+  share of the mismatch area at radial orders up to  4: 19.9%
+  share of the mismatch area at radial orders up to 10: 42.9%
+  share of the mismatch area at radial orders up to 20: 68.0%
+  share of the mismatch area at radial orders up to 40: 89.6%
+  share of the mismatch area at radial orders up to 60: 90.7%
+  So a pure size error, the coarsest there is, keeps most of its area above order 4.
+
+CHECK 3 (E1 decision rule): a disc against the same disc bent by one boundary harmonic
+  harmonic p, relative size | share at radial orders <= 4, <= 10 | share at angular order p, at orders 1 to p-1
+  p = 2, 0.10:   5.7%,  14.9% |  42.4%,   0.0%   (mismatch area 0.0995)
+  p = 3, 0.10:   0.3%,  15.4% |  42.4%,   0.0%   (mismatch area 0.0995)
+  p = 8, 0.05:   0.0%,   0.1% |  42.4%,   0.0%   (mismatch area 0.0499)
+  The radial order does not tell a coarse boundary error from a fine one.
+  By angular order the error starts at p: nothing below it, the rest at multiples of p.
+
+CHECK 4 (E6, idea 6): error of a truncated mask code on shapes sized like our disc scenes
+  Unit disc = the circle around the 2 m square (radius 1.414 m). Lengths below in metres.
+  numbers in the code:                  36            66           231           496          1035          2016
+  (highest order)                        7            10            20            30            44            62
+  one disc, radius 0.16         0.88 / 1.00   0.80 / 1.00   0.50 / 0.02   0.40 / 0.12   0.36 / 0.01   0.30 / 0.04
+  one disc, radius 0.39         0.50 / 0.05   0.40 / 0.09   0.31 / 0.01   0.26 / 0.00   0.22 / 0.01   0.19 / 0.00
+  three discs, 0.20 0.30 0.25   0.76 / 0.69   0.58 / 0.21   0.39 / 0.07   0.33 / 0.03   0.27 / 0.02   0.23 / 0.01
+  ring, 0.25 to 0.45            0.76 / 1.29   0.75 / 1.24   0.47 / 0.13   0.32 / 0.02   0.31 / 0.04   0.27 / 0.02
+  Each cell: image error of the decoded map / area error after a cut at one half.
+  Three discs as curves need 12 numbers and have no such floor. One view gives 64 real numbers.
+
+CHECK 5 (E2): the visibility limit
+  (a) where the transform of a Zernike polynomial of order n turns on: |J_(n+1)(q)|/q
+      n, first q at 10% of its peak, at 50%, at the peak: [0: 0.0, 0.0, 0.0] [2: 0.7, 1.8, 3.6] [5: 3.2, 4.9, 7.1] [10: 7.6, 9.9, 12.5] [20: 17.0, 19.8, 23.0] 
+  (b) sealed TG-002 catalog: k = 12.83 rad/m at 0.25 GHz; free space would be 5.24. Background index 2.449, permittivity 6.00
+      2ka for the start circle, 65 mm: 1.67 at 0.25 GHz, 6.67 at 1 GHz, 16.68 at 2.5 GHz   (the doc: 0.68, 2.7, 6.8)
+      2ka for the true circle, 50 mm: 1.28 at 0.25 GHz, 5.13 at 1 GHz, 12.83 at 2.5 GHz   (the doc: 0.68, 2.7, 6.8)
+  (c) the saved 1% frontiers of 19 November against two closed forms, circle scene, 19 frequencies
+      circle__c4__truth: contrast 4.00, radius 50 mm
+         0.25 GHz: saved frontier  4 | doc rule 2ka-1 =   0.3 | (k_out + k_in) a =   1.9
+         0.50 GHz: saved frontier  6 | doc rule 2ka-1 =   1.6 | (k_out + k_in) a =   3.9
+         1.00 GHz: saved frontier  9 | doc rule 2ka-1 =   4.1 | (k_out + k_in) a =   7.7
+         1.75 GHz: saved frontier 14 | doc rule 2ka-1 =   8.0 | (k_out + k_in) a =  13.5
+         2.50 GHz: saved frontier 20 | doc rule 2ka-1 =  11.8 | (k_out + k_in) a =  19.3
+        doc rule: mean shortfall 5.8 harmonics, never above the saved frontier: True
+        line through (k_out + k_in) a: frontier = 0.90 x + 2.3, largest miss 0.7
+      circle__c4__start: contrast 1.76, radius 65 mm
+         0.25 GHz: saved frontier  4 | doc rule 2ka-1 =   0.7 | (k_out + k_in) a =   1.9
+         0.50 GHz: saved frontier  7 | doc rule 2ka-1 =   2.3 | (k_out + k_in) a =   3.9
+         1.00 GHz: saved frontier 11 | doc rule 2ka-1 =   5.7 | (k_out + k_in) a =   7.8
+         1.75 GHz: saved frontier 17 | doc rule 2ka-1 =  10.7 | (k_out + k_in) a =  13.6
+         2.50 GHz: saved frontier 23 | doc rule 2ka-1 =  15.7 | (k_out + k_in) a =  19.4
+        doc rule: mean shortfall 5.8 harmonics, never above the saved frontier: True
+        line through (k_out + k_in) a: frontier = 1.05 x + 2.8, largest miss 0.8
+      measured_cylinder__best_circle: permittivity 3.05 in air, radius 15.3 mm, 1 to 8 GHz
+        saved frontiers [2, 3, 4, 5, 6, 7, 8, 8] | doc rule 2ka-1 from -0.4 to 4.1
+        line through (k_out + k_in) a: frontier = 1.04 x + 1.2, largest miss 0.6
+  (d) the default ladder against the doc rule, for the 65 mm start circle
+        0.25 GHz warm-up       default band 1                  2ka =  1.67, doc rule 2ka-1 =  0.67
+        0.5 GHz                default band 3                  2ka =  3.34, doc rule 2ka-1 =  2.34
+        0.5,0.75 GHz           default band 5                  2ka =  5.01, doc rule 2ka-1 =  4.01
+        0.5,0.75,1 GHz         default band 7                  2ka =  6.67, doc rule 2ka-1 =  5.67
+        0.5,0.75,1,1.25 GHz    default band 9                  2ka =  8.34, doc rule 2ka-1 =  7.34
+        all 19 frequencies     default band 11,15,19,25,31,37  2ka = 16.68, doc rule 2ka-1 = 15.68
+      kite__c4__truth: saved frontier 6, 16, 26 at 0.25, 1, 2.5 GHz (on its own outline)
+      aphex_twin__c4__truth: saved frontier 10, 28, 48 at 0.25, 1, 2.5 GHz (on its own outline)
+      c_shape__c4__truth: saved frontier 9, 20, 43 at 0.25, 1, 2.5 GHz (on its own outline)
