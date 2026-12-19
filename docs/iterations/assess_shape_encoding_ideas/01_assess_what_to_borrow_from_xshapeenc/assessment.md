@@ -4,7 +4,7 @@ Written 19 December 2026 by `investigator-claude` (Fable 5.2), under the [plan](
 It assesses the user's doc, [What to borrow from XShapeEnc](source_what_to_borrow_from_xshapeenc.md).
 **Reading and five small numeric checks only. No solver ran, no network was trained, and the author's code was not fetched.** The paper was read again online.
 Every idea is judged by the standing objective: the image error or area error of the recovered material map.
-**Changed on 19 December 2026, after the coordinator accepted it:** only the two lines that describe activity 02, whose arms were redesigned. The first text is at commit `5dbdda186`.
+**Changed on 19 December 2026, after the coordinator accepted it:** only the two lines that describe activity 02, whose arms were redesigned and then reviewed. The first text is at commit `5dbdda186`.
 
 ## Answer
 
@@ -46,7 +46,7 @@ Ranked by what each idea could change in the image or area error.
 
 | Rank | Idea | Single-object line (TG-002) | Several-body, single-view line | Cost | First falsifiable test | Verdict |
 |---|---|---|---|---|---|---|
-| 1 | **A better start** (ideas 3 and 4, E3 and E4) | Up to nine cases at 13.3, if a start can help at all. Not known | None. Starting the fit from a learned map was tested: no gain. Our birth is already a library scan | E3 as written: 48,000 solves and the benchmark rule. The gate: 38 fits | [Activity 02](../02_test_how_close_a_dense_start_must_be/plan.md), proposed | **Gate first.** Not E3 or E4 as written |
+| 1 | **A better start** (ideas 3 and 4, E3 and E4) | Up to nine cases at 13.3, if a start can help at all. Not known | None. Starting the fit from a learned map was tested: no gain. Our birth is already a library scan | E3 as written: 48,000 solves and the benchmark rule. The gate: 41 fits | [Activity 02](../02_test_how_close_a_dense_start_must_be/plan.md), proposed | **Gate first.** Not E3 or E4 as written |
 | 2 | **A fixed-length unknown** (idea 6, E6) | None; one object has a fixed topology | Aims at the largest gap we have measured, the search over bodies | A new inverse method | Check 4, done on analytic shapes: failed | **Closed as a Zernike code** |
 | 3 | **The visibility limit** (idea 2, E2) | None: the default ladder already follows it | None | None further | Check 5, done from saved frontiers | **Answered.** One by-product |
 | 4 | **The error split** (idea 1, E0 and E1) | None: a diagnostic | None: a diagnostic | Half a day, no runs | Check 3, done: the rule fails | **Do not run** |
