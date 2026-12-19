@@ -53,9 +53,10 @@ TOLERANCE = 1e-6          # same-start rule: largest coefficient difference over
 RECOVERY = .05
 REFUSALS = ('initial state is not solver-ready', 'initial state leaves the geometry domain')
 OUT = RESULTS / 'bem/truth_band_starts'
-# The runner's own records are read for the entry check. These three repeat, step by step, what the
-# fit record already holds stage by stage, and are megabytes a fit; state 0 is kept as entry_state.json.
-PRUNED = ('accepted.json', 'checkpoint.json', 'unscored.json')
+# The runner's own records are read for the entry check, and the two that check reads are kept:
+# the configuration (the entry curve after the runner's crop) and state 0 of accepted.json. The rest
+# repeats, step by step, what the fit record holds stage by stage, and is megabytes a fit.
+KEPT = ('configuration.json', 'entry_state.json')
 
 
 def policy(entry):
@@ -236,11 +237,10 @@ def run(case, slot, folder, contrast=CONTRAST, entry=None):
                   ending=ending(result['outcome'], result['detail'], result['stages'], entered, slot.get('is_truth', False)),
                   area_error=area_score(result['final_curve'], truth), contrast=result['final_contrast'],
                   final_curve=result['final_curve'], stages=stages)
-    kept = sorted(p.name for p in folder.iterdir() if p.name not in PRUNED)
-    record['runner_records'] = dict(kept=kept, pruned={name: (folder / name).stat().st_size
-                                                       for name in PRUNED if (folder / name).exists()})
-    for name in PRUNED:
-        (folder / name).unlink(missing_ok=True)
+    pruned = {p.name: p.stat().st_size for p in sorted(folder.iterdir()) if p.is_file() and p.name not in KEPT}
+    for name in pruned:
+        (folder / name).unlink()
+    record['runner_records'] = dict(kept=sorted(p.name for p in folder.iterdir()), pruned_bytes=pruned)
     return record
 
 
