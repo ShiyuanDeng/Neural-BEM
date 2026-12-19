@@ -18,7 +18,7 @@
 | `hook` | holds / – / – | misses | – | `band3` 28.5% recovers, `band4` 20.5% recovers | recovers from 28.5%, misses from 80.4% | no |
 | `cross` | holds / – / – | misses | – | `band3` 18.4% misses, `band4` 18.4% misses | recovers from none, misses from 18.4% | yes |
 | `cog` | holds / – / – | misses | `band3` misses | none | recovers from none, misses from 17.1% | no |
-| `aphex_twin` | holds / – / – | not finished | – | `band4` 19.1% recovers | recovers from 19.1%, no miss; skipped `disc` (not finished) | no |
+| `aphex_twin` | holds / – / – | not finished | – | `band4` 19.1% recovers | recovers from 19.1%, no miss; skipped `disc` (not finished), `band3` (no valid start) | no |
 
 ## Arms
 

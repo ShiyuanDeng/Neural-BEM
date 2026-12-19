@@ -64,8 +64,11 @@ def case_rows(summary):
         else:
             text = (f'recovers from {percent(q2["recovers_from"], 1)}' if q2['recovers_from'] is not None else 'recovers from none')
             text += f', misses from {percent(q2["misses_from"], 1)}' if q2['misses_from'] is not None else ', no miss'
-        if q2['skipped']:
-            text += '; skipped ' + ', '.join(f'`{a}` ({arms[scene, a]["reading"]})' for a in q2['skipped'])
+        # The plan names both kinds of skipped start: a fit that did not finish and a cut with no valid curve.
+        skipped = q2['skipped'] + [a for a in ('band1', 'band3', 'band4') if (scene, a) in arms
+                                   and arms[scene, a]['kind'] == 'no_valid_start']
+        if skipped:
+            text += '; skipped ' + ', '.join(f'`{a}` ({arms[scene, a]["reading"]})' for a in skipped)
         closing = 'left out' if scene == 'kite' else 'yes' if case['counts_towards_closing'] else 'no'
         lines.append(f'| `{scene}` | {three} | {case["disc"]} | {turned} | {outline} | {text} | {closing} |')
     return lines
