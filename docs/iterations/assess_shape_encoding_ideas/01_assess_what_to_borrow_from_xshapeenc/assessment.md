@@ -4,6 +4,7 @@ Written 19 December 2026 by `investigator-claude` (Fable 5.2), under the [plan](
 It assesses the user's doc, [What to borrow from XShapeEnc](source_what_to_borrow_from_xshapeenc.md).
 **Reading and five small numeric checks only. No solver ran, no network was trained, and the author's code was not fetched.** The paper was read again online.
 Every idea is judged by the standing objective: the image error or area error of the recovered material map.
+**Changed on 19 December 2026, after the coordinator accepted it:** only the two lines that describe activity 02, whose arms were redesigned. The first text is at commit `5dbdda186`.
 
 ## Answer
 
@@ -45,7 +46,7 @@ Ranked by what each idea could change in the image or area error.
 
 | Rank | Idea | Single-object line (TG-002) | Several-body, single-view line | Cost | First falsifiable test | Verdict |
 |---|---|---|---|---|---|---|
-| 1 | **A better start** (ideas 3 and 4, E3 and E4) | Up to nine cases at 13.3, if a start can help at all. Not known | None. Starting the fit from a learned map was tested: no gain. Our birth is already a library scan | E3 as written: 48,000 solves and the benchmark rule. The gate: 45 fits | [Activity 02](../02_test_how_close_a_dense_start_must_be/plan.md), proposed | **Gate first.** Not E3 or E4 as written |
+| 1 | **A better start** (ideas 3 and 4, E3 and E4) | Up to nine cases at 13.3, if a start can help at all. Not known | None. Starting the fit from a learned map was tested: no gain. Our birth is already a library scan | E3 as written: 48,000 solves and the benchmark rule. The gate: 38 fits | [Activity 02](../02_test_how_close_a_dense_start_must_be/plan.md), proposed | **Gate first.** Not E3 or E4 as written |
 | 2 | **A fixed-length unknown** (idea 6, E6) | None; one object has a fixed topology | Aims at the largest gap we have measured, the search over bodies | A new inverse method | Check 4, done on analytic shapes: failed | **Closed as a Zernike code** |
 | 3 | **The visibility limit** (idea 2, E2) | None: the default ladder already follows it | None | None further | Check 5, done from saved frontiers | **Answered.** One by-product |
 | 4 | **The error split** (idea 1, E0 and E1) | None: a diagnostic | None: a diagnostic | Half a day, no runs | Check 3, done: the rule fails | **Do not run** |
@@ -59,7 +60,7 @@ Ranked by what each idea could change in the image or area error.
 
 - **Size and material come first.** A truth-free search over exact discs at 0.25 GHz found a disc within 1.3 mm, 10% in radius and 15% in material for four of the nine misses ([record](../../investigate_bem_stage_scheduling/02_compare_clean_failures_and_passes/results.md)). A shape library does not search these.
 - **Then the outline stages fail too.** From those four discs only kite recovered. Cog went from 17% to 43% through the ladder; star's first ladder stage went from 31% to 130%.
-- **So it is not known whether any start short of the truth helps at 13.3 on real data.** That is the one question worth a test. The gate starts the default from the truth's own outline, cut to bands 1, 3, 5 and 9, at the true contrast. No library shape is closer than that at the same level of detail.
+- **So it is not known whether any start short of the truth helps at 13.3 on real data.** That is the one question worth a test. The gate starts the fit at the true size, place and contrast, from the equal-area disc, from the truth's own outline cut to bands 3, 4 and 8, and from the truth. The default itself keeps at most band 4 of any start, so the two finer starts enter after the stages that would crop them. No library shape is closer than these at the same level of detail.
 - **If the gate fails, ideas 3 and 4 close for this line**, and 13.3 needs another objective. The earlier pipeline recovered 8 of 10 there with damped data, which the default excludes.
 - **In the several-body line both ideas are already tested in a stronger form.**
   - The repaired birth scans an exact library of discs. Its gain carried over to ellipses unchanged: +0.219 on discs at +1.0 and +2.0, and +0.235 on ellipses at +1.0 ([activity 44](../../recover_multiple_interfaces/44_test_the_repaired_birth_blind/results.md)). The shape of the library is not what limits it.
