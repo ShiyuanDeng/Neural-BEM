@@ -101,7 +101,7 @@ def main():
     left = .45
     text(left, .38, 'Tracking: turn the last answer by the known angle, then let our fit correct it', fontsize=19,
          fontweight='bold', color=INK, va='top')
-    text(left, .86, 'Activity 03, proposed. The TG-002 asymmetric outline (contrast 13.3) turns about its area centre; '
+    text(left, .86, 'Activity 03 schematic; its results follow. The TG-002 asymmetric outline (contrast 13.3) turns about its area centre; '
          'the acquisition stays fixed.', fontsize=10.5, color=MUTED, va='top')
     tag_w = 2.0
     fig.patches.append(FancyBboxPatch(((width-left-tag_w)/width, 1-1.24/height), tag_w/width, .32/height,

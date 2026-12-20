@@ -100,10 +100,10 @@ def plot(root, number, case):
     level = f' (realised {100*min(realized):.2f} to {100*max(realized):.2f}% per frequency)' if realized else ''
     fig.text(*at(.45, .8), f'Activity 03\'s frames at contrast 13.3, with 1% complex Gaussian noise{level}. '
              f'Outlines: noise draw {number}. Frame 0 is given.', fontsize=10.5, color=MUTED, va='top')
-    tag_w = 3.05
+    tag_w = 3.9
     fig.patches.append(FancyBboxPatch(at(width-.45-tag_w, 1.42), tag_w/width, .32/height,
                                       boxstyle='round,pad=0,rounding_size=0.01', fc=AMBER, ec='none', transform=fig.transFigure))
-    tag = 'PRELIMINARY · ' + (f'{1+len(complete)} noise draws' if complete else 'one noise draw')
+    tag = 'PRELIMINARY · REVIEWED · ' + (f'{1+len(complete)} noise draws' if complete else 'one noise draw')
     fig.text(*at(width-.45-tag_w/2, 1.26), tag, fontsize=9.5, fontweight='bold', color=INK,
              ha='center', va='center')
 

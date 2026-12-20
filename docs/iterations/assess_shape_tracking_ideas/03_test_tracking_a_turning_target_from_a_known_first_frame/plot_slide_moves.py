@@ -75,7 +75,7 @@ def main():
     tag_w = 3.05
     fig.patches.append(FancyBboxPatch(at(width-.45-tag_w, 1.17), tag_w/width, .32/height,
                                       boxstyle='round,pad=0,rounding_size=0.01', fc=AMBER, ec='none', transform=fig.transFigure))
-    fig.text(*at(width-.45-tag_w/2, 1.01), 'REVIEWED · fixes being applied', fontsize=9.5, fontweight='bold', color=INK,
+    fig.text(*at(width-.45-tag_w/2, 1.01), 'REVIEWED · fixes applied', fontsize=9.5, fontweight='bold', color=INK,
              ha='center', va='center')
 
     # The grid: a saved anchor, four shifts, three turns, then the cold centred fit.

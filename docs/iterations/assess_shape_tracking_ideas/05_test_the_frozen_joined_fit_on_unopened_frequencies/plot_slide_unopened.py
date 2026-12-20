@@ -54,7 +54,7 @@ def main():
     tag_w = 2.55
     fig.patches.append(FancyBboxPatch(at(width-.45-tag_w, 1.33), tag_w/width, .32/height,
                                       boxstyle='round,pad=0,rounding_size=0.01', fc=AMBER, ec='none', transform=fig.transFigure))
-    fig.text(*at(width-.45-tag_w/2, 1.17), 'UNDER REVIEW · scored once', fontsize=9.5, fontweight='bold', color=INK,
+    fig.text(*at(width-.45-tag_w/2, 1.17), 'REVIEWED · scored once', fontsize=9.5, fontweight='bold', color=INK,
              ha='center', va='center')
 
     size, gap, left = 1.5, .1, 2.0
