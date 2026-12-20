@@ -1,0 +1,105 @@
+1. The doc's own numbers
+   similarity rule, ellipse turned 10 deg: c1 1.477+0.260j, c-1 0.492+0.087j; point at t=pi/2 (-0.174, 0.985); doc: 1.477+0.260i, 0.492+0.087i, (-0.174, 0.985)
+   speed bound: K sqrt(Mx^2+My^2) = 2.236, largest speed 2.000; doc: 2.236, 2.0
+   Kalman scalar: predicted P 0.050, gain 0.50, estimate 1.56, new P 0.025; doc: 0.05, 0.5, 1.56, 0.025
+   equation 11, scalar: lambda 1, step 0.06; doc: 1, 0.06
+   limb weights at k = 1, 5, 15, 25: 0.098, 0.064, 0.021, 0.013 ; doc: 0.098, 0.064, 0.021, 0.013
+   decay per frame: 0.961 and 0.135; doc: 0.961, 0.135
+   cost: 705,600 multiply-adds; doc: 705,600
+
+2. Equation 11 against our C9 step
+   lambda 1.0e-03: our step equals the Kalman update with prior covariance (sigma^2/lambda) D^-1 to 5e-13
+      against the doc's identity metric the step differs by 9.5e-04; against the undamped step by 1.3e-03
+      prior precision over data precision, per coordinate: 1.0e-03, 1.0e-03, 1.0e-03, 1.0e-03, 1.0e-03, 1.0e-03, 2.0e-03
+   lambda 2.4e-06: our step equals the Kalman update with prior covariance (sigma^2/lambda) D^-1 to 1e-10
+      against the doc's identity metric the step differs by 2.3e-06; against the undamped step by 3.1e-06
+      prior precision over data precision, per coordinate: 2.4e-06, 2.4e-06, 2.4e-06, 2.4e-06, 2.4e-06, 2.4e-06, 4.8e-06
+
+3. What holds our accepted steps back (saved per-step records)
+   93 fits, 6445 accepted steps
+   a per-coordinate clip set the step in 556 (9%); the step was halved at least once in 2353 (37%)
+   the damping was raised above its schedule in 712 (11%)
+   damping used: median 9.0e-05, 90% below 3.0e-03, largest 5.3e+04; at or below the start value 1e-3 in 86%
+   with the contrast fitted: 5258 steps, the log-contrast clip of 0.25 set 241 (5%)
+   speed ratio of the accepted curves (largest over smallest speed): median 1.285, largest 18.43
+
+4. Is the curve parameter pinned? Plan 02 fits that ended within 5% area error
+   case, arm: end area error | largest coefficient difference from the truth, over the radius: as stored, after the best start shift | speed ratio: truth, start, end
+   kite        disc  : 0.0901% | 5.1e-01, 1.4e-01 | 4.60, 1.00, 1.47
+   kite        truth : 0.0000% | 0.0e+00, 0.0e+00 | 4.60, 4.60, 4.60
+   peanut      truth : 0.0000% | 0.0e+00, 0.0e+00 | 2.34, 2.34, 2.34
+   star        band4 : 0.0637% | 7.4e-02, 6.7e-02 | 2.15, 3.00, 2.93
+   star        truth : 0.0000% | 0.0e+00, 0.0e+00 | 2.15, 2.15, 2.15
+   asymmetric  truth : 0.0000% | 0.0e+00, 0.0e+00 | 2.64, 2.64, 2.64
+   c_shape     band4 : 0.0037% | 5.5e-02, 5.5e-02 | 1.11, 2.20, 2.14
+   c_shape     band8 : 0.0001% | 4.0e-03, 4.0e-03 | 1.11, 1.17, 1.17
+   c_shape     truth : 0.0000% | 0.0e+00, 0.0e+00 | 1.11, 1.11, 1.11
+   hook        band3 : 3.6785% | 8.3e-02, 8.3e-02 | 1.14, 3.29, 2.59
+   hook        band4 : 0.0745% | 7.1e-02, 7.1e-02 | 1.14, 2.83, 2.90
+   hook        band8 : 0.0007% | 5.6e-03, 5.6e-03 | 1.14, 1.25, 1.25
+   hook        truth : 0.0000% | 0.0e+00, 0.0e+00 | 1.14, 1.14, 1.14
+   cross       band8 : 0.0012% | 6.4e-03, 6.4e-03 | 1.35, 1.49, 1.48
+   cross       truth : 0.0000% | 0.0e+00, 0.0e+00 | 1.35, 1.35, 1.35
+   cog         truth : 0.0000% | 0.0e+00, 0.0e+00 | 1.80, 1.80, 1.80
+   aphex_twin  band4 : 0.0750% | 4.9e-02, 4.7e-02 | 1.93, 3.77, 3.46
+   aphex_twin  band8 : 0.0429% | 3.0e-02, 3.0e-02 | 1.93, 3.66, 3.45
+   aphex_twin  truth : 0.0000% | 0.0e+00, 0.0e+00 | 1.93, 1.93, 1.93
+
+5. The measured nested target (FoamDielInt): eight saved single-view maps, fused. A reading after the scores.
+   FoamDielInt_tx01: transmitter at    0.5 deg; densest body +15.0 mm downstream, +1.0 mm across
+   FoamDielInt_tx02: transmitter at   45.5 deg; densest body +17.0 mm downstream, +0.1 mm across
+   FoamDielInt_tx03: transmitter at   90.5 deg; densest body +18.8 mm downstream, -0.5 mm across
+   FoamDielInt_tx04: transmitter at  135.5 deg; densest body +23.7 mm downstream, -0.3 mm across
+   FoamDielInt_tx05: transmitter at -179.5 deg; densest body +13.3 mm downstream, +0.1 mm across
+   FoamDielInt_tx06: transmitter at -134.5 deg; densest body +18.8 mm downstream, +0.1 mm across
+   FoamDielInt_tx07: transmitter at  -89.5 deg; densest body +17.1 mm downstream, +0.9 mm across
+   FoamDielInt_tx08: transmitter at  -44.5 deg; densest body +16.8 mm downstream, +1.0 mm across
+   each view alone: 13.3 to 23.7 mm from the published rod centre
+   mean of the eight centres: 0.9 mm from it; cross-range only (nearest point to the eight lines of sight): 0.7 mm
+   cross-range only from 2 views 90 degrees apart: 0.3 to 1.3 mm
+   cross-range only from 4 views 90 degrees apart: 0.6 to 0.8 mm
+   maps scored by the activity's own scorer against the published circles:
+   boundary_fit   each view alone, mean of eight:        image error 1.069, rod area error 1.400, whole-target area error 0.911
+   boundary_fit   the eight maps averaged pixel by pixel:     image error 0.566, rod area error 0.677, whole-target area error 0.278
+   mrcsi          each view alone, mean of eight:        image error 0.856, rod area error 1.233, whole-target area error 0.741
+   mrcsi          the eight maps averaged pixel by pixel:     image error 0.706, rod area error 1.000, whole-target area error 0.376
+   bim            each view alone, mean of eight:        image error 0.953, rod area error 1.006, whole-target area error 1.177
+   bim            the eight maps averaged pixel by pixel:     image error 0.863, rod area error 1.000, whole-target area error 0.707
+   gaugal         each view alone, mean of eight:        image error 0.850, rod area error 1.562, whole-target area error 0.493
+   gaugal         the eight maps averaged pixel by pixel:     image error 0.692, rod area error 1.000, whole-target area error 0.148
+   network_april  each view alone, mean of eight:        image error 0.379, rod area error 0.486, whole-target area error 0.049
+   network_april  the eight maps averaged pixel by pixel:     image error 0.300, rod area error 0.431, whole-target area error 0.003
+   boundary_fit   one disc: cross-range centre, mean radius, material: image error 0.588, rod area error 0.223, whole-target area error 0.819
+   boundary_fit   one disc: mean centre, mean radius, material: image error 0.588, rod area error 0.223, whole-target area error 0.819
+   for scale      the published rod alone, no foam:           image error 0.475, rod area error 0.000, whole-target area error 0.852
+   mean fitted radius 16.9 mm (published 15.5), mean fitted permittivity 3.15 (published 3)
+
+6. Plan 02: what the first ladder stage (0.5 GHz alone, band 3) does to a start that is not the truth
+   kite        disc  : area error   43.5% ->   14.8%; contrast  11.6 ->  13.0; end of fit   0.09%
+   peanut      disc  : area error  129.3% ->   57.5%; contrast   6.8 ->  29.9; end of fit  62.65%
+   peanut      band1 : area error   54.1% ->   51.0%; contrast   9.9 ->  13.6; end of fit  63.11%
+   star        disc  : area error   31.2% ->  130.0%; contrast  12.6 ->   7.2; end of fit  30.56%
+   star        band3 : area error   31.2% ->  130.0%; contrast  12.6 ->   7.2; end of fit  30.34%
+   star        band4 : area error   16.0% ->   18.9%; contrast  12.7 ->  16.3; end of fit   0.06%
+   asymmetric  disc  : area error   26.0% ->   29.9%; contrast  13.1 ->  15.9; end of fit  37.22%
+   asymmetric  band3 : area error   13.7% ->   27.2%; contrast  12.8 ->  15.9; end of fit  39.66%
+   asymmetric  band4 : area error   10.0% ->   24.2%; contrast  13.1 ->  15.4; end of fit  43.46%
+   c_shape     disc  : area error  117.7% ->  122.7%; contrast  94.6 -> 109.1; end of fit  98.84%
+   c_shape     band3 : area error   30.8% ->  108.9%; contrast  11.3 ->   9.1; end of fit  80.00%
+   c_shape     band4 : area error   29.1% ->   33.0%; contrast  11.2 ->  17.1; end of fit   0.00%
+   c_shape     band8 : area error    1.5% ->    2.7%; contrast  13.3 ->  13.2; end of fit   0.00%
+   hook        disc  : area error  163.2% ->  188.0%; contrast   6.1 ->   7.2; end of fit 414.66%
+   hook        band3 : area error   26.9% ->   35.7%; contrast  12.1 ->  14.3; end of fit   3.68%
+   hook        band4 : area error   35.9% ->   21.1%; contrast  16.6 ->  14.9; end of fit   0.07%
+   hook        band8 : area error    2.2% ->    2.6%; contrast  13.3 ->  13.3; end of fit   0.00%
+   cross       disc  : area error   31.8% ->   32.0%; contrast  12.7 ->   6.8; end of fit  30.73%
+   cross       band3 : area error   17.2% ->   32.8%; contrast  12.8 ->  14.9; end of fit  10.92%
+   cross       band8 : area error    1.5% ->    2.0%; contrast  13.3 ->  13.1; end of fit   0.00%
+   cog         disc  : area error   17.2% ->   22.6%; contrast  13.2 ->  15.7; end of fit  43.20%
+   cog         band3 : area error   17.2% ->   22.6%; contrast  13.2 ->  15.7; end of fit  45.28%
+   cog         band8 : area error    9.2% ->   19.3%; contrast  13.3 ->  15.3; end of fit  54.48%
+   aphex_twin  disc  : area error  126.9% ->  100.4%; contrast   7.8 ->  40.2; end of fit 106.52%
+   aphex_twin  band4 : area error   18.7% ->   35.7%; contrast  12.7 ->  11.5; end of fit   0.07%
+   aphex_twin  band8 : area error    7.8% ->    8.8%; contrast  13.3 ->  13.1; end of fit   0.04%
+   26 fits: the area error rose in 21; the contrast moved away from 13.3 in 21
+   entering at 20% or less: 12 fits; the area error rose in 12, by a factor of 1.1 to 2.4; 6 ended within 5%
