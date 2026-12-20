@@ -87,6 +87,16 @@ Each gets all views of a block at once, on the same exported rows, with activity
 - **If a comparator cannot take several views or another frequency without a choice that activity 37's rules do not cover, it is left out of that block and the results say so.** No setting is picked by looking at a map.
 - **MR-CSI's 2,048 iterations and BIM's 10 updates with cutoff 0.02 were picked on synthetic one-transmitter 5 GHz rows.** They were not picked for several views or for 4 and 6 GHz; carrying them over makes no new choice.
 - **If GauGal with all views takes more than about an hour a block**, it is left out or reported apart, and the results say so.
+
+**What several views needed, fixed before any row is opened** ([`comparators.py`](../../../../experiments/join_measured_views/comparators.py)):
+
+- **MR-CSI.** Activity 37's wrapper with the number of sources taken from the block; the package's own configuration and solver are unchanged.
+- **BIM.** Each update solves one least squares over the receivers of all rows, stacked row after row. The cutoff 0.02 is relative to that stacked matrix. Each row keeps activity 37's operator and forward solve; a one-row call repeats activity 37's saved map to the last bit.
+- **GauGal.** The frequency comes from the rows. The source scale is the size of the rows' table factor times the square root of the config's transmitters over the rows given, which with all views is the table's own factor. The config must be an unchanged, committed file of the GauGal checkout for the rows' table.
+
+**Each ran once on the eight opened 5 GHz rows of FoamDielInt** ([records](../../../../results/multiple_interfaces/2026-12-20_test_unopened_frequencies_throwaway/comparator_timing/)): MR-CSI 394 s, BIM 138 s on one thread, GauGal 11 s on the GPU. None comes near an hour.
+
+- **Known before any row is opened: BIM with these settings does not fit eight views.** Its own residual ends at 1.30 on that block, with the map at both bounds; one row alone ended at 0.34. On made-up rows it fits a weak disc and not a strong one, so this is the method with these settings, not the stacking. **It runs as fixed.** The results give its residual on every block, and a lead over BIM alone will be read with that beside it.
 - **The trained April networks cannot run**: they exist for 5 GHz only.
 - Every map is on the 64 × 64 grid over ±75 mm and is clipped to 1.0 to 3.2, as in activity 37.
 
@@ -155,3 +165,4 @@ Per block. Our answer is the scene the choice returns.
 | The block rule spends rows and fits on a dropped block | Said under "Run budget"; later blocks are still tried; the export is block by block |
 | Scoring guard | The scorer refuses unless the freeze of the maps is committed, pushed and unchanged |
 | Margins | The size of every difference is reported beside its reading |
+| Time GauGal with all views first (the coordinator) | 11 s on the opened 5 GHz block; it stays in. BIM's poor fit on eight views is recorded before any row is opened |

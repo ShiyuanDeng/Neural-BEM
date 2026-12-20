@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,6 +47,7 @@ FROZEN = (MODULE, "experiments/join_measured_views/comparators.py", "experiments
           "solvers/bem_inverse/inclusion_geometry.py", "solvers/bem_inverse/single_view.py", "solvers/bem_inverse/c9_lm.py",
           "solvers/bem_inverse/inclusion_score.py", "solvers/bem_inverse/bounded_inclusion.py")
 ACTIVITY_04 = J.OUT/"2026-12-20_test_start_topologies"
+GAUGAL = Path.home()/"Gau-Gal"
 _context = dict(rows=None, scenes=None)                 # where the block in hand keeps its rows and its single-view scenes
 _cache = {}
 
@@ -301,9 +303,33 @@ def run_all(run, go, workers):
     return state
 
 
+def run_comparators(run):
+    """MR-CSI, BIM and GauGal on all views of every block that ran, one after another. A run that exists is not repeated."""
+    run = Path(run)
+    check_freeze(run/"freeze.json")
+    state = json.loads((run/"blocks.json").read_text())
+    quiet = {key: value for key, value in os.environ.items() if not key.endswith("_NUM_THREADS")}   # each runner sets its own threads
+    env = dict(quiet, PYTHONPATH=f"solvers:.:{GAUGAL/'src'}")
+    for target, ghz in BLOCKS:
+        name = block_name(target, ghz)
+        if state["blocks"].get(name, {}).get("status") != "done":
+            continue
+        rows = [str(folders(run, ghz)["rows"]/f"{C.case(target, view)}.npz") for view in range(1, R.TARGETS[target]["views"]+1)]
+        config, label = gaugal_config(target, ghz)
+        for method, extra in (("mrcsi", ["--iterations", "2048", "--threads", "4"]), ("bim", ["--updates", "10", "--cutoff", "0.02"]),
+                              ("gaugal", ["--config", config, "--label", label])):
+            output = run/"comparators"/band(ghz)/method/target
+            if output.exists():
+                continue
+            output.parent.mkdir(parents=True, exist_ok=True)
+            done = subprocess.run([sys.executable, "-m", "experiments.join_measured_views.comparators", method, "--rows", *rows,
+                                   "--output", str(output), *extra], cwd=J.ROOT, env=env, capture_output=True, text=True)
+            print(name, method, done.stdout.strip().splitlines()[-1:] or done.stderr.strip().splitlines()[-3:], flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("step", choices=("freeze", "run", "list"))
+    parser.add_argument("step", choices=("freeze", "run", "comparators", "list"))
     parser.add_argument("--run-date", required=True)
     parser.add_argument("--go", help="the coordinator's go, in its words; needed to open any row")
     parser.add_argument("--workers", type=int, default=1)
@@ -316,6 +342,8 @@ def main():
             parser.error("--go is required to open rows")
         state = run_all(run, args.go, args.workers)
         print(json.dumps({name: row["status"] for name, row in state["blocks"].items()}), "spent", state["spent"])
+    elif args.step == "comparators":
+        run_comparators(run)
     else:
         for target, ghz in BLOCKS:
             where = folders(run, ghz)
