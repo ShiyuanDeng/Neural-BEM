@@ -12,7 +12,7 @@ In [activity 03](../03_test_tracking_a_turning_target_from_a_known_first_frame/r
   - complex Gaussian noise, added to each frequency separately;
   - its standard deviation is 1% of that frequency's clean norm, divided by √48;
   - both quadratures are kept.
-- **Seeds.** Frame 0 uses the saved shared array `results/_shared/noise/n1d0/<case>__c13.3.npz`, with seed `SeedSequence(draw, spawn_key=(case index,))`. Frame f uses `SeedSequence(draw, spawn_key=(case index, f))`, so each frame gets its own fixed noise.
+- **Seeds.** Frame 0 uses the saved shared array `results/_shared/noise/n1d0/<case>__c13.3.npz`, with seed `SeedSequence(draw, spawn_key=(i,))`. Frame f uses `SeedSequence(draw, spawn_key=(i, f))`, so each frame gets its own fixed noise. Here i is the index of `<scene>__c13.3` in `scenes.CASES` (scene and contrast): 14 for asymmetric, 20 for hook.
 - **Saved noise.** The noisy arrays are written once, never overwritten, beside the run's records. Each file keeps the clean hash and the expected and realised levels.
 - **Draws.** Draw 0 first. Draw 1 runs only if draw 0 ends with time left and the coordinator agrees.
 
@@ -31,9 +31,9 @@ Each fit is also told the noise level of every frequency, as the protocol's nois
 | Previous fit | Given: the exact outline at contrast 13.3. No fit | Carry this arm's last returned outline and contrast into the full catalog (`one_fit('full', …)`, entering at `full_1_M11` with stored band 192) |
 | Cold fit | Fitted: the centred 65 mm circle, the weak-scatterer contrast, then the default warm-up, ladder and full stages | The same, independently on each frame |
 
-There is no saved cold fit with today's settings on noisy data, so cold frame 0 is fitted. The known-turn arm is left out.
+There is no saved cold fit with today's settings on noisy data, so cold frame 0 is fitted. `results/bem/default_n1d0_uc_fc/` holds noisy default fits of both cases at 13.3, but from before `slider`: their geometry-update field is empty. The known-turn arm is left out.
 
-The previous arm's frame-1 start is the same as in activity 03 (8.2% for asymmetric, 7.6% for hook). So frame 1 isolates the effect of noise. Later frames also carry any error the noise leaves behind.
+The previous arm's frame-1 start is the same as in activity 03 (8.2% for asymmetric, 7.6% for hook). So frame 1 isolates the effect of noise, together with the policy's noise rules. Those rules are the noise weighting, the recurrent cleanup, and the stop at 1.1² times the expected noise loss; activity 03's clean fits did not run them. Evaluate_our_method/01's noisy fits entered from the circle on the continuation schedule, so a noisy fit entering on the full catalog has not been run before. Later frames also carry any error the noise leaves behind.
 
 ## Reading
 
@@ -42,7 +42,7 @@ The previous arm's frame-1 start is the same as in activity 03 (8.2% for asymmet
   - **corrected:** the end error is at most 5% and the start was above it;
   - **held:** the end error is at most 5% and the start was at most 5%;
   - **miss:** the end error is above 5%;
-  - **no usable state:** the driver's validity test fails. That frame and the arm's later frames are then unavailable.
+  - **no usable state:** the driver's validity test fails. That frame and the previous arm's later frames are then unavailable. Cold frames are independent and always fitted.
 - **The answer.** Tracking holds under 1% noise on a case if the previous arm reads corrected or held on all four moving frames.
 - **Comparison with activity 03.** Report each end error beside activity 03's clean end error for the same frame and arm. Say whether error grows from frame to frame. With one draw, all readings are **preliminary**.
 - **Residual.** Report each fit's final misfit against the declared noise, as a check. It does not decide the reading.
@@ -77,3 +77,7 @@ nohup bash experiments/comparison/launch_turning_target_noisy.sh "$run_dir" --dr
 ```
 
 **Who chose what.** The coordinator chose the cases, frames, noise protocol, arms, draws, fit budget and review order. This plan fixes the frame seeds, the fitted cold frame 0, the reading rules and the comparison with activity 03, before any noisy fit.
+
+## Resolutions of the plan review
+
+[Review](review_reviewer_claude.md) at `7269993d6`: go, notes only. Notes 1, 2, 4 and 5 are applied above as wording. For note 3, the plot script [`plot_slide_sequence.py`](plot_slide_sequence.py) was committed at `78de8fc0f`, before the draw-0 launch. The coordinator gave the go for draw 0, and for draw 1 if draw 0 ends cleanly, within the 40-attempt limit.
