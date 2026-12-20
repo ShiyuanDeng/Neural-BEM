@@ -130,7 +130,7 @@ def main():
     def at(x, y_from_top):
         return x/width, 1-y_from_top/height
 
-    fig.text(*at(.45, .36), 'With a host offered, view 1\'s row alone already moves the rod onto its place',
+    fig.text(*at(.45, .36), 'With a host offered, view 1\'s row alone already places the rod within 2 mm',
              fontsize=19, fontweight='bold', color=INK, va='top')
     fig.text(*at(.45, .84), 'FoamDielInt, measured, 5 GHz. The rod_in_host fit from view 1\'s saved body in a host disc: '
              'warm-up on view 1\'s row, then all eight rows.', fontsize=10.5, color=MUTED, va='top')
