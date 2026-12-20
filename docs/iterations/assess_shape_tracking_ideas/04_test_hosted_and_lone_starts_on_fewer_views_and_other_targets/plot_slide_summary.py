@@ -31,6 +31,9 @@ BLUE, GREEN, ORANGE, AMBER = P.BLUE, P.GREEN, P.ORANGE, '#eda100'
 CMAP = LinearSegmentedColormap.from_list('permittivity', [SURFACE, '#9cc3ee', BLUE, '#123a6b'])   # as joined_views.png
 TARGETS = (('FoamDielInt', 'rod inside\nthe foam', 8), ('FoamDielExt', 'rod outside,\ntouching the foam', 8),
            ('FoamTwinDiel', 'one rod inside,\none touching', 18))
+LABELS = dict(   # from reviewer-claude's review of activity 04 (b83944c90)
+    FoamDielInt='choice known before the run (chosen after seeing this target)',
+    FoamTwinDiel='the 5% guard decided the choice (the lowest misfit alone: a three-wall scene at {lowest:.2f})')
 EIGHT_VIEW_HOST = 'rod_in_host'                        # activity 02's eight-view host arm, for the Part A strip
 
 
@@ -48,12 +51,14 @@ def main():
 
     fig.text(*at(.45, .36), 'Joined views with a chosen start help on the nested target; the misfit itself flags the other two',
              fontsize=16.5, fontweight='bold', color=INK, va='top')
-    fig.text(*at(.45, .82), 'Three measured Fresnel targets, 5 GHz. Our fit on all views at once, its start chosen by the lowest '
+    fig.text(*at(.45, .74), 'Three measured Fresnel targets, 5 GHz. Our fit on all views at once, its start chosen by the lowest '
              'misfit, without the truth.', fontsize=10.5, color=MUTED, va='top')
+    fig.text(*at(.45, .95), 'The rule is tested on two targets: FoamDielExt (fails) and FoamTwinDiel (passes through the guard).',
+             fontsize=10.5, color=INK, va='top')
     tag_w = 2.95
-    fig.patches.append(FancyBboxPatch(at(width-.45-tag_w, 1.29), tag_w/width, .32/height,
+    fig.patches.append(FancyBboxPatch(at(width-.45-tag_w, 1.41), tag_w/width, .32/height,
                                       boxstyle='round,pad=0,rounding_size=0.01', fc=AMBER, ec='none', transform=fig.transFigure))
-    fig.text(*at(width-.45-tag_w/2, 1.13), 'DEVELOPMENT ROWS · under review', fontsize=9.5, fontweight='bold', color=INK,
+    fig.text(*at(width-.45-tag_w/2, 1.25), 'DEVELOPMENT ROWS · under review', fontsize=9.5, fontweight='bold', color=INK,
              ha='center', va='center')
 
     size, gap, map_x = 1.5, .14, 2.0
@@ -113,9 +118,15 @@ def main():
             ax.text(1.0, -.75, 'empty map = 1', ha='center', va='bottom', fontsize=7.5, color=MUTED)
         ax.set_xlim(0, 1.32), ax.set_ylim(2.6, -.6)
         ax.set_axis_off()
-        verdict = 'helps' if reading['helps'] else 'no better than the maps averaged'
-        fig.text(*at(bars_x-.75, top+size+.02), f'chosen {verdict}; best scene by the truth {reading["oracle"]["image_error"]:.2f}',
-                 fontsize=8, color=MUTED, va='top')
+        candidates = [row for row in summary['slots'] if row['part'] == 'part_b' and row['target'] == target and row.get('misfit')]
+        lowest = min(candidates, key=lambda row: row['misfit'])
+        best = f'best scene by the truth {reading["oracle"]["image_error"]:.2f}'
+        if target in LABELS:
+            fig.text(*at(xs[2], top+size+.04), LABELS[target].format(lowest=lowest['image_error']) + '; ' + best,
+                     fontsize=8.3, fontweight='bold', color=INK, va='top')
+        else:
+            verdict = 'helps' if reading['helps'] else 'no better than the maps averaged'
+            fig.text(*at(xs[2], top+size+.04), f'chosen {verdict}; {best}', fontsize=8, color=MUTED, va='top')
 
         # The misfit of the chosen scene on every row: the flag that needs no truth.
         ax = fig.add_axes([fit_x/width, 1-(top+.78)/height, fit_w/width, .36/height])
@@ -148,13 +159,13 @@ def main():
         ax.set_xlim(0, 1.), ax.set_ylim(-.5, .5), ax.set_axis_off()
         fig.text(*at(x0+.08+.6*value+.05, strip), f'{value:.3f}', fontsize=9.5, color=INK, va='center')
         x0 += 1.65
-    fig.text(*at(x0-.3, strip), 'the start decides', fontsize=9, color=MUTED, va='center', style='italic')
+    fig.text(*at(x0-.3, strip), 'the added rows decide', fontsize=9, color=MUTED, va='center', style='italic')
 
     fig.legend(handles=[Line2D([], [], color=INK, lw=1., ls=(0, (4, 2.5)), label='published'),
                        Line2D([], [], color=ORANGE, lw=1.5, label='fitted wall, dense body'),
                        Line2D([], [], color=GREEN, lw=1.5, label='fitted wall, weak body or host')],
                loc='center left', ncol=3, frameon=False, fontsize=8.5, labelcolor=INK, borderaxespad=0, columnspacing=1.6,
-               bbox_to_anchor=at(.4, 1.13), handlelength=2.)
+               bbox_to_anchor=at(.4, 1.25), handlelength=2.)
     fig.text(*at(.45, 7.2), 'All three targets were scored on 2 December: development rows, not an advantage claim. The host rule '
              'was chosen after seeing the nested target. Maps averaged: our saved single-view maps; no comparator ran on all views.', fontsize=7.8, color=MUTED, va='top')
     fig.text(*at(.45, 7.37), 'Drawn from activity 04\'s saved summary, maps and records (20 December 2026) and activity 37\'s '
