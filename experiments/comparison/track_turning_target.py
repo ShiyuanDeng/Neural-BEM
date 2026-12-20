@@ -157,6 +157,8 @@ def fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path,
     stages = [dict(stage=s['stage'], accepted_steps=s['accepted_steps'], final_loss=s['final_loss'],
                    contrast=s['contrast'], area_error=starts.area_score(s['curve'], region))
               for s in result['stages']]
+    if not usable and result.get('final_curve') is not None:
+        write(attempt/'returned_outline.json', result['final_curve'])
     end = scores(final, truth) if usable else dict(passed=None, area_error=None, rms_mm=None)
     record = dict(**provenance, entry_check=check, stages=stages, final_curve=result.get('final_curve') if usable else None,
                   contrast=material, usable=usable, outcome=result['outcome'], detail=result['detail'],
