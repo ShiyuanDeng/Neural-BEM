@@ -84,3 +84,28 @@ def test_slot_order_and_budget(tmp_path):
         (tmp_path/'attempts'/f'{n:03}.json').write_text('{}')
     with pytest.raises(RuntimeError, match='allows 40'):
         D.fit(tmp_path, tmp_path, 'hook', 'cold', None, 1., None, None, ())
+
+
+def test_entry_changed_only_by_the_noise_cleanup_is_admitted(tmp_path):
+    truth_path = D.T.sealed_paths('hook')[0]
+    truth = D.curve_from(D.read(truth_path))
+    coefficients = np.array(D.resize(D.T.moved(truth, D.T.pivot_of(truth), degrees=-5), 192).coefficients)
+    coefficients[0] += 1e-6                                                # a harmonic above band 64
+    initial = D.T.FourierCurve(coefficients)
+    attempt = tmp_path/'attempt-001'
+    D.write(attempt/'runner'/'entry_state.json', dict(curve=D.T.curve_record(D.resize(D.resize(initial, 64), 192))))
+    D.write(attempt/'returned_outline.json', D.T.curve_record(truth))
+
+    def record():
+        return dict(usable=False, attempt=1, contrast=13.3, start_area_error=.08, reading='no usable state',
+                    truth_path=str(truth_path.relative_to(D.C.ROOT)),
+                    entry_check=dict(configuration_difference=0., stored_band=192))
+    admitted = D.entry_after_cleanup(record(), tmp_path, initial)
+    assert admitted['usable'] and admitted['reading'] == 'corrected' and admitted['area_error'] < 1e-10
+    assert admitted['entry_after_noise_cleanup']['difference'] == 0
+    assert admitted['entry_after_noise_cleanup']['removed_above_band'] > 0
+    D.write(attempt/'runner'/'entry_state.json', dict(curve=D.T.curve_record(initial)))
+    assert not D.entry_after_cleanup(record(), tmp_path, initial)['usable']        # not the crop: refused
+    changed = record()
+    changed['entry_check']['configuration_difference'] = 1e-9
+    assert not D.entry_after_cleanup(changed, tmp_path, initial)['usable']         # start not received: refused

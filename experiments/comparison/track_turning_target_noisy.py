@@ -19,6 +19,7 @@ import traceback
 
 import numpy as np
 
+from bem_inverse.continuation.geometry import resize
 from bem_inverse.io import curve_from, digest, read, write
 from experiments.benchmark import campaign as C, scenes as S
 from experiments.comparison import bem, check_truth_band_starts as starts, noise as N
@@ -106,7 +107,52 @@ def attempts(root):
 def fit(root, folder, scene, arm, initial, contrast, truth_path, data_path, real):
     if attempts(root) >= LIMIT:
         raise RuntimeError(f'The plan allows {LIMIT} attempts; ask the coordinator')
-    return T.fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path, real)
+    record = T.fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path, real)
+    return entry_after_cleanup(record, folder, initial)
+
+
+def entry_after_cleanup(record, folder, initial):
+    """Admit an entry changed only by the policy's declared noise cleanup.
+
+    Under declared noise, ``RealOnlyPolicy`` crops the stored curve to ``cleanup_band`` (64) and pads it
+    back before every full-catalog stage, the first included. Activity 03's entry test asks the first
+    accepted state to equal the start exactly, so a band-192 start loses its tiny high harmonics and reads
+    as "no usable state". Here the runner must still have received the exact start, and its first state
+    must equal that start after the crop, exactly. The outline the fit returned is then scored.
+    """
+    check = record.get('entry_check') or {}
+    if record.get('usable') or check.get('configuration_difference') != 0:
+        return record
+    attempt = folder/f"attempt-{record['attempt']:03}"
+    state_path, outline_path = attempt/'runner'/'entry_state.json', attempt/'returned_outline.json'
+    if not state_path.is_file() or not outline_path.is_file():
+        return record
+    band = starts.policy('full').cleanup_band
+    cleaned = resize(resize(initial, band), check['stored_band'])
+    difference = starts.gap(curve_from(read(state_path)['curve']), cleaned)
+    record['entry_after_noise_cleanup'] = dict(cleanup_band=band, difference=difference,
+        removed_above_band=starts.gap(cleaned, resize(initial, check['stored_band'])))
+    final, material = curve_from(read(outline_path)), record.get('contrast')
+    if difference != 0 or not (starts.polygon(final).is_valid and material is not None
+                               and np.isfinite(material) and material > 0):
+        return record
+    end = T.scores(final, curve_from(read(C.ROOT/record['truth_path'])))
+    record.update(usable=True, final_curve=read(outline_path), entry_rule='exact start after the noise cleanup crop',
+                  reading=T.reading(record['start_area_error'], end['area_error']), **end)
+    write(attempt/'endpoint_after_cleanup_rule.json', record)
+    return record
+
+
+def rescore(root, slot):
+    """Apply the cleanup entry rule to a slot already fitted, from its saved files. No fit."""
+    folder = root/slot
+    record = read(folder/'record.json')
+    initial = curve_from(read(folder/f"attempt-{record['attempt']:03}"/'start.json')['start']['curve'])
+    write(folder/'record_before_cleanup_rule.json', record)
+    record = entry_after_cleanup(record, folder, initial)
+    record['rescored_by'] = dict(rule='entry_after_cleanup', noisy_driver_sha256=digest(HERE), refit=False)
+    write(folder/'record.json', record)
+    return record
 
 
 def residual(record, real):
@@ -227,8 +273,12 @@ def main():
     action.add_argument('--list', action='store_true')
     action.add_argument('--slot')
     action.add_argument('--checks', action='store_true')
+    action.add_argument('--rescore', help='apply the cleanup entry rule to a fitted slot; no fit')
     args = parser.parse_args()
     root = args.run_dir.resolve()
+    if args.rescore:
+        print(rescore(root, args.rescore)['reading'])
+        return
     if args.list:
         print('\n'.join(production_slots(args.draw)))
         return
