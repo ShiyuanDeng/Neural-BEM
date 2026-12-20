@@ -121,12 +121,15 @@ def test_fit_keeps_a_step_trace_then_prunes_the_step_records(tmp_path, monkeypat
     monkeypatch.setattr(D.starts, 'one_fit', one_fit)
     monkeypatch.setattr(D.starts, 'revision', lambda: 'test')
     monkeypatch.setattr(D.T.subprocess, 'run', lambda *args, **kwargs: SimpleNamespace(stdout='GPU status'))
-    monkeypatch.setattr(D, 'gpu_apps', lambda: [])
+    monkeypatch.setattr(D, 'gpu_compute', lambda: ([f'{D.os.getpid()}, python, 700 MiB'], []))
     kept = D.starts.KEPT
     record = D.fit_slot(tmp_path, tmp_path/'slot', 'hook', 'previous', initial, 4., truth_path, data_path, ())
     assert D.starts.KEPT == kept
     assert record['usable'] and record['reading'] == 'corrected' and record['work_units'] == 160
-    assert record['accepted_steps'] == 4 and record['gpu_shared'] is False and record['case'] == 'hook__c4'
+    assert record['accepted_steps'] == 4 and record['gpu_alone'] and not record['gpu_shared'] and record['case'] == 'hook__c4'
+    stages = D.read(tmp_path/record['stages_file'])['stages']
+    assert [s['stage'] for s in stages] == ['full_1_M11', 'full_2_M15'] and stages[1]['work']['seconds'] == 5.
+    assert all('curve' in s for s in stages)
     attempt = tmp_path/'slot'/'attempt-001'
     assert sorted(p.name for p in (attempt/'runner').iterdir()) == ['configuration.json', 'entry_state.json']
     assert set(D.TRACE_FILES) <= set(record['pruned_bytes'])
@@ -134,7 +137,7 @@ def test_fit_keeps_a_step_trace_then_prunes_the_step_records(tmp_path, monkeypat
     seconds = [r['seconds'] for r in rows]
     assert seconds[2] == 2. and seconds[5] == 5. and seconds[3] == pytest.approx(2.05)
     assert all(b >= a for a, b in zip(seconds, seconds[1:]))
-    assert rows[0]['area_error'] == pytest.approx(record['start_area_error'])
+    assert rows[0]['area_error'] == pytest.approx(record['start_area_error'])     # clean: no crop at entry
     assert rows[0]['area_error'] > .05 and rows[-1]['area_error'] < 1e-9
     assert record['first_within_s'] == seconds[next(i for i, r in enumerate(rows) if r['area_error'] <= .05)]
     assert D.within([dict(seconds=1, area_error=.01), dict(seconds=2, area_error=.07), dict(seconds=3, area_error=.02)]) \
@@ -149,7 +152,7 @@ def test_attempt_limit_and_slot_order(tmp_path):
     with pytest.raises(RuntimeError, match='Attempt 120 needs the coordinator'):
         D.fit_slot(tmp_path, tmp_path, 'hook', 'cold', None, 1., None, None, ())
     checks = list(D.check_slots())
-    assert checks[0] == 'checks/base' and checks[-1] == 'checks/noise' and len(checks) == 18
+    assert checks[0] == 'checks/base' and checks[-2:] == ['checks/noise', 'checks/truths'] and len(checks) == 19
     slots = list(D.production_slots())
     assert len(set(slots)) == len(slots) == 78
     assert slots[0] == 'clean/sequence/asymmetric/0/cold' and slots[1] == 'clean/sequence/asymmetric/0/previous'
@@ -157,3 +160,50 @@ def test_attempt_limit_and_slot_order(tmp_path):
     fits = [s for s in slots if '/sequence/' in s and not s.endswith('/0/previous')
             and s != 'clean/sequence/asymmetric/0/cold' and not (s.startswith('clean') and s.endswith('/0/cold'))]
     assert len(fits) == 63                                                  # 30 clean, 33 noisy
+
+
+def test_gpu_alone_ignores_the_driver_and_counts_any_other_compute_process(monkeypatch):
+    own = D.os.getpid()
+    listing = f'{own}, python, 732 MiB\n4242, occ_fit.py, 934 MiB\n'
+    monkeypatch.setattr(D.subprocess, 'run', lambda *args, **kwargs: SimpleNamespace(stdout=listing))
+    rows, others = D.gpu_compute()
+    assert len(rows) == 2 and others == ['4242, occ_fit.py, 934 MiB']
+    monkeypatch.setattr(D.subprocess, 'run', lambda *args, **kwargs: SimpleNamespace(stdout=f'{own}, python, 732 MiB\n'))
+    assert D.gpu_compute()[1] == []
+
+
+def saved_noisy(scene):
+    saved = D.read(D.NOISY_SAVED/f'{scene}__c4.json')
+    stages = [dict(stage=s['stage'].replace('warmup_025_real', 'warmup_real')) for s in saved['stages']]
+    return saved, dict(stages=stages, outcome=saved['outcome'], area_error=saved['area_error'], seconds=1.)
+
+
+@pytest.mark.parametrize('scene', D.CASES)
+def test_noisy_base_check_passes_a_match_and_fails_each_difference(scene, tmp_path):
+    saved, record = saved_noisy(scene)
+    declared = saved['noise_sigma_declared']
+    clean = clean_of(scene)
+    assert np.array_equal(D.draw(clean, scene, 0)[1], declared)             # the shared draw-0 noise level
+    assert D.noisy_base_check(scene, record, declared)['passed']
+    assert D.noisy_base_check(scene, {**record, 'area_error': saved['area_error']+2e-4}, declared)['passed'] is False
+    assert D.noisy_base_check(scene, {**record, 'outcome': 'COMPLETED_SCHEDULE'}, declared)['passed'] is False
+    assert D.noisy_base_check(scene, {**record, 'stages': record['stages'][:-1]}, declared)['passed'] is False
+    assert D.noisy_base_check(scene, {**record, 'area_error': None}, declared)['passed'] is False
+    assert D.noisy_base_check(scene, record, [2*v for v in declared])['passed'] is False
+    folder = D.sequence_folder(tmp_path, 'd0', scene, 0, 'cold')
+    D.write(folder/'record.json', dict(noisy_base_check=D.noisy_base_check(scene, record, declared)))
+    assert D.noisy_half_paused(tmp_path) is None
+    D.write(folder/'record.json', dict(noisy_base_check=dict(passed=False)))
+    assert D.noisy_half_paused(tmp_path) == folder/'record.json'
+
+
+def test_truth_check_compares_with_activity_03_byte_for_byte(tmp_path):
+    for scene in D.T.CASES:
+        truth = D.curve_from(D.read(D.sealed_paths(scene)[0]))
+        for frame in D.FRAMES[1:]:
+            D.write(tmp_path/'frames'/scene/str(frame)/'truth.json',
+                    D.curve_record(D.T.moved(truth, D.T.pivot_of(truth), D.ANGLES[frame])))
+    assert D.truth_check(tmp_path)['passed']
+    shifted = D.T.moved(D.curve_from(D.read(tmp_path/'frames/hook/3/truth.json')), 0j, shift_mm=.001)
+    D.write(tmp_path/'frames/hook/3/truth.json', D.curve_record(shifted))
+    assert not D.truth_check(tmp_path)['passed']

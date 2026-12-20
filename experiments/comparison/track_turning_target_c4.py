@@ -6,7 +6,7 @@ Reuses activity 03's driver (``track_turning_target``) for the fit call, rigid m
 and activity 06's (``track_turning_target_noisy``) for the noise entry rule. Both stay unchanged. Only the
 functions that hard-code contrast 13.3 are written again here, with the contrast-4 rows.
 
-  --checks          the base fit, the frame-0 control, the 15 new catalogs and the noise check, in that order
+  --checks          the base fit, the frame-0 control, the 15 new catalogs, the noise and truth checks, in that order
   --list            the production slots, in run order
   --slot SLOT       one slot
 """
@@ -39,6 +39,8 @@ PERCENT, DRAW = 1, 0
 MAX_ATTEMPTS = 119                    # the coordinator decides on a 120th attempt
 CONTROL_SCENE = 'asymmetric'          # base check and frame-0 control
 TRACE_FILES = ('accepted.json', 'decisions.json', 'fit_result.json')
+NOISY_SAVED = C.ROOT/'results/bem/stage_scheduling/2026-11-19/noisy_tg002/warmup_n1d0'   # the noisy base check
+CLEAN_RUN_03 = C.ROOT/'results/bem/turning_target/2026-12-20'                            # the truth check
 HERE = Path(__file__).resolve()
 ACTIVITY = C.ROOT/'docs/iterations/assess_shape_tracking_ideas/07_test_tracking_a_turning_target_at_permittivity_4'
 
@@ -168,8 +170,11 @@ def given(scene, truth_path):
                 usable=True, contrast=CONTRAST, final_curve=curve_record(known), **T.scores(known, known))
 
 
-def archived_cold(scene, truth_path, data_path):
-    """The saved 19 November cold fit of frame 0, if its inputs and settings match; else None."""
+def archived_cold(scene, truth_path, data_path, root=None):
+    """The saved 19 November cold fit of frame 0, if its inputs and settings match; else None.
+
+    For the base-check case, the base check is this same fit run again, so its trace stands for this frame's.
+    """
     case = case_of(scene)
     path = starts.SAVED/'warmup'/f'{case}.json'
     if not path.is_file():
@@ -188,11 +193,17 @@ def archived_cold(scene, truth_path, data_path):
         return None
     initial = curve_from(read(C.ROOT/row(scene)['initial']))
     start_area = starts.area_score(curve_record(initial), starts.curve_region(truth))
-    return dict(arm='cold', start_area_error=start_area, reading=T.reading(start_area, score['area_error']),
-                archive=str(path.relative_to(C.ROOT)), archive_sha256=digest(path), usable=True,
-                final_curve=curve_record(curve), contrast=saved['contrast'], outcome=saved['outcome'],
-                seconds=saved['seconds'], work_units=saved['work_units'],
-                accepted_steps=sum(s['accepted_steps'] for s in saved['stages']), trace=None, **score)
+    record = dict(arm='cold', start_area_error=start_area, reading=T.reading(start_area, score['area_error']),
+                  archive=str(path.relative_to(C.ROOT)), archive_sha256=digest(path), usable=True,
+                  final_curve=curve_record(curve), contrast=saved['contrast'], outcome=saved['outcome'],
+                  seconds=saved['seconds'], work_units=saved['work_units'],
+                  accepted_steps=sum(s['accepted_steps'] for s in saved['stages']), trace=None, **score)
+    base = None if root is None else root/'checks'/'base'/'record.json'
+    if scene == CONTROL_SCENE and base is not None and base.is_file() and read(base)['passed']:
+        check = read(base)
+        record.update(trace=check['trace'], first_within_s=check['first_within_s'], stays_within_s=check['stays_within_s'],
+                      trace_source='the base check: this fit run again, same stages, outcome and area error')
+    return record
 
 
 def from_cold(cold):
@@ -261,20 +272,32 @@ def within(rows, limit=starts.RECOVERY):
     return dict(first_within_s=first, stays_within_s=settled)
 
 
-def gpu_apps():
-    """Other compute processes on the GPU just before the fit."""
+def gpu_compute():
+    """Compute processes on the GPU now: (all of them, those other than this driver). Graphics are not listed."""
     out = subprocess.run(['nvidia-smi', '--query-compute-apps=pid,process_name,used_memory', '--format=csv,noheader'],
                          capture_output=True, text=True, check=True).stdout
-    return [line.strip() for line in out.splitlines() if line.strip() and line.split(',')[0].strip() != str(os.getpid())]
+    rows = [line.strip() for line in out.splitlines() if line.strip()]
+    return rows, [r for r in rows if r.split(',')[0].strip() != str(os.getpid())]
+
+
+def stage_details(result):
+    """Each stage's outline, seconds and work snapshot, which activity 03's record drops."""
+    keep = ('stage', 'M', 'K_geometry', 'outcome', 'stop', 'accepted_steps', 'initial_loss', 'final_loss', 'seconds',
+            'work', 'entry_contrast', 'contrast', 'curve')
+    return [{k: s[k] for k in keep if k in s} for s in result.get('stages', [])]
 
 
 def fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path, real):
-    """Activity 03's ``fit_slot``, then the step trace, the work units and the GPU-sharing flag."""
+    """Activity 03's ``fit_slot``, then the step trace, the stage details, the work units and the GPU snapshots.
+
+    The GPU was the fit's alone if no compute process other than this driver's own is in either snapshot.
+    """
     if attempts(root) >= MAX_ATTEMPTS:
         raise RuntimeError(f'Attempt {MAX_ATTEMPTS+1} needs the coordinator; the plan allows {MAX_ATTEMPTS}')
-    others = gpu_apps()
+    before = gpu_compute()
     with keeping(TRACE_FILES):
         record = T.fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path, real)
+    after = gpu_compute()
     attempt = folder/f"attempt-{record['attempt']:03}"
     runner = attempt/'runner'
     try:
@@ -284,9 +307,13 @@ def fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path,
     except Exception:
         record.update(trace=None, trace_error=traceback.format_exc())
     result = read(runner/'fit_result.json') if (runner/'fit_result.json').is_file() else {}
+    write(attempt/'stages.json', dict(stages=stage_details(result)))
+    alone = not before[1] and not after[1]
     record.update(case=case_of(scene), work_units=result.get('fit_and_localization_units'),
                   accepted_steps=sum(s['accepted_steps'] for s in record['stages']),
-                  gpu_others=others, gpu_shared=bool(others), c4_driver_sha256=digest(HERE))
+                  stages_file=str((attempt/'stages.json').relative_to(root)), driver_pid=os.getpid(),
+                  gpu_compute_before=before[0], gpu_compute_after=after[0], gpu_others_before=before[1],
+                  gpu_others_after=after[1], gpu_alone=alone, gpu_shared=not alone, c4_driver_sha256=digest(HERE))
     for name in TRACE_FILES:
         path = runner/name
         if path.is_file():
@@ -311,7 +338,7 @@ def sequence_slot(root, data_set, scene, frame, arm):
     if data_set == 'clean':
         data_path, real = clean_path, clean_real(scene, clean_path)
         if frame == 0 and arm == 'cold':
-            saved = archived_cold(scene, truth_path, data_path)
+            saved = archived_cold(scene, truth_path, data_path, root)
             if saved is not None:
                 return saved
     else:
@@ -331,8 +358,11 @@ def sequence_slot(root, data_set, scene, frame, arm):
         record = N06.entry_after_cleanup(record, folder, initial)
         with np.load(data_path) as saved:
             realized = saved['realized_relative'].tolist()
+        declared = [o.sigma_real_imag for o in real]
         record.update(noise_percent=PERCENT, draw=DRAW, noise_sha256=digest(data_path),
-                      realized_noise_relative=realized, noise_declared=[o.sigma_real_imag for o in real])
+                      realized_noise_relative=realized, noise_declared=declared)
+        if frame == 0 and arm == 'cold':
+            record['noisy_base_check'] = noisy_base_check(scene, record, declared)
     record.update(data_set=data_set, frame=frame, angle_deg=ANGLES[frame])
     return record
 
@@ -348,6 +378,51 @@ def base_check(root, folder):
                                               'accepted_steps', 'outcome', 'first_within_s', 'stays_within_s',
                                               'gpu_shared', 'gpu_others', 'trace')})
     return record
+
+
+def noisy_base_check(scene, record, declared):
+    """A fresh noisy frame-0 cold fit against the saved 19 November one: stages, outcome, area error within 1e-4,
+    settings and declared noise."""
+    path = NOISY_SAVED/f'{case_of(scene)}.json'
+    saved = read(path)
+    labels = [s['stage'].replace('warmup_025_real', 'warmup_real') for s in saved['stages']]
+    found = [s['stage'] for s in record.get('stages') or []]
+    settings = dict(case=case_of(scene), noise_draw=DRAW, geometry_update=bem.GEOMETRY_UPDATE,
+                    solver=bem.solver(starts.BASE), localization='none', seconds_limit=bem.FIT_SECONDS,
+                    material=starts.MaterialUnknown().settings(), damping='real only',
+                    initial_sha256=digest(C.ROOT/row(scene)['initial']))
+    same_settings = all(saved.get(k) == v for k, v in settings.items())
+    same_noise = bool(np.array_equal(np.asarray(saved['noise_sigma_declared']), np.asarray(declared)))
+    end = record.get('area_error')
+    difference = None if end is None else end-saved['area_error']
+    passed = bool(labels == found and saved['outcome'] == record.get('outcome') and difference is not None
+                  and abs(difference) <= 1e-4 and same_settings and same_noise)
+    return dict(saved=str(path.relative_to(C.ROOT)), saved_sha256=digest(path), saved_stages=labels, stages=found,
+                same_stages=labels == found, saved_outcome=saved['outcome'], outcome=record.get('outcome'),
+                same_outcome=saved['outcome'] == record.get('outcome'), area_error=end,
+                saved_area_error=saved['area_error'], area_error_difference=difference, same_settings=same_settings,
+                same_declared_noise=same_noise, saved_seconds=saved['seconds'], seconds=record.get('seconds'),
+                passed=passed)
+
+
+def noisy_half_paused(root):
+    """The first noisy frame-0 cold record whose base check failed, or None. A failure waits for the coordinator."""
+    for scene in CASES:
+        path = sequence_folder(root, 'd0', scene, 0, 'cold')/'record.json'
+        if path.is_file() and not (read(path).get('noisy_base_check') or {}).get('passed'):
+            return path
+    return None
+
+
+def truth_check(root):
+    """No fit: the contrast-4 frame truths equal activity 03's byte for byte (same truth file, same pivot)."""
+    rows = []
+    for scene in T.CASES:
+        for frame in FRAMES[1:]:
+            ours, theirs = root/'frames'/scene/str(frame)/'truth.json', CLEAN_RUN_03/'frames'/scene/str(frame)/'truth.json'
+            rows.append(dict(scene=scene, frame=frame, sha256=digest(ours), activity03_sha256=digest(theirs),
+                             equal=digest(ours) == digest(theirs)))
+    return dict(passed=all(r['equal'] for r in rows), rows=rows, c4_driver_sha256=digest(HERE))
 
 
 def noise_check(root):
@@ -374,6 +449,7 @@ def check_slots():
         for frame in FRAMES[1:]:
             yield f'frames/{scene}/{frame}'
     yield 'checks/noise'
+    yield 'checks/truths'
 
 
 def production_slots():
@@ -411,6 +487,8 @@ def execute(root, slot):
         record = read(folder/'qualification.json')
     elif slot == 'checks/noise':
         record = noise_check(root)
+    elif slot == 'checks/truths':
+        record = truth_check(root)
     elif parts[1] == 'sequence':
         data_set, _, scene, frame, arm = parts
         record = sequence_slot(root, data_set, scene, int(frame), arm)
@@ -438,9 +516,14 @@ def main():
             parser.error('Unknown slot')
         if slot not in checks and not all(read(root/c/'record.json')['passed'] for c in checks):
             raise RuntimeError('Every check must pass first')
+        noisy = slot.startswith('d0/') or slot.startswith('plot/d0/')
+        if noisy and noisy_half_paused(root):
+            raise RuntimeError(f'Noisy base check failed at {noisy_half_paused(root)}; the noisy half waits for the coordinator')
         record = execute(root, slot)
         if slot in checks and not record['passed']:
             raise RuntimeError(f'{slot} failed; see its record')
+        if 'noisy_base_check' in record and not record['noisy_base_check']['passed']:
+            raise RuntimeError(f'Noisy base check failed at {slot}; the noisy half waits for the coordinator')
 
 
 if __name__ == '__main__':
