@@ -112,7 +112,10 @@ def comparator(run, target, ghz, method):
     if record["status"] != "ok":
         return dict(status=record["status"], reason=str(record.get("reason") or record.get("error", ""))[-300:])
     image = np.load(folder/"map.npz")["relative_permittivity"]
-    return dict(status="ok", seconds=record.get("wall_seconds"), label=record.get("label"), image=image, **scores(image, target))
+    trace = record.get("relative_residual_per_update")          # BIM's own data residual after each update
+    own = None if not trace else float(trace[-1])
+    return dict(status="ok", seconds=record.get("wall_seconds"), label=record.get("label"), image=image, own_residual=own,
+                diverged=bool(own is not None and own > 1.), **scores(image, target))
 
 
 def read_block(run, target, ghz):
@@ -184,15 +187,19 @@ def block_figure(block, path):
     if chosen is not None:
         panels.append(("Ours, joined", f"start by misfit: {chosen['name'].replace('_', ' ')}, view {chosen['view']}"
                        + (" (by the 5% guard)" if block["by_guard"] else ""), chosen["image"], chosen["scene"],
-                       f"image error {chosen['image_error']:.2f}\nmisfit {chosen['misfit']:.0%}: "+("explained" if block["explained"] else "not explained")))
+                       f"image error {chosen['image_error']:.2f}\nmisfit {chosen['misfit']:.0%}: "+("explained" if block["explained"] else "not explained")
+                       + ("\nthe joined fit kept its start" if chosen["kept"] == "start" else "")))
     for method in (*REQUIRED, *BESIDE):
         entry = block["comparators"][method]
-        if entry["status"] == "ok":
+        if entry["status"] == "ok" and entry.get("diverged"):
+            panels.append((LABELS[method]+": diverged", "our several-view runner", entry["image"], None,
+                           f"image error {entry['image_error']:.2f}\nown residual {entry['own_residual']:.2f}\ncause not established"))
+        elif entry["status"] == "ok":
             panels.append((LABELS[method], "all views at once", entry["image"], None, f"image error {entry['image_error']:.2f}"))
         else:
             panels.append((LABELS[method], "all views at once", None, None, entry["status"]))
-    fig = plt.figure(figsize=(13.33, 5.6), facecolor=P.SURFACE)
-    grid = fig.add_gridspec(1, len(panels)+2, width_ratios=[1]*len(panels)+[.22, 1.25], left=.015, right=.985, top=.7, bottom=.2, wspace=.08)
+    fig = plt.figure(figsize=(13.33, 5.9), facecolor=P.SURFACE)
+    grid = fig.add_gridspec(1, len(panels)+2, width_ratios=[1]*len(panels)+[.22, 1.25], left=.015, right=.985, top=.71, bottom=.25, wspace=.08)
     shown = None
     for index, (title, sub, image, scene, text) in enumerate(panels):
         ax = fig.add_subplot(grid[0, index])
@@ -236,15 +243,15 @@ def block_figure(block, path):
     ax.text(0., 1.03, "one point per fitted start", transform=ax.transAxes, ha="left", va="bottom", fontsize=7.6, color=P.MUTED)
     ax.legend(loc="lower right", frameon=False, fontsize=8, labelcolor=P.INK, ncol=2, handletextpad=.3, columnspacing=1.)
     if shown is not None:
-        cax = fig.add_axes([.02, .075, .3, .018])
+        cax = fig.add_axes([.02, .06, .3, .018])
         bar = fig.colorbar(shown, cax=cax, orientation="horizontal")
         bar.ax.tick_params(labelsize=8.3, colors=P.MUTED, length=2)
         bar.outline.set_edgecolor(P.SPINE)
-        fig.text(.33, .084, "relative permittivity", ha="left", va="center", fontsize=8.8, color=P.MUTED)
+        fig.text(.33, .069, "relative permittivity", ha="left", va="center", fontsize=8.8, color=P.MUTED)
     fig.legend(handles=[Line2D([], [], color=P.INK, lw=1.1, ls=(0, (4, 2.5)), label="published"),
                         Line2D([], [], color=P.ORANGE, lw=1.5, label="our fitted wall, dense body"),
                         Line2D([], [], color=P.GREEN, lw=1.5, label="our fitted wall, weak body or host")],
-               loc="lower left", bbox_to_anchor=(.45, .055), ncol=3, frameon=False, fontsize=8.8, labelcolor=P.INK)
+               loc="lower left", bbox_to_anchor=(.45, .04), ncol=3, frameon=False, fontsize=8.8, labelcolor=P.INK)
     fig.text(.015, .95, f"{target} at {ghz:g} GHz, measured: rows opened after every setting was frozen", ha="left", va="center",
              fontsize=16, fontweight="bold", color=P.INK)
     fig.text(.015, .88, f"All {C.TARGETS[target]} views fitted at once by every method; our start is chosen by misfit as in activity 04. "
