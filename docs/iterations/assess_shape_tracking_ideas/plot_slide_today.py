@@ -67,7 +67,7 @@ def main():
 
     fig.text(*at(.45, .36), 'Started near the answer, our fit recovers the target; its misfit flags when the model cannot',
              fontsize=16.5, fontweight='bold', color=INK, va='top')
-    fig.text(*at(.45, .82), 'Three results from 20 December 2026, drawn from saved records: each a diagnostic or preliminary, not an advantage claim.',
+    fig.text(*at(.45, .82), 'Three results from 20 December 2026, drawn from saved records and reviewed: none is an advantage claim.',
              fontsize=10.5, color=MUTED, va='top')
 
     col_w, xs, head_y, thumb_y, thumb_h = 3.95, (.45, 4.69, 8.93), 1.75, 2.45, 2.3
@@ -128,11 +128,11 @@ def main():
         ax.text(0, 1.04, f'{name}: {100*error:.2f}%' if error < .01 else f'{name}: {100*error:.0f}%', transform=ax.transAxes,
                 fontsize=9.5, color=colour, va='bottom', fontweight='bold')
     fig.text(*at(xs[1], thumb_y+.25+size+.17), 'asymmetric turning, frame 4 (40°)', fontsize=8.5, color=MUTED, va='top')
-    column(xs[1], 'Tracking at contrast 13.3', 'PRELIMINARY · not yet reviewed',
+    column(xs[1], 'Tracking at contrast 13.3', 'REVIEWED · fixes being applied',
            f'A start in the right place comes back from\n8 mm ({n["shift8"][0]} of {n["shift8"][1]}) and 15° '
            f'({n["turn15"][0]} of {n["turn15"][1]});\nthe centred start recovers {n["cold"][0]} of {n["cold"][1]}.',
-           'The starts are the exact outline moved (pose\nerror only), from a known first frame. Clean\n'
-           'data; one direction per move. In sequences the\n45° step fails for both cases.')
+           'Each start is the exact outline at the true\ncontrast, only moved: pose error only, from a\n'
+           'known first frame. Clean data. In sequences\nthe 45° step fails for both cases.')
 
     # Panel 3: the misfit of the chosen scene on each measured target.
     ax = fig.add_axes([(xs[2]+1.3)/width, 1-(thumb_y+.25+1.95)/height, 2.35/width, 1.95/height])
@@ -147,13 +147,13 @@ def main():
     ax.plot([0, 0], [-.45, 2.45], color=SPINE, lw=.8)
     fig.text(*at(xs[2], thumb_y+.2), 'misfit on all rows of the chosen scene (needs no truth)', fontsize=8.5, color=MUTED,
              va='top')
-    column(xs[2], 'The misfit flags the model', 'UNDER REVIEW · development rows',
+    column(xs[2], 'The misfit flags the model', 'REVIEWED · development rows',
            f'Without the truth, the misfit flags the two\ntouching targets ({n["misfit"]["FoamDielExt"]:.2f}, '
            f'{n["misfit"]["FoamTwinDiel"]:.2f} against\n{n["misfit"]["FoamDielInt"]:.2f}) as outside our scene model.',
            'Our bodies must not touch, so no candidate\nexplains those rows. Three measured targets,\n'
            'all scored on 2 December; the misfit is read\non the fitted rows, none held out.')
 
-    fig.text(*at(.45, 7.28), 'Sources: activities 02 and 04 (joined views; results reviewed with fixes) and activity 03 (tracking) of '
+    fig.text(*at(.45, 7.28), 'Sources: activities 02 and 04 (joined views; results reviewed with fixes) and activity 03 (tracking; reviewed, fixes being applied) of '
              'assess_shape_tracking_ideas, 20 December 2026. No new fits.', fontsize=8, color=MUTED, va='top')
     fig.savefig(OUTPUT, dpi=200, facecolor=SURFACE)
     print(OUTPUT)

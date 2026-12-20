@@ -68,12 +68,14 @@ def main():
 
     fig.text(*at(.45, .36), 'A known shape moved 8 mm comes back in 9 of 9; turned 15°, in 7 of 9. A centred start: 1 of 10',
              fontsize=16.5, fontweight='bold', color=INK, va='top')
-    fig.text(*at(.45, .8), 'Clean TG-002 data at contrast 13.3, our default fit (recovered contrast). Each cell: area error of the '
-             'start → of the fit, in %.', fontsize=10.5, color=MUTED, va='top')
+    fig.text(*at(.45, .74), 'Each start is the exact outline at the true contrast 13.3, only moved: pose error only.',
+             fontsize=10.5, fontweight='bold', color=INK, va='top')
+    fig.text(*at(.45, .97), 'Clean TG-002 data; our default fit, contrast recovered. Each cell: area error of the start → of the fit, in %.',
+             fontsize=10.5, color=MUTED, va='top')
     tag_w = 3.05
-    fig.patches.append(FancyBboxPatch(at(width-.45-tag_w, 1.0), tag_w/width, .32/height,
+    fig.patches.append(FancyBboxPatch(at(width-.45-tag_w, 1.17), tag_w/width, .32/height,
                                       boxstyle='round,pad=0,rounding_size=0.01', fc=AMBER, ec='none', transform=fig.transFigure))
-    fig.text(*at(width-.45-tag_w/2, .84), 'PRELIMINARY · not yet reviewed', fontsize=9.5, fontweight='bold', color=INK,
+    fig.text(*at(width-.45-tag_w/2, 1.01), 'REVIEWED · fixes being applied', fontsize=9.5, fontweight='bold', color=INK,
              ha='center', va='center')
 
     # The grid: a saved anchor, four shifts, three turns, then the cold centred fit.
@@ -81,7 +83,7 @@ def main():
               [(a, f'{a.split("-")[1]}°') for a in TURNS] + [('cold', 'centred\ncircle')]
     left, cell_w, gap_x = 2.05, 1.12, .07
     xs = [left+k*(cell_w+gap_x)+(.18 if k >= 5 else 0)+(.18 if k >= 8 else 0) for k in range(len(columns))]
-    top, row_h, gap_y = 2.2, .44, .04
+    top, row_h, gap_y = 2.32, .43, .04
     groups = (('Start moved along x', 1, 4), ('Start turned clockwise', 5, 7), ('Cold, 19 Nov.', 8, 8))
     for text, first, last in groups:
         x0, x1 = xs[first], xs[last]+cell_w
@@ -116,14 +118,14 @@ def main():
             fig.patches.append(Rectangle(at(x0, y0+row_h), cell_w/width, row_h/height, fc=FILL[kind], ec='none',
                                          transform=fig.transFigure))
             muted = key == 'anchor'
-            fig.text(*at(x0+cell_w/2, y0+.17), f'{percent(start)} → {percent(end)}', fontsize=9.3, ha='center', va='center',
+            fig.text(*at(x0+cell_w/2, y0+.165), f'{percent(start)} → {percent(end)}', fontsize=9.3, ha='center', va='center',
                      color=MUTED if muted else INK, fontweight='bold' if kind == 'corrected' else 'normal')
             note = {'held': 'held', 'corrected': 'corrected', 'miss': 'miss', 'cold': 'miss'}[kind]
             if case == 'cog' and key == 'turn-45':
                 note = 'held: symmetric'
-            if kind in ('miss', 'cold') and outcome == 'TRIAL_WALL_LIMIT':
+            if outcome == 'TRIAL_WALL_LIMIT':
                 note += ' · wall'
-            fig.text(*at(x0+cell_w/2, y0+.335), note, fontsize=7.3, ha='center', va='center',
+            fig.text(*at(x0+cell_w/2, y0+.33), note, fontsize=7.3, ha='center', va='center',
                      color=GREEN if kind == 'corrected' else (ORANGE if kind in ('miss', 'cold') else MUTED))
 
     y_count = top+len(CASES)*(row_h+gap_y)+.08
@@ -135,13 +137,13 @@ def main():
     # The legend of the three readings, top left under the subtitle.
     x0 = .45
     for kind, text in (('corrected', 'corrected: start above 5%, end within'), ('held', 'held: start already within 5%'),
-                       ('miss', 'miss: end above 5%  (wall: stopped at the 120 s limit)')):
-        fig.patches.append(Rectangle(at(x0, 1.29), .26/width, .17/height, fc=FILL[kind], ec='none', transform=fig.transFigure))
-        fig.text(*at(x0+.33, 1.205), text, fontsize=8.8, color=INK, va='center')
+                       ('miss', 'miss: end above 5%   · wall: stopped at the 120 s limit')):
+        fig.patches.append(Rectangle(at(x0, 1.45), .26/width, .17/height, fc=FILL[kind], ec='none', transform=fig.transFigure))
+        fig.text(*at(x0+.33, 1.365), text, fontsize=8.8, color=INK, va='center')
         x0 += .33+.075*len(text)+.35
 
-    fig.text(*at(.45, 6.93), 'The starts are the exact truth outline moved (pose error only), entering the full catalog: all 19 '
-             'frequencies, stored band 192. One move in one direction per cell; tested steps, not a limit.',
+    fig.text(*at(.45, 6.93), 'The moved starts enter the full catalog: all 19 frequencies, stored band 192; the centred start knows '
+             'neither shape nor contrast. One move in one direction per cell; tested steps, not a limit.',
              fontsize=8, color=MUTED, va='top')
     fig.text(*at(.45, 7.1), f'Cog turned 45° is its own outline, so it holds by symmetry. The cold column is the saved default fit '
              f'from the centred 65 mm circle; its 1 of 10 is the circle case (end area error {circle["area_error"]:.0e}), not in Part A.',

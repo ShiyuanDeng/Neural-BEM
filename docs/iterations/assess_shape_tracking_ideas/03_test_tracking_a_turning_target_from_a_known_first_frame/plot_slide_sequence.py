@@ -75,7 +75,7 @@ def main(case):
     tag_w = 3.05
     fig.patches.append(FancyBboxPatch(at(width-.45-tag_w, 1.42), tag_w/width, .32/height,
                                       boxstyle='round,pad=0,rounding_size=0.01', fc=AMBER, ec='none', transform=fig.transFigure))
-    fig.text(*at(width-.45-tag_w/2, 1.26), 'PRELIMINARY · not yet reviewed', fontsize=9.5, fontweight='bold', color=INK,
+    fig.text(*at(width-.45-tag_w/2, 1.26), 'REVIEWED · fixes being applied', fontsize=9.5, fontweight='bold', color=INK,
              ha='center', va='center')
 
     # Filmstrip: one row per arm, one column per frame, common physical limits.
