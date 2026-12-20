@@ -64,10 +64,20 @@
 
 ## Comparators, pixel averages of saved single-view maps (not run jointly)
 
-- April network (trained): each view alone 0.379, eight maps averaged 0.300
-- GauGal: each view alone 0.850, eight maps averaged 0.692
-- MR-CSI: each view alone 0.856, eight maps averaged 0.706
-- BIM: each view alone 0.953, eight maps averaged 0.863
+- April network (trained): each view alone 0.379, eight maps averaged 0.300 (registered 0.287)
+- GauGal: each view alone 0.850, eight maps averaged 0.692 (registered 0.685)
+- MR-CSI: each view alone 0.856, eight maps averaged 0.706 (registered 0.696)
+- BIM: each view alone 0.953, eight maps averaged 0.863 (registered 0.849)
+
+## Registered image error (best shift of the circles within 5 mm)
+
+- `one`: 0.933 [0.867, 1.031]
+- `two`: 0.763 [0.687, 0.905]
+- `four`: 0.765 [0.621, 0.930]
+- `eight`: 0.791 [0.675, 0.892]
+- `densest`: 0.780 [0.711, 0.822]
+- `rod_in_host`: 0.192 [0.180, 0.206]
+- Activity 37, each view alone: 0.937 [0.867, 1.031]
 
 ## Every fit
 
