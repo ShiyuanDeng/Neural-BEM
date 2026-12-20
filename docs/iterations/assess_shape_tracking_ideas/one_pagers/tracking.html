@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracking a turning target</title>
+<meta name="claude:search" content="A one-page research summary of tracking a turning high-contrast target with a boundary-element inverse fit, where each frame starts from the previous answer. It shows the method in four steps, a figure of a hook shape tracked under 1% noise against a cold fit, bars of how far a start can be moved or turned, step-by-step sequence outcomes, and the caveats to state. A poster-style handout for a group meeting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fcfcfb;--ink:#0b0b0b;--mut:#52514e;--spine:#c9c8c2;--blue:#2a78d6;--green:#1baf7a;--orange:#eb6834;--amber:#eda100;--pale:#f2f8fe;--grey:#c9c8c2}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.2vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.pale{background:var(--pale)}
+.kick{color:var(--mut);font-size:15px;margin:0}
+h1{font-weight:800;font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:.25em 0 .4em}
+h2{font-size:22px;line-height:1.2;margin:0 0 14px}
+.lead{font-size:18px;max-width:72ch;margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--amber)}
+.pill.o{background:none;border:1.5px solid var(--spine);color:var(--mut);font-weight:600}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--spine);border-radius:6px;background:#fff}
+figcaption{color:var(--mut);font-size:14px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(22px,3.5vw,48px)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--spine)}
+.steps li b{color:var(--blue)}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.track{position:relative;height:20px}
+.bar{height:20px;border-radius:2px;background:var(--green)}
+.bar.m{background:var(--orange)}
+.val{position:absolute;top:0;line-height:20px;font-weight:700;font-size:13px;padding-left:6px;white-space:nowrap}
+.sub{font-weight:700;font-size:14px;margin:14px 0 2px}
+.note{color:var(--mut);font-size:13px;margin:8px 0 0}
+.seq{display:grid;grid-template-columns:minmax(0,9em) repeat(5,minmax(0,1fr));gap:4px;font-size:13px;margin-top:6px}
+.seq>span{padding:4px 2px;text-align:center}
+.seq .h{color:var(--mut);font-weight:600}
+.seq .l{text-align:start;font-weight:600}
+.c{background:#d3efe2}.x{background:#fad9cc}.k{background:#ebe9e5}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px;margin-top:6px}
+.kf div{border-top:3px solid var(--ink);padding-top:8px}
+.kf strong{display:block;font-weight:800;font-size:34px;line-height:1.05}
+.kf .g strong{color:var(--green)}
+.kf .w strong{color:var(--orange)}
+.kf span{font-size:14px;color:var(--mut)}
+.say{margin:0;padding-left:1.1em}
+.say li{margin:6px 0;max-width:80ch}
+.src{color:var(--mut);font-size:13px;margin:16px 0 0}
+code{font-size:.92em;overflow-wrap:anywhere}
+@media(max-width:600px){.steps li{grid-template-columns:minmax(0,1fr);gap:2px}.seq{grid-template-columns:minmax(0,6em) repeat(5,minmax(0,1fr));font-size:12px}}
+@page{size:A4;margin:9mm}
+@media print{body{font-size:11.5px}.band{padding:8px 0}h1{font-size:25px}.lead{font-size:13px}h2{font-size:15px;margin-bottom:6px}figure img{max-height:96mm;width:auto;margin:0 auto}.kf strong{font-size:22px}.row,.steps li,.note,.src,figcaption,.kf span,.seq{font-size:10.5px}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<p class="kick">Tracking a turning target · our boundary-element fit on simulated benchmark data · 20 December 2026</p>
+<h1>Start each frame from the last answer, and our fit follows a turning target that the default fit misses every time</h1>
+<p class="lead">At contrast 13.3 our default fit, started from the benchmark's centred circle, recovers 1 of 10 shapes. Given the first frame, we start each new frame's fit from the last answer. It follows every 5° and 15° turn, on clean data and with 1% noise, and ends within 0.53% area error. It fails at a 45° step.</p>
+<div class="pills"><span class="pill">Reviewed, fixes applied</span><span class="pill o">Simulated data, contrast 13.3</span><span class="pill o">First frame given exactly</span></div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+<figure>
+<img src="img/hook_noisy.png" alt="Hook shape at frames 0 to 40 degrees under 1% noise. Starting from the previous fit, every frame ends within 0.53% area error; the cold fit from the centred circle misses every frame at over 500% area error.">
+<figcaption>The hook under 1% noise. Top row: each frame starts from the previous answer and ends within 0.5% area error. Bottom row: the cold fit starts from the centred circle every frame, ends 509% to 577% off, and finds the contrast at 0.16 to 0.18 (true 13.3).</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band pale">
+<div class="wrap grid">
+<div>
+<h2>How the tracker works</h2>
+<ol class="steps">
+<li><b>Data</b><span>The benchmark's 24 source–receiver pairs and 19 frequencies, 0.25 to 2.5 GHz, at contrast 13.3. The shape turns about its area centre; the antennas stay fixed.</span></li>
+<li><b>Predict</b><span>Frame 0 is given exactly. Each later frame starts from the previous answer as it is, not turned.</span></li>
+<li><b>Correct</b><span>Our default fit runs on the new frame's data alone, with the contrast recovered, not given. Because the start is close, it enters at the last stage: all 19 frequencies at once.</span></li>
+<li><b>Controls</b><span>A known turn: the last answer turned by the true angle, which here is an exact start. A cold fit: the benchmark's centred circle every frame, with no memory.</span></li>
+</ol>
+</div>
+<div>
+<h2>How far a start can be off</h2>
+<p class="note" style="margin:0 0 6px">Nine shapes. Each start is the exact outline at the true contrast, moved or turned once. Bars: shapes within 5% area error at the end.</p>
+<p class="sub">Moved sideways</p>
+<div class="row"><span>1, 2, 4 or 8 mm</span><div class="track"><div class="bar" style="width:72%"></div><span class="val" style="left:72%">9 of 9 at each</span></div></div>
+<p class="sub">Turned</p>
+<div class="row"><span>5°</span><div class="track"><div class="bar" style="width:72%"></div><span class="val" style="left:72%">9 of 9</span></div></div>
+<div class="row"><span>15°</span><div class="track"><div class="bar" style="width:56%"></div><span class="val" style="left:56%">7 of 9</span></div></div>
+<div class="row"><span>45°</span><div class="track"><div class="bar" style="width:32%"></div><span class="val" style="left:32%">4 of 9, cog by symmetry</span></div></div>
+<p class="sub">Benchmark default</p>
+<div class="row"><span>Centred circle</span><div class="track"><div class="bar m" style="width:1%"></div><span class="val" style="left:1%">0 of 9 (1 of 10 with the circle)</span></div></div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap grid">
+<div>
+<h2>Turning sequences, frame by frame</h2>
+<p style="margin:0">Asymmetric and hook turn by 5°, 5°, 15°, 15°, then 45°. Same result for both shapes, clean data:</p>
+<div class="seq">
+<span class="h"></span><span class="h">+5°</span><span class="h">+5°</span><span class="h">+15°</span><span class="h">+15°</span><span class="h">+45°</span>
+<span class="l">Last answer</span><span class="c">✓</span><span class="c">✓</span><span class="c">✓</span><span class="c">✓</span><span class="x">lost</span>
+<span class="l">Known turn</span><span class="k">held</span><span class="k">held</span><span class="k">held</span><span class="k">held</span><span class="k">held</span>
+<span class="l">Cold</span><span class="x">miss</span><span class="x">miss</span><span class="x">miss</span><span class="x">miss</span><span class="x">miss</span>
+</div>
+<p class="note">✓: a start 7.6% to 23.3% off corrected to 0.001% to 0.108%. Lost: hook ended at 38.4%, asymmetric gave no usable outline. Cold ends: 181% to 202% on asymmetric, 553% to 628% on hook; frame 0 missed too.</p>
+</div>
+<div>
+<h2>With 1% noise, two draws</h2>
+<div class="kf">
+<div class="g"><strong>16 of 16</strong><span>moving frames corrected across two shapes and two noise draws.</span></div>
+<div class="g"><strong>0.10–0.53%</strong><span>area error at the end. Each fit stops once its misfit reaches the noise level.</span></div>
+<div><strong>13.294–13.306</strong><span>recovered contrast (true 13.3). The cold fits find 0.16 to 0.41.</span></div>
+<div class="w"><strong>177–577%</strong><span>area error of the cold fit, on every frame.</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band pale">
+<div class="wrap">
+<h2>Say with it</h2>
+<ul class="say">
+<li><b>The first frame was given exactly,</b> and the moved starts are exact outlines at the true contrast, so only the position and angle were wrong. Tracking from a fitted first frame is not tested.</li>
+<li><b>Small test:</b> two shapes with one turn sequence each, and two noise draws.</li>
+<li><b>The 45° step fails.</b> Steps of 15° or less were tested and tracked; the largest safe step is not known.</li>
+<li><b>The noisy result depends on a fix.</b> As first written, the entry check rejected the fit's own noise crop at entry. The reviewer confirmed the fix was mechanical, not a rule bent after seeing a failure.</li>
+<li><b>No classic baseline yet.</b> No classic method has been run at contrast 13.3 on this benchmark. GauGal on the same frames, cold and from its own last answer, would be the fair test.</li>
+</ul>
+<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 03 (moves and clean sequences, reviewed) and activity 06 (1% noise, reviewed); raw records in <code>results/bem/turning_target/2026-12-20/</code> and <code>results/bem/turning_target_noise/2026-12-20/</code>. Area error: missing plus excess area over the true area, no alignment.</p>
+</div>
+</section>
+
+</body>
+</html>

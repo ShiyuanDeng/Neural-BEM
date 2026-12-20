@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nested target fits</title>
+<meta name="claude:search" content="A one-page research summary of a boundary-element fit that models a measured target as bodies inside bodies, a rod inside a foam cylinder. It shows the method in four steps, image errors as bars, a figure comparing the fit with MR-CSI on unopened 4 and 6 GHz scans, and the caveats to state. A poster-style handout for a group meeting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fcfcfb;--ink:#0b0b0b;--mut:#52514e;--spine:#c9c8c2;--blue:#2a78d6;--green:#1baf7a;--orange:#eb6834;--amber:#eda100;--pale:#f2f8fe;--grey:#c9c8c2}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.2vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.pale{background:var(--pale)}
+.kick{color:var(--mut);font-size:15px;margin:0}
+h1{font-weight:800;font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:.25em 0 .4em}
+h2{font-size:22px;line-height:1.2;margin:0 0 14px}
+.lead{font-size:18px;max-width:72ch;margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--amber)}
+.pill.o{background:none;border:1.5px solid var(--spine);color:var(--mut);font-weight:600}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--spine);border-radius:6px;background:#fff}
+figcaption{color:var(--mut);font-size:14px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(22px,3.5vw,48px)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--spine)}
+.steps li b{color:var(--blue)}
+.bars{margin:0}
+.row{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr);gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.track{position:relative;height:20px}
+.bar{height:20px;border-radius:2px;background:var(--blue)}
+.bar.g{background:var(--grey)}
+.bar.h{background:repeating-linear-gradient(135deg,var(--blue) 0 5px,#fff 5px 8px);border:1.5px solid var(--blue)}
+.val{position:absolute;top:0;line-height:20px;font-weight:700;font-size:13px;padding-left:6px;white-space:nowrap}
+.sub{font-weight:700;font-size:14px;margin:14px 0 2px}
+.note{color:var(--mut);font-size:13px;margin:8px 0 0}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px;margin-top:6px}
+.kf div{border-top:3px solid var(--ink);padding-top:8px}
+.kf strong{display:block;font-weight:800;font-size:34px;line-height:1.05}
+.kf .w strong{color:var(--orange)}
+.kf span{font-size:14px;color:var(--mut)}
+.say{margin:0;padding-left:1.1em}
+.say li{margin:6px 0;max-width:80ch}
+.src{color:var(--mut);font-size:13px;margin:16px 0 0}
+code{font-size:.92em;overflow-wrap:anywhere}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,9em) minmax(0,1fr)}.steps li{grid-template-columns:minmax(0,1fr);gap:2px}}
+@page{size:A4;margin:9mm}
+@media print{body{font-size:11.5px}.band{padding:8px 0}h1{font-size:25px}.lead{font-size:13px}h2{font-size:15px;margin-bottom:6px}figure img{max-height:96mm;width:auto;margin:0 auto}.kf strong{font-size:22px}.row,.steps li,.note,.src,figcaption,.kf span{font-size:10.5px}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<p class="kick">Nested targets · our boundary-element fit on measured Fresnel data · 20 December 2026</p>
+<h1>Bodies inside bodies: eight measured views recover the rod in foam, and tie MR-CSI on unopened scans</h1>
+<p class="lead">Our fit draws a target as closed curves, each with its own permittivity, and lets one curve sit inside another. On the measured rod-in-foam target, one view alone is worse than an empty map. Eight views fitted together, with a host body around the rod, bring the image error to 0.32 at 5 GHz. On 4 and 6 GHz scans opened only after the method was frozen, it scores 0.364 and 0.305. MR-CSI on the same eight views scores 0.374 and 0.290.</p>
+<div class="pills"><span class="pill">4 and 6 GHz: reviewed, scored once</span><span class="pill o">5 GHz: development rows, a diagnostic</span><span class="pill o">Known targets: Fresnel database, 2005</span></div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+<figure>
+<img src="img/unopened.png" alt="Truth, our fit and MR-CSI on the rod-in-foam and rod-touching-foam targets at 4 and 6 GHz, with image errors. Our fit ties MR-CSI on the nested target and trails it on the touching one, where our misfit warns.">
+<figcaption>The fair test: both methods fit all eight unopened rows at once. Rows: the published rod inside the foam (top), and a rod touching the foam (bottom). Lines: our fitted walls; colour: permittivity.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band pale">
+<div class="wrap grid">
+<div>
+<h2>How the fit works</h2>
+<ol class="steps">
+<li><b>Scene</b><span>Each body is a closed Fourier curve with one permittivity, and a body may sit inside another: here a rod inside a foam host. The nested forward solve matches an independent series solution to 8 × 10⁻¹⁴.</span></li>
+<li><b>Fit</b><span><code>fit_regions</code> fits every wall and every material to all eight transmitter rows at once (241 receivers each, TM). It warms up on one row with the smoothest shapes, then fits all rows. Each step is kept only if the misfit falls. Permittivity is held between 1.0 and 3.2.</span></li>
+<li><b>Starts</b><span>Taken from each view's own single-view answer: its bodies as found, its densest body alone, or that body inside a host disc of twice its radius at permittivity 1.5.</span></li>
+<li><b>Choice</b><span>No truth is used. Keep the scene with the lowest misfit on all rows; among scenes within 5% of it, take the fewest walls. A misfit above 0.15 means no scene explains the data, and is read as a warning.</span></li>
+</ol>
+</div>
+<div>
+<h2>At 5 GHz, each step of the way</h2>
+<p class="note" style="margin:0 0 6px">Image error on the rod-in-foam target; an empty map scores 1, lower is better.</p>
+<div class="bars">
+<p class="sub">Our fit</p>
+<div class="row"><span>One view alone</span><div class="track"><div class="bar" style="width:89%"></div><span class="val" style="left:89%">1.07</span></div></div>
+<div class="row"><span>One view, host offered</span><div class="track"><div class="bar h" style="width:52%"></div><span class="val" style="left:52%">0.62</span></div></div>
+<div class="row"><span>Eight views, own bodies</span><div class="track"><div class="bar" style="width:78%"></div><span class="val" style="left:78%">0.93</span></div></div>
+<div class="row"><span>Eight views, densest body</span><div class="track"><div class="bar" style="width:66%"></div><span class="val" style="left:66%">0.79</span></div></div>
+<div class="row"><span>Eight views, host offered</span><div class="track"><div class="bar h" style="width:27%"></div><span class="val" style="left:27%">0.32</span></div></div>
+<p class="sub">Eight single-view maps averaged, not a joint fit</p>
+<div class="row"><span>MR-CSI</span><div class="track"><div class="bar g" style="width:59%"></div><span class="val" style="left:59%">0.71</span></div></div>
+<div class="row"><span>GauGal</span><div class="track"><div class="bar g" style="width:58%"></div><span class="val" style="left:58%">0.69</span></div></div>
+<div class="row"><span>BIM</span><div class="track"><div class="bar g" style="width:72%"></div><span class="val" style="left:72%">0.86</span></div></div>
+<div class="row"><span>Trained network (April)</span><div class="track"><div class="bar g" style="width:25%"></div><span class="val" style="left:25%">0.30</span></div></div>
+</div>
+<p class="note">Hatched: a host is offered by a rule chosen after seeing this target, so these are diagnostics. Most of the gain is the host, not the extra views. With the host, the fitted rod is 15.8 mm in radius (published 15.5) and the foam is 39.7 mm (40) at permittivity 1.44 (1.45).</p>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>What the unopened scans add</h2>
+<div class="kf">
+<div><strong>0.364 · 0.305</strong><span>our image error at 4 and 6 GHz on the rod in foam. MR-CSI: 0.374 and 0.290. A tie.</span></div>
+<div><strong>0.23 · 0.13</strong><span>area error of our rod at 4 and 6 GHz. MR-CSI's rod: 0.49 and 0.28.</span></div>
+<div class="w"><strong>0.39 · 0.49</strong><span>our misfit on the touching target: a warning (0.04 and 0.08 on the nested one). MR-CSI leads there, 0.41 and 0.37 against our 0.70 and 0.74.</span></div>
+<div><strong>0.32 · 0.40</strong><span>GauGal on the rod in foam, reported apart. At 4 GHz it used its authors' settings, tuned on these scans.</span></div>
+</div>
+</div>
+</section>
+
+<section class="band pale">
+<div class="wrap">
+<h2>Say with it</h2>
+<ul class="say">
+<li><b>Known targets.</b> The Fresnel scans are published, and the 5 GHz rows were scored before. Only the 4 and 6 GHz rows were new to us, and the host rule was chosen on this target at 5 GHz.</li>
+<li><b>One run per method and scan,</b> so there are no error bars. The tie is a difference of 0.010 and 0.015.</li>
+<li><b>BIM diverged in our new multi-view code,</b> cause not found (its maps score 2.4 to 3.0). Every lead reading is against MR-CSI alone.</li>
+<li><b>Touching bodies are outside our scene model:</b> our bodies must stay apart. Pixel methods can draw a rod touching the foam, and they lead there.</li>
+<li><b>Single view stays weak.</b> On one view (activity 37, blind) our fit scored 1.069, MR-CSI 0.856, and the trained network 0.379. The fitted rod permittivity sits on its upper bound, 3.2 (truth 3.0).</li>
+</ul>
+<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activities 02 (eight views at 5 GHz), 04 (other targets, choice by misfit) and 05 (unopened scans, reviewed); <code>docs/iterations/recover_multiple_interfaces/</code> activities 03 (nested forward check) and 37 (single view). Image error: the map minus the truth, over the truth minus the background.</p>
+</div>
+</section>
+
+</body>
+</html>

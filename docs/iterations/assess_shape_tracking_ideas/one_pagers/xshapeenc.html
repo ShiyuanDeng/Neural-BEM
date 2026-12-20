@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XShapeEnc and our tests</title>
+<meta name="claude:search" content="A one-page research summary of the XShapeEnc paper, a training-free Zernike code for 2-D shapes, and what a boundary-element inverse-scattering project tested from it. It shows how the code is built, a verdict on each of six borrowed ideas, bars of how many code numbers are needed to draw three discs, and a figure of fits started from shapes near the truth. A poster-style handout for a group meeting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fcfcfb;--ink:#0b0b0b;--mut:#52514e;--spine:#c9c8c2;--blue:#2a78d6;--green:#1baf7a;--orange:#eb6834;--amber:#eda100;--pale:#f2f8fe;--grey:#c9c8c2}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.2vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.pale{background:var(--pale)}
+.kick{color:var(--mut);font-size:15px;margin:0}
+h1{font-weight:800;font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:.25em 0 .4em}
+h2{font-size:22px;line-height:1.2;margin:0 0 14px}
+.lead{font-size:18px;max-width:72ch;margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--amber)}
+.pill.o{background:none;border:1.5px solid var(--spine);color:var(--mut);font-weight:600}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--spine);border-radius:6px;background:#fff}
+figcaption{color:var(--mut);font-size:14px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(22px,3.5vw,48px)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:4px 0 14px}
+.flow div{flex:1 1 140px;background:#fff;border:1.5px solid var(--spine);border-radius:6px;padding:8px 10px;font-size:14px}
+.flow div b{display:block;font-size:15px}
+.flow i{align-self:center;font-style:normal;color:var(--mut);font-size:20px}
+.ideas{list-style:none;margin:0;padding:0}
+.ideas li{display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:12px;padding:9px 0;border-top:1px solid var(--spine);font-size:15px}
+.ideas li b{display:block}
+.ideas li span{color:var(--mut);font-size:14px}
+.v{align-self:start;justify-self:start;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1.5px solid currentColor}
+.v.t{color:var(--blue)}.v.n{color:var(--mut)}.v.r{color:var(--orange)}
+.row{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.track{position:relative;height:20px}
+.bar{height:20px;border-radius:2px;background:var(--grey)}
+.bar.b{background:var(--blue)}
+.val{position:absolute;top:0;line-height:20px;font-weight:700;font-size:13px;padding-left:6px;white-space:nowrap}
+.note{color:var(--mut);font-size:13px;margin:8px 0 0}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px;margin-top:18px}
+.kf div{border-top:3px solid var(--ink);padding-top:8px}
+.kf strong{display:block;font-weight:800;font-size:34px;line-height:1.05}
+.kf .g strong{color:var(--green)}
+.kf .w strong{color:var(--orange)}
+.kf span{font-size:14px;color:var(--mut)}
+.say{margin:0;padding-left:1.1em}
+.say li{margin:6px 0;max-width:80ch}
+.src{color:var(--mut);font-size:13px;margin:16px 0 0}
+code{font-size:.92em;overflow-wrap:anywhere}
+@media(max-width:600px){.ideas li{grid-template-columns:minmax(0,1fr)}}
+@page{size:A4;margin:9mm}
+@media print{body{font-size:11.5px}.band{padding:8px 0}h1{font-size:25px}.lead{font-size:13px}h2{font-size:15px;margin-bottom:6px}figure img{max-height:92mm;width:auto;margin:0 auto}.kf strong{font-size:22px}.row,.ideas li,.ideas li span,.note,.src,figcaption,.kf span,.flow div{font-size:10.5px}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<p class="kick">XShapeEnc (NeurIPS 2026 poster) · what it is, and what we tested from it · 19 to 20 December 2026</p>
+<h1>XShapeEnc is a shape code, not an inverse method. Its one idea aimed at our misses, a closer start, gave a mixed answer</h1>
+<p class="lead">XShapeEnc describes a 2-D shape by the Zernike moments of its filled mask, plus a separate code for its pose. Nothing is trained, and every task in the paper is forward: a known shape goes in. We read it against our solver, ran five small checks, and tested the idea aimed at our hardest cases. Started from the exact truth, our fit stays there on all nine contrast-13.3 misses. Started from a shape near the truth, it recovers some cases and not others.</p>
+<div class="pills"><span class="pill">Diagnostic: every start is read from the truth</span><span class="pill o">Test reviewed</span><span class="pill o">The authors' code was not run</span></div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap grid">
+<div>
+<h2>What the paper does</h2>
+<div class="flow">
+<div><b>Mask</b>a filled 2-D region; holes and several pieces allowed</div><i>→</i>
+<div><b>Geometry code</b>Zernike moments; a turn only changes their phase</div><i>→</i>
+<div><b>Pose code</b>a separate, invertible code for size, turn and place</div><i>→</i>
+<div><b>Joint vector</b>e.g. 512 numbers, fed to a network</div>
+</div>
+<p style="margin:0;max-width:62ch">Its results are forward uses of the code: shape retrieval (0.91 on Mendeley, best in its table; 0.59 on MPEG-7, where CLIP scores 0.64), relations between two polygons, and separating the sound from a chosen region (17.62 dB against 15.37). The paper has no noise test, no 3-D version and no limitations section.</p>
+</div>
+<div>
+<h2>The doc's six ideas, and our verdict</h2>
+<ul class="ideas">
+<li><div><b>Split the area error by Zernike order</b><span>Exact (checks 1 and 2), but it decides nothing.</span></div><span class="v n">No use</span></li>
+<li><div><b>A Zernike axis for what each frequency sees</b><span>Our solver's exact limit already does this; the doc's rule matches our frequency ladder (check 5).</span></div><span class="v n">Have it</span></li>
+<li><div><b>A library of non-convex starting shapes</b><span>Needs a closer start to help. Tested by the oracle start below.</span></div><span class="v t">Tested</span></li>
+<li><div><b>A network that predicts the starting shape</b><span>The same question, the same test.</span></div><span class="v t">Tested</span></li>
+<li><div><b>Ask a network whether a region holds an object</b><span>A different problem; not opened.</span></div><span class="v n">Not opened</span></li>
+<li><div><b>The mask code as the unknown for several bodies</b><span>Aims at a real gap, since our search loses bodies. But it needs far more numbers than one view gives (bars below).</span></div><span class="v r">Too many numbers</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band pale">
+<div class="wrap grid">
+<div>
+<h2>Why the mask code cannot be our unknown</h2>
+<p class="note" style="margin:0 0 6px">Best image error the code can draw for three discs, by how many numbers it keeps (check 4). This is drawing error alone, before any inversion.</p>
+<div class="row"><span>36 numbers</span><div class="track"><div class="bar" style="width:84%"></div><span class="val" style="left:84%">0.76</span></div></div>
+<div class="row"><span>66 numbers</span><div class="track"><div class="bar" style="width:64%"></div><span class="val" style="left:64%">0.58</span></div></div>
+<div class="row"><span>231 numbers</span><div class="track"><div class="bar" style="width:43%"></div><span class="val" style="left:43%">0.39</span></div></div>
+<div class="row"><span>496 numbers</span><div class="track"><div class="bar" style="width:37%"></div><span class="val" style="left:37%">0.33</span></div></div>
+<div class="row"><span>2,016 numbers</span><div class="track"><div class="bar" style="width:26%"></div><span class="val" style="left:26%">0.23</span></div></div>
+<div class="row"><span>Our fit</span><div class="track"><div class="bar b" style="width:35%"></div><span class="val" style="left:35%">0.31, our blind fit on fresh discs</span></div></div>
+<p class="note">One view in the several-body scenes gives 64 real numbers. Our fit's 0.314 is its blind score on fresh discs (activity 44), where three discs as curves are 12 numbers.</p>
+</div>
+<div>
+<h2>What we tested: the oracle start</h2>
+<p style="margin:0">The nine benchmark shapes our default fit misses at contrast 13.3, started three ways: from the truth itself, from a disc with the true area, centre and contrast, and from the truth's smooth outline at Fourier band 3 or 4.</p>
+<div class="kf">
+<div class="g"><strong>15 of 15</strong><span>truth starts stay at 0.000% area error and contrast 13.300, whichever stage they enter.</span></div>
+<div class="w"><strong>1 of 9</strong><span>disc starts recover (kite). The benchmark's centred circle recovers none.</span></div>
+<div><strong>4 of 6</strong><span>smooth-outline starts recover: star, C-shape, hook and Aphex Twin, from 13% to 29% area error.</span></div>
+<div class="w"><strong>9.7%</strong><span>is still too far for asymmetric, while hook recovers from 28.5%. Closeness is not one number.</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<figure>
+<img src="img/starts.png" alt="For each of nine shapes at contrast 13.3: a disc start, a band-4 outline start and a truth start, each with its end. Truth starts all hold; band-4 starts recover four of six; disc starts recover one of nine.">
+<figcaption>Each panel: start (blue) and end (green within 5% area error, orange a miss) against the truth (dashed). Clean benchmark data, 19 frequencies.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band pale">
+<div class="wrap">
+<h2>Say with it</h2>
+<ul class="say">
+<li><b>The reading is mixed by the rule fixed beforehand.</b> A library or network start is neither opened nor closed for the single-object line.</li>
+<li><b>What it did show:</b> the fit keeps the truth once it is there, and near starts are lost early, in the warm-up and the first frequency stages, while the fitted contrast drifts away from 13.3 (to 15 or 16 on asymmetric).</li>
+<li><b>Every start was read from the truth.</b> A real start source would also miss the size, the place and the contrast.</li>
+<li><b>What it led to:</b> the fit holds a state near the answer, so a moving target can start each frame from the last answer. That is the tracking one-pager.</li>
+<li><b>Nothing here was worth changing the problem for.</b> FreqProp and the joint phase code are inputs for networks and carry no physics.</li>
+</ul>
+<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_encoding_ideas/</code> activity 01 (assessment, five checks) and activity 02 (oracle start, reviewed); the user's source note is kept there verbatim. Paper read on arXiv (version 2).</p>
+</div>
+</section>
+
+</body>
+</html>
