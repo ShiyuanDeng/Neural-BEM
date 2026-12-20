@@ -1,9 +1,9 @@
-# Results: one view with a host is not enough by the rules; the choice by misfit picks the hosted rod on the nested target; on the two touching targets no candidate explains the rows
+# Results: one view with a host is not enough by the rules; the choice by misfit is tested on two targets, fails on one and passes on the other only through its guard; no candidate explains the touching targets
 
 Run on 20 December 2026 by `investigator-claude`, under the [plan](plan.md) at `285b51af7`, after `opus-diagnostic`'s [review](review_opus_diagnostic.md) and the coordinator's go.
 Fits from 04:43:50 to 04:58:43 UTC, four at a time on the CPU. The rules were fixed before the run and are applied as written.
 **Development rows: all three measured targets were scored on 2 December. Nothing here is an advantage.** Nothing under `solvers/` changed.
-**Preliminary: nobody has reviewed this file.**
+**Changed on 20 December 2026 after `reviewer-claude`'s [review](review_results_reviewer_claude.md)** (`b83944c90`, verdict: fix, wording and figures). Every reading recounted; no fit was run and no reading changed. Each change is listed at the end; the text before it is at commit `b07b90095`.
 
 **Earlier work, added on 20 December 2026.** A nested model of this target was fitted before: [activity 05](../../recover_multiple_interfaces/05_compare_held_out_views/results_measured_circular_models.md) of `recover_multiple_interfaces`, 1 December, fitted exact circles to several views of FoamDielInt at 5 GHz and reached 8 to 10% misfit, 2.4 mm from the published place. So the hosted scene's 9% misfit on that target repeats that result. What is new here is the free-shape fit from starts built from single-view scenes, and the comparison of start topologies.
 
@@ -12,14 +12,14 @@ Fits from 04:43:50 to 04:58:43 UTC, four at a time on the CPU. The rules were fi
 **Part A, on the nested target FoamDielInt.**
 
 1. **"Joining is needed."** One view with the host puts the rod within 3 mm in 4 of 8 starts, and its mean image error is 0.619. The rule needed six starts and at most 0.373.
-2. **Where one row had already placed the rod, one view with the host ends at 0.40 to 0.43.** That is five starts, with the rod 1.8 to 3.1 mm off. The other three, views 3, 4 and 7, stay 18 to 27 mm off. So the eight views of activity 02 are worth the step from about 0.42 to 0.32, and the three starts.
-3. **Two and four views are "not enough by the rule".** Two views land 7 of 8 at a mean of 0.425 and bring back two of the three starts. Four views land 5 of 8 and bring back none. Eight brought back all three. More views did not help steadily: the start decides.
+2. **Where one row had already placed the rod, one view with the host ends at 0.40 to 0.43.** That is five starts, with the rod 1.8 to 3.1 mm off. The band-1 warm-up on that row had them at 0.33 to 0.39; the band-2 stage then overfits the one row, whose misfit falls to 0.05 to 0.08 while the misfit on all rows stays 0.12 to 0.18. The other three, views 3, 4 and 7, stay 18 to 27 mm off. So the eight views of activity 02 are worth those three starts and the last trim to 0.32.
+3. **Two and four views are "not enough by the rule".** Two views land 7 of 8 at a mean of 0.425 and bring back two of the three starts; view 7 alone fails the bar, and the other seven average 0.358. Four views land 5 of 8 and bring back none. Eight brought back all three. More views did not help steadily: the two arms start from identical warm-ups, so the added rows decide.
 4. **Two views do not fix the range of a lone body**: 4 of 8 within 3 mm. The four that land are the large weak blob; the four that keep a rod-sized body end 4.9 to 5.8 mm off.
 5. **Every warm-up repeats activity 02's**: the same losses in 32 of 32 fits.
 
 **Part B, the choice without the truth.**
 
-6. **FoamDielInt: the lowest misfit picks the hosted rod**, at misfit 0.087 and image error 0.326. That is within 0.02 of the best scene by the truth (0.312), and below our single-view maps averaged (0.566). Three of the six candidates were known on this target beforehand.
+6. **FoamDielInt is not a test of the choice: its outcome was known before the run.** Activity 02's hosted fits already had the lowest misfit of the known candidates, 0.087, and the pick could change only if a new two-body candidate went below it; the best reached 0.0869. The chosen scene is the hosted rod, at image error 0.326. **So the rule is tested on two targets: it fails on FoamDielExt, and passes on FoamTwinDiel only through the guard.**
 7. **FoamTwinDiel: the chosen scene is the best one by the truth, 0.644, and the 5% guard decided it.** The lowest misfit itself, 0.435, belongs to a three-wall scene at image error 0.780; a two-wall hosted rod at 0.440 is inside the guard and was taken. It is below the averaged maps (0.810).
 8. **FoamDielExt: the choice fails both rules.** The chosen scene scores 0.783. The best by the truth is 0.733, and the averaged maps score 0.770.
 9. **On both touching targets no candidate explains the rows.** The lowest misfits are 0.41 and 0.44, against 0.09 on the nested target. So the misfit itself says, without the truth, that these scenes are not the target.
@@ -81,9 +81,10 @@ Lowest misfit of each candidate, with the image error of that scene, and the ran
 | Shared with another candidate, or reused from activity 02 | 26 | 5 | 10 |
 | Refused by the solver's scene check | 2 | 14 | 17 |
 
-- **The 5% guard decided two of the three choices.**
-  - FoamDielInt: a hosted rod with a spurious second body outside has the same misfit, 0.0869 against 0.0867, at image error 0.344. The guard keeps the two-wall scene.
-  - FoamTwinDiel: without the guard the choice would be the three-wall scene at 0.780. That would still read "helps" and would fail "picks well".
+- **The 5% guard decided one of the three choices, FoamTwinDiel.**
+  - FoamTwinDiel: without the guard the choice would be the three-wall `own` scene from view 4, at 0.780. That would still read "helps" and would fail "picks well".
+  - FoamDielInt: the lowest misfit is already a two-wall scene, `hosted` from view 4 at 0.0867. A hosted rod with a spurious second body outside sits just above it, at 0.0869 and image error 0.344. The choice is the same with or without the guard.
+- **A shared fit is counted under each candidate it serves.** FoamTwinDiel's `two` at 0.490, for one, is an `own` fit of a two-body scene.
 - **What the chosen scenes draw.**
   - FoamTwinDiel: the inner rod, near its place, inside one large host that covers the foam and the outer rod. The outer rod is missed.
   - FoamDielExt: a dense body on the outer rod and two weak bodies inside the foam. Its rod area error is 0.530, against 1.000 for the averaged maps and 2.796 for one view; the foam is half drawn.
@@ -103,6 +104,18 @@ Image error; the "joined" numbers of the comparators are pixel averages of their
 | The trained April network, maps averaged | 0.400, 0.334 | 0.520, 0.407 |
 
 No lead is read from this table.
+
+## Chosen after seeing FoamDielInt
+
+The plan's five items, with what each touched in this run.
+
+| Chosen after seeing FoamDielInt | What it touched |
+|---|---|
+| The `lone` and `hosted` candidates and the host rule (factor two, permittivity 1.5), tried on FoamDielInt in activity 02 | FoamDielInt's Part B outcome was known before the run. It is not a test of the choice |
+| Part A's warm-up outcomes, known from activity 02's saved states | The image bar of 0.373, which is activity 02's 0.323 plus 0.05, and the views 3, 4 and 7 in "brought back" were set knowing them |
+| The three two-body candidates, written after reading the body lists of the other two targets' saved scenes | No choice: no two-body candidate won on any target |
+| The endpoint rule's walk-back, written after an activity 02 throwaway | Which state each fit returned |
+| All three targets were scored on 2 December | Every reading here is a development reading |
 
 ## Settings as run
 
@@ -129,10 +142,12 @@ No lead is read from this table.
 - **Two of the three targets are outside the scene model.** A rod touches the foam; our bodies must stay about 6 mm apart.
 - **The misfit is read on the fitted rows**; no row is held out.
 - **The choice is a search** over up to 53 scenes per target, and "picks well" compares with an oracle that uses the truth.
-- **The 5% guard decided two of three choices.** It was fixed beforehand, with no evidence for the number.
+- **The 5% guard decided the one choice that passed on a new target.** It was fixed beforehand, with no evidence for the number.
 - **The candidate rules lean on FoamDielInt.** `lone`, `hosted` and the host rule were tried there first. On the other two targets the host rule is refused on most starts.
 - **A two-body start depends on what one view happened to find**, and the densest rule can pick a small body at the material limit.
-- **Part A counts are over eight starts of one data set**, and the fits stop on the move limit, not on convergence.
+- **Part A counts are over eight starts of one data set**, and no fit stops on convergence: 10 of the 32 stop on the work limit, the rest on the move limit or with no decreasing step. The ten are the five placed starts of `host_1view`, four fits of `host_2views` and one of `lone_2views`; no reading rests on them.
+- **On the touching targets the saved single-view scenes explain even their own row poorly**: 0.19 to 0.46 on FoamDielExt and 0.08 to 0.85 on FoamTwinDiel, against 0.08 to 0.25 on FoamDielInt. So the joint misfits of 0.41 and 0.44 may come from the scene model itself.
+- **`lone_2views` is read by the 3 mm line as coded.** The plan adds that every start must be brought back; it reads "not shown" either way.
 - **No comparator was run on several rows at once.**
 
 ## What could follow
@@ -149,3 +164,21 @@ None of this is started; each needs the coordinator's word.
 - Scores and readings: [summary.json](../../../../results/multiple_interfaces/2026-12-20_test_start_topologies/summary.json), [summary.md](../../../../results/multiple_interfaces/2026-12-20_test_start_topologies/summary.md).
 - Code: driver and tests at `f89ebcecb`; the report script with this file.
 - The plan's [review](review_opus_diagnostic.md).
+
+## Changes after the review
+
+`reviewer-claude` reviewed this file at `2a9608237` ([review](review_results_reviewer_claude.md), `b83944c90`, verdict: fix, wording and figures). It recounted every reading. The coordinator accepted all items.
+
+| Finding | Resolution |
+|---|---|
+| **1.** The 5% guard decided one choice, not two | Corrected under "Every candidate" and in the limits: it decided FoamTwinDiel only. On FoamDielInt the lowest misfit is already the two-wall scene |
+| **2.** FoamDielInt's choice was known before the run, and the results dropped most of the plan's list | The title and answer 6 say the rule is tested on two targets: it fails on FoamDielExt and passes on FoamTwinDiel only through the guard. A new section carries the plan's five items with what each touched |
+| **3.** The figures overstated in three places | FoamDielInt's figure says the hosted candidate and its rule were chosen after seeing this target and that its hosted fits are activity 02's. The subtitles are wrapped and no longer cut. FoamTwinDiel's figure says the guard decided and marks the lowest-misfit point |
+| Note 1, ten Part A fits stopped on the work limit | In the limits, with which fits and that no reading rests on them |
+| Note 2, two views come close to the bar | Answer 3 |
+| Note 3, the one-row band-2 stage overfits its row | Answer 2 |
+| Note 4, "the added rows decide" | Answer 3 |
+| Note 5, single-view scenes explain their own row poorly on the touching targets | In the limits |
+| Note 6, a shared fit is counted under each candidate | Under "Every candidate" |
+| Note 7, `lone_2views` is read by the 3 mm line | In the limits |
+

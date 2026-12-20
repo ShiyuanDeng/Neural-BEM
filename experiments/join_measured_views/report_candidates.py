@@ -205,13 +205,20 @@ def target_figure(rows, target, reading, path):
     published = T.PUBLISHED[target]
     scenes = {row["fit_folder"]: row for row in rows if row["part"] == "part_b" and row["target"] == target and row.get("fitted") == "ok"}
     chosen = scenes.get(reading.get("chosen", {}).get("fit_folder"))
+    allowed = [row for row in scenes.values() if row["geometry_ok"]]
+    lowest = min(allowed, key=lambda row: row["misfit"]) if allowed else None
+    by_guard = chosen is not None and lowest is not None and chosen is not lowest
+    note = ("Not a blind choice: the hosted candidate and its host rule were chosen after seeing this target, and its hosted fits are "
+            "activity 02's diagnostic fits." if target == "FoamDielInt" else
+            "The 5% guard decided: the lowest misfit belongs to a scene with more walls." if by_guard else "")
     alone = [T.clip(np.load(J.SAVED/"maps/boundary_fit"/C.case(target, view)/"map.npz")["relative_permittivity"]) for view in range(1, C.TARGETS[target]+1)]
     first = next(view for view in range(1, C.TARGETS[target]+1) if C.saved_scene(target, view)[0] is not None)
-    fig = plt.figure(figsize=(13.33, 5.4), facecolor=P.SURFACE)
-    grid = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, .2, 1.3], left=.018, right=.985, top=.76, bottom=.2, wspace=.09)
+    fig = plt.figure(figsize=(13.33, 5.9), facecolor=P.SURFACE)
+    grid = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, .2, 1.3], left=.018, right=.985, top=.69, bottom=.19, wspace=.09)
     panels = [("Truth", "published circles", T.raster(published), None, ""),
               ("One view alone", f"view {first} shown, of {len(alone)}", alone[first-1], None, f"image error {ALONE[target]:.2f} (mean of all views)"),
-              (f"{len(alone)} views fitted at once", "" if chosen is None else f"chosen start: `{chosen['name']}` from view {chosen['view']}",
+              (f"{len(alone)} views fitted at once", "" if chosen is None else
+               f"chosen start: `{chosen['name']}` from view {chosen['view']}"+(", by the 5% guard" if by_guard else ""),
                None if chosen is None else chosen["image"], None if chosen is None else chosen["scene"],
                "" if chosen is None else f"image error {chosen['image_error']:.2f}; misfit {chosen['misfit']:.0%} on all rows")]
     shown = None
@@ -242,8 +249,11 @@ def target_figure(rows, target, reading, path):
                        edgecolor=[P.BLUE if row["geometry_ok"] else P.SPINE for row in mine], linewidth=1.5, zorder=3, label=name.replace("_", " "))
     if chosen is not None:
         ax.scatter([chosen["misfit"]], [chosen["image_error"]], s=230, marker="o", facecolor="none", edgecolor=P.INK, linewidth=1.6, zorder=4)
-        ax.annotate("chosen", (chosen["misfit"], chosen["image_error"]), xytext=(-16, -24), textcoords="offset points",
-                    fontsize=9.5, fontweight="bold", color=P.INK, ha="right")
+        ax.annotate("chosen"+(", by the guard" if by_guard else ""), (chosen["misfit"], chosen["image_error"]), xytext=(4, -26),
+                    textcoords="offset points", fontsize=9.5, fontweight="bold", color=P.INK, ha="center")
+        if by_guard:
+            ax.annotate("lowest misfit", (lowest["misfit"], lowest["image_error"]), xytext=(-14, 16), textcoords="offset points",
+                        fontsize=9, color=P.INK, ha="right", arrowprops=dict(arrowstyle="-", color=P.MUTED, lw=.8))
     for value, label in ((ALONE[target], "one view alone"), (PAPER[target], "single-view maps averaged")):
         ax.axhline(value, color=P.MUTED, lw=1., ls=(0, (2, 2)), zorder=2)
         ax.text(.01, value, " "+label, transform=ax.get_yaxis_transform(), ha="left", va="bottom", fontsize=8.3, color=P.MUTED)
@@ -268,10 +278,13 @@ def target_figure(rows, target, reading, path):
                         Line2D([], [], color=P.ORANGE, lw=1.6, label="fitted wall, dense body"),
                         Line2D([], [], color=P.GREEN, lw=1.6, label="fitted wall, weak body or host")],
                loc="lower left", bbox_to_anchor=(.45, .055), ncol=3, frameon=False, fontsize=8.8, labelcolor=P.INK)
-    fig.text(.018, .945, f"{target}, measured at 5 GHz: all {len(alone)} views fitted at once, the start chosen by misfit", ha="left", va="center",
+    fig.text(.018, .95, f"{target}, measured at 5 GHz: all {len(alone)} views fitted at once, the start chosen by misfit", ha="left", va="center",
              fontsize=16, fontweight="bold", color=P.INK)
-    fig.text(.018, .885, "Six start topologies by fixed rules from each single-view scene. The answer has the lowest misfit on the measured rows, or within 5% "
-             "of it the fewest walls. Development rows: not an advantage claim.", ha="left", va="center", fontsize=9.4, color=P.MUTED)
+    fig.text(.018, .882, "Six start topologies by fixed rules from each single-view scene. The answer has the lowest misfit on the measured rows,\n"
+             "or within 5% of it the fewest walls. Development rows, scored before: not an advantage claim.",
+             ha="left", va="center", fontsize=9.6, color=P.MUTED, linespacing=1.35)
+    if note:
+        fig.text(.018, .815, note, ha="left", va="center", fontsize=9.8, fontweight="bold", color=P.INK)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=200, facecolor=P.SURFACE)
     plt.close(fig)
