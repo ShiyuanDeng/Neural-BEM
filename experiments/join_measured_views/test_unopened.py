@@ -46,6 +46,14 @@ def test_the_freeze_names_the_code_a_fit_runs_through_and_it_is_activity_04s():
     assert U.unchanged_since_activity_04() == []
 
 
+def test_gaugals_config_is_fixed_by_rule_and_the_gate_needs_a_pushed_freeze(tmp_path):
+    assert U.gaugal_config("FoamDielInt", 4.)[0] == "configs/fresnel_int_4ghz.json" and "tuned by them" in U.gaugal_config("FoamDielInt", 4.)[1]
+    assert U.gaugal_config("FoamDielExt", 6.)[0] == "configs/fresnel_ext_5ghz.json" and "our transfer" in U.gaugal_config("FoamDielExt", 6.)[1]
+    assert U.gaugal_config("FoamTwinDiel", 4.)[0] == "configs/fresnel_twin_4ghz.json"
+    assert U.solvers_unchanged()
+    assert U.pushed("experiments/join_measured_views/run.py") and not U.pushed("experiments/join_measured_views/no_such_file.py")
+
+
 def test_the_budget_rule_takes_a_block_whole_or_not_at_all():
     assert U.fits_whole(112, 38) and not U.fits_whole(112, 39)
     assert U.fits_whole(0, 150) and not U.fits_whole(1, 150)

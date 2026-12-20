@@ -35,7 +35,12 @@ BLOCKS = (("FoamDielInt", 4.), ("FoamDielInt", 6.), ("FoamDielExt", 4.), ("FoamD
 BUDGET = 150                                            # our fits: single-view fits and joined fits
 OPENED_BEFORE = 5.                                      # GHz
 MODULE = "experiments/join_measured_views/unopened.py"
-FROZEN = (MODULE, "experiments/join_measured_views/candidates.py", "experiments/join_measured_views/run.py",
+SOLVERS_AT = "20c1257fb"                                # the last commit under solvers/, before activity 37
+FROZEN = (MODULE, "experiments/join_measured_views/comparators.py", "experiments/join_measured_views/run_mrcsi_views.m",
+          "experiments/join_measured_views/score_unopened.py", "experiments/test_measured_fresnel_targets/run_mrcsi.py",
+          "experiments/test_measured_fresnel_targets/run_mrcsi.m", "experiments/test_measured_fresnel_targets/run_bim.py",
+          "experiments/test_measured_fresnel_targets/run_gaugal.py", "experiments/test_measured_fresnel_targets/truth.py",
+          "experiments/join_measured_views/candidates.py", "experiments/join_measured_views/run.py",
           "experiments/test_measured_fresnel_targets/run_fit.py", "experiments/test_measured_fresnel_targets/fresnel_rows.py",
           "solvers/bem_inverse/region_fit.py", "solvers/bem_inverse/region_update.py", "solvers/bem_inverse/region_scene.py",
           "solvers/bem_inverse/inclusion_geometry.py", "solvers/bem_inverse/single_view.py", "solvers/bem_inverse/c9_lm.py",
@@ -114,6 +119,14 @@ def slots(target, ghz=None):
     return out
 
 
+def gaugal_config(target, ghz):
+    """The plan's rule, fixed before any row is opened: GauGal's config file for a block, and its label."""
+    short = dict(FoamDielInt="int", FoamDielExt="ext", FoamTwinDiel="twin")[target]
+    if ghz == 4.:
+        return f"configs/fresnel_{short}_4ghz.json", "its authors' 4 GHz config, tuned by them on these rows"
+    return f"configs/fresnel_{short}_5ghz.json", f"our transfer: its authors' 5 GHz config with the frequency set to {ghz:g} GHz"
+
+
 def fits_whole(spent, needed, budget=BUDGET):
     """The plan's budget rule: a block's joined fits run only if all of them fit into what is left."""
     return spent+needed <= budget
@@ -153,28 +166,46 @@ def freeze(run):
     changed = unchanged_since_activity_04()
     if changed:
         raise SystemExit(f"These modules changed since activity 04's fits: {changed}")
+    if not solvers_unchanged():
+        raise SystemExit(f"Something under solvers/ changed since {SOLVERS_AT}.")
     content = dict(frozen=True, plan="docs/iterations/assess_shape_tracking_ideas/05_test_the_frozen_joined_fit_on_unopened_frequencies/plan.md",
-                   blocks=[list(block) for block in BLOCKS], budget=BUDGET, code_sha256=code_hashes(),
+                   blocks=[list(block) for block in BLOCKS], budget=BUDGET, code_sha256=code_hashes(), solvers_unchanged_since=SOLVERS_AT,
+                   gaugal_configs={block_name(t, g): dict(zip(("config", "label"), gaugal_config(t, g))) for t, g in BLOCKS},
+                   comparator_settings=dict(mrcsi=dict(iterations=2048, threads=4), bim=dict(updates=10, cutoff=.02)),
                    tables_sha256={target: R.TARGETS[target]["sha256"] for target in C.TARGETS},
                    utc=datetime.now(timezone.utc).isoformat())
     (run/"freeze.json").write_text(json.dumps(content, indent=2)+"\n")
     return run/"freeze.json"
 
 
+def pushed(relative):
+    """True when the file is tracked, unchanged, and its last commit is on the remote branch."""
+    def git(*words, check=True):
+        return subprocess.run(["git", *words], cwd=J.ROOT, capture_output=True, text=True, check=check)
+    if git("ls-files", "--error-unmatch", relative, check=False).returncode or git("status", "--porcelain", "--", relative).stdout.strip():
+        return False
+    commit = git("log", "-1", "--format=%H", "--", relative).stdout.strip()
+    git("fetch", "-q", "origin", "organised", check=False)
+    return bool(commit) and git("merge-base", "--is-ancestor", commit, "origin/organised", check=False).returncode == 0
+
+
+def solvers_unchanged():
+    return subprocess.run(["git", "diff", "--quiet", SOLVERS_AT, "--", "solvers/"], cwd=J.ROOT).returncode == 0
+
+
 def check_freeze(path):
-    """The freeze must be committed, unchanged, and match the code on disk. Returns it and its hash."""
+    """The freeze must be committed, pushed, unchanged, and match the code on disk. Returns it and its hash."""
     path = Path(path)
     content = json.loads(path.read_text())
     if content.get("frozen") is not True:
         raise SystemExit("The freeze file does not say frozen.")
-    relative = str(path.resolve().relative_to(J.ROOT))
-    tracked = subprocess.run(["git", "ls-files", "--error-unmatch", relative], cwd=J.ROOT, capture_output=True)
-    dirty = subprocess.check_output(["git", "status", "--porcelain", "--", relative], cwd=J.ROOT, text=True).strip()
-    if tracked.returncode or dirty:
-        raise SystemExit("Commit the freeze file before any row is opened.")
+    if not pushed(str(path.resolve().relative_to(J.ROOT))):
+        raise SystemExit("Commit and push the freeze file before any row is opened.")
     changed = [name for name, digest in content["code_sha256"].items() if J.sha256(J.ROOT/name) != digest]
     if changed:
         raise SystemExit(f"Code changed since the freeze: {changed}")
+    if not solvers_unchanged():
+        raise SystemExit(f"Something under solvers/ changed since {SOLVERS_AT}.")
     return content, hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -198,6 +229,8 @@ def export(run, target, ghz, go, frozen):
     for view in range(1, spec["views"]+1):
         case = C.case(target, view)
         rows[case] = R.write_row(folder/f"{case}.npz", case, target, view, table, calibration, ghz)
+    if table.totals_parsed != R.RECEIVERS*spec["views"]:
+        raise SystemExit(f"{block_name(target, ghz)}: {table.totals_parsed} values were parsed, not {R.RECEIVERS*spec['views']}.")
     manifest = dict(schema=R.SCHEMA, block=block_name(target, ghz), frequency_ghz=ghz, coordinator_go=go,
                     utc=datetime.now(timezone.utc).isoformat(), table_sha256=table.sha256, checks=checks,
                     rule=calibration["chosen"], tie=calibration["tie"], incident_misfit=calibration["misfit"],
