@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 import resource
+import subprocess
 from time import perf_counter
 
 import numpy as np
@@ -103,6 +104,26 @@ def scores(curve, truth):
     return dict(area_error=area, rms_mm=1000*rms, passed=area <= starts.RECOVERY)
 
 
+def reading(start, end):
+    if end is None:
+        return 'no usable state'
+    if end > starts.RECOVERY:
+        return 'miss'
+    return 'held' if start <= starts.RECOVERY else 'corrected'
+
+
+def corrected_range(rows):
+    """Largest corrected step before the first miss or gap, skipping held steps."""
+    largest = first_gap = None
+    for step, record in rows:
+        if record['reading'] == 'corrected':
+            largest = step
+        elif record['reading'] != 'held':
+            first_gap = step
+            break
+    return dict(largest_corrected=largest, first_miss_or_gap=first_gap)
+
+
 def fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path, real):
     # Each persistent ticket counts an attempt, including a crashed worker.
     tickets = root/'attempts'
@@ -122,22 +143,32 @@ def fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path,
                       truth_sha256=digest(truth_path), data_path=str(data_path.relative_to(C.ROOT)),
                       truth_path=str(truth_path.relative_to(C.ROOT)))
     write(attempt/'start.json', provenance)
-    result, policy = starts.one_fit(entry, initial, real, contrast, attempt/'runner')
-    entry_check = starts.entry_record(initial, entry, attempt/'runner')
-    if any(entry_check[key] != 0 for key in ('configuration_difference', 'accepted_state_0_difference')):
-        raise RuntimeError(f'Fit did not enter with supplied curve: {entry_check}')
-    final = curve_from(result['final_curve'])
-    material = result['final_contrast']
-    usable = bool(starts.polygon(final).is_valid and np.isfinite(material) and material > 0)
+    runner = attempt/'runner'
+    gpu = subprocess.run(['nvidia-smi'], capture_output=True, text=True, check=True)
+    (attempt/'gpu_before_fit.txt').write_text(gpu.stdout)
+    result, policy = starts.one_fit(entry, initial, real, contrast, runner)
+    check = starts.entry_record(initial, entry, runner) if (runner/'configuration.json').is_file() else {}
+    entered = all(check.get(key) == 0 for key in ('configuration_difference', 'accepted_state_0_difference'))
+    final = curve_from(result['final_curve']) if entered and result.get('final_curve') else None
+    material = result.get('final_contrast')
+    usable = bool(final is not None and starts.polygon(final).is_valid and material is not None
+                  and np.isfinite(material) and material > 0)
+    region = starts.curve_region(truth)
     stages = [dict(stage=s['stage'], accepted_steps=s['accepted_steps'], final_loss=s['final_loss'],
-                   contrast=s['contrast'], area_error=starts.area_score(s['curve'], starts.curve_region(truth)))
+                   contrast=s['contrast'], area_error=starts.area_score(s['curve'], region))
               for s in result['stages']]
-    record = dict(**provenance, entry_check=entry_check, stages=stages, final_curve=result['final_curve'],
+    end = scores(final, truth) if usable else dict(passed=None, area_error=None, rms_mm=None)
+    record = dict(**provenance, entry_check=check, stages=stages, final_curve=result.get('final_curve') if usable else None,
                   contrast=material, usable=usable, outcome=result['outcome'], detail=result['detail'],
+                  start_area_error=start['area_error'], reading=reading(start['area_error'], end['area_error']),
                   physics=result['physics'], seconds_limit=policy.fit_seconds, seconds=result['fit_and_localization_seconds'],
                   elapsed_s=perf_counter()-started, peak_process_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-                  **(scores(final, truth) if usable else dict(passed=None, area_error=None, rms_mm=None)))
+                  **end)
+    removable = [p for p in runner.glob('*') if p.is_file() and p.name not in starts.KEPT]
+    record['pruned_bytes'] = {p.name: p.stat().st_size for p in removable}
     write(attempt/'endpoint.json', record)
+    for path in removable:
+        path.unlink()
     return record
 
 
@@ -158,7 +189,10 @@ def archived_cold(scene, truth_path, data_path):
     score = scores(curve, curve_from(read(truth_path)))
     if abs(score['area_error']-saved['area_error']) > 1e-10:
         return None
-    return dict(arm='cold', archive=str(path.relative_to(C.ROOT)), archive_sha256=digest(path),
+    initial = curve_from(read(C.ROOT/row['initial']))
+    start_area = starts.area_score(curve_record(initial), starts.curve_region(curve_from(read(truth_path))))
+    return dict(arm='cold', start_area_error=start_area, reading=reading(start_area, score['area_error']),
+                archive=str(path.relative_to(C.ROOT)), archive_sha256=digest(path),
                 usable=True, final_curve=curve_record(curve), contrast=saved['contrast'], outcome=saved['outcome'], **score)
 
 
@@ -167,7 +201,7 @@ def sequence_slot(root, folder, scene, frame, arm):
     known = curve_from(read(truth_path))
     pivot = pivot_of(known)
     if frame == 0 and arm != 'cold':
-        return dict(arm=arm, outcome='given', usable=True, contrast=starts.CONTRAST, final_curve=curve_record(known),
+        return dict(arm=arm, outcome='given', reading='given', start_area_error=0., usable=True, contrast=starts.CONTRAST, final_curve=curve_record(known),
                     **scores(known, known))
     if frame:
         inputs = root/'frames'/scene/str(frame)
@@ -184,7 +218,7 @@ def sequence_slot(root, folder, scene, frame, arm):
         previous = read(root/'sequence'/scene/str(frame-1)/arm/'record.json')
         state = prediction(previous, arm, pivot, ANGLES[frame]-ANGLES[frame-1])
         if state is None:
-            return dict(arm=arm, usable=False, outcome='missing predecessor', area_error=None, passed=None)
+            return dict(arm=arm, usable=False, outcome='missing predecessor', reading='unavailable', start_area_error=None, area_error=None, passed=None)
         initial, contrast = state
     return fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path, real)
 
@@ -193,7 +227,7 @@ def production_slots():
     for scene in starts.SCENES:
         for kind, value in MOVES:
             yield f'moves/{scene}/{kind}-{value}'
-    yield 'plot/moves'
+        yield f'plot/moves/{scene}'
     for scene in CASES:
         for frame in range(len(ANGLES)):
             if frame:
@@ -226,7 +260,7 @@ def execute(root, slot):
         kind, n = move.split('-')
         truth_path, data_path = sealed_paths(scene)
         truth = curve_from(read(truth_path))
-        start = moved(truth, pivot_of(truth), degrees=int(n) if kind == 'turn' else 0,
+        start = moved(truth, pivot_of(truth), degrees=-int(n) if kind == 'turn' else 0,
                       shift_mm=int(n) if kind == 'shift' else 0)
         record = fit_slot(root, folder, scene, move, start, starts.CONTRAST, truth_path, data_path,
                           observations(scene, data_path))
@@ -235,7 +269,7 @@ def execute(root, slot):
         record = sequence_slot(root, folder, scene, int(frame), arm)
     else:
         from experiments.comparison.plot_turning_target import plot
-        plot(root, parts[1], int(parts[2]) if len(parts) == 3 else None)
+        plot(root, parts[1], None if parts[1] == 'moves' else int(parts[2]))
         record = dict(rendered=True)
     write(folder/'record.json', record)
     return record

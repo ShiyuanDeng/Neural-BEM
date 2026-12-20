@@ -74,3 +74,33 @@ def test_full_queue():
     assert sum(s.startswith('frames/') for s in slots) == 10
     assert sum(s.startswith('sequence/') for s in slots) == 36
     assert slots[-1] == 'plot/hook/5'
+
+
+def test_range_uses_only_corrected_steps_before_first_gap():
+    rows = [(1, dict(reading=T.reading(.05, .05))), (2, dict(reading=T.reading(.08,.05))),
+            (4, dict(reading=T.reading(.12,None))), (8, dict(reading=T.reading(.20,.01)))]
+    assert [r['reading'] for _, r in rows] == ['held', 'corrected', 'no usable state', 'corrected']
+    assert T.corrected_range(rows) == dict(largest_corrected=2, first_miss_or_gap=4)
+    assert T.corrected_range(rows[:1])['largest_corrected'] is None
+
+
+def test_failed_entry_records_start_prunes_runner_and_keeps_going(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    truth, data = T.sealed_paths('hook')
+    curve = T.starts.truth_curve('hook')
+    def missing_entry(entry, initial, real, contrast, runner):
+        T.write(runner/'configuration.json', dict(initial=T.curve_record(T.starts.resize(initial, 192))))
+        T.write(runner/'checkpoint.json', {})
+        return (dict(final_curve=None, final_contrast=None, stages=[], outcome='NUMERICAL_FAILURE',
+                     detail='initial state is not solver-ready', physics={}, fit_and_localization_seconds=0),
+                T.starts.policy(entry))
+    monkeypatch.setattr(T.starts, 'one_fit', missing_entry)
+    monkeypatch.setattr(T.starts, 'revision', lambda: 'test')
+    monkeypatch.setattr(T.subprocess, 'run', lambda *args, **kwargs: SimpleNamespace(stdout='GPU status'))
+    slot = tmp_path/'moves/hook/shift-1'
+    record = T.fit_slot(tmp_path, slot, 'hook', 'shift-1', curve, 13.3, truth, data, ())
+    assert not record['usable'] and record['reading'] == 'no usable state'
+    assert record['start_area_error'] <= .05 and record['area_error'] is None
+    runner = slot/'attempt-001/runner'
+    assert sorted(p.name for p in runner.iterdir()) == ['configuration.json']
+    assert (runner.parent/'gpu_before_fit.txt').is_file()
