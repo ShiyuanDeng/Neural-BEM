@@ -65,6 +65,8 @@ Ranked by what each idea could change in the image or area error.
 | Image error, GauGal / MR-CSI / BIM | 0.850 / 0.856 / 0.953 | 0.692 / 0.706 / 0.863 (maps averaged) |
 | Image error, the trained April network | 0.379 | 0.300 (maps averaged) |
 
+**Slide figure of check 5, preliminary:** [check5_joined_views_foamdielint.png](figures/check5_joined_views_foamdielint.png), drawn from saved maps and records by [plot_joined_views.py](plot_joined_views.py).
+
 - **The order among training-free methods turns over.** Alone, our fit is last of four. Averaged over eight views it is first. Its single-view answer is sharp and wrong in one direction only, so joining repairs it; the pixel maps are smeared along range and gain less.
 - **The trained network stays ahead.** And a map of the published rod alone, with no foam, scores 0.475: no rod-only answer can go below that. Our 0.566 and 0.588 are near that floor. Going under it needs the foam.
 
