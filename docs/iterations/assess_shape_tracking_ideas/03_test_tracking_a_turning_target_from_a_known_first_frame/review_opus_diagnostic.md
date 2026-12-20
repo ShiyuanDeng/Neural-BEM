@@ -1,6 +1,6 @@
 # Review: plan 03, tracking a turning target from a known first frame
 
-Written 20 December 2026 by `reviewer-claude` (Opus 5.5), at the coordinator's request.
+Written 20 December 2026 by `opus-diagnostic` (Opus 5.5, Herdr w6:p2), at the coordinator's request.
 It reviews [plan.md](plan.md) at `84377afe4`. I read the plan, [assessment ideas 2 and 3](../01_assess_what_to_borrow_from_fourier_shape_tracking/assessment.md), the [start study results](../../assess_shape_encoding_ideas/02_test_how_close_a_dense_start_must_be/results.md) and the code named below.
 A driver for this plan landed while I reviewed (`2be362d11`). I read it only where it settles a point in the plan.
 **No fit and no forward solve ran.** One geometry-only check ran: [script](review_opus_diagnostic_start_errors.py), [output](review_opus_diagnostic_start_errors_output.txt).
