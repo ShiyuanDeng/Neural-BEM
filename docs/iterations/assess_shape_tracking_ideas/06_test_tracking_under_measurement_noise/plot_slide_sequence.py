@@ -59,15 +59,20 @@ def load(root, number, case):
     return truths, rows, clean
 
 
-def title(case, rows):
+def title(case, rows, others=()):
     name = case.capitalize()
     moving = [rows[f]['previous'] for f in range(1, len(ANGLES))]
+    both = moving + [o[f]['previous'] for o in others for f in range(1, len(ANGLES))]
+    if others and all(r and r['reading'] in ('held', 'corrected') for r in both):
+        worst = np.ceil(1e4*max(r['area_error'] for r in both))/1e2
+        return (f'{name} under 1% noise: the last fit tracks steps of up to 15°, every frame within {worst:.2f}% '
+                f'in {1+len(others)} draws')
     if any(r is None for r in moving):
         return f'{name} under 1% noise: run in progress'
     bad = [f for f, r in enumerate(moving, 1) if r['reading'] not in ('held', 'corrected')]
     if not bad:
-        worst = max(r['area_error'] for r in moving)
-        return f'{name} under 1% noise: the last fit tracks steps of up to 15°, every frame within {percent(worst)}%'
+        worst = np.ceil(1e4*max(r['area_error'] for r in moving))/1e2      # percent, rounded up to 0.01
+        return f'{name} under 1% noise: the last fit tracks steps of up to 15°, every frame within {worst:.2f}%'
     f = bad[0]
     end = rows[f]['previous'].get('area_error')
     what = 'returns no usable state' if end is None else f'misses at {percent(end)}%'
@@ -84,17 +89,22 @@ def plot(root, number, case):
     def at(x_in, y_from_top):
         return x_in/width, 1-y_from_top/height
 
-    fig.text(*at(.45, .36), title(case, rows), fontsize=15, fontweight='bold', color=INK, va='top')
+    complete = []
+    for other in (d for d in (0, 1) if d != number):
+        others = load(root, other, case)[1]
+        if all(others[f][arm] for f in range(frames) for arm, *_ in ARMS):
+            complete.append((other, others))
+    fig.text(*at(.45, .36), title(case, rows, [o for _, o in complete]), fontsize=15, fontweight='bold', color=INK, va='top')
     realized = [v for f in range(frames) for r in rows[f].values() if r and r.get('realized_noise_relative')
                 for v in r['realized_noise_relative']]
     level = f' (realised {100*min(realized):.2f} to {100*max(realized):.2f}% per frequency)' if realized else ''
-    fig.text(*at(.45, .8), f'Activity 03\'s frames at contrast 13.3 with 1% complex Gaussian noise{level}, draw {number}, '
-             f'frames at {", ".join(f"{a}°" for a in ANGLES)}. Frame 0 is given to the previous fit.',
-             fontsize=10.5, color=MUTED, va='top')
+    fig.text(*at(.45, .8), f'Activity 03\'s frames at contrast 13.3, with 1% complex Gaussian noise{level}. '
+             f'Outlines: noise draw {number}. Frame 0 is given.', fontsize=10.5, color=MUTED, va='top')
     tag_w = 3.05
     fig.patches.append(FancyBboxPatch(at(width-.45-tag_w, 1.42), tag_w/width, .32/height,
                                       boxstyle='round,pad=0,rounding_size=0.01', fc=AMBER, ec='none', transform=fig.transFigure))
-    fig.text(*at(width-.45-tag_w/2, 1.26), 'PRELIMINARY · one noise draw', fontsize=9.5, fontweight='bold', color=INK,
+    tag = 'PRELIMINARY · ' + (f'{1+len(complete)} noise draws' if complete else 'one noise draw')
+    fig.text(*at(width-.45-tag_w/2, 1.26), tag, fontsize=9.5, fontweight='bold', color=INK,
              ha='center', va='center')
 
     curves = [mm(t) for t in truths] + [mm(rows[f][a]['final_curve']) for f in range(frames) for a, *_ in ARMS
@@ -150,8 +160,10 @@ def plot(root, number, case):
     ax = fig.add_axes([gx/width, 1-(gy+gh)/height, gw/width, gh/height])
     ax.set_facecolor(SURFACE)
     fig.text(*at(gx-.1, top-.1), 'Area error per frame', fontsize=10.5, fontweight='bold', color=INK, va='bottom')
-    traces = [(clean, 'previous', 'Previous fit, clean (activity 03)', GREY, (0, (3, 2)))] + \
-             [(rows, arm, f'{name}, 1% noise', colour, '-') for arm, name, _, colour in ARMS]
+    traces = [(clean, 'previous', 'Previous, clean (03)', GREY, (0, (3, 2)))] + \
+             [(rows, arm, f'{name.split()[0]}, noise draw {number}', colour, '-') for arm, name, _, colour in ARMS]
+    for other, others in complete:
+        traces.append((others, 'previous', f'Previous, noise draw {other}', '#8fb8ef', (0, (1, 1.2))))
     for source, arm, _, colour, style in traces:
         ys = [source[f][arm].get('area_error') if isinstance(source[f], dict) and arm in source[f] and source[f][arm]
               else (source[f].get('area_error') if source is clean and source[f] else None) for f in range(frames)]
@@ -177,7 +189,7 @@ def plot(root, number, case):
     fig.legend(handles=[Line2D([], [], color=INK, lw=1., ls=(0, (3.5, 2.2)), label='truth')] +
                [Line2D([], [], color=c, lw=1.8, ls=s, label=n) for _, _, n, c, s in traces] +
                [Line2D([], [], color=MUTED, lw=0, marker='o', mfc=SURFACE, mec=MUTED, label='given frame')],
-               loc='upper left', bbox_to_anchor=at(gx-.6, gy+gh+.5), ncol=2, frameon=False, fontsize=8.5, labelcolor=INK,
+               loc='upper left', bbox_to_anchor=at(gx-.75, gy+gh+.5), ncol=2, frameon=False, fontsize=8.5, labelcolor=INK,
                handlelength=2.)
 
     fig.text(*at(.45, 7.02), 'Each cell: area error of the start → of the fit. The previous fit starts from its last answer, not turned. '
