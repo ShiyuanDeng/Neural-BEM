@@ -67,6 +67,8 @@ def main():
 
     fig.text(*at(.45, .36), 'Started near the answer, our fit recovers the target; its misfit flags when the model cannot',
              fontsize=16.5, fontweight='bold', color=INK, va='top')
+    fig.text(*at(.45, 1.06), 'On unopened 4 and 6 GHz rows (activity 05, under review), MR-CSI ties with us on the nested target and leads on '
+             'the touching one.', fontsize=10.5, color=INK, va='top')
     fig.text(*at(.45, .82), 'Three results from 20 December 2026, drawn from saved records and reviewed: none is an advantage claim.',
              fontsize=10.5, color=MUTED, va='top')
 
@@ -150,10 +152,10 @@ def main():
     column(xs[2], 'The misfit flags the model', 'REVIEWED · development rows',
            f'Without the truth, the misfit flags the two\ntouching targets ({n["misfit"]["FoamDielExt"]:.2f}, '
            f'{n["misfit"]["FoamTwinDiel"]:.2f} against\n{n["misfit"]["FoamDielInt"]:.2f}) as outside our scene model.',
-           'Our bodies must not touch, so no candidate\nexplains those rows. Three measured targets,\n'
-           'all scored on 2 December; the misfit is read\non the fitted rows, none held out.')
+           'Our bodies must not touch, so no candidate\nexplains those rows. On unopened 4 and 6 GHz\n'
+           'rows it warns again (0.39, 0.49 against 0.04,\n0.08; under review). Read on the fitted rows.')
 
-    fig.text(*at(.45, 7.28), 'Sources: activities 02 and 04 (joined views; results reviewed with fixes) and activity 03 (tracking; reviewed, fixes being applied) of '
+    fig.text(*at(.45, 7.28), 'Sources: activities 02 and 04 (joined views; results reviewed with fixes) and activity 03 (tracking; reviewed, fixes being applied) and 05 (unopened rows; under review) of '
              'assess_shape_tracking_ideas, 20 December 2026. No new fits.', fontsize=8, color=MUTED, va='top')
     fig.savefig(OUTPUT, dpi=200, facecolor=SURFACE)
     print(OUTPUT)
