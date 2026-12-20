@@ -208,10 +208,10 @@ def target_figure(rows, target, reading, path):
     alone = [T.clip(np.load(J.SAVED/"maps/boundary_fit"/C.case(target, view)/"map.npz")["relative_permittivity"]) for view in range(1, C.TARGETS[target]+1)]
     first = next(view for view in range(1, C.TARGETS[target]+1) if C.saved_scene(target, view)[0] is not None)
     fig = plt.figure(figsize=(13.33, 5.4), facecolor=P.SURFACE)
-    grid = fig.add_gridspec(1, 4, width_ratios=[1, 1, 1, 1.45], left=.018, right=.985, top=.76, bottom=.2, wspace=.09)
+    grid = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, .2, 1.3], left=.018, right=.985, top=.76, bottom=.2, wspace=.09)
     panels = [("Truth", "published circles", T.raster(published), None, ""),
               ("One view alone", f"view {first} shown, of {len(alone)}", alone[first-1], None, f"image error {ALONE[target]:.2f} (mean of all views)"),
-              (f"{len(alone)} views fitted, start chosen by misfit", "" if chosen is None else f"candidate `{chosen['name']}` from view {chosen['view']}",
+              (f"{len(alone)} views fitted at once", "" if chosen is None else f"chosen start: `{chosen['name']}` from view {chosen['view']}",
                None if chosen is None else chosen["image"], None if chosen is None else chosen["scene"],
                "" if chosen is None else f"image error {chosen['image_error']:.2f}; misfit {chosen['misfit']:.0%} on all rows")]
     shown = None
@@ -232,7 +232,7 @@ def target_figure(rows, target, reading, path):
         ax.text(0., 1.025, sub.replace("`", ""), transform=ax.transAxes, ha="left", va="bottom", fontsize=8.8, color=P.MUTED)
         ax.text(.5, -.05, text, transform=ax.transAxes, ha="center", va="top", fontsize=10, color=P.INK)
     # Every returned scene: its misfit, which needs no truth, against its image error, which does.
-    ax = fig.add_subplot(grid[0, 3])
+    ax = fig.add_subplot(grid[0, 4])
     ax.set_facecolor(P.SURFACE)
     markers = dict(own="o", lone="s", hosted="^", two="D", hosted_two="P", two_hosted="X")
     for name, marker in markers.items():
@@ -242,11 +242,11 @@ def target_figure(rows, target, reading, path):
                        edgecolor=[P.BLUE if row["geometry_ok"] else P.SPINE for row in mine], linewidth=1.5, zorder=3, label=name.replace("_", " "))
     if chosen is not None:
         ax.scatter([chosen["misfit"]], [chosen["image_error"]], s=230, marker="o", facecolor="none", edgecolor=P.INK, linewidth=1.6, zorder=4)
-        ax.annotate("chosen: lowest misfit", (chosen["misfit"], chosen["image_error"]), xytext=(12, 10), textcoords="offset points",
-                    fontsize=9, color=P.INK)
+        ax.annotate("chosen", (chosen["misfit"], chosen["image_error"]), xytext=(-16, -24), textcoords="offset points",
+                    fontsize=9.5, fontweight="bold", color=P.INK, ha="right")
     for value, label in ((ALONE[target], "one view alone"), (PAPER[target], "single-view maps averaged")):
         ax.axhline(value, color=P.MUTED, lw=1., ls=(0, (2, 2)), zorder=2)
-        ax.text(.995, value, label+" ", transform=ax.get_yaxis_transform(), ha="right", va="bottom", fontsize=8.3, color=P.MUTED)
+        ax.text(.01, value, " "+label, transform=ax.get_yaxis_transform(), ha="left", va="bottom", fontsize=8.3, color=P.MUTED)
     ax.set_xlabel("misfit on all measured rows (needs no truth)", fontsize=9.5, color=P.MUTED)
     ax.set_ylabel("image error (needs the truth)", fontsize=9.5, color=P.MUTED)
     ax.set_xlim(left=0), ax.set_ylim(bottom=0)
@@ -256,8 +256,7 @@ def target_figure(rows, target, reading, path):
         spine.set_visible(side in ("left", "bottom"))
         spine.set_color(P.SPINE)
     ax.set_title("Every candidate start", fontsize=12.5, fontweight="bold", color=P.INK, pad=19, loc="left")
-    ax.text(0., 1.025, "one point per fitted start; grey: left out by the geometry check", transform=ax.transAxes, ha="left", va="bottom",
-            fontsize=8.8, color=P.MUTED)
+    ax.text(0., 1.025, "one point per fitted start", transform=ax.transAxes, ha="left", va="bottom", fontsize=8.8, color=P.MUTED)
     ax.legend(loc="lower right", frameon=False, fontsize=8.5, labelcolor=P.INK, ncol=2, handletextpad=.3, columnspacing=1.)
     if shown is not None:
         cax = fig.add_axes([.02, .075, .3, .018])
@@ -271,8 +270,8 @@ def target_figure(rows, target, reading, path):
                loc="lower left", bbox_to_anchor=(.45, .055), ncol=3, frameon=False, fontsize=8.8, labelcolor=P.INK)
     fig.text(.018, .945, f"{target}, measured at 5 GHz: all {len(alone)} views fitted at once, the start chosen by misfit", ha="left", va="center",
              fontsize=16, fontweight="bold", color=P.INK)
-    fig.text(.018, .885, "Six start topologies built by fixed rules from each single-view scene; the answer is the lowest misfit on the measured rows. "
-             "Development rows, scored before: not an advantage claim.", ha="left", va="center", fontsize=9.8, color=P.MUTED)
+    fig.text(.018, .885, "Six start topologies by fixed rules from each single-view scene. The answer has the lowest misfit on the measured rows, or within 5% "
+             "of it the fewest walls. Development rows: not an advantage claim.", ha="left", va="center", fontsize=9.4, color=P.MUTED)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=200, facecolor=P.SURFACE)
     plt.close(fig)
