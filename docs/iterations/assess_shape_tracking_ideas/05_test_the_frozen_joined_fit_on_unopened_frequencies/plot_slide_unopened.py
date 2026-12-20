@@ -125,8 +125,8 @@ def main():
     bim = [b['comparators']['bim']['image_error'] for b in scores['blocks']]
     caveats = (
         'Known targets: only the rows and the scores are new. The hosted start was chosen on this nested target at 5 GHz.',
-        f'BIM did not fit several views at its frozen settings (its maps score {min(bim):.1f} to {max(bim):.1f}), so every lead '
-        'reading is against MR-CSI alone.',
+        f'BIM diverged in our multi-view runner; cause not established (its maps score {min(bim):.1f} to {max(bim):.1f}). '
+        'Every lead reading is against MR-CSI alone.',
         f'GauGal, reported apart: {gaugal["FoamDielInt", 4.]:.2f} and {gaugal["FoamDielInt", 6.]:.2f} on the nested target, '
         f'{gaugal["FoamDielExt", 4.]:.2f} and {gaugal["FoamDielExt", 6.]:.2f} on the touching one '
         '(4 GHz: its authors\' config, tuned on these rows; 6 GHz: our transfer).',
