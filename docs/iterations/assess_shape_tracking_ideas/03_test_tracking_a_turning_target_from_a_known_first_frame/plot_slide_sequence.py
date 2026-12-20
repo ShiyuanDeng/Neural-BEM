@@ -33,6 +33,7 @@ ARMS = (('previous', 'Previous fit', 'carry the last answer', BLUE),
         ('cold', 'Cold fit', 'centred circle,\nevery frame', ORANGE))
 TITLES = dict(
     asymmetric='Asymmetric: the last fit tracks steps of up to 15° within 0.11%; the 45° step returns no usable state',
+    hook='Hook: the last fit tracks steps of up to 15° below 0.03%; at the 45° step it misses, ending 38% off',
 )
 
 
@@ -167,8 +168,10 @@ def main(case):
     fig.text(*at(.45, 7.19), 'Frame 0: the truth is given to both tracking arms; the cold frame 0 is the saved 19 November fit. '
              'Later frames: fresh noiseless data from the benchmark generator, one turn sequence, one case.',
              fontsize=8, color=MUTED, va='top')
+    unusable = any(not rows[f][arm].get('final_curve') for f in range(frames) for arm, *_ in ARMS)
     fig.text(*at(.45, 7.36), 'Drawn from activity 03 Part B records (20 December 2026); no new fits. Area error: missing plus excess '
-             'area over true area, no alignment. Faint dotted outline: the start, where no usable state was returned.',
+             'area over true area, no alignment.' + (' Faint dotted outline: the start, where no usable state was returned.'
+                                                     if unusable else ''),
              fontsize=8, color=MUTED, va='top')
     output = HERE/f'figures/slide_sequence_{case}.png'
     fig.savefig(output, dpi=200, facecolor=SURFACE)
