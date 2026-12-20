@@ -5,6 +5,8 @@ Fits from 04:16:51 to 04:20:41 UTC, four at a time on the CPU. The reading rules
 **Development rows: the eight measured rows of FoamDielInt were scored on 2 December. Nothing here is an advantage.** Nothing under `solvers/` changed.
 **Changed on 20 December 2026 after `reviewer-claude`'s [review](review_results_reviewer_claude.md)** (`ea9c74bed`, verdict: fix, wording and figure). Every number recounted; no fit was run and no reading changed. Each change is listed at the end; the text before it is at commit `9f7bb428d`.
 
+**Earlier work, added on 20 December 2026.** A nested model of this target was fitted before: [activity 05](../../recover_multiple_interfaces/05_compare_held_out_views/results_measured_circular_models.md) of `recover_multiple_interfaces`, 1 December, fitted exact circles to several views of FoamDielInt at 5 GHz and reached 8 to 10% misfit, 2.4 mm from the published place. So the hosted scene's 9% misfit and its offset repeat that result. What is new here is the free-shape fit from starts built from single-view scenes, and the comparison of start topologies.
+
 ## Answer
 
 1. **By the plan's rule: "no gain from joining".** Started from each view's own saved bodies, eight rows fitted at once put the densest body within 3 mm of the published rod centre in 1 of 8 fits. Two rows 90° apart do so in 1 of 8. The rule needed six in both arms.

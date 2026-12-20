@@ -5,6 +5,8 @@ Fits from 04:43:50 to 04:58:43 UTC, four at a time on the CPU. The rules were fi
 **Development rows: all three measured targets were scored on 2 December. Nothing here is an advantage.** Nothing under `solvers/` changed.
 **Preliminary: nobody has reviewed this file.**
 
+**Earlier work, added on 20 December 2026.** A nested model of this target was fitted before: [activity 05](../../recover_multiple_interfaces/05_compare_held_out_views/results_measured_circular_models.md) of `recover_multiple_interfaces`, 1 December, fitted exact circles to several views of FoamDielInt at 5 GHz and reached 8 to 10% misfit, 2.4 mm from the published place. So the hosted scene's 9% misfit on that target repeats that result. What is new here is the free-shape fit from starts built from single-view scenes, and the comparison of start topologies.
+
 ## Answer
 
 **Part A, on the nested target FoamDielInt.**
