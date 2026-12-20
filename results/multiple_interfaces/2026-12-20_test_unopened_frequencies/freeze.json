@@ -1,0 +1,89 @@
+{
+  "frozen": true,
+  "plan": "docs/iterations/assess_shape_tracking_ideas/05_test_the_frozen_joined_fit_on_unopened_frequencies/plan.md",
+  "blocks": [
+    [
+      "FoamDielInt",
+      4.0
+    ],
+    [
+      "FoamDielInt",
+      6.0
+    ],
+    [
+      "FoamDielExt",
+      4.0
+    ],
+    [
+      "FoamDielExt",
+      6.0
+    ],
+    [
+      "FoamTwinDiel",
+      4.0
+    ]
+  ],
+  "budget": 150,
+  "code_sha256": {
+    "experiments/join_measured_views/unopened.py": "793e4ff66d099dc19c86202d70091b24b4b93a80c155a845f88662fc2b14e71f",
+    "experiments/join_measured_views/comparators.py": "20de73433c941df190ea29fcbb06c4df0736fbb37a658b31a8096d694a497862",
+    "experiments/join_measured_views/run_mrcsi_views.m": "13db80faf88e9fdaad7cb0a7f620bb9978d72d1e56e3ab057bfd420f7e511b9a",
+    "experiments/join_measured_views/score_unopened.py": "983ecf0800c3ba68ec199336a15d81db414fc5d61ce10cf2d4ca266cfb28e513",
+    "experiments/test_measured_fresnel_targets/run_mrcsi.py": "4abb99cbbaba95d3bd63c971d161fad959f6030d073b0c07def39e60df35d6de",
+    "experiments/test_measured_fresnel_targets/run_mrcsi.m": "3140cf546cad6c018b671de7ec9e62265d1db742cc8d974abff31f1032753818",
+    "experiments/test_measured_fresnel_targets/run_bim.py": "1d5707b919114a3d67e994b406b58b3b99a40ca872bd1d5bd428cbb9e82f582a",
+    "experiments/test_measured_fresnel_targets/run_gaugal.py": "1b2814d43e7ef965cd046de02b05e63ea17f90972f6e7b2ea1f6b5e4f78d858c",
+    "experiments/test_measured_fresnel_targets/truth.py": "d795385d1088e1a7301d4eed16b95c08246b6e5f5a2d51c4e77166d1146c242a",
+    "experiments/join_measured_views/candidates.py": "47de6bd69d0d1d8eb2fd419c7e6a0d07d8d15dcc8f47075adc448a34f9889457",
+    "experiments/join_measured_views/run.py": "ce1ea474794122a15bf65d15677cb4409d91b3a51e7c83f1b7d93330d3d26053",
+    "experiments/test_measured_fresnel_targets/run_fit.py": "26529a8fc455f916572b563d5efd54d55ccbed1b17e1a984923af2d16ede8298",
+    "experiments/test_measured_fresnel_targets/fresnel_rows.py": "19209da5525a84bd91b4a27143428feaf3012164a543a091776ba3331b7fd50d",
+    "solvers/bem_inverse/region_fit.py": "918960071778de9acc3070d172766b245c35b3d2776ae9dd3870bb4cda1022f2",
+    "solvers/bem_inverse/region_update.py": "504135e0a8f2b35f84d1bfbd1779edbee627ad9f57dc6a3d392b5f618cea9e6b",
+    "solvers/bem_inverse/region_scene.py": "7c1c06e653a5f02165e39b34e5b58e826d4fe1fa57ca959ef1c197f2734e32ed",
+    "solvers/bem_inverse/inclusion_geometry.py": "711b7c565dc9a00dcf8786363cb8db2177e1591bc25a9d3061826ee20f1b13be",
+    "solvers/bem_inverse/single_view.py": "5e23de70c30e487f62b81063e8178a53e0f152c46d489e5f3ad9a88f25f410ce",
+    "solvers/bem_inverse/c9_lm.py": "6b11627daf8501a29a5275406874759a5add014a7cfdc74df439e86aa9b60044",
+    "solvers/bem_inverse/inclusion_score.py": "fb283830ef8d000e05c07bac558b427f764a107f92202fb7dfb85bb34b66dd6e",
+    "solvers/bem_inverse/bounded_inclusion.py": "e5c006811a9c5b55dae12d33c41c4564854c6ebe99c5090af0b7310cb7c06cd2"
+  },
+  "solvers_unchanged_since": "20c1257fb",
+  "gaugal_configs": {
+    "FoamDielInt_4GHz": {
+      "config": "configs/fresnel_int_4ghz.json",
+      "label": "its authors' 4 GHz config, tuned by them on these rows"
+    },
+    "FoamDielInt_6GHz": {
+      "config": "configs/fresnel_int_5ghz.json",
+      "label": "our transfer: its authors' 5 GHz config with the frequency set to 6 GHz"
+    },
+    "FoamDielExt_4GHz": {
+      "config": "configs/fresnel_ext_4ghz.json",
+      "label": "its authors' 4 GHz config, tuned by them on these rows"
+    },
+    "FoamDielExt_6GHz": {
+      "config": "configs/fresnel_ext_5ghz.json",
+      "label": "our transfer: its authors' 5 GHz config with the frequency set to 6 GHz"
+    },
+    "FoamTwinDiel_4GHz": {
+      "config": "configs/fresnel_twin_4ghz.json",
+      "label": "its authors' 4 GHz config, tuned by them on these rows"
+    }
+  },
+  "comparator_settings": {
+    "mrcsi": {
+      "iterations": 2048,
+      "threads": 4
+    },
+    "bim": {
+      "updates": 10,
+      "cutoff": 0.02
+    }
+  },
+  "tables_sha256": {
+    "FoamDielInt": "fc12518b4ecdac3baa183717d8bc14bf9f464ce05744d2ae842bd50cc89b3a6b",
+    "FoamDielExt": "178de5c1ba74177ded3ee79f03b50622f4e5a8fc9e4dacdb2a78fca40fb46c96",
+    "FoamTwinDiel": "d2949c5998a4cb0ae756fde3de3fcea822dd17b1ae6961a6b9dca94a4ffba32d"
+  },
+  "utc": "2026-12-20T05:36:56.653761+00:00"
+}
