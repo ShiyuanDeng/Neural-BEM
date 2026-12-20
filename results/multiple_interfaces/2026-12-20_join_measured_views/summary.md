@@ -53,7 +53,7 @@
 
 ## Misfit
 
-| Arm | Misfit on the fitted rows, mean [lowest, highest] | The `one` fits on their own rows | Misfit on rows not fitted |
+| Arm | Misfit on the fitted rows: mean of the rows, pooled over fits [lowest, highest] | The `one` fits on their own rows | Misfit on rows not fitted |
 |---|---|---|---|
 | `one` | 0.12 [0.08, 0.25] | 0.12 [0.08, 0.25] | 0.69 [0.49, 0.86] |
 | `two` | 0.38 [0.27, 0.65] | 0.12 [0.08, 0.25] | 0.47 [0.29, 0.76] |
@@ -61,6 +61,31 @@
 | `eight` | 0.50 [0.08, 0.75] | 0.12 [0.08, 0.25] | – |
 | `densest` | 0.38 [0.29, 0.53] | 0.12 [0.08, 0.25] | – |
 | `rod_in_host` | 0.09 [0.08, 0.10] | 0.12 [0.08, 0.25] | – |
+
+## Misfit row by row, against the `one` fit of that row
+
+| Row | `one` on its own row | `two` | `four` | `eight` | `densest` | `rod_in_host` |
+|---|---|---|---|---|---|---|
+| 1 | 0.089 | 0.338 [0.294, 0.382] | 0.406 [0.318, 0.502] | 0.477 [0.320, 0.629] | 0.388 [0.314, 0.510] | 0.095 [0.095, 0.097] |
+| 2 | 0.125 | 0.424 [0.355, 0.493] | 0.448 [0.317, 0.555] | 0.508 [0.307, 0.651] | 0.400 [0.320, 0.531] | 0.094 [0.094, 0.094] |
+| 3 | 0.099 | 0.419 [0.315, 0.523] | 0.516 [0.323, 0.792] | 0.532 [0.329, 0.750] | 0.399 [0.324, 0.520] | 0.092 [0.092, 0.093] |
+| 4 | 0.247 | 0.471 [0.288, 0.654] | 0.504 [0.294, 0.628] | 0.518 [0.291, 0.707] | 0.365 [0.291, 0.485] | 0.089 [0.088, 0.089] |
+| 5 | 0.089 | 0.322 [0.317, 0.327] | 0.398 [0.300, 0.553] | 0.499 [0.282, 0.609] | 0.367 [0.293, 0.486] | 0.081 [0.081, 0.081] |
+| 6 | 0.077 | 0.280 [0.274, 0.286] | 0.421 [0.289, 0.525] | 0.425 [0.077, 0.619] | 0.362 [0.287, 0.483] | 0.076 [0.076, 0.077] |
+| 7 | 0.089 | 0.358 [0.285, 0.432] | 0.488 [0.274, 0.698] | 0.549 [0.326, 0.741] | 0.394 [0.321, 0.514] | 0.080 [0.080, 0.080] |
+| 8 | 0.116 | 0.465 [0.406, 0.524] | 0.495 [0.311, 0.641] | 0.508 [0.271, 0.733] | 0.393 [0.313, 0.521] | 0.086 [0.085, 0.086] |
+| **Fitted rows above their `one` misfit** | | **16 of 16** | **32 of 32** | **63 of 64** | **64 of 64** | **8 of 64** |
+
+## After the warm-up on the first row alone
+
+| Arm | Rod centre off after the warm-up on one row, mm (by first view) | Within 3 mm | Image error then, mean [lowest, highest] |
+|---|---|---|---|
+| `one` | 14.9, 17.0, 19.0, 23.7, 13.4, 19.3, 17.1, 16.4 | 0 of 8 | 1.064 [0.954, 1.176] |
+| `two` | 14.9, 17.0, 19.0, 23.7, 13.4, 19.3, 17.1, 16.4 | 0 of 8 | 1.064 [0.954, 1.176] |
+| `four` | 14.9, 17.0, 19.0, 23.7, 13.4, 19.3, 17.1, 16.4 | 0 of 8 | 1.064 [0.954, 1.176] |
+| `eight` | 14.9, 17.0, 19.0, 23.7, 13.4, 19.3, 17.1, 16.4 | 0 of 8 | 1.064 [0.954, 1.176] |
+| `densest` | 21.6, 23.1, 24.5, 23.7, 22.6, 23.1, 23.3, 22.2 | 0 of 8 | 1.185 [1.162, 1.213] |
+| `rod_in_host` | 1.9, 2.1, 21.0, 27.7, 0.7, 1.4, 19.1, 2.3 | 5 of 8 | 0.586 [0.329, 1.048] |
 
 ## Comparators, pixel averages of saved single-view maps (not run jointly)
 
@@ -83,51 +108,51 @@
 
 | Arm | First view | Stop | Returned | Image error | Rod centre off, mm | Rod radius, mm | Rod permittivity | Bodies | Misfit on its fitted rows: start to returned | Seconds |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `one` | 1 | gradient_tolerance | endpoint | 1.060 | 14.5 | 17.3 | 3.20 | 3 | 0.10 to 0.09 | 12 |
-| `one` | 2 | gradient_tolerance | endpoint | 1.091 | 16.8 | 17.1 | 3.20 | 2 | 0.13 to 0.12 | 8 |
-| `one` | 3 | maximum_iterations | endpoint | 1.078 | 19.0 | 16.7 | 3.17 | 3 | 0.10 to 0.10 | 13 |
-| `one` | 4 | no_decreasing_step | endpoint | 1.176 | 23.7 | 16.9 | 3.20 | 1 | 0.25 to 0.25 | 4 |
-| `one` | 5 | maximum_iterations | endpoint | 1.059 | 13.5 | 17.2 | 3.15 | 3 | 0.09 to 0.09 | 12 |
-| `one` | 6 | maximum_iterations | start | 0.979 | 18.8 | 16.6 | 2.85 | 3 | 0.08 to 0.08 | 11 |
-| `one` | 7 | no_decreasing_step | endpoint | 1.040 | 17.1 | 16.5 | 3.20 | 3 | 0.09 to 0.09 | 13 |
-| `one` | 8 | gradient_tolerance | endpoint | 1.057 | 15.5 | 17.2 | 3.20 | 2 | 0.12 to 0.12 | 7 |
-| `two` | 1 | no_decreasing_step | endpoint | 1.035 | 9.9 | 18.3 | 3.20 | 3 | 0.46 to 0.42 | 18 |
-| `two` | 2 | maximum_iterations | earlier | 0.941 | 11.7 | 18.1 | 3.20 | 2 | 0.56 to 0.53 | 9 |
-| `two` | 3 | maximum_iterations | earlier | 0.792 | 7.4 | 17.5 | 3.20 | 3 | 0.49 to 0.32 | 24 |
-| `two` | 4 | no_decreasing_step | endpoint | 0.827 | 0.2 | 26.7 | 2.58 | 1 | 0.63 to 0.29 | 6 |
-| `two` | 5 | no_decreasing_step | earlier | 0.841 | 5.4 | 19.0 | 3.20 | 3 | 0.50 to 0.38 | 13 |
-| `two` | 6 | maximum_iterations | earlier | 0.866 | 10.3 | 18.0 | 3.01 | 3 | 0.52 to 0.42 | 16 |
-| `two` | 7 | no_decreasing_step | earlier | 0.833 | 6.2 | 18.2 | 3.20 | 3 | 0.49 to 0.34 | 22 |
-| `two` | 8 | no_decreasing_step | earlier | 0.903 | 10.1 | 19.5 | 3.20 | 2 | 0.54 to 0.45 | 5 |
-| `four` | 1 | no_decreasing_step | earlier | 1.047 | 10.3 | 18.9 | 3.20 | 3 | 0.58 to 0.56 | 16 |
-| `four` | 2 | no_decreasing_step | earlier | 0.915 | 11.1 | 18.9 | 3.20 | 2 | 0.64 to 0.52 | 9 |
-| `four` | 3 | maximum_iterations | earlier | 0.720 | 4.5 | 18.2 | 3.20 | 3 | 0.60 to 0.30 | 34 |
-| `four` | 4 | maximum_iterations | endpoint | 0.846 | 0.8 | 26.7 | 2.62 | 1 | 0.75 to 0.30 | 9 |
-| `four` | 5 | maximum_iterations | earlier | 0.983 | 9.9 | 18.3 | 3.18 | 3 | 0.62 to 0.61 | 28 |
-| `four` | 6 | no_decreasing_step | earlier | 0.849 | 12.4 | 20.3 | 2.69 | 3 | 0.61 to 0.57 | 12 |
-| `four` | 7 | no_decreasing_step | earlier | 0.726 | 4.7 | 18.4 | 3.20 | 3 | 0.58 to 0.36 | 28 |
-| `four` | 8 | no_decreasing_step | earlier | 0.879 | 9.1 | 19.5 | 3.20 | 2 | 0.63 to 0.49 | 8 |
-| `eight` | 1 | no_decreasing_step | earlier | 1.012 | 10.2 | 19.1 | 3.20 | 3 | 0.62 to 0.55 | 21 |
-| `eight` | 2 | no_decreasing_step | earlier | 0.922 | 11.3 | 18.2 | 3.20 | 2 | 0.66 to 0.50 | 11 |
-| `eight` | 3 | no_decreasing_step | earlier | 0.956 | 13.6 | 19.3 | 3.18 | 3 | 0.65 to 0.52 | 20 |
-| `eight` | 4 | maximum_iterations | endpoint | 0.828 | 0.5 | 26.7 | 2.58 | 1 | 0.76 to 0.31 | 9 |
-| `eight` | 5 | maximum_iterations | earlier | 0.937 | 9.9 | 17.9 | 3.18 | 3 | 0.64 to 0.56 | 72 |
-| `eight` | 6 | no_decreasing_step | start | 0.979 | 18.8 | 16.6 | 2.85 | 3 | 0.63 to 0.63 | 6 |
-| `eight` | 7 | maximum_iterations | earlier | 0.942 | 12.4 | 19.6 | 3.19 | 3 | 0.63 to 0.54 | 55 |
-| `eight` | 8 | no_decreasing_step | earlier | 0.887 | 10.6 | 17.9 | 3.20 | 2 | 0.65 to 0.49 | 31 |
-| `densest` | 1 | maximum_iterations | endpoint | 0.735 | 0.4 | 19.1 | 3.20 | 1 | 0.68 to 0.51 | 7 |
-| `densest` | 2 | maximum_iterations | endpoint | 0.732 | 0.4 | 19.1 | 3.20 | 1 | 0.70 to 0.51 | 6 |
-| `densest` | 3 | maximum_iterations | endpoint | 0.828 | 0.5 | 26.7 | 2.58 | 1 | 0.73 to 0.31 | 7 |
-| `densest` | 4 | maximum_iterations | endpoint | 0.828 | 0.5 | 26.7 | 2.58 | 1 | 0.76 to 0.31 | 9 |
-| `densest` | 5 | maximum_iterations | endpoint | 0.829 | 0.5 | 26.7 | 2.58 | 1 | 0.67 to 0.31 | 7 |
-| `densest` | 6 | maximum_iterations | endpoint | 0.829 | 0.5 | 26.7 | 2.58 | 1 | 0.76 to 0.31 | 7 |
-| `densest` | 7 | maximum_iterations | endpoint | 0.827 | 0.5 | 26.7 | 2.58 | 1 | 0.71 to 0.31 | 7 |
-| `densest` | 8 | maximum_iterations | endpoint | 0.735 | 0.5 | 19.1 | 3.20 | 1 | 0.70 to 0.51 | 7 |
-| `rod_in_host` | 1 | maximum_iterations | endpoint | 0.312 | 1.9 | 15.8 | 3.20 | 2 | 0.57 to 0.09 | 22 |
-| `rod_in_host` | 2 | maximum_iterations | endpoint | 0.325 | 1.9 | 15.8 | 3.20 | 2 | 0.62 to 0.09 | 22 |
-| `rod_in_host` | 3 | maximum_iterations | endpoint | 0.326 | 1.9 | 15.8 | 3.20 | 2 | 0.66 to 0.09 | 30 |
-| `rod_in_host` | 4 | maximum_iterations | endpoint | 0.326 | 1.9 | 15.8 | 3.20 | 2 | 0.78 to 0.09 | 19 |
-| `rod_in_host` | 5 | maximum_iterations | endpoint | 0.325 | 1.9 | 15.8 | 3.20 | 2 | 0.54 to 0.09 | 25 |
-| `rod_in_host` | 6 | maximum_iterations | endpoint | 0.325 | 1.9 | 15.8 | 3.20 | 2 | 0.68 to 0.09 | 29 |
-| `rod_in_host` | 7 | maximum_iterations | endpoint | 0.326 | 1.9 | 15.8 | 3.20 | 2 | 0.64 to 0.09 | 23 |
-| `rod_in_host` | 8 | maximum_iterations | endpoint | 0.319 | 1.9 | 15.8 | 3.20 | 2 | 0.62 to 0.09 | 21 |
+| `one` | 1 | TRIAL_SOLVE_CAP; last stage gradient_tolerance | endpoint | 1.060 | 14.5 | 17.3 | 3.20 | 3 | 0.10 to 0.09 | 12 |
+| `one` | 2 | TRIAL_SOLVE_CAP; last stage gradient_tolerance | endpoint | 1.091 | 16.8 | 17.1 | 3.20 | 2 | 0.13 to 0.12 | 8 |
+| `one` | 3 | TRIAL_SOLVE_CAP; last stage maximum_iterations | endpoint | 1.078 | 19.0 | 16.7 | 3.17 | 3 | 0.10 to 0.10 | 13 |
+| `one` | 4 | TRIAL_SOLVE_CAP; last stage no_decreasing_step | endpoint | 1.176 | 23.7 | 16.9 | 3.20 | 1 | 0.25 to 0.25 | 4 |
+| `one` | 5 | TRIAL_SOLVE_CAP; last stage maximum_iterations | endpoint | 1.059 | 13.5 | 17.2 | 3.15 | 3 | 0.09 to 0.09 | 12 |
+| `one` | 6 | completed; last stage maximum_iterations | start | 0.979 | 18.8 | 16.6 | 2.85 | 3 | 0.08 to 0.08 | 11 |
+| `one` | 7 | TRIAL_SOLVE_CAP; last stage no_decreasing_step | endpoint | 1.040 | 17.1 | 16.5 | 3.20 | 3 | 0.09 to 0.09 | 13 |
+| `one` | 8 | TRIAL_SOLVE_CAP; last stage gradient_tolerance | endpoint | 1.057 | 15.5 | 17.2 | 3.20 | 2 | 0.12 to 0.12 | 7 |
+| `two` | 1 | completed; last stage no_decreasing_step | endpoint | 1.035 | 9.9 | 18.3 | 3.20 | 3 | 0.46 to 0.42 | 18 |
+| `two` | 2 | completed; last stage maximum_iterations | earlier | 0.941 | 11.7 | 18.1 | 3.20 | 2 | 0.56 to 0.53 | 9 |
+| `two` | 3 | TRIAL_SOLVE_CAP; last stage maximum_iterations | earlier | 0.792 | 7.4 | 17.5 | 3.20 | 3 | 0.49 to 0.32 | 24 |
+| `two` | 4 | TRIAL_SOLVE_CAP; last stage no_decreasing_step | endpoint | 0.827 | 0.2 | 26.7 | 2.58 | 1 | 0.63 to 0.29 | 6 |
+| `two` | 5 | completed; last stage no_decreasing_step | earlier | 0.841 | 5.4 | 19.0 | 3.20 | 3 | 0.50 to 0.38 | 13 |
+| `two` | 6 | completed; last stage maximum_iterations | earlier | 0.866 | 10.3 | 18.0 | 3.01 | 3 | 0.52 to 0.42 | 16 |
+| `two` | 7 | completed; last stage no_decreasing_step | earlier | 0.833 | 6.2 | 18.2 | 3.20 | 3 | 0.49 to 0.34 | 22 |
+| `two` | 8 | completed; last stage no_decreasing_step | earlier | 0.903 | 10.1 | 19.5 | 3.20 | 2 | 0.54 to 0.45 | 5 |
+| `four` | 1 | completed; last stage no_decreasing_step | earlier | 1.047 | 10.3 | 18.9 | 3.20 | 3 | 0.58 to 0.56 | 16 |
+| `four` | 2 | completed; last stage no_decreasing_step | earlier | 0.915 | 11.1 | 18.9 | 3.20 | 2 | 0.64 to 0.52 | 9 |
+| `four` | 3 | completed; last stage maximum_iterations | earlier | 0.720 | 4.5 | 18.2 | 3.20 | 3 | 0.60 to 0.30 | 34 |
+| `four` | 4 | completed; last stage maximum_iterations | endpoint | 0.846 | 0.8 | 26.7 | 2.62 | 1 | 0.75 to 0.30 | 9 |
+| `four` | 5 | completed; last stage maximum_iterations | earlier | 0.983 | 9.9 | 18.3 | 3.18 | 3 | 0.62 to 0.61 | 28 |
+| `four` | 6 | completed; last stage no_decreasing_step | earlier | 0.849 | 12.4 | 20.3 | 2.69 | 3 | 0.61 to 0.57 | 12 |
+| `four` | 7 | completed; last stage no_decreasing_step | earlier | 0.726 | 4.7 | 18.4 | 3.20 | 3 | 0.58 to 0.36 | 28 |
+| `four` | 8 | completed; last stage no_decreasing_step | earlier | 0.879 | 9.1 | 19.5 | 3.20 | 2 | 0.63 to 0.49 | 8 |
+| `eight` | 1 | completed; last stage no_decreasing_step | earlier | 1.012 | 10.2 | 19.1 | 3.20 | 3 | 0.62 to 0.55 | 21 |
+| `eight` | 2 | completed; last stage no_decreasing_step | earlier | 0.922 | 11.3 | 18.2 | 3.20 | 2 | 0.66 to 0.50 | 11 |
+| `eight` | 3 | completed; last stage no_decreasing_step | earlier | 0.956 | 13.6 | 19.3 | 3.18 | 3 | 0.65 to 0.52 | 20 |
+| `eight` | 4 | completed; last stage maximum_iterations | endpoint | 0.828 | 0.5 | 26.7 | 2.58 | 1 | 0.76 to 0.31 | 9 |
+| `eight` | 5 | completed; last stage maximum_iterations | earlier | 0.937 | 9.9 | 17.9 | 3.18 | 3 | 0.64 to 0.56 | 72 |
+| `eight` | 6 | completed; last stage no_decreasing_step | start | 0.979 | 18.8 | 16.6 | 2.85 | 3 | 0.63 to 0.63 | 6 |
+| `eight` | 7 | completed; last stage maximum_iterations | earlier | 0.942 | 12.4 | 19.6 | 3.19 | 3 | 0.63 to 0.54 | 55 |
+| `eight` | 8 | completed; last stage no_decreasing_step | earlier | 0.887 | 10.6 | 17.9 | 3.20 | 2 | 0.65 to 0.49 | 31 |
+| `densest` | 1 | completed; last stage maximum_iterations | endpoint | 0.735 | 0.4 | 19.1 | 3.20 | 1 | 0.68 to 0.51 | 7 |
+| `densest` | 2 | completed; last stage maximum_iterations | endpoint | 0.732 | 0.4 | 19.1 | 3.20 | 1 | 0.70 to 0.51 | 6 |
+| `densest` | 3 | completed; last stage maximum_iterations | endpoint | 0.828 | 0.5 | 26.7 | 2.58 | 1 | 0.73 to 0.31 | 7 |
+| `densest` | 4 | completed; last stage maximum_iterations | endpoint | 0.828 | 0.5 | 26.7 | 2.58 | 1 | 0.76 to 0.31 | 9 |
+| `densest` | 5 | completed; last stage maximum_iterations | endpoint | 0.829 | 0.5 | 26.7 | 2.58 | 1 | 0.67 to 0.31 | 7 |
+| `densest` | 6 | completed; last stage maximum_iterations | endpoint | 0.829 | 0.5 | 26.7 | 2.58 | 1 | 0.76 to 0.31 | 7 |
+| `densest` | 7 | completed; last stage maximum_iterations | endpoint | 0.827 | 0.5 | 26.7 | 2.58 | 1 | 0.71 to 0.31 | 7 |
+| `densest` | 8 | completed; last stage maximum_iterations | endpoint | 0.735 | 0.5 | 19.1 | 3.20 | 1 | 0.70 to 0.51 | 7 |
+| `rod_in_host` | 1 | completed; last stage maximum_iterations | endpoint | 0.312 | 1.9 | 15.8 | 3.20 | 2 | 0.57 to 0.09 | 22 |
+| `rod_in_host` | 2 | completed; last stage maximum_iterations | endpoint | 0.325 | 1.9 | 15.8 | 3.20 | 2 | 0.62 to 0.09 | 22 |
+| `rod_in_host` | 3 | completed; last stage maximum_iterations | endpoint | 0.326 | 1.9 | 15.8 | 3.20 | 2 | 0.66 to 0.09 | 30 |
+| `rod_in_host` | 4 | completed; last stage maximum_iterations | endpoint | 0.326 | 1.9 | 15.8 | 3.20 | 2 | 0.78 to 0.09 | 19 |
+| `rod_in_host` | 5 | completed; last stage maximum_iterations | endpoint | 0.325 | 1.9 | 15.8 | 3.20 | 2 | 0.54 to 0.09 | 25 |
+| `rod_in_host` | 6 | completed; last stage maximum_iterations | endpoint | 0.325 | 1.9 | 15.8 | 3.20 | 2 | 0.68 to 0.09 | 29 |
+| `rod_in_host` | 7 | completed; last stage maximum_iterations | endpoint | 0.326 | 1.9 | 15.8 | 3.20 | 2 | 0.64 to 0.09 | 23 |
+| `rod_in_host` | 8 | completed; last stage maximum_iterations | endpoint | 0.319 | 1.9 | 15.8 | 3.20 | 2 | 0.62 to 0.09 | 21 |

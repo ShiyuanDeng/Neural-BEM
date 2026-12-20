@@ -68,10 +68,59 @@ def fit_row(folder, arm, first):
     kept = misfit["start"] if record["kept"] == "start" else misfit["offered"]
     row.update(views=record["views"], stop=record["stop_reason"], kept=record["kept"], kept_reason=record["kept_reason"],
                stages=[(stage["stage"], stage["reason"]) for stage in record["stages"]], work_units=record["work_units"],
+               warmup=warmup_state(path),
                seconds=record["wall_seconds"], image=image, scene=record["scene"], start_scene=record["start"]["scene"],
                misfit_start=misfit["start"], misfit_kept=kept,
                fitted_misfit=float(np.sqrt(J.misfit(kept, record["views"]))), **scored(image, record["bodies"]))
     return row
+
+
+def warmup_state(path):
+    """Where a fit stood after its band-1 warm-up on the first row alone: the state the stage on all rows started from."""
+    from bem_inverse import single_view as SV
+    from bem_inverse.region_scene import RegionScene
+    from experiments.test_measured_fresnel_targets.run_fit import bodies
+    receipt = path/"receipts/accepted.json"
+    if not receipt.is_file():
+        return None
+    state = next((row for row in json.loads(receipt.read_text()) if row["stage"] == "full_real" and row["status"] == "initial"), None)
+    if state is None:
+        return None
+    scene = RegionScene.from_record(state["scene"])
+    x, y = np.meshgrid(*R.grid_axes(), indexing="xy")
+    row = scored(SV.rasterize_scene(scene, x, y, 1.0), bodies(scene))
+    return {key: row[key] for key in ("image_error", "rod_offset_mm", "rod_radius_mm")}
+
+
+def warmup_table(arms):
+    """After the warm-up on view j's row alone, before any other row is fitted."""
+    lines = ["| Arm | Rod centre off after the warm-up on one row, mm (by first view) | Within 3 mm | Image error then, mean [lowest, highest] |",
+             "|---|---|---|---|"]
+    for arm, rows in arms.items():
+        states = [row["warmup"] for row in rows if row["status"] == "ok" and row.get("warmup")]
+        if states:
+            offsets = ", ".join(format(state["rod_offset_mm"], ".1f") for state in states)
+            inside = sum(state["rod_offset_mm"] <= 1e3*LINE_M for state in states)
+            lines.append(f"| `{arm}` | {offsets} | {inside} of {len(states)} | {spread(states, 'image_error')} |")
+    return lines
+
+
+def row_table(arms):
+    """The plan's per-row report: each fitted row's misfit beside the ``one`` fit's misfit on its own row."""
+    own = {row["first"]: row["misfit_kept"][row["first"]-1] for row in arms["one"] if row["status"] == "ok"}
+    joint = [arm for arm in arms if arm != "one"]
+    lines = ["| Row | `one` on its own row | "+" | ".join(f"`{arm}`" for arm in joint)+" |", "|---|---|"+"---|"*len(joint)]
+    raised = {arm: [0, 0] for arm in joint}
+    for view in range(1, J.VIEWS+1):
+        cells = []
+        for arm in joint:
+            values = [row["misfit_kept"][view-1] for row in arms[arm] if row["status"] == "ok" and view in row["views"]]
+            raised[arm][0] += sum(value > own[view]+1e-12 for value in values)
+            raised[arm][1] += len(values)
+            cells.append("–" if not values else f"{np.mean(values):.3f} [{min(values):.3f}, {max(values):.3f}]")
+        lines.append(f"| {view} | {own[view]:.3f} | "+" | ".join(cells)+" |")
+    lines.append("| **Fitted rows above their `one` misfit** | | "+" | ".join(f"**{a} of {b}**" for a, b in raised.values())+" |")
+    return lines, {arm: dict(raised=a, of=b) for arm, (a, b) in raised.items()}
 
 
 def range_rule(rows):
@@ -141,7 +190,7 @@ def fit_table(arms):
                 lines.append(f"| `{arm}` | {row['first']} | {row['status']} | | | | | | | | |")
                 continue
             before = float(np.sqrt(J.misfit(row["misfit_start"], row["views"])))
-            lines.append(f"| `{arm}` | {row['first']} | {row['stages'][-1][1]} | {row['kept']} | {row['image_error']:.3f} | {row['rod_offset_mm']:.1f} | "
+            lines.append(f"| `{arm}` | {row['first']} | {row['stop']}; last stage {row['stages'][-1][1]} | {row['kept']} | {row['image_error']:.3f} | {row['rod_offset_mm']:.1f} | "
                          f"{row['rod_radius_mm']:.1f} | {row['rod_permittivity']:.2f} | {row['bodies']} | {before:.2f} to {row['fitted_misfit']:.2f} | "
                          f"{row['seconds']:.0f} |")
     return lines
@@ -150,7 +199,7 @@ def fit_table(arms):
 def misfit_table(arms):
     """Each joint arm's misfit on a row it fitted, beside the ``one`` fit's misfit on its own row."""
     own = {row["first"]: row["misfit_kept"][row["first"]-1] for row in arms["one"] if row["status"] == "ok"}
-    lines = ["| Arm | Misfit on the fitted rows, mean [lowest, highest] | The `one` fits on their own rows | Misfit on rows not fitted |",
+    lines = ["| Arm | Misfit on the fitted rows: mean of the rows, pooled over fits [lowest, highest] | The `one` fits on their own rows | Misfit on rows not fitted |",
              "|---|---|---|---|"]
     for arm, rows in arms.items():
         fitted, held = [], []
@@ -242,12 +291,13 @@ def figure(arms, single, comparators, path):
         if panel["text"][0]:
             ax.text(.03, .965, panel["text"][0], va="top", fontsize=12.5, fontweight="bold", **label)
             ax.text(.03, .035, panel["text"][1], va="bottom", fontsize=8.5, linespacing=1.25, **label)
-    side = grid[:, 3].subgridspec(3, 1, height_ratios=[3.2, 2.0, .12], hspace=.5)
+    side = grid[:, 3].subgridspec(3, 1, height_ratios=[3.0, 2.3, .12], hspace=.5)
     # Image errors as bars: our fits, then every method's eight single-view maps averaged.
     ax = fig.add_subplot(side[0])
     ax.set_facecolor(SURFACE)
     ours = [("one view alone", np.mean([r["image_error"] for r in single]))]
-    for arm, label in (("eight", "8 views, own bodies"), ("densest", "8 views, dense body"), ("rod_in_host", "8 views, host offered")):
+    diagnostic = "8 views, host (diagnostic)"
+    for arm, label in (("eight", "8 views, own bodies"), ("densest", "8 views, dense body"), ("rod_in_host", diagnostic)):
         if done.get(arm):
             ours.append((label, np.mean([r["image_error"] for r in done[arm]])))
     others = [("ours", paper_error)]+[(label.replace(" (trained)", ""), value["eight_maps_averaged"]) for label, value in comparators.items()]
@@ -261,7 +311,10 @@ def figure(arms, single, comparators, path):
             if not label:
                 ax.text(.975, position, "empty map = 1", ha="right", va="center", fontsize=8.3, color=MUTED)
             continue
-        ax.barh(position, value, height=.56, color=BLUE if (label, value) in ours else SPINE, zorder=3)
+        if label == diagnostic:                                 # a diagnostic, not one of the plan's arms: outlined and hatched
+            ax.barh(position, value, height=.56, facecolor=SURFACE, edgecolor=BLUE, hatch="////", linewidth=1.3, zorder=3)
+        else:
+            ax.barh(position, value, height=.56, color=BLUE if (label, value) in ours else SPINE, zorder=3)
         ax.text(-.03, position, label, ha="right", va="center", fontsize=9.3, color=INK)
         ax.text(value+.02, position, f"{value:.2f}", ha="left", va="center", fontsize=9.6, color=INK, zorder=4,
                 bbox=dict(fc=SURFACE, ec="none", pad=.8))
@@ -287,13 +340,17 @@ def figure(arms, single, comparators, path):
                  f"foam radius {np.mean([b['radius_mm'] for b in host]):.1f} mm (40), permittivity {np.mean([b['permittivity'] for b in host]):.2f} (1.45)",
                  f"rod permittivity {np.mean([r['rod_permittivity'] for r in rod]):.2f}, the upper limit (3.0)",
                  f"misfit on the 8 measured rows {np.mean([r['fitted_misfit'] for r in rod]):.0%}"]
+        states = [r["warmup"] for r in rod if r.get("warmup")]
+        placed = sorted(state["rod_offset_mm"] for state in states if state["rod_offset_mm"] <= 1e3*LINE_M)
+        if placed:
+            lines.append(f"One view with the host already puts the rod\nwithin {placed[-1]:.1f} mm in {len(placed)} of {len(states)} starts (one-row warm-up)")
     for number, line in enumerate(lines):
-        ax.text(0., 1.-.115*number, line, transform=ax.transAxes, ha="left", va="top", fontsize=9.3, color=INK,
-                fontweight="bold" if number == 0 else "normal")
+        ax.text(0., 1.04-.098*number, line, transform=ax.transAxes, ha="left", va="top", fontsize=9.1, color=INK,
+                fontweight="bold" if number in (0, 5) else "normal", linespacing=1.25)
     ax.legend(handles=[Line2D([], [], color=INK, lw=1.25, ls=(0, (4, 2.5)), label="published rod and foam"),
                        Line2D([], [], color=ORANGE, lw=1.6, label="fitted wall, dense body"),
                        Line2D([], [], color=GREEN, lw=1.6, label="fitted wall, host")],
-              loc="lower left", bbox_to_anchor=(-.02, -.1), ncol=1, frameon=False, fontsize=9, labelcolor=INK, handlelength=2.4,
+              loc="lower left", bbox_to_anchor=(-.02, -.2), ncol=1, frameon=False, fontsize=9, labelcolor=INK, handlelength=2.4,
               title="Outlines: fits from all eight starts", title_fontsize=9, alignment="left")
     cax = fig.add_subplot(side[2])
     bar = fig.colorbar(shown, cax=cax, orientation="horizontal")
@@ -305,10 +362,10 @@ def figure(arms, single, comparators, path):
              fontsize=17, fontweight="bold", color=INK)
     fig.text(.018, .912, "FoamDielInt of the Fresnel database, 5 GHz, eight single-transmitter rows of 241 receivers. Our boundary fit, 20 December 2026.",
              ha="left", va="center", fontsize=10.5, color=MUTED)
-    fig.text(.018, .032, "Image error: map minus truth over truth minus background. Development rows, scored before; the host is offered by a fixed rule chosen after "
-             "seeing the target's class: a diagnostic, not an advantage claim.\nGrey bars are pixel averages of saved single-view maps; MR-CSI, BIM and GauGal can "
-             "take all views at once and were not run so. By the plan's fixed rule the eight-view fit from each view's own bodies reads \"no gain\".",
-             ha="left", va="center", fontsize=8.3, color=MUTED, linespacing=1.35)
+    fig.text(.018, .032, "Image error: map minus truth over truth minus background. Development rows, scored before. The host (hatched bar) is offered by a fixed "
+             "rule chosen after seeing the target's class: a diagnostic, not an advantage claim.\nGrey bars are pixel averages of saved single-view maps; MR-CSI, BIM "
+             "and GauGal can take all views at once and were not run so. By the plan's fixed rule the fit from each view's own bodies reads \"no gain\".",
+             ha="left", va="center", fontsize=8.1, color=MUTED, linespacing=1.35)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)
@@ -349,14 +406,19 @@ def main():
                    verdict=result, comparators_pixel_averages=comparators,
                    single_view=[{k: v for k, v in row.items() if k not in drop} for row in single],
                    arms={arm: [{k: v for k, v in row.items() if k not in drop} for row in rows] for arm, rows in arms.items()})
-    (folder/"summary.json").write_text(json.dumps(J.portable(summary), indent=1, allow_nan=False)+"\n")
+    per_row, raised = row_table(arms)
+    summary["fitted_rows_above_their_one_misfit"] = raised
+    summary["after_the_warmup_on_one_row"] = {arm: [row.get("warmup") for row in rows] for arm, rows in arms.items()}
     text = ["## Run", "", str(summary["run"]), "", "## Verdict", "", json.dumps(result, indent=1), "", "## Arms", "", *arm_table(arms, single), "",
-            "## Misfit", "", *misfit_table(arms), "", "## Comparators, pixel averages of saved single-view maps (not run jointly)", "",
+            "## Misfit", "", *misfit_table(arms), "", "## Misfit row by row, against the `one` fit of that row", "", *per_row, "",
+            "## After the warm-up on the first row alone", "", *warmup_table(arms), "",
+            "## Comparators, pixel averages of saved single-view maps (not run jointly)", "",
             *[f"- {label}: each view alone {value['each_view_alone']:.3f}, eight maps averaged {value['eight_maps_averaged']:.3f} "
               f"(registered {value['eight_maps_averaged_registered']:.3f})" for label, value in comparators.items()], "",
             "## Registered image error (best shift of the circles within 5 mm)", "",
             *[f"- `{arm}`: {spread([row for row in rows if row['status'] == 'ok'], 'image_error_registered')}" for arm, rows in arms.items()],
             f"- Activity 37, each view alone: {spread(single, 'image_error_registered')}", "", "## Every fit", "", *fit_table(arms), ""]
+    (folder/"summary.json").write_text(json.dumps(J.portable(summary), indent=1, allow_nan=False)+"\n")
     (folder/"summary.md").write_text("\n".join(text))
     print("\n".join(text))
     if not args.no_figure:
