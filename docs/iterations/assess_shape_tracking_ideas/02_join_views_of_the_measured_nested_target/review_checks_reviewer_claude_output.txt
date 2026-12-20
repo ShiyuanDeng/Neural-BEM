@@ -1,0 +1,58 @@
+1. Check 5 recounted from the saved files
+   FoamDielInt_tx01: transmitter    0.5 deg | densest body body1-wall eps 3.200, r 17.2 mm | offset from rod: +15.0 mm downstream, +1.0 mm across (area centroid +15.0, +1.0) | at the limit 3.2: ['body1-wall', 'body3-wall'] | image error 1.055 (activity 37: 1.055) | map = scene raster True, hash True, record body = scene body True
+   FoamDielInt_tx02: transmitter   45.5 deg | densest body body1-wall eps 3.200, r 17.1 mm | offset from rod: +17.0 mm downstream, +0.1 mm across (area centroid +17.0, +0.1) | at the limit 3.2: ['body1-wall'] | image error 1.089 (activity 37: 1.089) | map = scene raster True, hash True, record body = scene body True
+   FoamDielInt_tx03: transmitter   90.5 deg | densest body body1-wall eps 3.172, r 16.6 mm | offset from rod: +18.8 mm downstream, -0.5 mm across (area centroid +18.8, -0.5) | at the limit 3.2: [] | image error 1.070 (activity 37: 1.070) | map = scene raster True, hash True, record body = scene body True
+   FoamDielInt_tx04: transmitter  135.5 deg | densest body body1-wall eps 3.200, r 16.9 mm | offset from rod: +23.7 mm downstream, -0.3 mm across (area centroid +23.7, -0.3) | at the limit 3.2: ['body1-wall'] | image error 1.176 (activity 37: 1.176) | map = scene raster True, hash True, record body = scene body True
+   FoamDielInt_tx05: transmitter -179.5 deg | densest body body1-wall eps 3.163, r 17.2 mm | offset from rod: +13.3 mm downstream, +0.1 mm across (area centroid +13.3, +0.1) | at the limit 3.2: [] | image error 1.062 (activity 37: 1.062) | map = scene raster True, hash True, record body = scene body True
+   FoamDielInt_tx06: transmitter -134.5 deg | densest body body1-wall eps 2.845, r 16.6 mm | offset from rod: +18.8 mm downstream, +0.1 mm across (area centroid +18.8, +0.1) | at the limit 3.2: [] | image error 0.979 (activity 37: 0.979) | map = scene raster True, hash True, record body = scene body True
+   FoamDielInt_tx07: transmitter  -89.5 deg | densest body body1-wall eps 3.200, r 16.5 mm | offset from rod: +17.1 mm downstream, +0.9 mm across (area centroid +17.1, +0.9) | at the limit 3.2: ['body1-wall'] | image error 1.039 (activity 37: 1.039) | map = scene raster True, hash True, record body = scene body True
+   FoamDielInt_tx08: transmitter  -44.5 deg | densest body body1-wall eps 3.200, r 17.0 mm | offset from rod: +16.8 mm downstream, +1.0 mm across (area centroid +16.8, +1.0) | at the limit 3.2: ['body1-wall'] | image error 1.082 (activity 37: 1.082) | map = scene raster True, hash True, record body = scene body True
+   mode-0 centre: each view 13.3 to 23.7 mm from the rod; mean of eight 0.9 mm; cross-range only, eight views 0.7 mm
+      cross-range only, 2 views 90 deg apart: 0.3 to 1.3 mm
+      cross-range only, 4 views 90 deg apart: 0.6 to 0.8 mm
+      mean of two opposite views: 0.9 to 3.5 mm
+      mean of two views 90 deg apart: 10.6 to 15.0 mm
+   area centroid: each view 13.3 to 23.7 mm from the rod; mean of eight 0.9 mm; cross-range only, eight views 0.7 mm
+      cross-range only, 2 views 90 deg apart: 0.3 to 1.3 mm
+      cross-range only, 4 views 90 deg apart: 0.6 to 0.8 mm
+      mean of two opposite views: 0.9 to 3.5 mm
+      mean of two views 90 deg apart: 10.6 to 15.0 mm
+   image error, each view alone (mean) and the eight maps averaged pixel by pixel:
+      boundary_fit   1.069 -> 0.566
+      mrcsi          0.856 -> 0.706
+      bim            0.953 -> 0.863
+      gaugal         0.850 -> 0.692
+      network_april  0.379 -> 0.300
+   one disc at the mean centre, mean radius 16.9 mm, mean permittivity 3.15: 0.588
+   the published rod alone, no foam: 0.475
+
+2. What the bars 0.566 and 0.475 mean for a sharp map
+   one disc exactly at the rod centre, published rod, eps 3.0                : 0.475
+   one disc exactly at the rod centre, published rod at the limit 3.2        : 0.484
+   one disc exactly at the rod centre, mean fitted size 16.9 mm, eps 3.15    : 0.591
+   one disc exactly at the rod centre, 17.0 mm at 3.2                        : 0.601
+   each saved scene with only its densest body moved so its area centroid is on the rod centre:
+      FoamDielInt_tx01: as saved 1.055 (my raster), densest body moved 0.715, moved body alone 0.615
+      FoamDielInt_tx02: as saved 1.089 (my raster), densest body moved 0.655, moved body alone 0.605
+      FoamDielInt_tx03: as saved 1.070 (my raster), densest body moved 0.631, moved body alone 0.612
+      FoamDielInt_tx04: as saved 1.176 (my raster), densest body moved 0.622, moved body alone 0.622
+      FoamDielInt_tx05: as saved 1.062 (my raster), densest body moved 0.738, moved body alone 0.604
+      FoamDielInt_tx06: as saved 0.979 (my raster), densest body moved 0.649, moved body alone 0.598
+      FoamDielInt_tx07: as saved 1.039 (my raster), densest body moved 0.644, moved body alone 0.623
+      FoamDielInt_tx08: as saved 1.082 (my raster), densest body moved 0.651, moved body alone 0.601
+      mean: densest body moved, other bodies kept 0.663; moved body alone 0.610. Views below 0.566: 0 and 0 of 8
+   the published rod with one foam disc beside it (r 14 mm) : 0.440
+   the published rod with two foam discs (r 14 and 11.5 mm) : 0.414
+   the published rod with three foam discs                  : 0.386
+   saved start scenes: bodies per view [3, 2, 3, 1, 3, 3, 3, 2]; any body inside another: False
+
+3. The saved all-rows refits: what a restart from the saved scene would find
+   FoamDielInt_tx01: stop TRIAL_SOLVE_CAP  work 160 of 160 | stages [('warmup_real', 'maximum_iterations', 81)] | accepted moves: warm-up 16, full 5 | loss 0.00469 -> 0.00456 | units per full-stage move 12.8 | refit kept in the saved scene: True
+   FoamDielInt_tx02: stop TRIAL_SOLVE_CAP  work 160 of 160 | stages [('warmup_real', 'gradient_tolerance', 44)] | accepted moves: warm-up 10, full 12 | loss 0.00968 -> 0.00799 | units per full-stage move 9.3 | refit kept in the saved scene: True
+   FoamDielInt_tx03: stop TRIAL_SOLVE_CAP  work 160 of 160 | stages [('warmup_real', 'maximum_iterations', 81)] | accepted moves: warm-up 16, full 6 | loss 0.00559 -> 0.00502 | units per full-stage move 11.4 | refit kept in the saved scene: True
+   FoamDielInt_tx04: stop TRIAL_SOLVE_CAP  work 160 of 160 | stages [('warmup_real', 'no_decreasing_step', 102)] | accepted moves: warm-up 11, full 11 | loss 0.03053 -> 0.03053 | units per full-stage move 4.9 | refit kept in the saved scene: True
+   FoamDielInt_tx05: stop TRIAL_SOLVE_CAP  work 160 of 160 | stages [('warmup_real', 'maximum_iterations', 89)] | accepted moves: warm-up 16, full 5 | loss 0.00399 -> 0.00395 | units per full-stage move 12.5 | refit kept in the saved scene: True
+   FoamDielInt_tx06: stop completed        work 112 of 160 | stages [('warmup_real', 'no_decreasing_step', 25), ('full_real', 'maximum_iterations', 112)] | accepted moves: warm-up 4, full 16 | loss 0.00299 -> 0.00163 | units per full-stage move 5.4 | refit kept in the saved scene: False (insufficient_pair_clearance)
+   FoamDielInt_tx07: stop TRIAL_SOLVE_CAP  work 160 of 160 | stages [('warmup_real', 'maximum_iterations', 81)] | accepted moves: warm-up 16, full 6 | loss 0.00406 -> 0.00395 | units per full-stage move 11.0 | refit kept in the saved scene: True
+   FoamDielInt_tx08: stop TRIAL_SOLVE_CAP  work 160 of 160 | stages [('warmup_real', 'gradient_tolerance', 44)] | accepted moves: warm-up 10, full 10 | loss 0.00853 -> 0.00718 | units per full-stage move 11.0 | refit kept in the saved scene: True
+   full-stage moves that 160 units would leave a joint fit after its one-row warm-up, estimated: 2 rows 2.8 to 12.5, 4 rows 1.4 to 6.2, 8 rows 0.7 to 3.1
