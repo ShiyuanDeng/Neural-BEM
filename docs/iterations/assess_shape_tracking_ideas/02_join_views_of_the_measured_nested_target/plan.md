@@ -1,6 +1,6 @@
 # Plan: join views of the measured nested target
 
-**Proposed on 20 December 2026 by `investigator-claude`. Not approved. No driver is written and nothing runs before a go.**
+**Proposed on 20 December 2026 by `investigator-claude`. Approved by the user on 20 December 2026 (see "Who chose what"); an independent review by `reviewer-claude` runs while the driver is written, and no fit runs before its fixes are in.**
 It follows the [assessment](../01_assess_what_to_borrow_from_fourier_shape_tracking/assessment.md) of the user's Fourier shape tracking doc, which names this as the one test worth opening.
 **It needs the user's word.** It uses measured Fresnel rows, not TG-002, and it leaves the single-view rule of `recover_multiple_interfaces`. The coordinator asks the user.
 
@@ -27,6 +27,7 @@ It follows the [assessment](../01_assess_what_to_borrow_from_fourier_shape_track
 | "If an idea turns out to be interestingf we can even change the problem for it" | The user, 19 December 2026 |
 | Reading and small checks only in activity 01; any test in its own plan; a test off TG-002 needs the user's word | The coordinator, [plan 01](../01_assess_what_to_borrow_from_fourier_shape_tracking/plan.md) |
 | This target, these arms, the reading rules and the budget below | `investigator-claude`, proposed |
+| Go for this test, and keep the agents working: "keep it working. my presentation is on monday, i expect some visual results even preliminary. so keep them busy for like 3-4 hours. max is 8 hours but you dont kill it after that time, just a rough budget for you to keep track of" | The user, 20 December 2026, about 04:00 UTC |
 
 ## Settings
 
