@@ -63,7 +63,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="wrap">
 <p class="kick">XShapeEnc (NeurIPS 2026 poster) · what it is, and what we tested from it · 19 to 20 December 2026</p>
 <h1>XShapeEnc is a shape code, not an inverse method. Its one idea aimed at our misses, a closer start, gave a mixed answer</h1>
-<p class="lead">XShapeEnc describes a 2-D shape by the Zernike moments of its filled mask, plus a separate code for its pose. Nothing is trained, and every task in the paper is forward: a known shape goes in. We read it against our solver, ran five small checks, and tested the idea aimed at our hardest cases. Started from the exact truth, our fit stays there on all nine contrast-13.3 misses. Started from a shape near the truth, it recovers some cases and not others.</p>
+<p class="lead">XShapeEnc describes a 2-D shape by the Zernike moments of its filled mask, plus a separate code for its pose. The code itself is not trained; the paper trains small networks on top of it for its polygon-relation and audio tasks. Every task is forward: a known shape goes in. We read it against our solver, ran five small checks, and tested the idea aimed at our hardest cases. Started from the exact truth, our fit stays there on all nine contrast-13.3 misses. Started from a shape near the truth, it recovers some cases and not others.</p>
 <div class="pills"><span class="pill">Diagnostic: every start is read from the truth</span><span class="pill o">Test reviewed</span><span class="pill o">The authors' code was not run</span></div>
 </div>
 </header>
@@ -84,11 +84,11 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <h2>The doc's six ideas, and our verdict</h2>
 <ul class="ideas">
 <li><div><b>Split the area error by Zernike order</b><span>Exact (checks 1 and 2), but it decides nothing.</span></div><span class="v n">No use</span></li>
-<li><div><b>A Zernike axis for what each frequency sees</b><span>Our solver's exact limit already does this; the doc's rule matches our frequency ladder (check 5).</span></div><span class="v n">Have it</span></li>
-<li><div><b>A library of non-convex starting shapes</b><span>Needs a closer start to help. Tested by the oracle start below.</span></div><span class="v t">Tested</span></li>
-<li><div><b>A network that predicts the starting shape</b><span>The same question, the same test.</span></div><span class="v t">Tested</span></li>
+<li><div><b>A Zernike axis for what each frequency sees</b><span>Our solver already picks what each frequency can see, from a measured sensitivity limit. The doc's rule roughly follows our frequency ladder (check 5: 0.7, 2.3, 4.0, 5.7, 7.3 against bands 1, 3, 5, 7, 9).</span></div><span class="v n">Have it</span></li>
+<li><div><b>A library of non-convex starting shapes</b><span>Not built. It only helps if a closer start helps, and that premise was tested by the oracle start below.</span></div><span class="v t">Premise tested</span></li>
+<li><div><b>A network that predicts the starting shape</b><span>Not built. The same premise, the same test.</span></div><span class="v t">Premise tested</span></li>
 <li><div><b>Ask a network whether a region holds an object</b><span>A different problem; not opened.</span></div><span class="v n">Not opened</span></li>
-<li><div><b>The mask code as the unknown for several bodies</b><span>Aims at a real gap, since our search loses bodies. But it needs far more numbers than one view gives (bars below).</span></div><span class="v r">Too many numbers</span></li>
+<li><div><b>The mask code as the unknown for several bodies</b><span>Aims at a real gap, since our search loses bodies. But in our check, its projection needed far more numbers than one view gives (bars below).</span></div><span class="v r">Too many numbers</span></li>
 </ul>
 </div>
 </div>
@@ -97,22 +97,22 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <section class="band pale">
 <div class="wrap grid">
 <div>
-<h2>Why the mask code cannot be our unknown</h2>
-<p class="note" style="margin:0 0 6px">Best image error the code can draw for three discs, by how many numbers it keeps (check 4). This is drawing error alone, before any inversion.</p>
+<h2>Why the mask code, as we tested it, does not suit our unknown</h2>
+<p class="note" style="margin:0 0 6px">Image error of the code's truncated projection of one three-disc layout, by how many numbers it keeps (check 4). This is drawing error alone, before any inversion. Other decoders, or a level set fitted for the cut, were not tested.</p>
 <div class="row"><span>36 numbers</span><div class="track"><div class="bar" style="width:84%"></div><span class="val" style="left:84%">0.76</span></div></div>
 <div class="row"><span>66 numbers</span><div class="track"><div class="bar" style="width:64%"></div><span class="val" style="left:64%">0.58</span></div></div>
 <div class="row"><span>231 numbers</span><div class="track"><div class="bar" style="width:43%"></div><span class="val" style="left:43%">0.39</span></div></div>
 <div class="row"><span>496 numbers</span><div class="track"><div class="bar" style="width:37%"></div><span class="val" style="left:37%">0.33</span></div></div>
 <div class="row"><span>2,016 numbers</span><div class="track"><div class="bar" style="width:26%"></div><span class="val" style="left:26%">0.23</span></div></div>
 <div class="row"><span>Our fit</span><div class="track"><div class="bar b" style="width:35%"></div><span class="val" style="left:35%">0.31, our blind fit on fresh discs</span></div></div>
-<p class="note">One view in the several-body scenes gives 64 real numbers. Our fit's 0.314 is its blind score on fresh discs (activity 44), where three discs as curves are 12 numbers.</p>
+<p class="note">One view in the several-body scenes gives 64 real numbers. Our fit's 0.314 is its blind score on different disc scenes at 5% noise (activity 44), so it is a rough guide, not a matched comparison. Three discs as curves are 12 numbers.</p>
 </div>
 <div>
 <h2>What we tested: the oracle start</h2>
 <p style="margin:0">The nine benchmark shapes our default fit misses at contrast 13.3, started three ways: from the truth itself, from a disc with the true area, centre and contrast, and from the truth's smooth outline at Fourier band 3 or 4.</p>
 <div class="kf">
 <div class="g"><strong>15 of 15</strong><span>truth starts stay at 0.000% area error and contrast 13.300, whichever stage they enter.</span></div>
-<div class="w"><strong>1 of 9</strong><span>disc starts recover (kite). The benchmark's centred circle recovers none.</span></div>
+<div class="w"><strong>1 of 9</strong><span>disc starts recover (kite); seven miss and Aphex Twin's did not finish. The benchmark's centred circle recovers none.</span></div>
 <div><strong>4 of 6</strong><span>smooth-outline starts recover: star, C-shape, hook and Aphex Twin, from 13% to 29% area error.</span></div>
 <div class="w"><strong>9.7%</strong><span>is still too far for asymmetric, while hook recovers from 28.5%. Closeness is not one number.</span></div>
 </div>
@@ -124,7 +124,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="wrap">
 <figure>
 <img src="img/starts.png" alt="For each of nine shapes at contrast 13.3: a disc start, a band-4 outline start and a truth start, each with its end. Truth starts all hold; band-4 starts recover four of six; disc starts recover one of nine.">
-<figcaption>Each panel: start (blue) and end (green within 5% area error, orange a miss) against the truth (dashed). Clean benchmark data, 19 frequencies.</figcaption>
+<figcaption>Each panel: start (blue) and end (green within 5% area error, orange a miss, grey did not finish) against the truth (dashed). Clean benchmark data, 19 frequencies.</figcaption>
 </figure>
 </div>
 </section>

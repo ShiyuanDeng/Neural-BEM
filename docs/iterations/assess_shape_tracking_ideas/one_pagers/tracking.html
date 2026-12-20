@@ -62,7 +62,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="wrap">
 <p class="kick">Tracking a turning target · our boundary-element fit on simulated benchmark data · 20 December 2026</p>
 <h1>Start each frame from the last answer, and our fit follows a turning target that the default fit misses every time</h1>
-<p class="lead">At contrast 13.3 our default fit, started from the benchmark's centred circle, recovers 1 of 10 shapes. Given the first frame, we start each new frame's fit from the last answer. It follows every 5° and 15° turn, on clean data and with 1% noise, and ends within 0.53% area error. It fails at a 45° step.</p>
+<p class="lead">At contrast 13.3 our default fit, started from the benchmark's centred circle, recovers 1 of 10 shapes. Given the first frame, we start each new frame's fit from the last answer. It follows every 5° and 15° turn, on clean data and with 1% noise, and ends within 0.53% area error. Both clean sequences lost the shape at a 45° step; the noisy ones stopped before it.</p>
 <div class="pills"><span class="pill">Reviewed, fixes applied</span><span class="pill o">Simulated data, contrast 13.3</span><span class="pill o">First frame given exactly</span></div>
 </div>
 </header>
@@ -71,7 +71,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="wrap">
 <figure>
 <img src="img/hook_noisy.png" alt="Hook shape at frames 0 to 40 degrees under 1% noise. Starting from the previous fit, every frame ends within 0.53% area error; the cold fit from the centred circle misses every frame at over 500% area error.">
-<figcaption>The hook under 1% noise. Top row: each frame starts from the previous answer and ends within 0.5% area error. Bottom row: the cold fit starts from the centred circle every frame, ends 509% to 577% off, and finds the contrast at 0.16 to 0.18 (true 13.3).</figcaption>
+<figcaption>The hook under 1% noise. Top row: frame 0 is given; each later frame starts from the previous answer and ends within 0.53% area error. Bottom row: the cold fit starts from the centred circle every frame, ends 509% to 577% off, and finds the contrast at 0.16 to 0.18 (true 13.3).</figcaption>
 </figure>
 </div>
 </section>
@@ -83,7 +83,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <ol class="steps">
 <li><b>Data</b><span>The benchmark's 24 source–receiver pairs and 19 frequencies, 0.25 to 2.5 GHz, at contrast 13.3. The shape turns about its area centre; the antennas stay fixed.</span></li>
 <li><b>Predict</b><span>Frame 0 is given exactly. Each later frame starts from the previous answer as it is, not turned.</span></li>
-<li><b>Correct</b><span>Our default fit runs on the new frame's data alone, with the contrast recovered, not given. Because the start is close, it enters at the last stage: all 19 frequencies at once.</span></li>
+<li><b>Correct</b><span>Our default fit runs on the new frame's data alone. The contrast starts from the previous answer's and is fitted again. Because the start is close, the fit skips the warm-up and the coarse stages and enters at the first full stage, with all 19 frequencies. The cold fit runs the whole default schedule.</span></li>
 <li><b>Controls</b><span>A known turn: the last answer turned by the true angle, which here is an exact start. A cold fit: the benchmark's centred circle every frame, with no memory.</span></li>
 </ol>
 </div>
@@ -113,7 +113,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <span class="l">Known turn</span><span class="k">held</span><span class="k">held</span><span class="k">held</span><span class="k">held</span><span class="k">held</span>
 <span class="l">Cold</span><span class="x">miss</span><span class="x">miss</span><span class="x">miss</span><span class="x">miss</span><span class="x">miss</span>
 </div>
-<p class="note">✓: a start 7.6% to 23.3% off corrected to 0.001% to 0.108%. Lost: hook ended at 38.4%, asymmetric gave no usable outline. Cold ends: 181% to 202% on asymmetric, 553% to 628% on hook; frame 0 missed too.</p>
+<p class="note">✓ corrected: a start 7.6% to 23.3% off ended at 0.001% to 0.108%. Held: the start was already within 5% and the fit stayed within 5%. Lost: hook ended at 38.4%, asymmetric gave no usable outline. Cold ends: 181% to 202% on asymmetric, 553% to 628% on hook; frame 0 missed too.</p>
 </div>
 <div>
 <h2>With 1% noise, two draws</h2>
@@ -133,9 +133,9 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <ul class="say">
 <li><b>The first frame was given exactly,</b> and the moved starts are exact outlines at the true contrast, so only the position and angle were wrong. Tracking from a fitted first frame is not tested.</li>
 <li><b>Small test:</b> two shapes with one turn sequence each, and two noise draws.</li>
-<li><b>The 45° step fails.</b> Steps of 15° or less were tested and tracked; the largest safe step is not known.</li>
+<li><b>45° lost, on clean data only.</b> Both clean sequences lost the shape at the 45° step. The noisy sequences ended after the second 15° step, so 45° was not tried with noise. Steps of 15° or less tracked; the largest safe step is not known.</li>
 <li><b>The noisy result depends on a fix.</b> As first written, the entry check rejected the fit's own noise crop at entry. The reviewer confirmed the fix was mechanical, not a rule bent after seeing a failure.</li>
-<li><b>No classic baseline yet.</b> No classic method has been run at contrast 13.3 on this benchmark. GauGal on the same frames, cold and from its own last answer, would be the fair test.</li>
+<li><b>No classic tracking baseline yet.</b> Untuned GauGal ran the ten static cases at contrast 13.3 and recovered none of them. No classic method has run on these moving frames; GauGal on the same frames, cold and from its own last answer, would be the fair test.</li>
 </ul>
 <p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 03 (moves and clean sequences, reviewed) and activity 06 (1% noise, reviewed); raw records in <code>results/bem/turning_target/2026-12-20/</code> and <code>results/bem/turning_target_noise/2026-12-20/</code>. Area error: missing plus excess area over the true area, no alignment.</p>
 </div>

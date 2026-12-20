@@ -58,7 +58,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="wrap">
 <p class="kick">Nested targets · our boundary-element fit on measured Fresnel data · 20 December 2026</p>
 <h1>Bodies inside bodies: eight measured views recover the rod in foam, and tie MR-CSI on unopened scans</h1>
-<p class="lead">Our fit draws a target as closed curves, each with its own permittivity, and lets one curve sit inside another. On the measured rod-in-foam target, one view alone is worse than an empty map. Eight views fitted together, with a host body around the rod, bring the image error to 0.32 at 5 GHz. On 4 and 6 GHz scans opened only after the method was frozen, it scores 0.364 and 0.305. MR-CSI on the same eight views scores 0.374 and 0.290.</p>
+<p class="lead">Our fit draws a target as closed curves, each with its own permittivity, and lets one curve sit inside another. On the measured rod-in-foam target, our eight separate single-view fits average 1.07 at 5 GHz, worse than an empty map. Eight views fitted together, with a host body around the rod, bring the mean image error to 0.32. On 4 and 6 GHz scans opened only after the method was frozen, it scores 0.364 and 0.305. MR-CSI on the same eight views scores 0.374 and 0.290.</p>
 <div class="pills"><span class="pill">4 and 6 GHz: reviewed, scored once</span><span class="pill o">5 GHz: development rows, a diagnostic</span><span class="pill o">Known targets: Fresnel database, 2005</span></div>
 </div>
 </header>
@@ -67,7 +67,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="wrap">
 <figure>
 <img src="img/unopened.png" alt="Truth, our fit and MR-CSI on the rod-in-foam and rod-touching-foam targets at 4 and 6 GHz, with image errors. Our fit ties MR-CSI on the nested target and trails it on the touching one, where our misfit warns.">
-<figcaption>The fair test: both methods fit all eight unopened rows at once. Rows: the published rod inside the foam (top), and a rod touching the foam (bottom). Lines: our fitted walls; colour: permittivity.</figcaption>
+<figcaption>The fair test: both methods use all eight unopened rows. One exception: on the touching target at 4 GHz, the joined fit found nothing better than view 3's single-view scene and kept it. Rows: the published rod inside the foam (top), and a rod touching the foam (bottom). Lines: our fitted walls; colour: permittivity.</figcaption>
 </figure>
 </div>
 </section>
@@ -79,16 +79,16 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <ol class="steps">
 <li><b>Scene</b><span>Each body is a closed Fourier curve with one permittivity, and a body may sit inside another: here a rod inside a foam host. The nested forward solve matches an independent series solution to 8 × 10⁻¹⁴.</span></li>
 <li><b>Fit</b><span><code>fit_regions</code> fits every wall and every material to all eight transmitter rows at once (241 receivers each, TM). It warms up on one row with the smoothest shapes, then fits all rows. Each step is kept only if the misfit falls. Permittivity is held between 1.0 and 3.2.</span></li>
-<li><b>Starts</b><span>Taken from each view's own single-view answer: its bodies as found, its densest body alone, or that body inside a host disc of twice its radius at permittivity 1.5.</span></li>
-<li><b>Choice</b><span>No truth is used. Keep the scene with the lowest misfit on all rows; among scenes within 5% of it, take the fewest walls. A misfit above 0.15 means no scene explains the data, and is read as a warning.</span></li>
+<li><b>Starts</b><span>Taken from each view's own single-view answer: its bodies as found, its densest body alone, or that body inside a host disc of twice its equal-area radius at permittivity 1.5. Where a view found two bodies, also its two densest bodies, apart or with either one in a host: six candidates in all.</span></li>
+<li><b>Choice</b><span>No truth is used. Keep the scene with the lowest misfit on all rows; among scenes within 5% of it, take the fewest walls. If the chosen scene's misfit is above 0.15, it does not explain the data, and that is read as a warning.</span></li>
 </ol>
 </div>
 <div>
 <h2>At 5 GHz, each step of the way</h2>
-<p class="note" style="margin:0 0 6px">Image error on the rod-in-foam target; an empty map scores 1, lower is better.</p>
+<p class="note" style="margin:0 0 6px">Image error on the rod-in-foam target; an empty map scores 1, lower is better. Each bar is a mean over the eight views or starts.</p>
 <div class="bars">
 <p class="sub">Our fit</p>
-<div class="row"><span>One view alone</span><div class="track"><div class="bar" style="width:89%"></div><span class="val" style="left:89%">1.07</span></div></div>
+<div class="row"><span>One view at a time</span><div class="track"><div class="bar" style="width:89%"></div><span class="val" style="left:89%">1.07</span></div></div>
 <div class="row"><span>One view, host offered</span><div class="track"><div class="bar h" style="width:52%"></div><span class="val" style="left:52%">0.62</span></div></div>
 <div class="row"><span>Eight views, own bodies</span><div class="track"><div class="bar" style="width:78%"></div><span class="val" style="left:78%">0.93</span></div></div>
 <div class="row"><span>Eight views, densest body</span><div class="track"><div class="bar" style="width:66%"></div><span class="val" style="left:66%">0.79</span></div></div>
@@ -99,7 +99,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="row"><span>BIM</span><div class="track"><div class="bar g" style="width:72%"></div><span class="val" style="left:72%">0.86</span></div></div>
 <div class="row"><span>Trained network (April)</span><div class="track"><div class="bar g" style="width:25%"></div><span class="val" style="left:25%">0.30</span></div></div>
 </div>
-<p class="note">Hatched: a host is offered by a rule chosen after seeing this target, so these are diagnostics. Most of the gain is the host, not the extra views. With the host, the fitted rod is 15.8 mm in radius (published 15.5) and the foam is 39.7 mm (40) at permittivity 1.44 (1.45).</p>
+<p class="note">Hatched: a host is offered by a rule chosen after seeing this target, so these are diagnostics. Most of the gain is the host, not the extra views. With the host, the fitted rod is 15.8 mm in radius (published 15.5) and the foam is 39.7 mm (40) at permittivity 1.44 (1.45). The rod's permittivity sits on its upper bound, 3.2 (published 3.0). The scene chosen by misfit scores 0.326.</p>
 </div>
 </div>
 </section>
@@ -124,7 +124,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <li><b>One run per method and scan,</b> so there are no error bars. The tie is a difference of 0.010 and 0.015.</li>
 <li><b>BIM diverged in our new multi-view code,</b> cause not found (its maps score 2.4 to 3.0). Every lead reading is against MR-CSI alone.</li>
 <li><b>Touching bodies are outside our scene model:</b> our bodies must stay apart. Pixel methods can draw a rod touching the foam, and they lead there.</li>
-<li><b>Single view stays weak.</b> On one view (activity 37, blind) our fit scored 1.069, MR-CSI 0.856, and the trained network 0.379. The fitted rod permittivity sits on its upper bound, 3.2 (truth 3.0).</li>
+<li><b>Single view stays weak.</b> Fitted one view at a time (activity 37, blind), our eight fits average 1.069 (0.979 to 1.176), MR-CSI 0.856 and the trained network 0.379.</li>
 </ul>
 <p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activities 02 (eight views at 5 GHz), 04 (other targets, choice by misfit) and 05 (unopened scans, reviewed); <code>docs/iterations/recover_multiple_interfaces/</code> activities 03 (nested forward check) and 37 (single view). Image error: the map minus the truth, over the truth minus the background.</p>
 </div>
