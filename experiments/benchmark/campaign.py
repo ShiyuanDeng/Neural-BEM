@@ -85,6 +85,32 @@ def _template(scene, damped):
     return ci.observations(dict(observed_real=one, observed_imag=0*one), dict(case=scene), damped=damped)
 
 
+def generate_catalog(scene, truth, contrast, damped, execution, physics, forward_solve):
+    """Generate and qualify one TG-002 catalog on the supplied outline."""
+    template = _template(scene, damped)
+    started = perf_counter()
+    columns = []
+    with geometry_runtime(execution.geometry):
+        for n in QUALIFICATION_NODES:
+            with ordered_calls(lambda o: forward_solve(truth, o, contrast, n).prediction,
+                               template, threads=execution.frequency_threads) as calls:
+                columns.append(np.column_stack([call() for call in calls]))
+    coarse, clean = columns
+    relative = np.linalg.norm(coarse-clean, axis=0)/np.linalg.norm(clean, axis=0)
+    passed = bool(np.isfinite(relative).all() and max(relative) <= QUALIFICATION_TOLERANCE)
+    record = dict(observed_real=clean.real, observed_imag=clean.imag, clean_real=clean.real,
+                  clean_imag=clean.imag, frequencies_hz=ci.FREQUENCIES,
+                  realized_noise_relative=np.zeros(len(ci.FREQUENCIES)))
+    if damped:
+        record.update(wavenumbers_real=[complex(o.wavenumber).real for o in template],
+                      wavenumbers_imag=[complex(o.wavenumber).imag for o in template], gamma=.25,
+                      sigma_real_imag=np.zeros(len(ci.FREQUENCIES)), relative_complex_rms=0.)
+    check = dict(passed=passed, contrast=contrast, damped=damped, refinement_relative=relative,
+                 nodes=QUALIFICATION_NODES, tolerance=QUALIFICATION_TOLERANCE,
+                 seconds=perf_counter()-started, execution=asdict(execution), physics=physics.receipt())
+    return record, check
+
+
 def generate(output=INPUTS, execution=None):
     """Noiseless real and damped catalogs, each qualified by node doubling, CPU reference path."""
     output = Path(output)
@@ -101,27 +127,8 @@ def generate(output=INPUTS, execution=None):
                 if (folder/f'{stem}.json').exists():
                     continue
                 folder.mkdir(parents=True, exist_ok=True)
-                template = _template(scene, damped)
-                started = perf_counter()
-                columns = []
-                with geometry_runtime(execution.geometry):
-                    for n in QUALIFICATION_NODES:
-                        with ordered_calls(lambda o: forward_solve(truth, o, contrast, n).prediction,
-                                           template, threads=execution.frequency_threads) as calls:
-                            columns.append(np.column_stack([call() for call in calls]))
-                coarse, clean = columns
-                relative = np.linalg.norm(coarse-clean, axis=0)/np.linalg.norm(clean, axis=0)
-                passed = bool(np.isfinite(relative).all() and max(relative) <= QUALIFICATION_TOLERANCE)
-                record = dict(observed_real=clean.real, observed_imag=clean.imag, clean_real=clean.real,
-                              clean_imag=clean.imag, frequencies_hz=ci.FREQUENCIES,
-                              realized_noise_relative=np.zeros(len(ci.FREQUENCIES)))
-                if damped:
-                    record.update(wavenumbers_real=[complex(o.wavenumber).real for o in template],
-                                  wavenumbers_imag=[complex(o.wavenumber).imag for o in template], gamma=.25,
-                                  sigma_real_imag=np.zeros(len(ci.FREQUENCIES)), relative_complex_rms=0.)
-                check = dict(passed=passed, contrast=contrast, damped=damped, refinement_relative=relative,
-                             nodes=QUALIFICATION_NODES, tolerance=QUALIFICATION_TOLERANCE,
-                             seconds=perf_counter()-started, execution=asdict(execution), physics=physics.receipt())
+                record, check = generate_catalog(scene, truth, contrast, damped, execution, physics, forward_solve)
+                relative, passed = check['refinement_relative'], check['passed']
                 if passed:
                     write(folder/f'{name}.json', record)
                     check['observations_sha256'] = digest(folder/f'{name}.json')
