@@ -1,8 +1,17 @@
 # Tracking a turning target under 1% measurement noise
 
-**Preliminary: two cases, one turn sequence, two noise draws. Not yet reviewed.** Written 20 December 2026 by `opus-diagnostic` (Opus 5.5, Herdr w6:p2). [Plan](plan.md) · [Plan review](review_reviewer_claude.md)
+**Preliminary: two cases, one turn sequence, two noise draws. Reviewed 20 December 2026; every reading recounts.** [Results review](review_results_reviewer_claude.md) Written 20 December 2026 by `opus-diagnostic` (Opus 5.5, Herdr w6:p2). [Plan](plan.md) · [Plan review](review_reviewer_claude.md)
 
-With 1% noise on every frame, carrying the last fit corrected all 8 moving frames of draw 0 on both cases. Every end stayed within 0.52% area error, about ten times inside the 5% line. Draw 1, with fresh noise, gave the same reading: 8 of 8 corrected, every end within 0.53%. The ends are 2 to 185 times larger than on clean data (activity 03: 0.001% to 0.11%), and are largest at the 40° frame. Each carried fit stopped once its misfit reached the declared noise. The cold centred fit missed every frame (181% to 577%), as it did on clean data.
+With 1% noise on every frame, carrying the last fit corrected all 8 moving frames of draw 0 on both cases. Every end stayed within 0.52% area error, about ten times inside the 5% line. Draw 1, with fresh noise, gave the same reading: 8 of 8 corrected, every end within 0.53%. The ends are 2 to 185 times larger than on clean data (activity 03: 0.001% to 0.11%), and are largest at the 40° frame. Each carried fit stopped once its misfit reached the declared noise. The cold centred fit missed every frame (176.6% to 576.8%), as it did on clean data.
+
+**The headline depends on a change to the entry test.**
+
+- **As first coded,** the test read draw 0 as "tracking does not hold" on both cases. Frame 2 read "no usable state", and frames 3 and 4 went unfitted.
+- **Why it failed:** the test came from activity 03 and did not allow for the policy's band-64 crop at entry. Under declared noise, that crop runs before every full-catalog stage, the first included.
+- **The change is mechanical.** The test now allows that crop and nothing else, still with zero tolerance. In all 16 carried fits, the first state equals the cropped start exactly (difference 0).
+- **What was redone:** draw 0's frame 2 was rescored from its saved outline, with no refit. Frames 3 and 4, and all of draw 1, ran under the new test.
+
+See [Plan deviation](#plan-deviation-the-entry-rule-under-noise).
 
 As in activity 03, frame 0 was given exactly, and each start is only the previous answer, not turned. So these readings test pose lag plus the noise, not error in the first outline.
 
@@ -136,13 +145,14 @@ How the fits stopped in draw 1:
 - the runner received the exact start: configuration difference 0;
 - the first state equals that start after the band-64 crop, also with difference 0.
 
-The outline the fit returned is then scored by the unchanged validity and area rules. A test covers the rule and the two cases it refuses. In all six carried fits from frame 2 on, the configuration difference is 0, and the first state equals the cropped start with difference 0. The crop removed between 5.7 × 10⁻¹⁰ and 2.4 × 10⁻⁵ of the outline, in the driver's coefficient-gap units.
+The outline the fit returned is then scored by the unchanged validity and area rules. A test covers the rule and the two cases it refuses. In all twelve carried fits from frame 2 on (both draws), the configuration difference is 0, and the first state equals the cropped start with difference 0. In every case, the difference from the uncropped start equals that start's largest coefficient above band 64. That is the strongest evidence that the crop explains the whole difference. The crop removed between 5.6 × 10⁻¹⁰ and 2.4 × 10⁻⁵ of the outline, in the driver's coefficient-gap units. At frame 1 the start is the truth, with no harmonics above band 10, so the crop changes nothing.
 
 **What was redone.**
 - **Frame 2** of both cases was rescored from its saved outline. There was no refit (`--rescore`).
 - **Frames 3 and 4** of the previous arm had no fit in the first pass, so they were fitted with the new rule: attempts 16 to 19.
 - **Kept:** the first-pass records, as `record_before_cleanup_rule.json` and `record_missing_predecessor_before_cleanup_rule.json`, and the first-pass commit `6432ce531`.
-- The rule was changed after seeing the frame-2 result, but before frames 3 and 4 were fitted. Draw 1 ran with the rule from the start.
+- The rule was changed after asymmetric's frame 2, but before frames 3 and 4 were fitted. Draw 1 ran with the rule from the start, and needed it on all six fits from frame 2 on.
+- Three first-pass cold fits (hook frames 2 to 4) ran with the new driver file (`3e0eabcd`) before it was committed at 06:52. The rule cannot change a usable fit, so their readings do not depend on it.
 
 **For the plan's wording.** The plan said the previous arm enters "with stored band 192". Under noise, the policy drops the stored harmonics above band 64 at entry, as above.
 
@@ -177,3 +187,13 @@ The outline the fit returned is then scored by the unchanged validity and area r
   - tracking from a fitted first frame rather than a given one;
   - more noise, or other cases.
 - **Drift.** The error grows by about four to five times from frame 1 to frame 4. Four frames cannot tell whether it would keep growing over a longer sequence.
+
+## Results review resolutions · 20 December 2026
+
+[Review](review_results_reviewer_claude.md) at `21de43061`: verdict fix. It found the entry-rule change mechanical, and every reading of both draws recounts.
+
+1. **Must fix:** state at the top and on the slides that the headline depends on the entry-rule change. Done in the opening paragraph, and in two footnote lines on each slide.
+2. **Note 1:** "all twelve" fits from frame 2 on, and the largest-coefficient evidence, added under the plan deviation.
+3. **Note 2:** the three cold fits run with the uncommitted driver file are named there.
+4. **Note 3:** the cold range now covers both draws (176.6% to 576.8%).
+5. **Note 4:** slide titles now give the range of ends (0.10 to 0.48% for asymmetric), rounded to the nearest 0.01.

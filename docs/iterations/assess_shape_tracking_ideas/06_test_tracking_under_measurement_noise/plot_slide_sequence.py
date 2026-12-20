@@ -64,9 +64,9 @@ def title(case, rows, others=()):
     moving = [rows[f]['previous'] for f in range(1, len(ANGLES))]
     both = moving + [o[f]['previous'] for o in others for f in range(1, len(ANGLES))]
     if others and all(r and r['reading'] in ('held', 'corrected') for r in both):
-        worst = np.ceil(1e4*max(r['area_error'] for r in both))/1e2
-        return (f'{name} under 1% noise: the last fit tracks steps of up to 15°, every frame within {worst:.2f}% '
-                f'in {1+len(others)} draws')
+        ends = [100*r['area_error'] for r in both]
+        return (f'{name} under 1% noise: the last fit tracks steps of up to 15°, ending at {min(ends):.2f} to '
+                f'{max(ends):.2f}% in {1+len(others)} draws')
     if any(r is None for r in moving):
         return f'{name} under 1% noise: run in progress'
     bad = [f for f, r in enumerate(moving, 1) if r['reading'] not in ('held', 'corrected')]
@@ -156,7 +156,7 @@ def plot(root, number, case):
                 ax.text(.5, -.19, word, transform=ax.transAxes, ha='center', va='top', fontsize=7.5,
                         color=(GREEN if word == 'corrected' else MUTED) if good else ORANGE)
 
-    gx, gw, gy, gh = 9.6, 3.25, 2.15, 3.55
+    gx, gw, gy, gh = 9.6, 3.25, 2.15, 3.2
     ax = fig.add_axes([gx/width, 1-(gy+gh)/height, gw/width, gh/height])
     ax.set_facecolor(SURFACE)
     fig.text(*at(gx-.1, top-.1), 'Area error per frame', fontsize=10.5, fontweight='bold', color=INK, va='bottom')
@@ -192,6 +192,10 @@ def plot(root, number, case):
                loc='upper left', bbox_to_anchor=at(gx-.75, gy+gh+.5), ncol=2, frameon=False, fontsize=8.5, labelcolor=INK,
                handlelength=2.)
 
+    fig.text(*at(.45, 6.66), 'Entry test changed after draw 0\'s first pass. As first coded, it read frame 2 as "no usable state" on both '
+             'cases, so tracking did not hold, and the frames after it went unfitted.', fontsize=8, color=INK, va='top')
+    fig.text(*at(.45, 6.83), 'It now allows the policy\'s band-64 noise crop at entry and nothing else (difference 0 in all 16 carried fits). '
+             'Draw 0\'s frame 2 was rescored from its saved outline, with no refit.', fontsize=8, color=INK, va='top')
     fig.text(*at(.45, 7.02), 'Each cell: area error of the start → of the fit. The previous fit starts from its last answer, not turned. '
              'Every fit is told the noise level of each frequency and stops once its misfit reaches it.',
              fontsize=8, color=MUTED, va='top')
