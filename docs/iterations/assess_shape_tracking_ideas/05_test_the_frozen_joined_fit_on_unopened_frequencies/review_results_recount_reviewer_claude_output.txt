@@ -1,0 +1,84 @@
+== Order
+plan with the review applied e58cc4d56: committed 2026-12-20T05:17:54+00:00, origin/organised updated by push 2026-12-20T05:17:56+00:00
+plan, comparators step and timing runs b78ca85ca: committed 2026-12-20T05:36:39+00:00, origin/organised updated by push 2026-12-20T05:36:42+00:00
+freeze of the code 85a245b08: committed 2026-12-20T05:36:56+00:00, origin/organised updated by push 2026-12-20T05:36:58+00:00
+freeze of the maps e3d828cba: committed 2026-12-20T06:26:34+00:00, origin/organised updated by push 2026-12-20T06:26:37+00:00
+results 67b00bd3f: committed 2026-12-20T06:28:16+00:00, origin/organised updated by push 2026-12-20T06:28:19+00:00
+freeze.json written 2026-12-20T05:36:56.653761+00:00; in commit 85a245b08
+launch.state: 2026-12-20T05:37:06Z RUN START pid=2124113 commit=85a245b08dabb57cfb339ac9f6b51dda733db44a | 2026-12-20T05:50:50Z our fits end exit=0
+export FoamDielInt_4GHz: 2026-12-20T05:37:06.576451+00:00, parsed 1928 (rows expected 1928), status done
+export FoamDielInt_6GHz: 2026-12-20T05:39:15.128840+00:00, parsed 1928 (rows expected 1928), status done
+export FoamDielExt_4GHz: 2026-12-20T05:44:56.488362+00:00, parsed 1928 (rows expected 1928), status done
+export FoamDielExt_6GHz: 2026-12-20T05:46:37.965017+00:00, parsed 1928 (rows expected 1928), status done
+export FoamTwinDiel_4GHz: 2026-12-20T05:49:44.570345+00:00, parsed 4338 (rows expected 4338), status left out
+code changed since the freeze (experiments/, solvers/): nothing
+the 21 frozen code files match today's files: True
+scores.json names the freeze of the maps a647ca931db2; maps_freeze.json hashes to a647ca931db2; first committed in 67b00bd3f
+files under the freeze of the maps: 351; every file read below is checked against it
+
+== Our fits
+single-view fits: 50 records, status {'ok': 50}
+FoamDielInt_4GHz: slots {'ok': 17, 'no_valid_start': 2, 'pointer': 8}; returned scenes 17, all with {8} rows; failing the geometry check 0
+  chosen hosted view 3, walls 2, kept endpoint, misfit 0.0368, image 0.364, registered 0.289, area dense/whole 0.231, 0.070
+  lowest misfit is the chosen scene: True; inside the 5% guard: hosted v3 w2 m0.0368 ie0.364; hosted v7 w2 m0.0369 ie0.364; hosted v1 w2 m0.0369 ie0.359; hosted v8 w2 m0.0369 ie0.359; hosted v6 w2 m0.0369 ie0.359; hosted v4 w2 m0.0369 ie0.359; hosted v5 w2 m0.0369 ie0.359
+  oracle hosted view 1, image 0.359 (misfit 0.0369); chosen is 0.0052 above it
+  single views: each alone 0.871, averaged 0.727; chosen below the averaged maps: True
+  mrcsi  ok: image 0.374, registered 0.358, area dense/whole 0.492, 0.113; own residual 0.096; 351 s; map range [1.0, 3.348]
+  bim    ok: image 2.911, registered 2.910, area dense/whole 11.562, 2.170; own residual 1.448; 132 s; map range [1.0, 3.2]
+  gaugal ok: image 0.324, registered 0.294, area dense/whole 0.408, 0.083; own residual 0.038; 6 s; map range [1.005, 3.008]; label: its authors' 4 GHz config, tuned by them on these rows
+FoamDielInt_6GHz: slots {'ok': 35, 'no_valid_start': 8, 'pointer': 2}; returned scenes 35, all with {8} rows; failing the geometry check 0
+  chosen hosted view 8, walls 2, kept endpoint, misfit 0.0836, image 0.305, registered 0.160, area dense/whole 0.131, 0.077
+  lowest misfit is the chosen scene: True; inside the 5% guard: hosted v8 w2 m0.0836 ie0.305
+  oracle hosted view 8, image 0.305 (misfit 0.0836); chosen is 0.0000 above it
+  single views: each alone 1.051, averaged 0.575; chosen below the averaged maps: True
+  mrcsi  ok: image 0.290, registered 0.231, area dense/whole 0.277, 0.087; own residual 0.088; 346 s; map range [1.0, 2.935]
+  bim    ok: image 2.410, registered 2.400, area dense/whole 9.031, 2.136; own residual 1.339; 134 s; map range [1.0, 3.2]
+  gaugal ok: image 0.396, registered 0.379, area dense/whole 0.615, 0.077; own residual 0.121; 51 s; map range [1.006, 2.66]; label: our transfer: its authors' 5 GHz config with the frequency set to 6 GHz
+FoamDielExt_4GHz: slots {'no_valid_start': 16, 'pointer': 7, 'ok': 13}; returned scenes 13, all with {8} rows; failing the geometry check 0
+  chosen own view 3, walls 2, kept start, misfit 0.3895, image 0.704, registered 0.673, area dense/whole 0.591, 0.551
+  lowest misfit is the chosen scene: True; inside the 5% guard: own v3 w2 m0.3895 ie0.704
+  oracle own view 3, image 0.704 (misfit 0.3895); chosen is 0.0000 above it
+  single views: each alone 0.946, averaged 0.681; chosen below the averaged maps: False
+  mrcsi  ok: image 0.410, registered 0.377, area dense/whole 0.242, 0.208; own residual 0.150; 355 s; map range [1.0, 3.43]
+  bim    ok: image 2.981, registered 2.966, area dense/whole 12.667, 2.083; own residual 1.323; 131 s; map range [1.0, 3.2]
+  gaugal ok: image 0.381, registered 0.330, area dense/whole 0.258, 0.149; own residual 0.059; 7 s; map range [1.003, 2.849]; label: its authors' 4 GHz config, tuned by them on these rows
+FoamDielExt_6GHz: slots {'ok': 17, 'no_valid_start': 13, 'pointer': 6}; returned scenes 17, all with {8} rows; failing the geometry check 0
+  chosen own view 7, walls 1, kept endpoint, misfit 0.4882, image 0.744, registered 0.717, area dense/whole 1.000, 0.392
+  lowest misfit is the chosen scene: True; inside the 5% guard: own v7 w1 m0.4882 ie0.744; own v3 w1 m0.4951 ie0.741; lone v4 w1 m0.5006 ie0.740
+  oracle lone view 4, image 0.740 (misfit 0.5006); chosen is 0.0032 above it
+  single views: each alone 1.133, averaged 0.902; chosen below the averaged maps: True
+  mrcsi  ok: image 0.372, registered 0.336, area dense/whole 0.258, 0.166; own residual 0.115; 347 s; map range [1.0, 2.734]
+  bim    ok: image 2.576, registered 2.558, area dense/whole 10.053, 2.014; own residual 1.107; 135 s; map range [1.0, 3.2]
+  gaugal ok: image 0.361, registered 0.339, area dense/whole 0.258, 0.144; own residual 0.109; 115 s; map range [1.002, 2.704]; label: our transfer: its authors' 5 GHz config with the frequency set to 6 GHz
+
+== Readings, by the plan's rules
+explained: {'FoamDielInt_4GHz': True, 'FoamDielInt_6GHz': True, 'FoamDielExt_4GHz': False, 'FoamDielExt_6GHz': False}
+recovers (<= 0.373): {4: True, 6: True}; replicates: True
+picks well (<= oracle + 0.02): FoamDielInt_4GHz True, FoamDielInt_6GHz True, FoamDielExt_4GHz True, FoamDielExt_6GHz True
+FoamDielExt_4GHz: the misfit warns
+FoamDielExt_6GHz: the misfit warns
+  FoamDielInt 4 GHz: ours 0.364; MR-CSI 0.374 (ours minus MR-CSI -0.010); BIM 2.911 (BIM minus ours +2.547)
+  FoamDielInt 6 GHz: ours 0.305; MR-CSI 0.290 (ours minus MR-CSI +0.015); BIM 2.410 (BIM minus ours +2.104)
+FoamDielInt: no lead
+  FoamDielExt 4 GHz: ours 0.704; MR-CSI 0.410 (ours minus MR-CSI +0.294); BIM 2.981 (BIM minus ours +2.277)
+  FoamDielExt 6 GHz: ours 0.744; MR-CSI 0.372 (ours minus MR-CSI +0.372); BIM 2.576 (BIM minus ours +1.832)
+FoamDielExt: the comparator leads: mrcsi
+
+== Counts
+spent by blocks.json: 132; single-view + joined fits listed: 132; left 18
+FoamTwinDiel_4GHz: left out; single-view fits 18; slots {'fit': 35, 'pointer': 16, 'no_valid_start': 33}; reason: 35 joined fits do not fit into 18
+spent before its export 114, left 36: its least cost 18 fits that, its listed cost 53 does not
+FoamTwinDiel files under the freeze of the maps: 36; FoamTwinDiel in scores.json: False; single-view scenes on disk: 18
+comparator runs: 12, status {'ok'}
+
+== Timing runs on the opened 5 GHz rows of FoamDielInt
+mrcsi: 394 s, status ok, source equal to the frozen file: {'comparators.py': False, 'run_mrcsi_views.m': True, 'run_mrcsi.py': True, 'run_mrcsi.m': True, 'fresnel_rows.py': True}
+bim: 138 s, status ok, source equal to the frozen file: {'comparators.py': True, 'run_bim.py': True, 'fresnel_rows.py': True}; residual per update [0.89, 1.38, 1.41, 1.47, 1.39, 1.36, 1.41, 1.43, 1.51, 1.3]
+gaugal: 11 s, status ok, source equal to the frozen file: {'comparators.py': True, 'run_gaugal.py': True, 'fresnel_rows.py': True}
+
+== Code named by every production record
+records naming their source: 206; files differing from the freeze: 0 []; commits named ['33f962f89', '54214ef46', '85a245b08']
+  85a245b08..33f962f89 changes: handoffs/investigator-claude/2026-12-19T2126Z_37cc4596-ed7b-4184-bfb7-c88838b09fa4.md
+  85a245b08..54214ef46 changes: handoffs/coordinator/2026-12-02T1209Z_e647b9b0-1e3d-4adb-a602-b3c9c95795a3.md
+handoffs/investigator-claude/2026-12-19T2126Z_37cc4596-ed7b-4184-bfb7-c88838b09fa4.md
+  85a245b08..85a245b08 changes: none
