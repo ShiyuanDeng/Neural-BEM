@@ -1,0 +1,238 @@
+{
+  "method": "bim_views",
+  "cases": [
+    "FoamDielInt_tx01",
+    "FoamDielInt_tx02",
+    "FoamDielInt_tx03",
+    "FoamDielInt_tx04",
+    "FoamDielInt_tx05",
+    "FoamDielInt_tx06",
+    "FoamDielInt_tx07",
+    "FoamDielInt_tx08"
+  ],
+  "input_sha256": [
+    "4129ba0337f71b27bdae76b2031b46d13f8316de29cd3e0aa4f6a71011a4d318",
+    "9c37137ba8d1db87aa51b5fb1b9d748fc7e09dea12a085ee69950c0c3279dcc9",
+    "64ae03f316d6399de5885448c182bdcd2bdcfdfbb099c0f08a40535cbb9d82e7",
+    "01a272525ccc21a50f3c1cf094232d40f7cda908d78a332829b41f42b72429a6",
+    "f7b0d717bdc4f97ae8ea2a0fc3df37b62fa672fe31b06e9edbbcd6cfd637795b",
+    "51e6e6553473eb6bc3882ca3241573a59aa219939fa3982f61aea083f6e2f6f0",
+    "7a251e6d71e1a710be8d022aa110f7e3a30b3a4070f83c030784a85e1902b683",
+    "1da4d6c5b6bce5884528e7ff77ddc7551c99a0379f58399d0783d9817ad6d96e"
+  ],
+  "source_sha256": {
+    "experiments/join_measured_views/comparators.py": "20de73433c941df190ea29fcbb06c4df0736fbb37a658b31a8096d694a497862",
+    "experiments/test_measured_fresnel_targets/run_bim.py": "1d5707b919114a3d67e994b406b58b3b99a40ca872bd1d5bd428cbb9e82f582a",
+    "experiments/test_measured_fresnel_targets/fresnel_rows.py": "19209da5525a84bd91b4a27143428feaf3012164a543a091776ba3331b7fd50d",
+    "experiments/single_view_development_baselines/classical_geometry.py": "8a415aba73242e396bb7207cce34996e00ff261a12ead1661884b3ebff21eb9d",
+    "2D-MOM-ESI/src/mom_esi/solver.py": "f2af816e149a07369d5e1a42504c7616ee892ef297a5ba2f944025fa4c81c197"
+  },
+  "source_commit": "54214ef46f4d2c513a5e3be15e68480286700872",
+  "settings": {
+    "method": "eispy2d BornIterativeMethod",
+    "updates": 10,
+    "regularizer": "eispy2d LeastSquares",
+    "relative_spectral_cutoff": 0.02,
+    "contrast_bounds": [
+      0.0,
+      2.2
+    ],
+    "relative_permittivity_bounds": [
+      1.0,
+      3.2
+    ],
+    "real_material": true,
+    "initial_field": "incident field, homogeneous background",
+    "source_convention": "operator generalised to the row's line source; data used as stored",
+    "gmres": {
+      "rtol": 1e-09,
+      "atol": 0,
+      "restart": 40,
+      "maxiter": 10
+    },
+    "cpu_threads": 1,
+    "gpu": null,
+    "environment": {
+      "executable": "/home/Haibing/miniconda3/envs/Neural_SDF_BEM_AD/bin/python",
+      "python": "3.11.15",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "numba_jit": false
+    },
+    "libraries": {
+      "eispy2d": "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib",
+      "mom_esi": "/home/drdeng/Neural_SDF_BEM_AD_organised/2D-MOM-ESI/src/mom_esi"
+    },
+    "source_sha256": {
+      "experiments/test_measured_fresnel_targets/run_bim.py": "1d5707b919114a3d67e994b406b58b3b99a40ca872bd1d5bd428cbb9e82f582a",
+      "experiments/test_measured_fresnel_targets/fresnel_rows.py": "19209da5525a84bd91b4a27143428feaf3012164a543a091776ba3331b7fd50d",
+      "experiments/single_view_development_baselines/classical_geometry.py": "8a415aba73242e396bb7207cce34996e00ff261a12ead1661884b3ebff21eb9d",
+      "2D-MOM-ESI/src/mom_esi/solver.py": "f2af816e149a07369d5e1a42504c7616ee892ef297a5ba2f944025fa4c81c197"
+    },
+    "external_source_sha256": {
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/bim.py": "36a20727d8ea90943039ad8d918ac4d94786246da0e4f2ad84486f608a76120b",
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/collocation.py": "4e34c3241750d43868e93bfa510ad9bb1b98dd60e41f14445fa77f6a7737fe03",
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/configuration.py": "2ac3c2a9af3938282836ccfeeb1d527800b9766308ea30ba61eae6867e73c296",
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/deterministic.py": "71a0334487d69d23d166d4cc48af6a01760241e36b546bdde2122318d445e996",
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/discretization.py": "9d9f9bcc709a965ffab761c3e4311e452a81ab5d13e0ff2c8b51e25e23230f10",
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/error.py": "2c80c1511c43722a27a44d1b086474925092be04d1f15a5bc9fba7862197324b",
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/inputdata.py": "ffbfca3dc24ba7718d9034f330bba2263e3da937aaf3c38938302b802482fef8",
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/inverse.py": "366522c20e54a3d5f689c0d0a266ee372e05ec997d0cd47fcd392ebed3b5152d",
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/regularization.py": "0c0ac4c87c67c0da7edf067e71c8c992237fa9e47fcf2a542f29a4c82dd7872b",
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/result.py": "3c5216f24f9ac5f34036f90e2b90704224f28e61dca15682e316a12406d31c9c",
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/richmond.py": "d7bcfcc7ced90bbc128717a8230bab56a51a4e0a90777bc62790b5c52e0ee1e7",
+      "/home/Haibing/projects/Gussian-scattering/baselines/eispy2d/lib/stopcriteria.py": "30b07a6141eeb3dca2b0ebbed30eaad139875f20f67f04ff7693de702e5bdc9b"
+    },
+    "sources": 8,
+    "frequency_ghz": 6.0,
+    "transmitter_labels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "receivers_per_source": [
+      241,
+      241,
+      241,
+      241,
+      241,
+      241,
+      241,
+      241
+    ],
+    "joined": "one least squares per update over every row; each row its own operator"
+  },
+  "map_range": [
+    1.0,
+    3.2
+  ],
+  "map_sha256": "24ef83c1f4551c00b230f9d7f8b59db8e51e656b0ba8c8ce678c5d218f59403c",
+  "status": "ok",
+  "stop_reason": "fixed_10_updates",
+  "work": {
+    "outer": 10,
+    "forward_gmres_inner": [
+      [
+        16,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      [
+        106,
+        106,
+        101,
+        102,
+        108,
+        102,
+        106,
+        103
+      ],
+      [
+        292,
+        301,
+        291,
+        286,
+        270,
+        289,
+        262,
+        263
+      ],
+      [
+        190,
+        189,
+        190,
+        190,
+        192,
+        192,
+        188,
+        194
+      ],
+      [
+        154,
+        157,
+        153,
+        159,
+        159,
+        154,
+        154,
+        160
+      ],
+      [
+        240,
+        239,
+        243,
+        240,
+        239,
+        233,
+        240,
+        244
+      ],
+      [
+        195,
+        208,
+        207,
+        207,
+        198,
+        198,
+        208,
+        205
+      ],
+      [
+        192,
+        186,
+        181,
+        184,
+        189,
+        190,
+        194,
+        189
+      ],
+      [
+        151,
+        155,
+        153,
+        150,
+        149,
+        152,
+        152,
+        153
+      ],
+      [
+        199,
+        195,
+        199,
+        199,
+        195,
+        198,
+        198,
+        193
+      ]
+    ]
+  },
+  "relative_residual_per_update": [
+    0.9732051786196569,
+    1.3106340867406419,
+    1.3000759025802275,
+    1.3160467517780996,
+    1.4015837898034524,
+    1.31315207242497,
+    1.3046599267180503,
+    1.3126437649479348,
+    1.349242042814437,
+    1.3387874530072679
+  ],
+  "peak_memory_gib": 0.7049942016601562,
+  "solve_seconds": 133.4646616782993,
+  "notes": "solve_seconds covers reading the rows, building the operators and solving, as activity 37's time. wall_seconds is the whole call, with the start of the process and its imports.",
+  "wall_seconds": 133.75257033854723
+}

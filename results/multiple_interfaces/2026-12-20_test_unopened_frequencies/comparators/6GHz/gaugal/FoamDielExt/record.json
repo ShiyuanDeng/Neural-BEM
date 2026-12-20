@@ -1,0 +1,141 @@
+{
+  "method": "gaugal_views",
+  "cases": [
+    "FoamDielExt_tx01",
+    "FoamDielExt_tx02",
+    "FoamDielExt_tx03",
+    "FoamDielExt_tx04",
+    "FoamDielExt_tx05",
+    "FoamDielExt_tx06",
+    "FoamDielExt_tx07",
+    "FoamDielExt_tx08"
+  ],
+  "label": "our transfer: its authors' 5 GHz config with the frequency set to 6 GHz",
+  "input_sha256": [
+    "e1174abf64cee8f2964fa09d35a34920752de19f1aba4b95e11bd6fe1ea201e8",
+    "3f808297a89fba7c14a46cfb243c1fae1807b019ad9befa58d147c4e5835badf",
+    "e8c22067f35c7a5aaa603ba71bfe5448ecfeee846364b477ae289051b20229c3",
+    "a1c1ab080963ce1948e40bcc28de352b3b387cf1ca2b59f38d0c371816ea3301",
+    "cca308435e1b1182790a22d908ab6bde6cc4dc26d4c6c187a5a4e06c5bfa7a16",
+    "edb510b164bedea60b84425a76952eed944e78bb67e66a0662bbab4e72369503",
+    "acd51d74839db42c331cefdd97ef3d4c8c66cd6baec24cf8777f2ad7100b4c41",
+    "d61ad5e8451346e5e38c4d03824290c103df22090ebf65c215bd3b0b4b76e83d"
+  ],
+  "source_sha256": {
+    "experiments/join_measured_views/comparators.py": "20de73433c941df190ea29fcbb06c4df0736fbb37a658b31a8096d694a497862",
+    "experiments/test_measured_fresnel_targets/run_gaugal.py": "1b2814d43e7ef965cd046de02b05e63ea17f90972f6e7b2ea1f6b5e4f78d858c",
+    "experiments/test_measured_fresnel_targets/fresnel_rows.py": "19209da5525a84bd91b4a27143428feaf3012164a543a091776ba3331b7fd50d"
+  },
+  "source_commit": "54214ef46f4d2c513a5e3be15e68480286700872",
+  "settings": {
+    "config": {
+      "case": "fresnel",
+      "sample": "FoamDielExtTM_5GHz_case25",
+      "input": "data/fresnel/raw/FoamDielExtTM.exp",
+      "output": "outputs/fresnel_FoamDielExtTM/5GHz",
+      "device": "cuda",
+      "precision": "single",
+      "frequency_ghz": 5.0,
+      "sensor_radius_m": 1.67,
+      "image_size": 128,
+      "grid_size": 96,
+      "sigma_scale": 0.34,
+      "lambda_scale": 7.5,
+      "step_size": 0.45,
+      "contrast_max": 2.2,
+      "num_iter": 800,
+      "tv_max_iter": 100,
+      "lambda_schedule": "fixed",
+      "lambda_final_fraction": 1.0,
+      "lambda_decay_start_fraction": 0.5
+    },
+    "config_file": "configs/fresnel_ext_5ghz.json",
+    "config_sha256": "0ad0c8e5691e7f04f753afaf0fb5678300ba2721754331c05f65be45e0c58aa8",
+    "gaugal_commit": "3ec2627d3ff7329453ec7b76469a0761d6f6e3de",
+    "gaugal_tracked_changes": [],
+    "gaugal_core_sha256": {
+      "__init__.py": "95541c9203ee680df1d442fd5a3de5c13baf8eb25aa306f6f9eec2c00dcf629b",
+      "au.py": "48baf5a8ae7cefde76e6fcedf6ef8d04b98f6f8e84c5688e25ea39ae15369dd1",
+      "collocation.py": "4b636f61a3352503ab422454552623ac0cbef831a4ed7ca95a2f0a2156ca7a9b",
+      "eisp.py": "f4f3ad275d1d03afd5aa6189b79d344c65a62bee73adc1e9902aef7f63e1aee7",
+      "fresnel.py": "7a2a48a605847ee11f1d9b268ac78c32942202139f7771c940beebb8787f7cb9",
+      "metrics.py": "beae4a742045329fc0c669638f442aa6cd18cdcfdd4367ea4ffd0465bb8e0a5b",
+      "operators.py": "728c47e6b8006436d129f7bb52befdf7f1d9467867f3e6296e12e981d65bc0e1",
+      "reconstruct.py": "753da471dbc8cb690f1257316adbbcb392ade78cba7a04d13ffcae8d786d6784",
+      "settings.py": "16838df4b67079c043e69c68d1768ac7d0750616bedf3f006ff9275491f20e54",
+      "solver.py": "d2cb658d9143d7bba7783bfdce47a13f9d6e67b90ca51bcc42a803815339bff7",
+      "synthetic.py": "1de27334318db9ffa8dee9b3652c087ef7631033f357dec4921a4c2133790c07",
+      "tv.py": "9c35854dac586fc79d081b9e7b1984efb804729c1bdf48a8bfbf725fc34b4630"
+    },
+    "device": "cuda",
+    "precision": "single",
+    "python": "3.9.25",
+    "torch": "2.8.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5090"
+  },
+  "model": {
+    "transmitters": 8,
+    "transmitter_labels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "receiver_slots": 360,
+    "receivers_in_mask": 1928,
+    "frequency_ghz": 6.0,
+    "config_frequency_ghz": 5.0,
+    "amplitude_rule": "size of the rows' table factor * sqrt(transmitters of the config's table / rows given)",
+    "table_factor_size": 22.677345665031055,
+    "config_table_transmitters": 8,
+    "scale": 22.677345665031055,
+    "amp": [
+      22.677345665031055,
+      0.0
+    ],
+    "conjugated": false,
+    "truth_placeholder": "background only",
+    "pixels": 128,
+    "length_m": 0.1536,
+    "data_norm": 2.2824525833129883,
+    "config_values_not_used": [
+      "input (its table's name only)",
+      "output",
+      "sample",
+      "sensor_radius_m",
+      "frequency_ghz (the rows' is used)"
+    ]
+  },
+  "map_range": [
+    1.0021575661139277,
+    2.7038939740668324
+  ],
+  "map_sha256": "d4ac49a6a45853882ed39da58ec029947dca2903a5f63ad1d287550bb4ea372e",
+  "status": "ok",
+  "relative_data_residual": 0.10880879312753677,
+  "gaugal_result": {
+    "dataset": "fresnel",
+    "sample": "FoamDielExt_6GHz_8tx",
+    "output_dir": "/home/drdeng/Neural_SDF_BEM_AD_organised/results/multiple_interfaces/2026-12-20_test_unopened_frequencies/comparators/6GHz/gaugal/FoamDielExt/native",
+    "prediction_path": "/home/drdeng/Neural_SDF_BEM_AD_organised/results/multiple_interfaces/2026-12-20_test_unopened_frequencies/comparators/6GHz/gaugal/FoamDielExt/native/final_predicted_data.npz",
+    "method": "galerkin-kernel",
+    "num_iter": 800,
+    "num_gaussians": 9216,
+    "optimization_sec": 112.75133924372494,
+    "build_sec": 0.16117452830076218,
+    "evaluation_sec": 0.6833299156278372,
+    "visualization_sec": 0.0,
+    "rel_data_error": 0.10880879312753677,
+    "amp_max": 1.7038944959640503,
+    "amp_mean": 0.16924016177654266,
+    "linear_solves": 2.0,
+    "linear_iterations": 109.0,
+    "linear_avg_iterations": 54.5
+  },
+  "native_peak_relative_permittivity": 2.7038941383361816,
+  "wall_seconds": 114.59477724321187
+}

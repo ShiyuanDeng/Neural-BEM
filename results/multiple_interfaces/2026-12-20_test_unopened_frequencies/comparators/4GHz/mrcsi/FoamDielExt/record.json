@@ -1,0 +1,126 @@
+{
+  "method": "mrcsi_views",
+  "cases": [
+    "FoamDielExt_tx01",
+    "FoamDielExt_tx02",
+    "FoamDielExt_tx03",
+    "FoamDielExt_tx04",
+    "FoamDielExt_tx05",
+    "FoamDielExt_tx06",
+    "FoamDielExt_tx07",
+    "FoamDielExt_tx08"
+  ],
+  "settings": {
+    "package_driver": "Inv_Fresnel_II.m",
+    "polarisation": "TM",
+    "sources": 8,
+    "centre_mm": [
+      0,
+      0,
+      0
+    ],
+    "half_width_mm": [
+      100,
+      100
+    ],
+    "cell_m": 0.0015,
+    "field_region_m": [
+      [
+        -3.0,
+        3.0
+      ],
+      [
+        -3.0,
+        3.0
+      ]
+    ],
+    "background_contrast_bound": 1,
+    "display": false,
+    "early_stop": false,
+    "contrast_to_permittivity": "relative_permittivity = 1 + Re(chi)",
+    "resampling": "bilinear from the package's primary grid to the row's pixel centres; nothing clipped",
+    "iterations": 2048,
+    "threads": 4,
+    "package": {
+      "path": "/home/drdeng/neural_bem_external/CC-CSI",
+      "commit": "73a64e163da34e63fa33f8abe196b9004f45d342",
+      "changed_files": [
+        "functions/MR_CSI_Brent.m",
+        "show_InitGuess.m"
+      ],
+      "diff_sha256": "864a96ac38bfdbd0049d825bd8ede195bd9f1ff905f2c648131f35636b3a8c86",
+      "file_sha256": {
+        "functions/MR_CSI_Brent.m": "1d3e5377ba0f5ecc29ea4d918af2ce55ce980b14056747b7206bad7914cdf214",
+        "functions/Pre_InvFresnel_Conf.m": "dfd55ff708f0c8f260bef418eeb848357d29ad694fc7f3044f035a269ec0d074",
+        "functions/ReadFreData.m": "c08a6be9093c2db80a49b2d193eacec7506114a46e2351e3a0597c37bec3988a",
+        "functions/get_chiMF.m": "28c11080be7dda9e310a5e2980a953e7e003c47a24a403e54d37445578693920",
+        "functions/OrthgPro.m": "793baeb79835889ccc8bfcfd0b6e98f7134e762fcf20bd5bff37827cdf6b386f",
+        "functions/back_clb.m": "e20777c7693b0e0049405ecbc06b2dcf00f81f8e2a353dd49c4e2d67f50e10d6",
+        "functions/forward_clb.m": "87f3ae9164c3617f13d81ba2be9d1d9373612ebdab09d330b7fb3f5ab5a80566",
+        "functions/InvInd.m": "9a81f38fd3e07d4cdd552c1acaa1ceca01741b4c4ec0f9d8c4e1451b96075fc8"
+      }
+    },
+    "frequency_ghz": 4.0,
+    "ring_radius_m": 1.8140695002871907,
+    "source_angles_deg": [
+      0.5,
+      45.5,
+      90.5,
+      135.5,
+      180.49999999999997,
+      225.49999999999997,
+      270.5,
+      315.5
+    ],
+    "receivers_per_source": [
+      241,
+      241,
+      241,
+      241,
+      241,
+      241,
+      241,
+      241
+    ],
+    "matlab_version": "26.1.0.3203278 (R2026a)",
+    "package_grid": [
+      134,
+      134,
+      1
+    ]
+  },
+  "input_sha256": [
+    "0ebad6c0abb3677208cd31f061bd85a1fe0d71b0c95eaa6d4eaa4460decdb866",
+    "a32d8ce47c13e69d5d15688c731ef661dae68da6fa59abdf6b0b7442048295ff",
+    "c20cb76fd61998703ce1d74d9d9bb47f1d17d64b384412ea6890e8a4c35b33e7",
+    "679397f5532056e79dabdc33d846bdf1dd7dd70ff69c2d9e745f3f0f415f2696",
+    "a74f75aa175b97a8ce82ff8409895231c4b1471be06434a2901e6756c23b47e6",
+    "4e48904ebb5a0435fb36c0108bae7c667e8e1b2699ae5f5ab91a53b3241dd3f1",
+    "2d2b2335d4bd6ffa353d2e8d4a7d9eaad4076a6d97a8b2a4b49e62305637e36d",
+    "1a4e0f914a6a61e07b7f0a9c193c24faedbfa28ef0ce60963574d581a1c33b33"
+  ],
+  "source_sha256": {
+    "experiments/join_measured_views/comparators.py": "20de73433c941df190ea29fcbb06c4df0736fbb37a658b31a8096d694a497862",
+    "experiments/join_measured_views/run_mrcsi_views.m": "13db80faf88e9fdaad7cb0a7f620bb9978d72d1e56e3ab057bfd420f7e511b9a",
+    "experiments/test_measured_fresnel_targets/run_mrcsi.py": "4abb99cbbaba95d3bd63c971d161fad959f6030d073b0c07def39e60df35d6de",
+    "experiments/test_measured_fresnel_targets/run_mrcsi.m": "3140cf546cad6c018b671de7ec9e62265d1db742cc8d974abff31f1032753818",
+    "experiments/test_measured_fresnel_targets/fresnel_rows.py": "19209da5525a84bd91b4a27143428feaf3012164a543a091776ba3331b7fd50d"
+  },
+  "source_commit": "54214ef46f4d2c513a5e3be15e68480286700872",
+  "status": "ok",
+  "data_residual": 0.1498902944960465,
+  "data_cost_FS": 0.02246710038411155,
+  "package_last_iteration": {
+    "iteration": 2048,
+    "data_cost_FS": 0.000873,
+    "state_cost_FD": 0.000114,
+    "regularised_cost": 0.00096414
+  },
+  "package_seconds": 351.719543,
+  "map_range": [
+    1.0,
+    3.4297286831396243
+  ],
+  "map_sha256": "e1406b8fb1c067964bc99e8ba9b54ba17bcd1b0339ec70ba3b266c3fd668d6e8",
+  "wall_seconds": 355.42947094514966
+}
