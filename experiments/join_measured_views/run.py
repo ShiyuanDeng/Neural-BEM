@@ -36,6 +36,9 @@ OUT = ROOT/"results/multiple_interfaces"
 TARGET, VIEWS = "FoamDielInt", 8
 # Offsets from the first view, in steps of 45 degrees. The first view's saved scene is the start.
 ARMS = dict(one=(0,), two=(0, 2), four=(0, 2, 4, 6), eight=tuple(range(8)))
+# "saved" is the plan's start. "densest" keeps the saved scene's densest body alone: found on the first
+# eight-row throwaway, where the saved scene's separate bodies ran into each other and the fit stopped.
+STARTS = ("saved", "densest")
 WORK_PER_ROW, ITERATIONS = 160, 16                    # the limits of activity 37's own refit of one row
 MODULES = ("experiments/join_measured_views/run.py", "experiments/test_measured_fresnel_targets/fresnel_rows.py",
            "solvers/bem_inverse/region_fit.py", "solvers/bem_inverse/region_update.py",
@@ -57,8 +60,12 @@ def slots():
     return [(arm, first) for arm in ARMS for first in range(1, VIEWS+1)]
 
 
-def name(arm, first):
-    return f"{arm}_tx{first:02d}"
+def name(arm, first, start="saved"):
+    return f"{arm}_tx{first:02d}" if start == "saved" else f"{arm}_{start}_tx{first:02d}"
+
+
+def group(arm, start="saved"):
+    return arm if start == "saved" else f"{arm}_{start}"
 
 
 def sha256(path):
@@ -70,6 +77,25 @@ def saved_scene(view):
     from bem_inverse.region_scene import RegionScene
     path = SAVED/"maps/boundary_fit"/case(view)/"receipts/inference.json"
     return RegionScene.from_record(json.loads(path.read_text())["scene"]), sha256(path)
+
+
+def densest(scene):
+    """The scene's densest body alone: highest fitted permittivity, then largest area. Truth-free."""
+    from bem_inverse.continuation.geometry import signed_area
+    from bem_inverse.region_scene import RegionScene
+    body = max(scene.interfaces, key=lambda i: (scene.materials[scene.regions[i.inside]], signed_area(i.curve.coefficients)))
+    if body.outside != scene.exterior:
+        raise ValueError("The densest body is nested; this start is for separate bodies.")
+    kept = (scene.regions[scene.exterior], scene.regions[body.inside])
+    return RegionScene((body,), {scene.exterior: kept[0], body.inside: kept[1]},
+                       {key: scene.materials[key] for key in kept}, scene.exterior)
+
+
+def start_scene(view, kind):
+    scene, receipt = saved_scene(view)
+    if kind not in STARTS:
+        raise ValueError(f"Unknown start {kind!r}; choose from {STARTS}.")
+    return (scene if kind == "saved" else densest(scene)), receipt
 
 
 def observations(numbers):
@@ -151,16 +177,17 @@ def provenance():
 def run(job):
     """One joint fit: record, map and the solver's receipts in ``output``. A failure is recorded, not raised."""
     arm, first, output, overrides = job[0], job[1], Path(job[2]), dict(job[3] if len(job) > 3 else {})
+    kind = job[4] if len(job) > 4 else "saved"
     output.mkdir(parents=True, exist_ok=False)
     started = perf_counter()
     fitted = views(arm, first)
-    record = dict(method="joined_boundary_fit", arm=arm, first_view=first, views=fitted,
+    record = dict(method="joined_boundary_fit", arm=arm, first_view=first, views=fitted, start_kind=kind,
                   cases=[case(view) for view in fitted], overrides=portable(overrides))
     try:
         from bem_inverse import single_view as SV
         from bem_inverse.inclusion_geometry import endpoint_bounds
         from bem_inverse.physics import make_backend
-        start, receipt = saved_scene(first)
+        start, receipt = start_scene(first, kind)
         rows, catalog = observations(fitted)
         all_rows, everything = observations(range(1, VIEWS+1))
         record.update(provenance(), start=dict(view=first, receipt_sha256=receipt, scene=start.to_record()),
@@ -181,7 +208,7 @@ def run(job):
         row = all_rows[0]
         x, y = np.meshgrid(row["grid_x_m"], row["grid_y_m"], indexing="xy")
         image = SV.rasterize_scene(scene, x, y, 1.0)
-        np.savez_compressed(output/"map.npz", schema="fresnel-reconstruction/1", case_id=name(arm, first),
+        np.savez_compressed(output/"map.npz", schema="fresnel-reconstruction/1", case_id=name(arm, first, kind),
                             method=record["method"], relative_permittivity=image)
         record.update(status="ok", stop_reason=result.stop_reason, detail=result.detail, stages=portable(result.stages),
                       accepted_states=len(result.accepted), work_units=result.work["work_units"], geometry=portable(geometry),
@@ -194,7 +221,7 @@ def run(job):
     record.update(wall_seconds=perf_counter()-started,
                   peak_memory_gib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20)
     (output/"record.json").write_text(json.dumps(record, indent=2, allow_nan=False)+"\n")
-    return name(arm, first), record["status"], record.get("stop_reason"), record.get("kept"), round(record["wall_seconds"], 1)
+    return name(arm, first, kind), record["status"], record.get("stop_reason"), record.get("kept"), round(record["wall_seconds"], 1)
 
 
 def replay(view, output):
@@ -228,6 +255,7 @@ def main():
     parser.add_argument("--view", type=int, choices=range(1, VIEWS+1), help="the first view: its saved scene is the start")
     parser.add_argument("--replay", type=int, choices=range(1, VIEWS+1), help="base check on one view")
     parser.add_argument("--all", action="store_true", help="every fit of the plan that has no record yet")
+    parser.add_argument("--start", choices=STARTS, default="saved", help="the start scene; the plan's is 'saved'")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--throwaway", action="store_true", help="write under the throwaway folder")
     args = parser.parse_args()
@@ -245,19 +273,20 @@ def main():
     if args.all:
         jobs = []
         for arm, first in slots():
-            target = folder/arm/name(arm, first)
+            target = folder/group(arm, args.start)/name(arm, first, args.start)
             if (target/"record.json").is_file():
                 continue
             if target.exists():
-                print(name(arm, first), "has a folder and no record: left alone", flush=True)
+                print(name(arm, first, args.start), "has a folder and no record: left alone", flush=True)
                 continue
-            jobs.append((arm, first, str(target)))
+            jobs.append((arm, first, str(target), {}, args.start))
     elif args.arm and args.view:
-        jobs = [(args.arm, args.view, str(folder/args.arm/name(args.arm, args.view)))]
+        jobs = [(args.arm, args.view, str(folder/group(args.arm, args.start)/name(args.arm, args.view, args.start)),
+                 {}, args.start)]
     else:
         parser.error("choose --list, --replay, --all, or --arm with --view")
-    for arm in {job[0] for job in jobs}:
-        (folder/arm).mkdir(parents=True, exist_ok=True)
+    for job in jobs:
+        Path(job[2]).parent.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for done in pool.map(run, jobs):
             print(*done, flush=True)

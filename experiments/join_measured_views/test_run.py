@@ -38,6 +38,23 @@ def test_the_start_is_the_scene_activity_37_scored():
         assert J.materials(scene) == SV._materials(scene)
 
 
+def test_the_densest_start_is_the_saved_scenes_densest_body_alone():
+    expected = {1: (-.0200, 3.2), 3: (-.0053, 3.1717), 6: (.0081, 2.8453)}   # centre x in metres, permittivity; record.json of activity 37
+    for view in range(1, 9):
+        saved, _ = J.saved_scene(view)
+        scene, _ = J.start_scene(view, "densest")
+        assert len(scene.interfaces) == 1 and set(scene.regions) == {saved.exterior, scene.interfaces[0].inside}
+        value = scene.materials[scene.regions[scene.interfaces[0].inside]]
+        assert value == max(saved.materials[saved.regions[i.inside]] for i in saved.interfaces)
+        assert scene.materials[scene.regions[scene.exterior]] == 1.0 and J.materials(scene) == (scene.regions[scene.interfaces[0].inside],)
+        if view in expected:
+            centre = scene.interfaces[0].curve.coefficients[len(scene.interfaces[0].curve.coefficients)//2]
+            assert np.isclose(centre.real, expected[view][0], atol=1e-4) and np.isclose(value, expected[view][1], atol=5e-4)
+    assert J.start_scene(4, "saved")[0].to_record() == J.start_scene(4, "densest")[0].to_record()   # view 4 has one body
+    assert J.name("eight", 1) == "eight_tx01" and J.name("eight", 1, "densest") == "eight_densest_tx01"
+    assert J.group("two") == "two" and J.group("two", "densest") == "two_densest"
+
+
 def test_settings_are_the_single_view_refits_with_work_per_row():
     one, eight = J.settings(1), J.settings(8)
     assert (one["update_modes"], one["resolution"], one["max_iterations"], one["max_work"]) == (2, 64, 16, 160)
