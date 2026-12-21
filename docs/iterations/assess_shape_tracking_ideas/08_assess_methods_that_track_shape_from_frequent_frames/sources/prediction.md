@@ -26,8 +26,9 @@ for this comparison or form both gradients explicitly at the same curve.
 Allgower and Georg's [*Numerical Continuation Methods*](https://link.springer.com/book/10.1007/978-3-642-61257-2)
 places “Newton’s Method as Corrector” on pp. 17–27. This is a useful
 description of following a solution branch. A stream of noisy measurements
-does not supply a known continuous branch. The implementable sampled version
-above gives the concrete derivative and update.
+does not supply a known continuous branch. Opus could not independently open
+the Springer chapter listing. The sampled version above gives the concrete
+derivative and update.
 
 ## Bounded work and a moving window
 
@@ -38,7 +39,7 @@ measurement sample”. See §§3.3–3.4, problems (10)–(11) and Table 1.
 They shift a finite horizon, update an arrival cost, prepare sensitivities,
 then finish the generalized Gauss–Newton step when the measurement arrives.
 Remark 4 requires bounded inner work for a timing bound. A single-frame
-step cap borrows the budget idea alone. Their short feedback phase excludes
+step cap borrows the budget idea alone. Their short estimation phase excludes
 preparation and their dynamics do not model scattering.
 
 ## Which state needs propagating?

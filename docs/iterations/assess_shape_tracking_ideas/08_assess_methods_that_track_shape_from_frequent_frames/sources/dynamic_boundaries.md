@@ -47,10 +47,41 @@ of arbitrary concavities. The examples use low-order circles and ellipses.
   voids, compared with EKF in simulations and experiments. The abstract does
   not specify a rate state or a sigma-point count.
 
-The [2012 moving-cavity paper](https://doi.org/10.1088/0957-0233/23/3/035401)
-was a lead. I could not open the publisher text. I used the full 2010
-dissertation above for the equations and did not transfer its FEM results
-to the later boundary element paper. Kaipio and Somersalo's
-[book contents](https://link.springer.com/book/10.1007/b138659) locate
-“Nonstationary Inverse Problems” on pp. 115–143. I used the worked example
-above for the state model.
+## Material rates, cavity motion and fast change images
+
+- Kim, Kim, Kim and Kim, [*Dynamic inverse obstacle problems with electrical
+  impedance tomography*](https://doi.org/10.1016/j.matcom.2004.02.004),
+  Mathematics and Computers in Simulation 66 (2004), p. 399,
+  [publisher abstract](https://www.sciencedirect.com/science/article/abs/pii/S0378475404000606).
+  “the shape and location of the obstacle are known a priori”. The EKF
+  estimates changing resistivity. The authors consider first or second
+  time derivatives of resistivity. This supports augmenting a state with
+  rates, but supplies no evidence for estimating a moving boundary.
+- Khambampati et al., [*An analytical boundary element integral approach to
+  track the boundary of a moving cavity using electrical impedance
+  tomography*](https://doi.org/10.1088/0957-0233/23/3/035401), Meas. Sci.
+  Technol. 23 (2012), 035401, first page, abstract. “the cavity changes its
+  location and shape during the time taken to acquire a full set”.
+  The known conductivities and elliptic cavity allow a small state of
+  Fourier coefficients for centre and radii. BEM predicts voltages and an
+  EKF tracks the coefficients in numerical examples. This is the closest
+  boundary-element precedent here. The reviewer accessed the abstract.
+  I checked the [same authors’ abstract as reproduced in the index](https://www.mendeley.com/catalogue/ba8a5ab1-35bb-3afa-98b1-9adbebd7252a/).
+  I could not open the IOP text, so the exact block size, number of
+  solves and any velocity state remain unverified.
+- Adler et al., [*GREIT: a unified approach to 2D linear EIT reconstruction
+  of lung images*](https://www.sce.carleton.ca/faculty/adler/publications/2009/GREIT-2009-algorithm.pdf),
+  (9), (13)–(15), “a linear reconstruction matrix”. Training examples and
+  noise set the map from voltage differences to conductivity change.
+  Once calibrated it needs a matrix application per difference image.
+  A paired microwave implementation would need its own operator and
+  background. It would give a change image without tracking material points.
+
+## Limits of the independent source check
+
+[Opus could not check](../review_opus_diagnostic.md) the **2010 dissertation**
+(host timed out), **Vauhkonen et al.** (abstract blocked) or the
+**Kaipio and Somersalo** chapter range (login). I read the dissertation
+and the PubMed abstract above. The [book contents](https://link.springer.com/book/10.1007/b138659)
+list “Nonstationary Inverse Problems” on pp. 115–143. The book is a
+pointer only. The new 2004 and 2012 readings above are abstract-level.

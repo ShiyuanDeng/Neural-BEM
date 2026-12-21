@@ -51,8 +51,8 @@ The complete off-diagonal array differs from 24 paired channels.
 
 Tobon Vasquez et al., [*A Prototype Microwave System for 3D Brain Stroke
 Imaging*](https://iris.cnr.it/retrieve/b0b01312-e585-4156-ab3d-2a5721133c62/Tobon_sensors2020.pdf),
-Sensors 20 (2020), pp. 3–4, (1)–(2), “data gathered at two different
-acquisition times”. They use background fields, a localized change,
+Sensors 20 (2020), Introduction, p. 2, “data gathered at two different
+acquisition times”. See pp. 3–4, (1)–(2) for the method. They use background fields, a localized change,
 a distorted Born approximation and a truncated singular inverse. The
 result is a spatial change in complex permittivity. No contour, rate
 or tracking recursion is estimated.
@@ -60,5 +60,6 @@ or tracking recursion is estimated.
 The experiment before Fig. 11 differences two 24 by 24 matrices, with
 and without a sphere. Measurements took under four minutes per location,
 the acquisitions were about ten minutes apart, and processing took under
-a second. This separates acquisition from compute particularly well.
+a second. I checked those times in the paper text before Fig. 11. Opus saw only a
+fetch summary for those figures. Acquisition dominates processing here.
 Here we would have to build a different operator for the paired channels.

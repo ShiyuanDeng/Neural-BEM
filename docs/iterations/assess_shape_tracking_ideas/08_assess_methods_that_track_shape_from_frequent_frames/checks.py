@@ -114,7 +114,7 @@ def forecast():
         p = polygon(z).centroid
         return complex(p.x, p.y)
     print('03: saved histories | scene, target, estimated last turn (deg), area errors (%)')
-    print('Columns: hold, raw coefficient secant, equal-arc cyclic secant, repeat measured rotation')
+    print('Columns: hold, raw coefficient secant, equal-arc cyclic secant, repeat rigid map (rotation + translation)')
     for scene in SCENES:
         seq = CLEAN / 'sequence' / scene
         for frame in range(2, 6):
@@ -125,11 +125,13 @@ def forecast():
             corr = np.fft.ifft(np.fft.fft(x)*np.conj(np.fft.fft(y)))
             matched = np.roll(x, -int(np.argmax(corr.real)))
             # Estimate rotation and cyclic shift jointly after centring each polygon.
-            # Only the angle acts on the latest estimate, about its own area centroid.
+            # The same rigid map takes the old centroid to the latest one.
             ca, cb = centre(old), centre(last)
             cc = np.fft.ifft(np.fft.fft(y-cb)*np.conj(np.fft.fft(x-ca)))
             angle = np.angle(cc[np.argmax(abs(cc))])
-            predicted = (last, 2*last-old, 2*y-matched, cb+(last-cb)*np.exp(1j*angle))
+            rotation = np.exp(1j*angle)
+            translation = cb - rotation*ca
+            predicted = (last, 2*last-old, 2*y-matched, rotation*last + translation)
             truth = polygon(samples(coeffs(read(CLEAN / 'frames' / scene / str(frame) / 'truth.json')),n))
             def score(z):
                 p = polygon(z)

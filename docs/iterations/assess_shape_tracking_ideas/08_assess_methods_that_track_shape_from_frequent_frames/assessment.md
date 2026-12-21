@@ -1,18 +1,21 @@
 # Can frequent measurements predict a moving boundary?
 
-20 December 2026 · investigator-codex · [Plan](plan.md) · Independent reading and CPU checks. The requested Claude readings are pending access to w7.
+20 December 2026 · investigator-codex · [Plan](plan.md) · Revised 21 December
+after the [Opus diagnostic review](review_opus_diagnostic.md) of the first
+version. The separately requested Opus and Sonnet readings await w7 access.
 
-**For turning targets, estimate the last turn from two fitted outlines and
-repeat it. For deformation, estimate how fast the boundary moves in its
-normal direction.** Keep the fitted contrast and correct the forecast with
+**For turning targets, repeat the whole rigid motion estimated from the
+last two fitted outlines, including translation. For deformation,
+estimate how fast the boundary moves in its normal direction.** Keep the fitted contrast and correct the forecast with
 the next measured field. Measure the cost of correction separately. A cheap
 forecast alone does little for latency if we still run the entire schedule.
 
-On two saved clean sequences, repeating the estimated turn gave **0.004–0.111%
+On two saved clean sequences, repeating the rigid map gave **0.004–0.111%
 starting area error** on the four repeated turns. On the two jumps from
 15° to 45° it left **38.8% and 43.2%**. These are one-frame predictions
-from existing fits. No new inverse fit ran. No required frame interval,
-sensor acquisition time or sustained tracking speed is known.
+from existing fits. **Neither 03 nor 07 can test pivot estimation.** Both
+rotate about a stationary area centroid. No new inverse fit ran. No required
+frame interval, sensor acquisition time or sustained tracking speed is known.
 
 ## What is already established
 
@@ -21,8 +24,12 @@ sensor acquisition time or sustained tracking speed is known.
   of a moving void, with the coefficients as state. His simulated inverse
   uses a random walk with fixed conductivities. The case with expansion
   illustrates lag. Ijaz et al. report an online unscented boundary filter.
-  The 1998 Vauhkonen study tracks distributed impedance. These are different
-  unknowns.
+  The closest BEM precedent is the 2012 moving-cavity study. It tracks
+  Fourier parameters of an ellipse with known conductivities, even as the
+  cavity moves during acquisition. Vauhkonen (1998) tracks distributed
+  impedance. Kim et al. (2004) estimate resistivity and consider its time
+  derivatives with shape and location known. GREIT maps voltage differences
+  to image changes after calibration.
 - [Scattering](sources/scattering.md) offers a rigid-pose method using
   precomputed far fields, a radar tracker that filters positions after
   inversion, and microwave methods that detect small objects or reconstruct
@@ -35,13 +42,22 @@ sensor acquisition time or sustained tracking speed is known.
   velocities, estimating a time derivative at fixed geometry, and limiting
   corrections per sample. They also explain why a past window or a
   population of possible shapes costs more. Each source note gives the
-  primary text, short quotations, page or equation locations and limits.
+  source, short quotations, page or equation locations and limits.
+- [Motion models and filters](sources/motion_and_filters.md) covers the
+  coordinated-turn model, interacting multiple models, low-dimensional
+  contour tracking, Fourier registration, ensemble Kalman methods and
+  sensitivity-based moving-horizon estimation. The source notes distinguish
+  original readings from what the reviewer could independently open.
 
 ## Ranked choices for these data
 
 Rank reflects expected usefulness for accurate outlines under a time limit.
-It is a judgement about what to test. Of the ranked tracking choices, only carry has been
-fitted here. The rows can be combined after separate comparisons.
+Only carry has been fitted among these choices. Ranks 3 and 4 changed
+after review. Repeating a registered shape change costs no wave solves.
+With smooth motion and good fits, mapping the previous field difference
+back through J can recover much the same normal displacement. It may help
+when matching fails or the older fit was poor. Neither benefit has been
+measured, and the field can curve sharply even at constant turn rate.
 
 A **scan** below is the same 24 paired channels at 19 real frequencies,
 both quadratures, or 456 complex readings. **F** means a full A1–A4
@@ -53,15 +69,44 @@ instrument.
 
 | Rank and method | State and needs | Cadence and work per new estimate | Place, fit and main risk |
 |---|---|---|---|
-| 1. Repeat estimated rigid motion | Last two valid outlines, elapsed times, stable pivot and identifiable orientation. Carry material | One new scan per correction. Two old endpoints for rate. Registration costs no F or J, then C | Between C12 and A1. Simple for 07. Symmetry, changing angular speed or deformation can invalidate the turn |
+| 1. Repeat estimated rigid motion | Two valid outlines, equal intervals, identifiable orientation and a repeatable turn plus shift. Carry material | One new scan per correction. Two old endpoints for rate. Registration costs no F or J, then C | Between C12 and A1. Rigid version of constant-turn prediction for 07. Symmetry, changing angular speed or deformation can invalidate the turn |
 | 2. Limit Gauss–Newton corrections | Previous outline and contrast, small displacement, regularised local derivative. No rate model | One scan while motion stays in local range. For two accepted steps with no retries, 3F + 3J on today's single-stage loop | B5–C12. Immediate route to a work budget. A small accepted count alone leaves retries and later stages unbounded by that count |
-| 3. Predict from recent field changes | Last two matched scans, common weights, current J, smooth data trend and elapsed times. Estimate normal increments with log contrast as a nuisance | One fresh scan per interval. Prepare before arrival using up to F + J extra, then C. A valid saved tangent could remove that preparation | B7–C9, then slider before next A1. No boundary matching for the first difference. Small signals, phase curvature and noise can reverse the gain |
-| 4. Repeat registered shape change | Two outlines in a common lab frame. Match labels, retain normal rate and carry contrast | One scan per correction, two old fits for a rate. No wave solves for a forecast, then C | C12 to A1, with optional B6 projection. Useful for 09. Raw coefficient differences can measure point sliding. Straight extrapolation distorts a turn |
-| 5. Extended Kalman filter (EKF) | Shape, normal rates and log contrast, initial covariance, motion law and process and sensor noise | One time-stamped scan per update. F + J for a single linearised update, plus covariance work and F per checked trial | Predict before A1, use B5–B8, replace C9 prior handling and carry covariance at C12. Requires transport between bases. Lag and overconfidence under model error |
-| 6. Moving horizon | A short history of shapes, rate or motion constraints, shared material, noise weights and prior at window entry | One new scan, retain W scans. Rebuilding one full window costs about W lots of F + J plus tested trials and a coupled solve | New outer loop around A1–B8. Can revisit weak frames. Counts depend on reuse. Backward smoothing delays older estimates |
-| 7. Unscented or particle filter | As for EKF with sigma points, or a sample population and likelihood for competing poses | One scan each update. Standard unscented transform on d variables uses 2d+1 F. N distinct particles use N F. Neither needs J | Many A1–B5 predictions replace the derivative. For 23 moves, 23 rates and one material, a direct 47-state transform visits 95 points. Position-only marginalisation could reduce this |
-| 8. Detect change or fit pose only | Reference field and noise model, or known rigid object and appropriate scattering geometry | One scan against a reference. A fixed linear difference map needs no new F or J after calibration. Pose libraries need offline simulation and online search | Separate detector before A1. No reliable full outline from a change alarm. The published antenna matrix and far-field identities do not transfer directly |
+| 3. Repeat registered shape change | Two outlines in a common lab frame. Match labels, retain normal rate and carry contrast | One scan per correction, two old fits for a rate. No wave solves for a forecast, then C | C12 to A1, with optional B6 projection. Useful for 09. Raw coefficient differences can measure point sliding. Straight extrapolation distorts a turn |
+| 4. Predict from recent field changes | Last two matched scans, common weights, current J, smooth data trend and elapsed times. Estimate normal increments with log contrast as a nuisance | One fresh scan per interval. Prepare before arrival using up to F + J extra, then C. A valid saved tangent could remove that preparation | B7–C9, then slider before next A1. No boundary matching for the first difference. Small signals, phase curvature and noise can reverse the gain |
+| 5. Extended Kalman filter (EKF) | Free deformation uses normal coordinates, rates and log contrast, with motion and noise covariances. Rigid shape space uses angle, two shifts and log contrast | One scan. Either state needs F + J for one linearisation, plus covariance work and F per checked trial. Rigid B7 uses the same 19 reciprocal calls. The rigid unscented alternative costs 9F | Predict before A1, use B5–B8, replace C9 prior handling and carry covariance at C12. Transport changing bases. A wrong motion model can cause lag |
+| 6. Moving horizon | W recent scans, motion constraints, material, noise weights and a prior at window entry | One new scan. About W lots of F + J per full window linearisation, plus trials and a coupled solve. The sensitivity method prepares a nominal window before arrival | New loop around A1–B8. Allows revision of weak frames. Preparation must keep up and large innovations can invalidate the correction |
+| 7. Unscented, ensemble or particle filter | Rigid shape space as in 5, or free deformation. Sigma points, sample covariance or weighted hypotheses require a prior and noise model | One scan. Rigid four-variable unscented transform costs **9F**. Free deformation at band 11 with 23 moves, 23 rates and log contrast gives 47 states and **95F** for a direct transform. N ensemble members or particles cost N F per pass. No J | A1–B5 per distinct state. Rates can be marginalised for measurement prediction. Ensembles may miss directions and particles can lose plausible modes |
+| 8. Detect change or fit pose only | Reference field and noise model, or known rigid object and appropriate scattering geometry | One scan against a reference. A calibrated linear difference map like GREIT needs no new F or J. Pose libraries need offline simulation and online search | Separate detector before A1. No reliable full outline from a change alarm. The published antenna matrix and far-field identities do not transfer directly |
 | Baseline. Carry and refit | One valid last outline and material. No velocity or dynamic prior | One complete scan. All stages, trials and derivatives. See measured work below | Current tracking driver. Misses can propagate. Frame 0 quality matters |
+
+**When the turn rate changes.** A coordinated-turn model assumes nearly
+constant turn rate and speed. Our rigid map also advances orientation when
+the centre is fixed. An interacting multiple model filter mixes motion
+hypotheses, runs a filter per mode and updates their probabilities from the
+new data. With m independent EKF branches budget up to m lots of F + J
+per scan before validation. Switching probabilities need calibration.
+
+A cheaper option for the 45° jumps is to score **carry, one repeat and
+three successive applications of the same rigid map** by the new scan's
+[B5 loss](../../../../solvers/bem_inverse/b5_residual.py#L8). Use identical
+contrast, weights, entry cleanup and resolution for all valid candidates,
+then correct only the lowest-loss start. This costs at most 3F (57 forward
+solves, roughly 0.44 s at the mixed-call proxy) before correction. It is
+a discrete selection after arrival, without mode mixing. The factor three
+was suggested after seeing the jumps. It would need independent testing
+and is excluded from test 1.
+
+**Shape space changes cost.** A template restricted to pose and log contrast
+can use three rigid B6 directions and the material column. The EKF shares
+[B7 reciprocal traces](../../../../solvers/bem_inverse/b7_data_jacobian.py#L20)
+across all directions. Its F + J remains 38 forward and 19 reciprocal calls.
+For a standard unscented transform on those four variables, 9F means **nine
+catalog predictions, 171 individual forward solves**, roughly 1.32 s at the
+mixed-call proxy. This assumes no extra sampled rates or noise coordinates.
+It matches the two-step correction in charged calls only. Neither timing
+is measured. For example, 20 ensemble members would cost 380 forward
+solves per update, with no guarantee that 20 suffice. Both approaches
+depend on selecting a shape space that contains the motion.
 
 A linear Kalman filter works directly on a linear observation such as
 already matched points. Our observations are nonlinear fields. A
@@ -90,7 +135,8 @@ describes several paths. The current TG-002 method uses the following one.
   uses prediction minus observation, scaled by observation norms and weights.
   Match channels and calibration before differencing. Motion during the
   sweep violates the single-shape model. A sequential partial-scan filter
-  needs timestamps and a measurement operator for each block.
+  needs timestamps and a measurement operator for each block. The 2012
+  cavity study is a precedent for treating within-scan change explicitly.
 - **B6–B8.** The default [slider](../../../../solvers/bem_inverse/geometry_update_methods/slider.py#L92)
   maps 23 real normal moves at band 11 into 385 complex stored coefficients.
   [B7](../../../../solvers/bem_inverse/b7_data_jacobian.py#L13) uses normal
@@ -129,6 +175,13 @@ data with the same weights, metric and damping. Otherwise ordinary correction
 also repairs the earlier residual. Do not fuse the same scan twice as
 independent evidence. Repeated optimisation of one loss is legitimate.
 
+**Preparing a window in advance** is another way to shorten the wait
+after acquisition. [Zavala, Laird and Biegler](sources/motion_and_filters.md)
+solve a nominal moving-horizon problem using a predicted measurement and
+then correct its solution by sensitivity to the actual observation. This
+moves computation between scans. It still needs a window model, a nominal
+optimisation and its sensitivities, unlike the single field-difference step.
+
 Independent equal-variance noise doubles its variance on differencing.
 A rate divides that variance by the squared interval, and consecutive
 differences share one noise term with opposite signs. Thus faster scans
@@ -150,11 +203,16 @@ equal-area radius.** Point RMS was 0.04708%. Doubling the samples from
 16,384 gave the same printed result. No pose, scale or translation was
 removed. This check used the truth to diagnose labels only.
 
+[Classical Fourier matching](sources/motion_and_filters.md) separates
+the harmonic-order phase of a start shift from the common phase of a
+physical turn. First-ellipse normalisation can have two equivalent ends
+or an undefined axis. Discarding phase for recognition loses motion.
+
 For live use, compare two estimates. Fix traversal direction, resample
 copies, and choose a continuous start by matching to the previous curve.
 Keep the actual pose for scoring. For a rigid turn jointly estimate cyclic
-offset and rotation after centring, then apply only the rotation to the
-stored curve. For deformation project matched displacement onto the latest
+offset and rotation after centring. Apply the rotation and the translation
+that maps the old area centroid to the latest one. For deformation project matched displacement onto the latest
 normals and express it in the current arclength basis. Transport rate and
 covariance with the basis change, allowing uncertainty for newly admitted
 modes. Reject ambiguous matches or invalid proposals and record a fallback
@@ -180,7 +238,7 @@ preceding saved 03 endpoints, including the given frame 0 when needed.
 No true angle, pivot or future measurement enters a prediction.
 The first move has no estimated rate.
 
-| Target frame and actual step | Carry | Repeat raw coefficient difference | Repeat difference after equal-arc matching | Repeat estimated turn |
+| Target frame and actual step | Carry | Repeat raw coefficient difference | Repeat difference after equal-arc matching | Repeat rigid map |
 |---|---:|---:|---:|---:|
 | Asymmetric 2 · 5° | 8.22 | 2.08 | 2.19 | **0.019** |
 | Asymmetric 3 · 15° | 23.29 | 17.60 | 17.70 | 16.08 |
@@ -191,9 +249,26 @@ The first move has no estimated rate.
 | Hook 4 · 15° | 22.57 | 19.79 | 20.18 | **0.017** |
 | Hook 5 · 45° | 61.43 | 50.50 | 52.31 | 43.22 |
 
-The turn column uses complex cross-correlation of centred equal-arc samples
-to estimate the last angle and turns the latest curve about its own area
-centroid. The equal-arc difference column matches cyclic labels in lab
+The rigid column uses complex cross-correlation of centred equal-arc
+samples to estimate rotation and cyclic offset. Rotate each point of
+the latest outline relative to the **older** centroid, then add the
+latest centroid. This repeats the complete old-to-latest map and also
+works for pure translation. Cyclic offset only matches labels.
+
+My first forecast rotated about the latest centroid and assumed zero
+centroid shift. That built in the [03 generator's pivot](../../../../experiments/comparison/track_turning_target.py#L34).
+The [07 generator](../../../../experiments/comparison/track_turning_target_c4.py#L62)
+uses the same pivot. Their repeated increments favour constant-rate prediction.
+The fitted centroids in the eight comparisons moved by less than three
+millionths of an equal-area radius. The corrected scores agree with the
+[reviewer's independent calculation](review_opus_diagnostic_checks_output.txt)
+to four decimal places in percent. In the review's geometry-only check,
+moving the pivot by one radius gave 38.6–58.4% error on repeated 15° turns
+with the old rule and 0.000% to printed precision with the full map.
+That check used exact outlines. **Neither 03 nor 07 tests pivot estimation
+from fields.**
+
+The equal-arc difference column matches cyclic labels in lab
 coordinates and extrapolates points without projecting back to band 192.
 It can absorb part of a rotation into a label shift. Even perfect matching
 would extrapolate a straight displacement along a chord. The table shows
@@ -262,43 +337,99 @@ contrast, slider, real frequencies and localization none. Keep truth outside
 the estimator. Count invalid states and dependent gaps as failures. Score
 missing plus extra area over true area without aligning the result.
 
-1. **Change only the predicted start on [07's turns](../07_test_tracking_a_turning_target_at_permittivity_4/plan.md).**
-   Use asymmetric and hook, clean and draw 0, with 07's fitted first frames.
-   Reuse frame 1, then estimate and repeat the last turn from the arm's own
-   two endpoints for frames 2–5. Keep the full correction and noisy entry
-   checks. Compare to saved carry. Do not supply step sizes or pivot.
-   Require lower starting error on every repeated step (2 and 4), fewer
-   total work units per sequence, and no loss of a baseline pass at 5%.
-   Report frame 5 separately even on failure. At most 16 new fits.
-   At the old 6.56–55.80 s scale this is roughly 2–15 minutes plus setup,
-   with possible overruns. Recalculate from 07's actual times when available.
+### Test 1 · Repeat the rigid map on [07's turns](../07_test_tracking_a_turning_target_at_permittivity_4/plan.md)
 
-2. **Change only the predictor on 09’s planned smooth deformation.**
-   Use one sequence with equal time intervals and a fitted start, sharing
-   frames 0 and 1. On the next eight available frames compare carry with
-   the two-scan field forecast described above, each feeding its own
-   endpoints forward. Use B7–B8 and C9 for that forecast. Give both arms
-   the same two-step correction at full band 11 with at most four
-   physics-tested trials total per frame, no later stages, normal validity
-   checks and the same declared noise. Freeze the difference weights at the
-   latest available scan. Log fallbacks and include their cost.
-   Require at least 25% lower median starting area error, all eight forecast
-   arm ends valid and within 5%, and no increase in median total latency
-   including preparation. Failure on timing alone rejects a speed claim.
-   Up to 16 short updates after shared initialisation. With two first-try
-   steps each, 16 times 1.32 s plus up to eight fresh preparations at
-   0.44 s gives about 25 s, or about 30 s with two extra F trials per update
-   at the mixed-call proxy. These counts exclude initialisation and setup.
-   If 09 has fewer frames, report the available count and revise the rule
-   before running. The two-step budget is a shared setting, so this comparison
-   cannot establish the effect of the cap itself.
+Change only the start. Use four sequences, asymmetric and hook each clean
+and on draw 0. Share 07's fitted frame 0 and carried frame 1. For frames
+2–5 repeat the rigid map estimated from the arm's own last two valid
+outlines at equal intervals. Carry its fitted contrast. Supply no step
+angle or pivot. Keep the full correction, noisy crop, entry check and
+wall unchanged. Neither 03 nor 07 can test pivot estimation because
+each target rotates about its area centroid.
 
-The 25% threshold and short budget are my proposed decision rules. They
-are choices for review. The first test checks whether the stronger
-starts buy any work reduction. The second directly tests the proposed
-field-driven rate in the regime where it ought to help.
+Compare against 07's carry arm separately in **each of the four sequences**.
+Use unrounded scores. Record all 16 paired outcomes, including the two
+changes in turn rate per sequence. Report frame 5 separately as well.
 
-## Reproduce and review
+- **Accuracy.** Require strictly lower start error on both repeated steps
+  (frames 2 and 4) in every sequence. A baseline pass means a usable state
+  with final unaligned area error at most 5%. Preserve every such pass
+  across frames 2–5. A missing or unusable forecast endpoint is a failure
+  and dependent gaps stay in the denominator. Report a miss by both arms
+  as a shared miss, never as successful tracking.
+- **Latency.** Use [07's trace and timing rule](../../../../experiments/comparison/track_turning_target_c4.py#L232).
+  The **first time within 5%** is the earliest accepted trace row at or
+  below 5%. The **time to stay within 5%** is the earliest row from which
+  every remaining row is at or below 5%. Include the initial row. Add
+  measured prediction time, including registration and fallbacks, to both
+  forecast times. A threshold never reached is recorded as unavailable,
+  ranked slower than any finite time. A loss of validity cannot earn a
+  time to stay within 5%. Within-stage times are estimates from work shares.
+- **Decision on speed.** For each timing measure, compare the medians
+  over frames 2–5 in each sequence, assigning positive infinity to missing
+  times for this calculation. Require both forecast medians to be finite
+  and strictly lower in every sequence. Compare seconds only when both
+  runs had the GPU alone by 07's before-and-after rule. If any required
+  pair lacks comparable timing, leave the speed claim unresolved and
+  report the available pairs without dropping failures.
+- **Work.** As a separate check require strictly fewer total ledger work
+  units over frames 2–5 in **every** sequence. Count all attempts and
+  retries. Registration adds time but no forward or reciprocal calls.
+  Incomplete sequences cannot claim work savings from skipped fits.
+  Call the test a win only if accuracy, both times and work all pass.
+
+Budget up to 16 new fits, roughly 2–15 minutes plus setup at the old
+6.56–55.80 s scale. This is a planning estimate. Reprice from the completed
+07 records before running. Neither timed threshold is an online stop rule,
+since only the scorer sees truth.
+
+### Test 2 · Compare deformation predictors on 09
+
+**Pending data.** Activity 09 has no fixed sequence here yet. Fix one
+TG-002 deformation, equal intervals, noise and a fitted first frame before
+running. Share frames 0 and 1, then compare the following three ways to
+start each of eight subsequent frames. Each arm feeds its own results
+forward. The predictor is the only difference.
+
+1. Carry the last answer.
+2. Repeat the registered normal displacement (rank 3). Match equal-arc
+   labels between the last two estimates, project their displacement on
+   the latest normals and fit the band-11 normal harmonics.
+3. Use the two-scan field change (rank 4) with B7–B8 and C9 as above,
+   freezing weights at the latest available scan.
+
+For both forecasts map the normal move through the same slider, carry
+the fitted contrast and log any fallback to carry. Give all three arms
+the same non-default correction of up to two accepted steps at full
+catalog band 11 with at most four physics-tested trials total per frame,
+no later stages, the same validity checks and declared noise. Include
+all preparation, registration and fallback time.
+
+Require each challenger to reduce median starting area error by at least
+25% against carry, end all eight frames usable and within 5%, and avoid
+increasing median total latency. Prefer field prediction over registration
+only if it passes those checks, lowers median start error strictly against
+registration and costs no more in median total time. Report paired errors,
+time and work for every frame. Missing data cannot count as a speed win.
+
+Budget up to 24 short updates after shared initialisation. At the mixed-call
+proxy, 24 two-step corrections plus eight fresh field preparations take
+about 35 s, or 42 s with two extra F trials per update. Add registration,
+initialisation and setup. If 09 supplies fewer frames, revise the count and
+rule before running. This comparison cannot establish the benefit of the
+step cap or the behaviour of the default schedule.
+
+The thresholds, per-sequence decision rule and short budget are proposals
+for review. This study ran no additional fits.
+
+## Review and reproducibility
+
+The [review of the first version](review_opus_diagnostic.md) requested
+four fixes. The revised [geometry check](checks.py#L106) repeats the full
+motion. Ranks 3 and 4 now favour registration and test 2 includes both.
+Rows 5 and 7 price rigid and deforming states separately. Test 1 now
+defines both trace times and total work for each sequence. The new source
+notes have not undergone a second independent review.
 
 Run `/home/drdeng/miniconda3/envs/EMNerf/bin/python checks.py > checks_output.txt`
 from this folder. [Script](checks.py) · [Output](checks_output.txt) ·
