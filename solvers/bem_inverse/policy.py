@@ -69,6 +69,10 @@ class CumulativePolicy:
     avoid_terminal_linearization: bool = False
     # Opt-in stage progress exit, independent of the LM damping rule.
     plain_progress_exit: bool = False
+    # Opt-in loss-cut exit in every fit stage (BackendConfig.loss_cut_exit); off by default.
+    loss_cut_exit: bool = False
+    loss_cut_ratio: float = .1
+    loss_cut_first_step: int = 4
     # Optional controls for full-catalog resolution and delayed progress exits.
     full_catalog_trace_cutoff: object = None
     progress_exit_minimum_modes: int = 0
@@ -106,6 +110,8 @@ class CumulativePolicy:
                                reach_fraction=self.reach_fraction,
                                damping_rule=self.damping_rule, avoid_terminal_linearization=self.avoid_terminal_linearization,
                                plain_progress_exit=self.plain_progress_exit, record_diagnostics=self.record_diagnostics,
+                               loss_cut_exit=self.loss_cut_exit, loss_cut_ratio=self.loss_cut_ratio,
+                               loss_cut_first_step=self.loss_cut_first_step,
                                progress_window=self.progress_window,
                                minimum_relative_progress=self.minimum_relative_progress)
         count = len(observations)

@@ -458,6 +458,11 @@ def fit_stage(curve, stage, contrast, update, config, ledger, *, physics, forwar
                     checks.insufficient_progress(history, config.progress_window, config.minimum_relative_progress)):
                 stop_reason = 'progress_exit'
                 break
+            if (config.loss_cut_exit and iteration >= config.loss_cut_first_step and
+                    not checks.loss_converged(current.loss, config.loss_tolerance) and
+                    checks.small_loss_cut(history, config.loss_cut_ratio)):
+                stop_reason = 'small_loss_cut'
+                break
             if (config.damping_rule == 'agreement' and not config.plain_progress_exit and
                     not checks.loss_converged(current.loss, config.loss_tolerance) and
                     checks.shortened_stagnation(history, config.progress_window, config.minimum_relative_progress)):

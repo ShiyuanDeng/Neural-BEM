@@ -255,6 +255,13 @@ Update damping, invoke accepted-state callbacks, and normally rebuild the
 geometry directions and Jacobian at the accepted boundary. Check loss,
 gradient, step, iteration, and enabled stagnation conditions.
 
+Two opt-in stage exits sit after the rebuild, both off by default:
+`plain_progress_exit` (slow progress over a window of steps) and
+`loss_cut_exit` (from step `loss_cut_first_step`, a step that cut the loss by
+less than `loss_cut_ratio` of the previous step's cut, in
+[`small_loss_cut()`](../../solvers/bem_inverse/checks.py#L362)). Either ends
+the stage normally, keeping the accepted state, so the next stage starts.
+
 Code: [accepted-state handling](../../solvers/bem_inverse/fit_stage.py)
 and [`c12_iteration.py`](../../solvers/bem_inverse/c12_iteration.py) and
 [`checks.py`](../../solvers/bem_inverse/checks.py).

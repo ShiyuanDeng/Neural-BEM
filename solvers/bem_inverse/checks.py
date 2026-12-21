@@ -359,6 +359,17 @@ def shortened_stagnation(history, window, minimum_progress):
             (start-end)/max(abs(start), np.finfo(float).tiny) < minimum_progress)
 
 
+def small_loss_cut(history, ratio):
+    """The last accepted step cut the loss by less than ``ratio`` times the step before it did.
+
+    ``history`` holds the stage's entry state, then one row per accepted step.
+    """
+    if len(history) < 3:
+        return False
+    before, previous, last = (row['loss'] for row in history[-3:])
+    return previous-last < ratio*(before-previous)
+
+
 def insufficient_progress(history, window, minimum_progress):
     """Plain accepted-loss progress exit, without a shortened-step condition."""
     if len(history) <= window:

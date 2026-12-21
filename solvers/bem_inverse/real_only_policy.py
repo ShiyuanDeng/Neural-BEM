@@ -26,6 +26,10 @@ The ``simultaneous`` and ``single`` schedules have no ladder and no warm-up.
 ``fixed_band`` holds the shape band at one value in every stage, the warm-up
 included, and drops the frontier and tail. Stage count, frequencies, quotas and iteration caps stay the
 same, so only the band differs from the adaptive schedule.
+
+``last_full_stage`` (opt-in, default ``None``) ends the schedule after that whole-catalog stage, counting
+``full_1_M11`` as 1, with no frontier and no tail. ``last_full_stage=3`` runs ``full_1_M11``, ``full_2_M15`` and
+``full_3_M19`` after any ladder. Stages kept are unchanged.
 """
 from dataclasses import dataclass
 
@@ -43,6 +47,7 @@ class RealOnlyPolicy(CumulativePolicy):
     frequency_schedule: str = 'continuation'
     fixed_band: object = None
     warmup: bool = True
+    last_full_stage: object = None
 
     def __post_init__(self):
         super().__post_init__()
@@ -53,6 +58,12 @@ class RealOnlyPolicy(CumulativePolicy):
             raise ValueError('fixed_band must be a positive integer or None')
         if band is not None and self.frequency_schedule == 'single':
             raise ValueError('The single-frequency schedule grows its band from the measured frontier.')
+        last = self.last_full_stage
+        if last is not None:
+            if isinstance(last, bool) or not isinstance(last, int) or not 1 <= last <= len(self.release_bands+self.fixed_bands):
+                raise ValueError('last_full_stage must be None or a scheduled whole-catalog stage number')
+            if self.frequency_schedule == 'single':
+                raise ValueError('The single-frequency schedule has no numbered whole-catalog stages.')
 
     # Shape bands released on the whole catalog, in order, and their work quotas.
     def _release_sequence(self):
@@ -115,10 +126,12 @@ class RealOnlyPolicy(CumulativePolicy):
                     purpose='Real frequency prefix; '+('M fixed' if self.fixed_band else
                             'M=floor(3*max(real(k_exterior)))')+', K_geometry=2*M+2'))
         for index, band in enumerate(self.release_bands+self.fixed_bands, 1):
+            if self.last_full_stage is not None and index > self.last_full_stage:
+                break
             operations.append(self._release(problem, physics, index, band, noisy,
                 'Full real catalog with '+('recurrent noise cleanup' if noisy else
                     'one-time state cleanup' if band == self.fixed_bands[0] else 'shape-band release')))
-        if self.fixed_band is None:
+        if self.fixed_band is None and self.last_full_stage is None:
             first = self.fixed_bands[-1]+self.frontier_step
             operations.append(self._frontier(first, range(first, self.frontier_top+1, self.frontier_step)))
         return self._explicit_cleanup(operations)
@@ -146,4 +159,10 @@ class RealOnlyPolicy(CumulativePolicy):
              if self.warmup else 'no warm-up'),
             f'frequency schedule: {self.frequency_schedule}; fixed shape band: {self.fixed_band}',
             'declared-noise whitening, discrepancy stop and recurrent cleanup as in CumulativePolicy']
+        if self.last_full_stage is not None:
+            plan['changes_from_DF'].append(f'schedule ends after whole-catalog stage {self.last_full_stage}; '
+                                           'no frontier or tail')
+        if self.loss_cut_exit:
+            plan['changes_from_DF'].append(f'loss-cut stage exit from accepted step {self.loss_cut_first_step}: '
+                                           f'a cut below {self.loss_cut_ratio:g} of the previous step\'s ends the stage')
         return plan

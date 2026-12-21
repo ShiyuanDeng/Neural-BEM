@@ -91,6 +91,12 @@ class BackendConfig:
     minimum_relative_progress: float = .01
     avoid_terminal_linearization: bool = False
     plain_progress_exit: bool = False
+    # Opt-in loss-cut exit (C12): from accepted step ``loss_cut_first_step`` on, end the stage when the step just
+    # accepted cut the loss by less than ``loss_cut_ratio`` times the previous accepted step's cut. The stage keeps
+    # that step's state and returns normally, so the next stage starts as usual. Off by default.
+    loss_cut_exit: bool = False
+    loss_cut_ratio: float = .1
+    loss_cut_first_step: int = 4
     record_diagnostics: bool = False
 
     def __post_init__(self):
@@ -108,6 +114,9 @@ class BackendConfig:
         integer(self.progress_window, 'progress_window')
         if not np.isfinite(self.minimum_relative_progress) or not 0 <= self.minimum_relative_progress < 1:
             raise ValueError('Minimum progress must lie in [0,1).')
+        if not np.isfinite(self.loss_cut_ratio) or not 0 < self.loss_cut_ratio < 1:
+            raise ValueError('loss_cut_ratio must lie in (0, 1).')
+        integer(self.loss_cut_first_step, 'loss_cut_first_step', minimum=2)
 
     def bounds(self, orders):
         order = np.asarray(orders)
