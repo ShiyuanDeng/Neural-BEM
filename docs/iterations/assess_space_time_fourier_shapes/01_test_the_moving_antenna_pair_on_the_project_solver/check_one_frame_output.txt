@@ -1,0 +1,34 @@
+setting B: 48 frames, 1 trace per frame, wavenumbers k_e a = (1.5, 3.0, 4.5), contrast 0.1667
+frequencies (MHz): 97.4, 194.8, 292.2
+
+1. scene
+   truth band 4; every frame is a valid simple curve
+   farthest point from the origin 1.532 a; highest point y = 1.063 a (antennas at y = 3.2 a); smallest radius about the centre 0.595 a
+   speed spread of the truth in polar angle (max/min): 1.32 to 2.01
+   transmitter x by frame, pass 1: [-5.5, -4.5, -3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5]
+   transmitter x by frame, pass 2: [5.5, 4.5, 3.5, 2.5, 1.5, 0.5, -0.5, -1.5, -2.5, -3.5, -4.5, -5.5]
+
+2. truth fields: modal Muller (token 512, K_trace 64) against nodal Kress
+   frame | |u| at the 3 frequencies | Kress N256 vs N512 | N512 vs N1024 | modal vs N1024 | nodal N128 vs N1024
+       0 | 6.499e-03 5.369e-03 4.113e-03 | 1.28e-15 | 8.71e-16 | 9.61e-15 | 1.61e-15
+      11 | 5.308e-03 5.098e-03 3.822e-03 | 1.04e-15 | 8.43e-16 | 6.84e-15 | 2.06e-15
+      23 | 8.289e-03 9.262e-03 8.129e-03 | 7.31e-16 | 1.03e-15 | 7.75e-15 | 1.04e-15
+      24 | 8.343e-03 9.265e-03 8.040e-03 | 1.50e-15 | 1.17e-15 | 1.46e-14 | 1.65e-15
+      47 | 7.582e-03 5.065e-03 4.994e-03 | 2.30e-15 | 1.92e-15 | 2.78e-14 | 2.82e-15
+
+3. sensitivity to the 13 normal-move amplitudes (band-8 curves, frame 24)
+   truth, padded to band 8: modal reciprocal vs modal centred difference 9.11e-09; modal vs nodal N128 reciprocal 7.66e-15; slider matrix modal-prep vs nodal-prep 0.0e+00
+      column sizes |dF/da| (a0, cos 1..6, sin 1..6): 7.68e-02 7.23e-02 4.76e-02 1.64e-02 3.82e-02 4.41e-02 2.70e-02 4.62e-02 7.65e-02 8.16e-02 6.51e-02 3.57e-02 1.99e-02
+   start circle, radius 0.9: modal reciprocal vs modal centred difference 7.04e-10; modal vs nodal N128 reciprocal 7.71e-15; slider matrix modal-prep vs nodal-prep 0.0e+00
+      column sizes |dF/da| (a0, cos 1..6, sin 1..6): 5.34e-02 5.10e-02 3.17e-02 3.33e-03 3.76e-02 5.27e-02 4.46e-02 3.05e-02 5.92e-02 7.06e-02 5.66e-02 2.51e-02 4.22e-03
+
+4. cost of one frame on the CPU, one thread (3 frequencies: forward, reciprocal sensitivity, slider)
+   modal Muller: linearize first 0.189 s, then 0.184 s (slider 0.001, forward 0.182, derivative 0.001); trial evaluation 0.170 s
+      modal stage seconds over all calls: {'geometry': 2.631, 'waves': 0.36, 'assembly': 7.96, 'factorization': 0.186, 'fields': 0.033, 'jacobian': 0.003}
+   nodal Kress N128: linearize first 0.113 s, then 0.112 s (slider 0.001, forward 0.109, derivative 0.002); trial evaluation 0.110 s
+   nodal Kress N64: linearize first 0.034 s, then 0.032 s (slider 0.001, forward 0.030, derivative 0.001); trial evaluation 0.032 s
+   truth data, nodal Kress N256: 0.43 s for the 3 frequencies of one frame
+   truth data, nodal Kress N512: 1.75 s for the 3 frequencies of one frame
+   truth data, nodal Kress N1024: 7.35 s for the 3 frequencies of one frame
+
+peak memory of this process: 0.83 GB
