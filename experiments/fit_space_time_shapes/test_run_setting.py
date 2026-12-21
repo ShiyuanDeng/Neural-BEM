@@ -123,6 +123,30 @@ def test_a_code_error_is_not_a_refusal_and_can_be_rerun_with_its_record_kept(sta
     assert R.record_path(dict(stand_in, name='static')).with_name('static.error_1.json').exists()
 
 
+def test_a_table_left_without_a_start_by_a_code_error_is_rerun_once_the_start_is_repaired(stand_in):
+    fixed, table = dict(stand_in, name='penalty_mu10000'), dict(stand_in, name='table_leg_nt2')
+    assert R.run_task(dict(fixed, solver='broken'))['status'] == 'error'
+    assert R.run_task(table)['status'] == 'no_start'                       # its start is a code error, so it never ran
+    assert R.run_task(dict(table, retry_errors=True))['skipped']           # nothing to repair it with yet
+    assert R.run_task(dict(fixed, retry_errors=True))['status'] == 'ok'
+    assert R.summarise_draw('test', 'B', 0.05, 0)['stale_no_start'] == ['table_leg_nt2']
+    assert R.run_task(table)['skipped']                                    # an ordinary run never touches a record
+    repaired = R.run_task(dict(table, retry_errors=True))
+    assert repaired['status'] == 'ok' and not repaired['skipped']
+    kept = json.loads(R.record_path(table).with_name('table_leg_nt2.no_start_1.json').read_text())
+    assert kept['status'] == 'no_start' and R.record_path(fixed).with_name('penalty_mu10000.error_1.json').exists()
+    assert R.summarise_draw('test', 'B', 0.05, 0)['stale_no_start'] == []
+    assert R.run_task(dict(table, retry_errors=True))['skipped']           # only the affected tasks, only once
+
+
+def test_a_start_the_solver_refused_stays_a_recorded_failure(tmp_path, monkeypatch):
+    monkeypatch.setattr(T, 'OUT', tmp_path)
+    written(tmp_path, 0, 'penalty_mu10000', status='start_refused')
+    written(tmp_path, 0, 'table_leg_nt2', status='no_start')
+    spec = dict(setting='B', noise=0.05, draw=0, run_date='test', solver='linear', name='table_leg_nt2', retry_errors=True)
+    assert R.run_task(spec)['skipped'] and R.summarise_draw('test', 'B', 0.05, 0)['stale_no_start'] == []
+
+
 def test_joint_solves_refuse_a_start_that_cannot_be_evaluated(stand_in):
     P, x0, _ = R.problem(dict(stand_in))
     bad = np.tile(x0, (P.W, 1)); bad[2] *= 100.0
@@ -151,7 +175,7 @@ def test_the_driver_runs_a_whole_draw_in_worker_processes(stand_in, tmp_path, ca
 
 
 # ---------- choices and verdict, on hand-written records ----------
-def written(tmp_path, draw, name, mean_error=0.02, misfit=1.0, status='ok', seconds=10.0, **more):
+def written(tmp_path, draw, name, mean_error=0.02, misfit=1.0, status='ok', seconds=10.0, setting='B', **more):
     method, options = R.parse(name)
     fields = dict(status=status, reason=None if status == 'ok' else 'why', method=method, options=options,
                   seconds=seconds, cpu_seconds=seconds, counts=dict(solves=5, refused={}))
@@ -159,19 +183,19 @@ def written(tmp_path, draw, name, mean_error=0.02, misfit=1.0, status='ok', seco
         fields.update(error=[mean_error]*4, error_without_floor=[mean_error/2]*4, mean_error=mean_error,
                       misfit=misfit, numbers_stored=17,
                       facing=[0.01]*4, far=[0.03]*4, facing_one_way=[0.01]*4, far_one_way=[0.02]*4,
-                      empty_sides=[[], [], [], []], compressed_error=[mean_error]*4)
+                      empty_sides=[[], [], [], []], compressed_error=[mean_error]*4, start_error=[0.04]*4)
     fields.update(more)
-    target = R.record_path(dict(setting='B', noise=0.05, draw=draw, run_date='test', name=name))
+    target = R.record_path(dict(setting=setting, noise=0.05, draw=draw, run_date='test', name=name))
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(fields))
 
 
-def full_draw(tmp_path, draw, static_error=0.03125, table_error=0.015625, **changes):
-    names, _ = R.task_names('B')
+def full_draw(tmp_path, draw, static_error=0.03125, table_error=0.015625, other_error=0.02, setting='B', **changes):
+    names, _ = R.task_names(setting)
     for name in names:
-        options = dict(mean_error=static_error if name == 'static' else table_error if name.startswith('table_leg') else 0.02)
+        options = dict(mean_error=static_error if name == 'static' else table_error if name.startswith('table_leg') else other_error)
         options.update(changes.get(name, {}))
-        written(tmp_path, draw, name, **options)
+        written(tmp_path, draw, name, setting=setting, **options)
 
 
 def test_the_term_count_is_the_first_usable_fit_at_the_noise_level(tmp_path, monkeypatch):
@@ -225,6 +249,17 @@ def test_a_draw_without_a_comparison_is_flagged_and_the_verdict_withheld(tmp_pat
     assert summary['verdict']['flags'] == ['draw 2: no usable Legendre table', 'draw 4: no static comparator']
 
 
+def test_a_stale_no_start_withholds_the_pass_rule_and_a_summary_can_be_replayed_without_writing(tmp_path, monkeypatch):
+    monkeypatch.setattr(T, 'OUT', tmp_path)
+    for draw in range(6):
+        full_draw(tmp_path, draw, **(dict(table_cos_nt6=dict(status='no_start')) if draw == 3 else {}))
+    summary = R.summarise('test', 'B', 0.05, range(6), write=False)
+    assert not (R.folder('test', 'B', 0.05)/'summary.json').exists()
+    assert summary['verdict']['passed'] is None and 'never ran' in summary['verdict']['withheld']
+    assert summary['verdict']['flags'] == ['draw 3: table_cos_nt6 never ran after its start was repaired']
+    assert summary['draws'][0]['table_leg']['result']['start_error'] == 0.04   # read after the term count is chosen
+
+
 def test_the_time_projection_makes_tables_wait_for_their_start(tmp_path, monkeypatch):
     monkeypatch.setattr(T, 'OUT', tmp_path)
     names, after = R.task_names('B')
@@ -235,6 +270,106 @@ def test_the_time_projection_makes_tables_wait_for_their_start(tmp_path, monkeyp
     assert R.project_seconds('test', 'B', 0.05, 0, 5, 1)['elapsed_seconds'] == pytest.approx(5*one['cpu_seconds'])
     order = R.submission_order('B', [1, 2])
     assert order[:2] == [(1, 'penalty_mu10000'), (2, 'penalty_mu10000')] and len(order) == 60
+
+
+# ---------- setting D, the control (plan of activity 02): fixed settings and verdict of its own ----------
+def control(tmp_path, monkeypatch, per_draw=lambda draw: {}, draws=range(6), **every_draw):
+    monkeypatch.setattr(T, 'OUT', tmp_path)
+    for draw in set(draws):
+        full_draw(tmp_path, draw, static_error=0.19, table_error=0.5, other_error=0.15, setting='D',
+                  **{**every_draw, **per_draw(draw)})
+    return R.summarise('test', 'D', 0.05, draws)
+
+
+def test_the_control_holds_when_all_five_rows_are_complete_with_means_above_the_line(tmp_path, monkeypatch):
+    summary = control(tmp_path, monkeypatch, lambda draw: {'sweep_lam0.1_nit4': dict(mean_error=0.09 if draw == 3 else 0.14)},
+                      **{'alone_lam0.1_nit4': dict(mean_error=0.14)})
+    verdict = summary['verdict']
+    assert verdict['outcome'] == 'control holds' and not verdict['faults'] and not verdict['flags']
+    assert verdict['rows'] == ['sweep'] and verdict['judged']['sweep']['draws_below_line'] == [3]   # a single crossing is reported
+    assert summary['fixed_settings'] == dict(alone=[0.1, 4.0], sweep=[0.1, 4.0], penalty=[10000.0])
+    assert summary['draws'][0]['alone']['fixed']['mean_error'] == 0.14             # setting D's own fixed setting
+    table = verdict['judged']['table_leg']
+    assert table['mean'] == 0.5 and table['complete'] and table['mean_minus_line'] == pytest.approx(0.4)
+    assert (table['lowest'], table['highest']) == (0.5, 0.5)
+    assert verdict['table_ended_worse_than_its_start'] == dict(draws=list(range(6)), of=6)   # 0.5 against a start of 0.04
+
+
+def test_a_finding_needs_six_scores_of_one_row_strictly_below_the_line(tmp_path, monkeypatch):
+    verdict = control(tmp_path, monkeypatch, penalty_mu10000=dict(mean_error=0.0999))['verdict']
+    assert verdict['outcome'] == 'finding' and verdict['rows'] == ['penalty']
+    on_the_line = control(tmp_path/'line', monkeypatch, penalty_mu10000=dict(mean_error=0.1))['verdict']
+    assert on_the_line['outcome'] == 'unclear' and on_the_line['rows'] == ['penalty']       # equality is not below
+
+
+def test_a_finding_is_not_erased_by_another_rows_refusal(tmp_path, monkeypatch):
+    refused = {f'table_leg_nt{n}': dict(status='start_refused') for n in R.LEGENDRE_TERMS}
+    verdict = control(tmp_path, monkeypatch, lambda draw: refused if draw == 1 else {},
+                      penalty_mu10000=dict(mean_error=0.08))['verdict']
+    assert verdict['outcome'] == 'finding' and verdict['rows'] == ['penalty']
+    assert verdict['flags'] == ['draw 1: table_leg has no usable result']
+
+
+def test_a_mean_below_the_line_with_one_draw_above_it_is_unclear(tmp_path, monkeypatch):
+    verdict = control(tmp_path, monkeypatch, lambda draw: {'sweep_lam0.1_nit4': dict(mean_error=0.19 if draw == 3 else 0.08)})['verdict']
+    sweep = verdict['judged']['sweep']
+    assert sweep['mean'] == pytest.approx(0.59/6) and not sweep['all_below_line'] and sweep['draws_below_line'] == [0, 1, 2, 4, 5]
+    assert verdict['outcome'] == 'unclear' and verdict['rows'] == ['sweep']
+
+
+def test_an_incomplete_judged_row_makes_no_finding_and_no_confirmed_control(tmp_path, monkeypatch):
+    refused = {f'table_leg_nt{n}': dict(status='start_refused') for n in R.LEGENDRE_TERMS}
+    all_low = {f'table_leg_nt{n}': dict(mean_error=0.05) for n in R.LEGENDRE_TERMS}
+    verdict = control(tmp_path, monkeypatch, lambda draw: refused if draw == 1 else all_low)['verdict']
+    table = verdict['judged']['table_leg']
+    assert table['usable_draws'] == 5 and table['by_draw'][1] is None and table['mean'] == pytest.approx(0.05)   # a partial mean
+    assert not table['complete'] and not table['all_below_line'] and verdict['outcome'] == 'unclear'
+    high = control(tmp_path/'high', monkeypatch, lambda draw: dict(static=dict(status='start_refused')) if draw == 0 else {})['verdict']
+    assert high['outcome'] == 'unclear' and high['rows'] == ['static']       # every score is above the line, one is absent
+
+
+def test_tuning_with_the_truth_or_the_comparison_basis_is_shown_and_never_judged(tmp_path, monkeypatch):
+    verdict = control(tmp_path, monkeypatch, penalty_mu100=dict(mean_error=0.05),
+                      **{f'table_cos_nt{n}': dict(mean_error=0.06) for n in R.COSINE_TERMS})['verdict']
+    assert verdict['outcome'] == 'control holds'
+    assert verdict['beside_below_line'] == ['penalty_tuned', 'table_cos', 'table_cos_toy_terms']
+    assert verdict['beside']['penalty_tuned']['all_below_line'] and verdict['judged']['penalty']['mean'] == 0.15
+
+
+def test_the_control_verdict_is_withheld_while_the_evidence_is_incomplete(tmp_path, monkeypatch):
+    error = control(tmp_path/'error', monkeypatch, lambda draw: dict(sweep_lam10_nit2=dict(status='error')) if draw == 5 else {},
+                    penalty_mu10000=dict(mean_error=0.05))['verdict']
+    assert error['outcome'] is None and error['faults'] == ['draw 5: code error in sweep_lam10_nit2']   # not a judged task
+    stale = control(tmp_path/'stale', monkeypatch, lambda draw: dict(table_cos_nt2=dict(status='no_start')) if draw == 2 else {})['verdict']
+    assert stale['outcome'] is None and stale['faults'] == ['draw 2: table_cos_nt2 never ran after its start was repaired']
+    smoke = control(tmp_path/'smoke', monkeypatch, draws=[0])['verdict']
+    assert smoke['outcome'] is None and smoke['withheld'] == 'the draws are not 0 to 5, each once'
+    twice = control(tmp_path/'twice', monkeypatch, draws=[0, 0, 1, 2, 3, 4])['verdict']
+    assert twice['outcome'] is None
+    control(tmp_path/'missing', monkeypatch)
+    R.record_path(dict(setting='D', noise=0.05, draw=4, run_date='test', name='alone_lam1_nit2')).unlink()
+    missing = R.summarise('test', 'D', 0.05, range(6))['verdict']
+    assert missing['outcome'] is None and missing['faults'] == ['draw 4: no record of alone_lam1_nit2']
+
+
+def test_a_refused_fixed_start_is_a_failure_of_its_rows_not_a_stale_record(tmp_path, monkeypatch):
+    lost = dict(penalty_mu10000=dict(status='start_refused'),
+                **{name: dict(status='no_start') for name in R.task_names('D')[1]})
+    verdict = control(tmp_path, monkeypatch, lambda draw: lost if draw == 2 else {})['verdict']
+    assert not verdict['faults'] and verdict['outcome'] == 'unclear' and verdict['rows'] == ['penalty', 'table_leg']
+    assert verdict['judged']['penalty']['usable_draws'] == 5
+
+
+def test_the_cosine_choice_is_also_given_within_the_counts_the_toy_ran(tmp_path, monkeypatch):
+    monkeypatch.setattr(T, 'OUT', tmp_path)
+    for setting in ('D', 'B'):
+        full_draw(tmp_path, 0, setting=setting, table_cos_nt2=dict(misfit=2.0), table_cos_nt3=dict(misfit=1.5),
+                  table_cos_nt4=dict(misfit=1.4), table_cos_nt5=dict(misfit=1.0), table_cos_nt6=dict(misfit=0.9))
+    row = R.summarise_draw('test', 'D', 0.05, 0)
+    assert row['table_cos']['chosen'] == 5 and not row['table_cos']['fallback']
+    assert row['table_cos_toy_terms']['chosen'] == 4 and row['table_cos_toy_terms']['fallback']
+    assert [t['time_terms'] for t in row['table_cos_toy_terms']['tried']] == [2, 3, 4]
+    assert 'table_cos_toy_terms' not in R.summarise_draw('test', 'B', 0.05, 0)
 
 
 # ---------- the two-sided side error ----------

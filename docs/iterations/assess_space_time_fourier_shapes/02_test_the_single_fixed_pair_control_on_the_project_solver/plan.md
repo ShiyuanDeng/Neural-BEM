@@ -156,7 +156,7 @@ The fits can fail for two reasons: the data do not hold the shape, or the solve 
 
 ## Code changes before the smoke run
 
-Activity 01's draws are running from the nine files its records hash. **None of them is edited while that run goes.** The change below is written and tested in a scratch copy (45 tests pass there; the patch is kept as `pending_driver_change.patch` in this folder). It goes into the repository after activity 01's six-draw summary is committed.
+**Applied on 21 December, after activity 01's run ended and its six-draw summary was committed (`8590dedc8`).** None of the nine hashed files was edited while that run went. The checks before pinning are done; their results are at the end of this section.
 
 1. **[`run_setting.py`](../../../../experiments/fit_space_time_shapes/run_setting.py): the summary, per setting.**
    - Fixed settings and verdict per setting: setting B keeps activity 01's values and E1's rule; setting D gets the fixed settings above and rules 1 to 8.
@@ -185,6 +185,14 @@ Activity 01's draws are running from the nine files its records hash. **None of 
 4. All tests of the folder pass.
 
 The commit with these changes is the one to pin.
+
+**Results of the checks before pinning** (21 December, about 08:15Z, no run going):
+1. Activity 01's summary is committed (`8590dedc8`). Its 180 records are all `ok`: no `error`, no `no_start`.
+2. **Replay:** setting B's summary rebuilt in memory with the new code, writing disabled. Every key of the committed file has the same value. The file on disk is untouched (same hash before and after).
+   - Keys added by the new code: `stale_no_start` in each draw (empty in all six) and `start_error` in each selected table result. Nothing else.
+   - The verdict is the same: passed, table 0.018563, normal processing 0.068030, ratio 0.2729, no flags.
+3. **Hashes:** of the nine modules in activity 01's records, only `run_setting.py` differs now. The other eight are byte-equal. `git diff` under `solvers/` is empty.
+4. **Tests:** 45 pass in the folder (33 before the change).
 
 ## Recovery after a code fault (must-fix 2)
 
@@ -297,4 +305,9 @@ python -m experiments.fit_space_time_shapes.information --settings D B --noise 0
 
 ## Open questions
 
-None. The two of the first version are answered: the rule is Codex's (must-fix 1), and the coordinator keeps the added reading.
+The two of the first version are answered: the rule is Codex's (must-fix 1), and the coordinator keeps the added reading.
+
+One new point for the coordinator, from activity 01's [results](../01_test_the_moving_antenna_pair_on_the_project_solver/results.md):
+- Activity 01's projection for draws 1 to 5 was 39% low (4,997 s projected, 6,959 s measured). The time per solve rose once all 16 workers were busy.
+- Should the three-hour decision use the draw-0 projection as it is, or times 1.4?
+- **If there is no answer:** as it is, the plan's rule, with both numbers reported before draws 1 to 5 start.

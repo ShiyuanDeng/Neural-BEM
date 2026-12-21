@@ -1,6 +1,8 @@
 """Run the five methods on one sensing setting with the project solver, one task per method and setting.
 
-Plan: docs/iterations/assess_space_time_fourier_shapes/01_test_the_moving_antenna_pair_on_the_project_solver/plan.md.
+Plans: docs/iterations/assess_space_time_fourier_shapes/01_test_the_moving_antenna_pair_on_the_project_solver/plan.md
+(setting B, E1) and 02_test_the_single_fixed_pair_control_on_the_project_solver/plan.md (setting D, E4). How a
+method is fitted is the same for every setting; the fixed settings and the verdict are the setting's own.
 The comparison is the toy's ``verify_settings.py`` and ``verify_poly.py``: the same grids, the same
 start of the table (the change-penalty solve at mu = 1e4, projected on the time functions) and the
 same rule for the number of time terms. Each task writes one JSON record; a record that exists is
@@ -11,6 +13,12 @@ Statuses of a record:
   start_refused  a start could not be evaluated (named frames and reasons); no fit ran
   no_start       a table candidate whose fixed change-penalty start is missing or unusable
   error          a code error, with its traceback; the solver did not refuse anything
+
+Recovery after a code fault is one command, ``--draws <the draws> --retry-errors``. It reruns the tasks
+recorded ``error``, and then the table tasks left ``no_start`` by a fixed change-penalty solve that is
+usable now: those tables never ran. The old records are kept beside the new ones
+(``<task>.error_<n>.json``, ``<task>.no_start_<n>.json``). Nothing else is rerun, and a start that the
+solver refused stays a recorded failure. A summary withholds its verdict while such a stale record is left.
 
     PYTHONPATH=solvers:. python -m experiments.fit_space_time_shapes.run_setting --setting B --noise 0.05 \
         --run-date 2026-12-21 --draws 0 --workers 16
@@ -39,8 +47,12 @@ from . import truth_data as T  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 LEGENDRE_TERMS, COSINE_TERMS = (2, 3, 4, 5), (2, 3, 4, 5, 6)        # verify_poly.py and verify_settings.py
-FIXED = dict(alone=(1.0, 4), sweep=(0.1, 2), penalty=M.MU_START)   # chosen before any fit here; see the plan
-PASS_FRACTION, PASS_ERROR = 0.5, 0.025                             # E1: table <= half of static, and <= 0.025
+FIXED = {'B': dict(alone=(1.0, 4), sweep=(0.1, 2), penalty=M.MU_START),      # chosen before any fit of the setting,
+         'D': dict(alone=(0.1, 4), sweep=(0.1, 4), penalty=M.MU_START)}      # from the toy's saved results; see the plans
+PASS_FRACTION, PASS_ERROR = 0.5, 0.025                             # E1 (setting B): table <= half of static, and <= 0.025
+CONTROL_LINE = 0.1                                                 # E4 (setting D): does a method do clearly better?
+TOY_COSINE_TERMS = {'D': (2, 3, 4)}                                # the cosine counts the toy ran, where it ran fewer
+SIX_DRAWS = [0, 1, 2, 3, 4, 5]
 MODULES = tuple(f'experiments/fit_space_time_shapes/{name}.py' for name in
                 ('scene', 'frame_forward', 'project_model', 'methods', 'toy_slider', 'scoring', 'truth_data',
                  'parallel', 'run_setting'))
@@ -177,10 +189,10 @@ def run_task(spec):
     target = record_path(spec)
     if target.exists():
         kept = json.loads(target.read_text())
-        if not (spec.get('retry_errors') and kept['status'] == 'error'):
+        if not (spec.get('retry_errors') and (kept['status'] == 'error' or stale_start(spec, kept))):
             return dict(name=spec['name'], draw=spec['draw'], skipped=True, **brief(kept))
-        number = len(list(target.parent.glob(f"{spec['name']}.error_*.json")))+1
-        target.rename(target.with_name(f"{spec['name']}.error_{number}.json"))    # the failed record is kept
+        number = len(list(target.parent.glob(f"{spec['name']}.{kept['status']}_*.json")))+1
+        target.rename(target.with_name(f"{spec['name']}.{kept['status']}_{number}.json"))    # the old record is kept
     wall, cpu = time.perf_counter(), time.process_time()
     method, options = parse(spec['name'])
     forward = model(spec['solver'])
@@ -207,6 +219,14 @@ def run_task(spec):
     scratch.write_text(json.dumps(record))
     scratch.replace(target)
     return dict(name=spec['name'], draw=spec['draw'], skipped=False, **brief(record))
+
+
+def stale_start(spec, kept):
+    """A table recorded ``no_start`` whose fixed change-penalty solve is usable now: the table never ran."""
+    if kept['status'] != 'no_start':
+        return False
+    start = record_path(dict(spec, name=f'penalty_mu{M.MU_START:g}'))
+    return start.exists() and usable(json.loads(start.read_text()))
 
 
 def brief(record):
@@ -270,35 +290,43 @@ def table_choice(records, basis, counts):
 
 def summarise_draw(run_date, setting, noise, draw):
     records = read_draw(run_date, setting, noise, draw)
+    _, after = task_names(setting)
     out = dict(draw=draw, missing=[name for name, record in records.items() if record is None],
-               errors=[name for name, record in records.items() if record is not None and record['status'] == 'error'])
+               errors=[name for name, record in records.items() if record is not None and record['status'] == 'error'],
+               stale_no_start=[name for name, first in after.items() if records[name] is not None
+                               and records[name]['status'] == 'no_start' and usable(records[first])])
     out['static'] = row(records['static']) if usable(records['static']) else None
     for method in ('alone', 'sweep'):
         grid = [f'{method}_lam{lam:g}_nit{nit}' for lam in M.LAMS for nit in M.NITS]
-        best, fixed = tuned(records, method, grid), '{}_lam{:g}_nit{}'.format(method, *FIXED[method])
+        best, fixed = tuned(records, method, grid), '{}_lam{:g}_nit{}'.format(method, *FIXED[setting][method])
         out[method] = dict(tuned=None if best is None else row(records[best], **records[best]['options']),
                            fixed=row(records[fixed], **records[fixed]['options']) if usable(records[fixed]) else None,
                            grid={name: None if not usable(records[name]) else records[name]['mean_error'] for name in grid})
     grid = [f'penalty_mu{mu:g}' for mu in M.MUS]
-    best, fixed = tuned(records, 'penalty', grid), f"penalty_mu{FIXED['penalty']:g}"
+    best, fixed = tuned(records, 'penalty', grid), f"penalty_mu{FIXED[setting]['penalty']:g}"
     out['penalty'] = dict(tuned=None if best is None else row(records[best], **records[best]['options']),
                           fixed=row(records[fixed], **records[fixed]['options']) if usable(records[fixed]) else None,
                           grid={name: None if not usable(records[name]) else records[name]['mean_error'] for name in grid})
     start_seconds = None if records[fixed] is None else records[fixed]['seconds']
-    for basis, counts in (('leg', LEGENDRE_TERMS), ('cos', COSINE_TERMS)):
+    tables = [('table_leg', 'leg', LEGENDRE_TERMS), ('table_cos', 'cos', COSINE_TERMS)]
+    if setting in TOY_COSINE_TERMS:                   # the same cosine fits, chosen among the counts the toy ran
+        tables.append(('table_cos_toy_terms', 'cos', TOY_COSINE_TERMS[setting]))
+    for key, basis, counts in tables:
         choice = table_choice(records, basis, counts)
         chosen = None if choice['chosen'] is None else records[f"table_{basis}_nt{choice['chosen']}"]
-        choice['result'] = None if chosen is None else row(chosen, time_terms=choice['chosen'])
+        # The start's error is read only here, after the misfit rule has chosen the term count.
+        choice['result'] = None if chosen is None else row(chosen, time_terms=choice['chosen'],
+                                                           start_error=float(np.mean(chosen['start_error'])))
         # Runtime: the fixed penalty start once, every term count tried to select one, and the selected fit alone.
         choice['seconds'] = dict(fixed_penalty_start=start_seconds,
                                  all_term_counts=float(sum(t['seconds'] or 0. for t in choice['tried'])),
                                  selected_fit=None if chosen is None else chosen['seconds'])
-        out[f'table_{basis}'] = choice
+        out[key] = choice
     return out
 
 
-def summarise(run_date, setting, noise, draws):
-    rows = [summarise_draw(run_date, setting, noise, draw) for draw in draws]
+def verdict_e1(rows, draws):
+    """E1, setting B: is the Legendre table at most half of normal processing, and at most 0.025?"""
     flags = []
     for r in rows:
         if r['static'] is None:
@@ -307,20 +335,99 @@ def summarise(run_date, setting, noise, draws):
             flags.append(f"draw {r['draw']}: no usable Legendre table")
         elif r['table_leg']['fallback']:
             flags.append(f"draw {r['draw']}: Legendre table chosen by the smallest misfit, above the limit")
+    stale = [f"draw {r['draw']}: {name} never ran after its start was repaired" for r in rows for name in r['stale_no_start']]
     complete = all(r['static'] is not None and r['table_leg']['result'] is not None for r in rows)
     verdict = dict(rule=f'six-draw mean of the Legendre table <= {PASS_FRACTION} x six-draw mean of static, and <= {PASS_ERROR}; '
-                        'both limits inclusive', draws=list(draws), flags=flags)
-    if complete and len(rows) == 6:
+                        'both limits inclusive', draws=draws, flags=flags+stale)
+    if complete and len(rows) == 6 and not stale:
         table = float(np.mean([r['table_leg']['result']['mean_error'] for r in rows]))
         static = float(np.mean([r['static']['mean_error'] for r in rows]))
         verdict.update(table_mean=table, static_mean=static, ratio=table/static,
                        passed=bool(table <= PASS_FRACTION*static and table <= PASS_ERROR))
     else:
-        verdict.update(passed=None, withheld='a draw lacks a comparison' if not complete else 'fewer than six draws')
-    summary = dict(setting=setting, noise=noise, run_date=run_date, fixed_settings={k: list(np.atleast_1d(v)) for k, v in FIXED.items()},
-                   verdict=verdict, draws=rows)
-    target = folder(run_date, setting, noise)/'summary.json'
-    target.write_text(json.dumps(summary, indent=1))
+        verdict.update(passed=None, withheld='a table never ran after its start was repaired' if stale
+                       else 'a draw lacks a comparison' if not complete else 'fewer than six draws')
+    return verdict
+
+
+JUDGED = dict(static=lambda r: r['static'], alone=lambda r: r['alone']['fixed'], sweep=lambda r: r['sweep']['fixed'],
+              penalty=lambda r: r['penalty']['fixed'], table_leg=lambda r: r['table_leg']['result'])
+BESIDE = dict(alone_tuned=lambda r: r['alone']['tuned'], sweep_tuned=lambda r: r['sweep']['tuned'],
+              penalty_tuned=lambda r: r['penalty']['tuned'], table_cos=lambda r: r['table_cos']['result'],
+              table_cos_toy_terms=lambda r: r['table_cos_toy_terms']['result'])
+
+
+def verdict_control(rows, draws):
+    """E4, setting D: does a row at a setting chosen without the truth do clearly better than 0.1?
+
+    The five judged rows are preselected: normal processing, the two frame-wise methods and the change
+    penalty at their fixed settings, and the Legendre table at the term count of the misfit rule. Each
+    draw's score is its unrounded mean over the frames. A row without a usable result in a draw has no
+    score there: it is incomplete, and its mean is partial, over the draws it has.
+
+      withheld       a record is missing, a code error or a stale no_start is left, or the draws are not 0 to 5, each once
+      finding        one judged row has six usable scores, all strictly below the line (whatever the other rows did)
+      control holds  all five judged rows have six usable scores and every six-draw mean is above the line
+      unclear        anything else: a mean on the line, a mean below it with a draw on or above it, an incomplete row
+
+    The rows beside (tuned with the truth, or the comparison time functions) are read the same way and
+    never judged; ``beside_below_line`` names those with a mean below the line, to qualify the headline.
+    """
+    def read(pick):
+        scores = [None if pick(r) is None else pick(r)['mean_error'] for r in rows]
+        usable_scores = [score for score in scores if score is not None]
+        complete = bool(rows) and len(usable_scores) == len(rows)
+        mean = float(np.mean(usable_scores)) if usable_scores else None
+        return dict(by_draw=scores, usable_draws=len(usable_scores), complete=complete, mean=mean,
+                    lowest=min(usable_scores, default=None), highest=max(usable_scores, default=None),
+                    mean_minus_line=None if mean is None else mean-CONTROL_LINE,
+                    draws_below_line=[r['draw'] for r, score in zip(rows, scores) if score is not None and score < CONTROL_LINE],
+                    all_below_line=complete and all(score < CONTROL_LINE for score in usable_scores),
+                    mean_above_line=complete and mean > CONTROL_LINE)
+
+    judged = {name: read(pick) for name, pick in JUDGED.items()}
+    beside = {name: read(pick) for name, pick in BESIDE.items()}
+    tables = [r for r in rows if r['table_leg']['result'] is not None]
+    flags = [f"draw {r['draw']}: {name} has no usable result" for r in rows for name, pick in JUDGED.items() if pick(r) is None]
+    flags += [f"draw {r['draw']}: Legendre table chosen by the smallest misfit, above the limit" for r in tables
+              if r['table_leg']['fallback']]
+    faults = ([f"draw {r['draw']}: no record of {name}" for r in rows for name in r['missing']]
+              + [f"draw {r['draw']}: code error in {name}" for r in rows for name in r['errors']]
+              + [f"draw {r['draw']}: {name} never ran after its start was repaired" for r in rows for name in r['stale_no_start']])
+    if sorted(draws) != SIX_DRAWS:
+        faults.append('the draws are not 0 to 5, each once')
+    verdict = dict(rule=f'finding: one judged row has six usable scores, all strictly below {CONTROL_LINE}; control holds: all '
+                        f'five judged rows have six usable scores and every six-draw mean is above {CONTROL_LINE}; unclear: '
+                        'anything else; withheld while a record is missing, a code error or a stale no_start is left, or the '
+                        'draws are not 0 to 5', line=CONTROL_LINE, draws=draws, judged=judged, beside=beside,
+                   beside_below_line=[name for name, value in beside.items() if value['mean'] is not None
+                                      and value['mean'] < CONTROL_LINE],
+                   table_ended_worse_than_its_start=dict(
+                       draws=[r['draw'] for r in tables
+                              if r['table_leg']['result']['mean_error'] > r['table_leg']['result']['start_error']],
+                       of=len(tables)),
+                   flags=flags, faults=faults)
+    if faults:
+        verdict.update(outcome=None, withheld=faults[0])
+    elif any(value['all_below_line'] for value in judged.values()):
+        verdict.update(outcome='finding', rows=[name for name, value in judged.items() if value['all_below_line']])
+    elif all(value['mean_above_line'] for value in judged.values()):
+        verdict.update(outcome='control holds', rows=[name for name, value in judged.items() if value['draws_below_line']])
+    else:
+        verdict.update(outcome='unclear', rows=[name for name, value in judged.items() if not value['mean_above_line']])
+    return verdict
+
+
+VERDICT = {'B': verdict_e1, 'D': verdict_control}
+
+
+def summarise(run_date, setting, noise, draws, write=True):
+    rows = [summarise_draw(run_date, setting, noise, draw) for draw in draws]
+    summary = dict(setting=setting, noise=noise, run_date=run_date,
+                   fixed_settings={k: list(np.atleast_1d(v)) for k, v in FIXED[setting].items()},
+                   verdict=VERDICT[setting](rows, list(draws)), draws=rows)
+    if write:
+        (folder(run_date, setting, noise)/'summary.json').write_text(json.dumps(summary, indent=1))
     return summary
 
 
@@ -392,7 +499,8 @@ def main():
     parser.add_argument('--workers', type=int, default=16)
     parser.add_argument('--solver', default='modal_muller')
     parser.add_argument('--retry-errors', action='store_true',
-                        help='rerun tasks whose record is a code error; the failed record is kept beside it')
+                        help='rerun tasks whose record is a code error, then tables left no_start by a fixed-penalty '
+                             'solve that is usable now; the old records are kept beside the new ones')
     parser.add_argument('--project', type=int, help='project the time of this many more draws from draw 0')
     parser.add_argument('--summarise', type=int, nargs='*', help='write summary.json for these draws')
     arguments = parser.parse_args()
