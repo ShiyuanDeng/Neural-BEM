@@ -19,11 +19,12 @@ import numpy as np
 from scipy.optimize import brentq
 from scipy.spatial import cKDTree
 
-from bem_inverse.continuation.geometry import FourierCurve, resize
-from bem_inverse.geometry_update_methods.slider import SliderUpdate, geometry_update
-from bem_inverse.io import curve_from, curve_record, read
+from bem_inverse.continuation.geometry import FourierCurve
+from bem_inverse.io import curve_from, read
 from experiments.benchmark import campaign as C
 from experiments.comparison import check_truth_band_starts as starts, track_turning_target as T
+# The stretch, the score and the forecast are the driver's own, so this check tests the code that will run.
+from experiments.comparison.track_deforming_target_c4 import area_error, centroid, forecast, stretch
 
 CASES = ('asymmetric', 'hook', 'c_shape')
 TURNS = (5, 5, 15, 15, 45)               # 07's steps, frame by frame
@@ -33,24 +34,6 @@ MM = 1000*C.S.LENGTH                     # package unit in mm
 
 def truth(scene):
     return curve_from(read(C.ROOT/C.row(f'{scene}__c4')['truth']))
-
-
-def area_error(curve, target):
-    return starts.area_score(curve_record(curve), starts.curve_region(target))
-
-
-def centroid(curve):
-    p = starts.polygon(curve, 8192)
-    return complex(p.centroid.x, p.centroid.y)
-
-
-def stretch(curve, s, centre):
-    """x by e^s and y by e^-s about ``centre``: z -> cosh(s) z + sinh(s) conj(z), linear in the coefficients."""
-    q = curve.coefficients.copy()
-    q[curve.band] -= centre
-    q = np.cosh(s)*q + np.sinh(s)*np.conj(q[::-1])
-    q[curve.band] += centre
-    return FourierCurve(q)
 
 
 def bend(curve, k, centre):
@@ -84,35 +67,6 @@ def narrowest_gap_mm(curve, n=4000, apart_mm=60.):
         if min(along, length-along) > apart_mm:
             best = min(best, abs(z[i]-z[j]))
     return best
-
-
-def equal_arc(curve, n):
-    z = curve.values(16*n)
-    s = np.r_[0, np.cumsum(abs(np.diff(np.r_[z, z[0]])))]
-    u = np.linspace(0, s[-1], n, endpoint=False)
-    return np.interp(u, s, np.r_[z.real, z[0].real])+1j*np.interp(u, s, np.r_[z.imag, z[0].imag])
-
-
-def forecast(older, latest, band=11, samples=8192, storage=192):
-    """08's rank 3: repeat the registered normal move from ``older`` to ``latest`` once, through the slider.
-
-    Equal-arc samples, cyclic start of ``older`` matched to ``latest`` by least point RMS, matched
-    displacement projected on the latest outward normals, fitted with the slider's band-11 normal basis
-    (normalised arclength from the latest curve's t = 0), applied once to the latest curve. Reads no truth.
-    """
-    a, b = equal_arc(older, samples), equal_arc(latest, samples)
-    a = np.roll(a, -int(np.argmax(np.real(np.fft.ifft(np.fft.fft(a)*np.conj(np.fft.fft(b)))))))
-    tangent = np.roll(b, -1)-np.roll(b, 1)
-    normal = -1j*tangent/abs(tangent)                               # outward, counterclockwise outline
-    move_m = np.real((b-a)*np.conj(normal))*C.S.LENGTH
-    theta = 2*np.pi*np.arange(samples)/samples
-    harmonics = np.arange(1, band+1)
-    basis = np.column_stack((np.ones(samples), np.cos(np.outer(theta, harmonics)), np.sin(np.outer(theta, harmonics))))
-    coefficients = np.linalg.lstsq(basis, move_m, rcond=None)[0]
-    settings = SliderUpdate(C.S.LENGTH, device='cpu')
-    prepared = settings.prepare(resize(latest, storage), band, storage)
-    candidate, _ = geometry_update(coefficients, prepared=prepared, settings=settings)
-    return candidate
 
 
 def draw(rows):
@@ -169,7 +123,7 @@ def main():
         print('  frame  carry %   forecast %   seconds (forecast from the two previous truths)')
         for i in range(2, len(frames)):
             clock = perf_counter()
-            guess = forecast(frames[i-2], frames[i-1])
+            guess, _ = forecast(frames[i-2], frames[i-1])
             seconds = perf_counter()-clock
             print(f'  {i}      {100*area_error(frames[i-1], frames[i]):7.3f}   {100*area_error(guess, frames[i]):7.3f}      {seconds:.2f}')
 
