@@ -2,6 +2,13 @@
 
 Activity 11 of [assess_shape_tracking_ideas](../). Written 21 December 2026 by `investigator-claude` (Opus 5.5), from the coordinator's [brief](brief.md). **Not yet reviewed:** `reviewer-claude` reviews this plan, and the coordinator gives the go. No production fit runs before that.
 
+**Status:** the checks ran on 21 December, 04:04–04:05 UTC, at commit `3db9b2d8a`, and all five passed. Records are in `results/bem/stop_rule_c4/2026-12-21/checks/`.
+- **Base fit:** repeated 19 November: 2572 units, area difference 0.
+- **Rule off:** repeated the saved trace bitwise up to the end of stage 3, ending at 798 units.
+- **Rule on:** cut at stage 1, step 4, at 285 units, as the replay says. It ended at 684 units and 0.21% after 5.4 s on the fit clock, against 1807 units and 15.4 s for the full schedule.
+
+Production waits for the review and the go.
+
 ## Question
 
 The user found the full schedule "overkill" for tracking and chose a policy for tracking fits (brief, "The user's words"):
