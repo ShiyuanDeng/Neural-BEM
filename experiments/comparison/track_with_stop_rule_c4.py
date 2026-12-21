@@ -9,9 +9,14 @@ supplies the fit wrapper, the step trace, the GPU snapshots, the noise entry rul
 records are read from their saved runs and hash-checked against the records there. Every accepted state's outline is
 kept, gzipped, so the shape-change form of the rule can be replayed with no fit.
 
-  --checks          the code and input checks (no fit), the base fit, then the two identity fits (rule off, rule on)
-  --list            the production slots, in run order
-  --slot SLOT       one slot
+The no-inheritance arm (clean sequences, frames 2-4) fits each frame under the same policy from the saved
+full-schedule carry outline of the previous frame, so it inherits none of the new policy's own error. A frame's drift
+is the new-policy carry's end minus this arm's end (plan, decision rule 2).
+
+  --checks            the code and input checks (no fit), the base fit, then the two identity fits (rule off, rule on)
+  --go-check COMMIT   the code check again just before production, and no code difference from the pinned COMMIT
+  --list              the production slots, in run order
+  --slot SLOT         one slot
 """
 import argparse
 from contextlib import contextmanager
@@ -38,6 +43,8 @@ NOISY = dict(turning=D7.CASES, deforming=D9.NOISY_CASES)
 SEQUENCES = tuple((motion, data_set, scene) for motion in ('turning', 'deforming') for data_set in ('clean', 'd0')
                   for scene in (CASES if data_set == 'clean' else NOISY[motion]))
 ARMS = dict(turning=('carry_rule',), deforming=('carry_rule', 'forecast_rule'))
+NO_INHERITANCE = 'no_inheritance'                 # clean only, frames 2-4, from the saved full-schedule carry outline
+NO_INHERITANCE_FRAMES = (2, 3, 4)
 FRAMES = range(6)
 STEP_DEG = (None, 5, 5, 15, 15, 45)               # 07's turn of each frame; 09's step has the same area error
 # The user's policy, as settings of RealOnlyPolicy's 'full' entry; nothing else changes.
@@ -59,6 +66,7 @@ RECORDED = {'track_turning_target_c4.py': '62ca3a5f0dd7c9255604c6da7e2b3b9ff66c9
             'track_deforming_target_c4.py': '0fb4eefdebbe98dd99c783eb964fdfb8c2d9ca27a68a935e623b21e62f88c584',
             'track_turning_target.py': '5ac81ba2f96e16cc8cd6e2e701709b425b126b2c7efac7eff5024f1f78eda95a'}
 HERE = Path(__file__).resolve()
+LAUNCHER = HERE.parent/'launch_stop_rule_c4.sh'
 
 
 # ---------------------------------------------------------------- the policy and the kept states
@@ -115,12 +123,14 @@ def stage_ends(root, record):
 
 
 def fit(root, folder, scene, arm, initial, contrast, truth_path, data_path, real, settings):
-    """07's ``fit_slot`` with the given policy settings, keeping every accepted state."""
+    """07's ``fit_slot`` with the given policy settings, keeping every accepted state. HEAD is in ``commit``; the
+    solvers' difference from 09's production commit is hashed beside it, since HEAD moves with other commits."""
     with policy_settings(settings), keeping_states():
         record = D7.fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path, real)
     runner = folder/f"attempt-{record['attempt']:03}"/'runner'
     record.update(policy_settings=settings, kept_states=compress_states(runner, root), stage_ends=stage_ends(root, record),
-                  setup_s=record['elapsed_s']-record['seconds'] if record.get('seconds') is not None else None)
+                  setup_s=record['elapsed_s']-record['seconds'] if record.get('seconds') is not None else None,
+                  solver_diff_sha256=solver_diff_sha256())
     return record
 
 
@@ -176,6 +186,11 @@ def labels(motion, scene, frame):
     return out
 
 
+def arms(motion, data_set, frame):
+    """The arms of one frame, in run order: carry, forecast (09), then the no-inheritance arm (clean, frames 2-4)."""
+    return ARMS[motion]+((NO_INHERITANCE,) if data_set == 'clean' and frame in NO_INHERITANCE_FRAMES else ())
+
+
 def unavailable(arm, why='missing predecessor'):
     return dict(arm=arm, usable=False, outcome=why, reading='unavailable', start_area_error=None, area_error=None,
                 passed=None)
@@ -226,6 +241,17 @@ def sequence_slot(root, motion, data_set, scene, frame, arm):
         write(folder/'forecast.json', dict(details, start=curve_record(initial), contrast=contrast))
         extra = dict(forecast_seconds=details['seconds'], forecast_fallback=guess is None,
                      forecast_move_rms_m=details['move_rms_m'], forecast_refused=details['refused'])
+    elif arm == NO_INHERITANCE:
+        if data_set != 'clean' or frame not in NO_INHERITANCE_FRAMES:
+            raise ValueError(f'{arm} runs on clean frames {NO_INHERITANCE_FRAMES} only')
+        path = saved_folder(motion, data_set, scene, frame-1)/'previous'/'record.json'
+        state = T.prediction(read(path), 'previous', None, 0)
+        if state is None:
+            return dict(unavailable(arm, 'no usable saved full-schedule state'), data_set=data_set,
+                        **labels(motion, scene, frame))
+        initial, contrast = state
+        extra = dict(start_from='saved full-schedule carry, previous frame', start_record=str(path.relative_to(C.ROOT)),
+                     start_record_sha256=digest(path))
     else:
         raise ValueError(f'Unknown arm {arm!r}')
     record = fit(root, folder, scene, arm, initial, contrast, truth_path, data_path, real, RULE)
@@ -247,6 +273,11 @@ def git(*args):
     return subprocess.run(['git', *args], cwd=C.ROOT, capture_output=True, text=True, check=True).stdout
 
 
+def solver_diff_sha256():
+    """The hash of ``git diff`` of the working tree's solvers/ against 09's production commit."""
+    return hashlib.sha256(git('diff', BASE_COMMIT, '--', 'solvers').encode()).hexdigest()
+
+
 def code_check(root):
     """No fit. Under solvers/ only the opt-in files differ from 09's production commit, the benchmark and every
     imported experiments module do not differ, and the reused drivers hash as their saved records say."""
@@ -258,10 +289,30 @@ def code_check(root):
     passed = (set(solver_files) <= set(OPT_IN_FILES) and not changed
               and all(hashes[n] == RECORDED[n] for n in RECORDED))
     return dict(passed=bool(passed), base_commit=BASE_COMMIT, solver_files_changed=solver_files,
-                allowed_solver_files=list(OPT_IN_FILES), solver_diff_sha256=hashlib.sha256(
-                    git('diff', BASE_COMMIT, '--', 'solvers').encode()).hexdigest(),
+                allowed_solver_files=list(OPT_IN_FILES), solver_diff_sha256=solver_diff_sha256(),
                 imported_experiments_modules=modules, unchanged_paths_changed=changed, driver_hashes=hashes,
                 recorded_hashes=RECORDED, head=git('rev-parse', 'HEAD').strip(), d11_driver_sha256=digest(HERE))
+
+
+def go_check(root, pinned):
+    """Just before production: the code check again, no code difference from the pinned commit (solvers, benchmark,
+    imported experiments modules, this driver and its launcher, working tree included), and the solvers as they were
+    when the checks ran. Written once per launch under checks/code_at_go/."""
+    from datetime import datetime, timezone
+    record = code_check(root)
+    pinned = git('rev-parse', '--verify', f'{pinned}^{{commit}}').strip()
+    paths = ['solvers', *UNCHANGED, *record['imported_experiments_modules'], str(HERE.relative_to(C.ROOT)),
+             str(LAUNCHER.relative_to(C.ROOT))]
+    differ = [f for f in git('diff', '--name-only', pinned, '--', *paths).split() if f]
+    checked = read(root/'checks'/'code'/'record.json')
+    record.update(check='code_at_go', pinned_commit=pinned, differ_from_pinned=differ,
+                  checks_solver_diff_sha256=checked['solver_diff_sha256'],
+                  same_solvers_as_checks=record['solver_diff_sha256'] == checked['solver_diff_sha256'],
+                  passed=bool(record['passed'] and not differ
+                              and record['solver_diff_sha256'] == checked['solver_diff_sha256']))
+    stamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H%M%SZ')
+    write(root/'checks'/'code_at_go'/f'{stamp}.json', record)
+    return record
 
 
 def input_check(root):
@@ -359,15 +410,16 @@ def check_slots():
 
 
 def production_slots():
-    """Sequence by sequence; frames in order; within a frame, carry before forecast."""
+    """Sequence by sequence; frames in order; within a frame, carry, forecast, then no inheritance."""
     for motion, data_set, scene in SEQUENCES:
         for frame in FRAMES:
-            for arm in ARMS[motion]:
+            for arm in arms(motion, data_set, frame):
                 yield f'{motion}/{data_set}/sequence/{scene}/{frame}/{arm}'
 
 
 def fit_slots():
-    """The production slots that run a fit: frames 1-5 of carry, frames 2-5 of forecast."""
+    """The production slots that run a fit: frames 1-5 of carry, frames 2-5 of forecast, clean frames 2-4 of no
+    inheritance."""
     return [s for s in production_slots() if int(s.split('/')[4]) > (1 if s.endswith('forecast_rule') else 0)]
 
 
@@ -395,8 +447,14 @@ def main():
     action.add_argument('--list', action='store_true')
     action.add_argument('--slot')
     action.add_argument('--checks', action='store_true')
+    action.add_argument('--go-check', metavar='COMMIT')
     args = parser.parse_args()
     root = args.run_dir.resolve()
+    if args.go_check:
+        record = go_check(root, args.go_check)
+        if not record['passed']:
+            raise RuntimeError('The code check before production failed; see checks/code_at_go/')
+        return
     if args.list:
         print('\n'.join(production_slots()))
         return

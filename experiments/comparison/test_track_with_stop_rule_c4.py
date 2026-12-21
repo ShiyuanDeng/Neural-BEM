@@ -59,12 +59,17 @@ def test_compressed_states_are_lossless(tmp_path):
         assert json.load(f) == states
 
 
-def test_slots_are_the_planned_75_fits_in_sequence_order():
+def test_slots_are_the_planned_93_fits_in_sequence_order():
     slots = list(D.production_slots())
     fits = D.fit_slots()
     # Records without a fit: frame 0 of each arm (6 turning, 10 deforming) and forecast frame 1 (5).
-    assert len(fits) == 75 and len(slots) == 75+6+10+5
-    assert sum(s.startswith('turning/') for s in fits) == 30 and sum(s.endswith('forecast_rule') for s in fits) == 20
+    assert len(fits) == 75+18 and len(slots) == 75+18+6+10+5
+    assert sum(s.startswith('turning/') and not s.endswith(D.NO_INHERITANCE) for s in fits) == 30
+    assert sum(s.endswith('forecast_rule') for s in fits) == 20
+    fresh = [s for s in slots if s.endswith(D.NO_INHERITANCE)]
+    assert len(fresh) == 18 and all(s.split('/')[1] == 'clean' and int(s.split('/')[4]) in (2, 3, 4) for s in fresh)
+    assert {tuple(s.split('/')[i] for i in (0, 3)) for s in fresh} == {(m, c) for m in ('turning', 'deforming')
+                                                                       for c in D.CASES}
     assert not any(s.startswith('turning/') and s.endswith('forecast_rule') for s in slots)
     assert {s.split('/')[3] for s in slots if s.startswith('deforming/d0/')} == {'asymmetric', 'hook'}
     for motion, data_set, scene in D.SEQUENCES:
@@ -129,3 +134,50 @@ def test_each_arm_starts_from_its_own_previous_frames(tmp_path, monkeypatch):
         guess, _ = D.D9.forecast(*(D.curve_from(own[f, 'forecast_rule']['final_curve']) for f in (frame-2, frame-1)))
         seen = starts_seen[D.sequence_folder(root, *where, frame, 'forecast_rule')]
         assert np.allclose(seen.coefficients, guess.coefficients, atol=0, rtol=0)
+
+
+def test_no_inheritance_starts_from_the_saved_full_schedule_outline(tmp_path, monkeypatch):
+    """Frames 2-4 start from the saved carry outline of the previous frame, never from this run's own records."""
+    seen = {}
+
+    def stub(root, folder, scene, arm, initial, contrast, truth_path, data_path, real, settings):
+        assert settings == D.RULE and arm == D.NO_INHERITANCE
+        seen[folder] = (initial, contrast)
+        return dict(arm=arm, usable=True, final_curve=D.curve_record(initial), contrast=contrast, trace=None)
+
+    monkeypatch.setattr(D, 'fit', stub)
+    monkeypatch.setattr(D, 'inputs', lambda *a: (None, None, ()))
+    for motion in ('turning', 'deforming'):
+        for frame in D.NO_INHERITANCE_FRAMES:
+            record = D.sequence_slot(tmp_path, motion, 'clean', 'hook', frame, D.NO_INHERITANCE)
+            saved = D.saved_record(motion, 'clean', 'hook', frame-1, 'previous')
+            initial, contrast = seen[D.sequence_folder(tmp_path, motion, 'clean', 'hook', frame, D.NO_INHERITANCE)]
+            assert np.array_equal(initial.coefficients, D.curve_from(saved['final_curve']).coefficients)
+            assert contrast == saved['contrast'] and record['start_record'].endswith(f'hook/{frame-1}/previous/record.json')
+            assert record['start_record_sha256'] == D.digest(D.C.ROOT/record['start_record'])
+    for where in (('turning', 'd0', 'hook', 2), ('deforming', 'clean', 'hook', 1), ('turning', 'clean', 'hook', 5)):
+        with pytest.raises(ValueError):
+            D.sequence_slot(tmp_path, *where, D.NO_INHERITANCE)
+    assert D.arms('deforming', 'clean', 3) == ('carry_rule', 'forecast_rule', D.NO_INHERITANCE)
+    assert D.arms('turning', 'd0', 3) == ('carry_rule',) and D.arms('turning', 'clean', 5) == ('carry_rule',)
+
+
+def test_go_check_needs_no_difference_from_the_pinned_commit_and_the_checked_solvers(tmp_path, monkeypatch):
+    D.write(tmp_path/'checks'/'code'/'record.json', dict(passed=True, solver_diff_sha256='a'))
+    state = dict(code=dict(passed=True, solver_diff_sha256='a', imported_experiments_modules=[]), differ='')
+
+    def git(*args):
+        if args[0] == 'rev-parse':
+            return 'f'*40+'\n'
+        assert args[:3] == ('diff', '--name-only', 'f'*40) and 'solvers' in args
+        return state['differ']
+
+    monkeypatch.setattr(D, 'git', git)
+    monkeypatch.setattr(D, 'code_check', lambda root: dict(state['code']))
+    assert D.go_check(tmp_path, 'HEAD')['passed']
+    state['differ'] = 'solvers/bem_inverse/fit_stage.py\n'
+    assert not D.go_check(tmp_path, 'HEAD')['passed']
+    state.update(differ='', code=dict(state['code'], solver_diff_sha256='b'))
+    record = D.go_check(tmp_path, 'HEAD')
+    assert not record['passed'] and not record['same_solvers_as_checks']
+    assert len(list((tmp_path/'checks'/'code_at_go').glob('*.json'))) >= 1

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Activity 11. Start with nohup from the repository root.
 #   launch_stop_rule_c4.sh RUN_DIR --checks      code and input checks, the base fit, the rule-off and rule-on identity fits
-#   launch_stop_rule_c4.sh RUN_DIR --production  the 07 then 09 sequences with the stop rule (after the go)
+#   PINNED_COMMIT=SHA launch_stop_rule_c4.sh RUN_DIR --production
+#                                                the 07 then 09 sequences with the stop rule (after the go), after
+#                                                the code check again against the commit the go names
 #   a third argument --wait-for-free-gpu starts each fit slot and each fitted check only when the GPU lists no compute process
 set -eu -o pipefail
 run_dir=$(realpath -m "${1:?supply the run directory}")
@@ -30,9 +32,10 @@ gpu_busy() { [[ -n "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)
 if [[ "$mode" == --checks ]]; then
     slots=$("$python_bin" -c 'from experiments.comparison.track_with_stop_rule_c4 import check_slots; print("\n".join(check_slots()))')
 else
+    "${driver[@]}" --go-check "${PINNED_COMMIT:?supply the commit the go names as PINNED_COMMIT}"
     slots=$("${driver[@]}" --list)
 fi
-state "start mode=$mode $wait_gpu pid=$$ commit=$(git rev-parse HEAD)"
+state "start mode=$mode $wait_gpu pid=$$ commit=$(git rev-parse HEAD) pinned=${PINNED_COMMIT:-}"
 while read -r slot; do
     if [[ -s "$run_dir/$slot/record.json" ]]; then continue; fi
     # Reserve 8 GiB plus the 16 GiB start floor. Guard the child through completion.
