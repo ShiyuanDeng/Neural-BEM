@@ -175,7 +175,7 @@ def test_the_driver_runs_a_whole_draw_in_worker_processes(stand_in, tmp_path, ca
 
 
 # ---------- choices and verdict, on hand-written records ----------
-def written(tmp_path, draw, name, mean_error=0.02, misfit=1.0, status='ok', seconds=10.0, setting='B', **more):
+def written(tmp_path, draw, name, mean_error=0.02, misfit=1.0, status='ok', seconds=10.0, setting='B', noise=0.05, **more):
     method, options = R.parse(name)
     fields = dict(status=status, reason=None if status == 'ok' else 'why', method=method, options=options,
                   seconds=seconds, cpu_seconds=seconds, counts=dict(solves=5, refused={}))
@@ -185,17 +185,17 @@ def written(tmp_path, draw, name, mean_error=0.02, misfit=1.0, status='ok', seco
                       facing=[0.01]*4, far=[0.03]*4, facing_one_way=[0.01]*4, far_one_way=[0.02]*4,
                       empty_sides=[[], [], [], []], compressed_error=[mean_error]*4, start_error=[0.04]*4)
     fields.update(more)
-    target = R.record_path(dict(setting=setting, noise=0.05, draw=draw, run_date='test', name=name))
+    target = R.record_path(dict(setting=setting, noise=noise, draw=draw, run_date='test', name=name))
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(fields))
 
 
-def full_draw(tmp_path, draw, static_error=0.03125, table_error=0.015625, other_error=0.02, setting='B', **changes):
+def full_draw(tmp_path, draw, static_error=0.03125, table_error=0.015625, other_error=0.02, setting='B', noise=0.05, **changes):
     names, _ = R.task_names(setting)
     for name in names:
         options = dict(mean_error=static_error if name == 'static' else table_error if name.startswith('table_leg') else other_error)
         options.update(changes.get(name, {}))
-        written(tmp_path, draw, name, setting=setting, **options)
+        written(tmp_path, draw, name, setting=setting, noise=noise, **options)
 
 
 def test_the_term_count_is_the_first_usable_fit_at_the_noise_level(tmp_path, monkeypatch):
@@ -373,6 +373,104 @@ def test_the_cosine_choice_is_also_given_within_the_counts_the_toy_ran(tmp_path,
 
 
 # ---------- the two-sided side error ----------
+# ---------- setting A, the noise sweep (plan of activity 03): fixed settings per level, two readings ----------
+def level(tmp_path, monkeypatch, noise=0.3, per_draw=lambda draw: {}, draws=range(6), table_error=0.02, **every_draw):
+    monkeypatch.setattr(T, 'OUT', tmp_path)
+    for draw in set(draws):
+        full_draw(tmp_path, draw, static_error=0.12, table_error=table_error, other_error=0.03, setting='A', noise=noise,
+                  **{**every_draw, **per_draw(draw)})
+    return R.summarise('test', 'A', noise, draws)
+
+
+def test_each_noise_level_reads_its_own_fixed_settings_and_an_unplanned_level_is_refused(tmp_path, monkeypatch):
+    low = level(tmp_path, monkeypatch, noise=0.05, **{'alone_lam0.1_nit4': dict(mean_error=0.011), 'sweep_lam0.1_nit2': dict(mean_error=0.012)})
+    assert low['fixed_settings'] == dict(alone=[0.1, 4.0], sweep=[0.1, 2.0], penalty=[10000.0])
+    assert low['draws'][0]['alone']['fixed']['mean_error'] == 0.011 and low['draws'][0]['sweep']['fixed']['mean_error'] == 0.012
+    high = level(tmp_path, monkeypatch, noise=1.0, **{'alone_lam1_nit4': dict(mean_error=0.2)})
+    assert high['fixed_settings'] == dict(alone=[1.0, 4.0], sweep=[1.0, 2.0], penalty=[10000.0])
+    assert high['draws'][0]['alone']['fixed']['mean_error'] == 0.2 and high['verdict']['alone_fails'] is True
+    assert low['verdict']['alone_fails'] is False
+    with pytest.raises(ValueError, match='no fixed settings at noise 0.2'):
+        level(tmp_path, monkeypatch, noise=0.2)
+    assert R.fixed_settings('B', 0.05) is R.FIXED['B'] and R.fixed_settings('D', 0.3) is R.FIXED['D']
+
+
+def test_a_mean_below_the_best_fixed_row_is_a_mean_gain_and_the_best_row_is_one_row_for_the_level(tmp_path, monkeypatch):
+    # sweep is the best fixed row on average (0.025); in draw 2 alone is lower than the table and sweep is not
+    verdict = level(tmp_path, monkeypatch, per_draw=lambda draw: {'alone_lam1_nit4': dict(mean_error=0.015 if draw == 2 else 0.04)},
+                    **{'sweep_lam1_nit2': dict(mean_error=0.025)})['verdict']
+    fixed = verdict['against_fixed']
+    assert verdict['outcome'] == fixed['outcome'] == 'mean gain' and fixed['best_row'] == 'sweep'
+    assert fixed['best_row_mean'] == pytest.approx(0.025) and fixed['table_mean'] == pytest.approx(0.02)
+    assert fixed['difference'] == pytest.approx(-0.005) and fixed['ratio'] == pytest.approx(0.8)
+    assert fixed['table_lower_in'] == dict(alone=5, sweep=6, penalty=6)
+    assert fixed['without_floor']['difference'] == pytest.approx(-0.0025)        # the hand-written records halve the error
+    assert verdict['ahead_in_every_draw'] is False                              # one draw lost to a fixed row: the flag only
+
+
+def test_equal_means_give_no_mean_gain_and_a_tie_in_one_draw_only_defeats_the_flag(tmp_path, monkeypatch):
+    equal = level(tmp_path, monkeypatch, table_error=0.03)['verdict']
+    assert equal['outcome'] == 'no mean gain' and equal['against_fixed']['best_row'] == 'alone'    # the first of equal means
+    assert equal['against_fixed']['difference'] == 0 and equal['ahead_in_every_draw'] is False
+    ahead = level(tmp_path / 'ahead', monkeypatch)['verdict']
+    assert ahead['outcome'] == 'mean gain' and ahead['ahead_in_every_draw'] is True
+    tie = level(tmp_path / 'tie', monkeypatch,
+                per_draw=lambda draw: {'penalty_mu10000': dict(mean_error=0.02)} if draw == 4 else {})['verdict']
+    assert tie['outcome'] == 'mean gain' and tie['ahead_in_every_draw'] is False
+    assert tie['against_fixed']['table_lower_in']['penalty'] == 5
+
+
+def test_a_table_ahead_of_the_fixed_rows_and_behind_a_tuned_row_keeps_its_mean_gain_with_the_loss_shown(tmp_path, monkeypatch):
+    verdict = level(tmp_path, monkeypatch, **{'sweep_lam0.01_nit2': dict(mean_error=0.01)})['verdict']
+    assert verdict['outcome'] == 'mean gain' and verdict['against_fixed']['best_row'] == 'alone'
+    tuned = verdict['against_tuned']
+    assert tuned['outcome'] == 'no mean gain' and tuned['best_row'] == 'sweep' and tuned['table_lower_in']['sweep'] == 0
+    assert tuned['ratio'] == pytest.approx(2.0) and verdict['ahead_in_every_draw'] is False
+
+
+def test_a_refused_row_makes_its_comparison_unclear_with_its_count_and_no_ratio(tmp_path, monkeypatch):
+    refused = lambda draw: {'sweep_lam1_nit2': dict(status='start_refused')} if draw == 1 else {}
+    summary = level(tmp_path, monkeypatch, per_draw=refused)
+    verdict = summary['verdict']
+    assert verdict['outcome'] == 'unclear' and not verdict['faults']            # a recorded refusal is a result, not a fault
+    assert verdict['against_fixed'] == dict(outcome='unclear', usable_draws_of_incomplete_rows=dict(sweep=5), of=6)
+    assert verdict['fixed']['sweep']['mean'] is None and verdict['fixed']['sweep']['partial_mean'] == pytest.approx(0.03)
+    assert verdict['against_tuned']['outcome'] == 'mean gain'                   # the tuned rows are complete: 0.02 against 0.03
+    assert summary['draws'][1]['sweep']['tuned'] is not None                    # another candidate of the grid still serves
+    assert verdict['ahead_in_every_draw'] is None and 'draw 1: sweep has no usable result' in verdict['flags']
+    no_table = level(tmp_path / 'no_table', monkeypatch, per_draw=lambda draw: (
+        {name: dict(status='start_refused') for name in R.task_names('A')[0] if name.startswith('table_leg')} if draw == 0 else {}))
+    assert no_table['verdict']['against_fixed'] == dict(outcome='unclear', usable_draws_of_incomplete_rows=dict(table_leg=5), of=6)
+    assert no_table['verdict']['against_tuned']['outcome'] == 'unclear'
+
+
+def test_the_level_is_withheld_while_its_evidence_is_incomplete(tmp_path, monkeypatch):
+    def nothing_stated(verdict, reason):
+        assert verdict['outcome'] is None and reason in verdict['withheld']
+        assert all(verdict[key] is None for key in ('against_fixed', 'against_tuned', 'ahead_in_every_draw', 'alone_fails'))
+    nothing_stated(level(tmp_path / 'smoke', monkeypatch, draws=[0])['verdict'], 'not 0 to 5')
+    nothing_stated(level(tmp_path / 'twice', monkeypatch, draws=[0, 1, 2, 3, 4, 5, 5])['verdict'], 'not 0 to 5')
+    nothing_stated(level(tmp_path / 'error', monkeypatch, **{'alone_lam10_nit2': dict(status='error')})['verdict'],
+                   'code error in alone_lam10_nit2')
+    summary = level(tmp_path / 'missing', monkeypatch)
+    R.record_path(dict(setting='A', noise=0.3, draw=3, run_date='test', name='table_cos_nt6')).unlink()
+    nothing_stated(R.summarise('test', 'A', 0.3, range(6))['verdict'], 'no record of table_cos_nt6')
+    stale = {name: dict(status='no_start') for name in R.task_names('A')[0] if name.startswith('table')}
+    nothing_stated(level(tmp_path / 'stale', monkeypatch, per_draw=lambda draw: stale if draw == 2 else {})['verdict'],
+                   'never ran after its start was repaired')
+
+
+def test_a_tuned_winner_needs_a_finite_misfit_for_setting_a_and_settings_b_and_d_choose_as_before(tmp_path, monkeypatch):
+    unfit = {'alone_lam0.01_nit4': dict(mean_error=0.001, misfit=float('inf'))}
+    strict = level(tmp_path, monkeypatch, **unfit)
+    assert strict['draws'][0]['alone']['tuned']['mean_error'] == 0.03 and strict['draws'][0]['alone']['grid']['alone_lam0.01_nit4'] is None
+    assert strict['verdict']['against_tuned']['best_row_mean'] == pytest.approx(0.03)
+    monkeypatch.setattr(T, 'OUT', tmp_path / 'D')
+    for draw in range(6):
+        full_draw(tmp_path / 'D', draw, static_error=0.19, table_error=0.5, other_error=0.15, setting='D', **unfit)
+    assert R.summarise('test', 'D', 0.05, range(6))['draws'][0]['alone']['tuned']['mean_error'] == 0.001     # E4's choice is kept
+
+
 def test_two_sided_side_error_sees_a_lobe_that_the_one_way_split_misses():
     dense = evalc(M.circle_x(1.0), M.K, tnodes(2048))[0]
     theta = tnodes(512)

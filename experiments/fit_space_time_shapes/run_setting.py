@@ -1,7 +1,8 @@
 """Run the five methods on one sensing setting with the project solver, one task per method and setting.
 
 Plans: docs/iterations/assess_space_time_fourier_shapes/01_test_the_moving_antenna_pair_on_the_project_solver/plan.md
-(setting B, E1) and 02_test_the_single_fixed_pair_control_on_the_project_solver/plan.md (setting D, E4). How a
+(setting B, E1), 02_test_the_single_fixed_pair_control_on_the_project_solver/plan.md (setting D, E4) and
+03_sweep_the_noise_on_the_fixed_antenna_array/plan.md (setting A, E2: one case per noise level). How a
 method is fitted is the same for every setting; the fixed settings and the verdict are the setting's own.
 The comparison is the toy's ``verify_settings.py`` and ``verify_poly.py``: the same grids, the same
 start of the table (the change-penalty solve at mu = 1e4, projected on the time functions) and the
@@ -49,6 +50,14 @@ ROOT = Path(__file__).resolve().parents[2]
 LEGENDRE_TERMS, COSINE_TERMS = (2, 3, 4, 5), (2, 3, 4, 5, 6)        # verify_poly.py and verify_settings.py
 FIXED = {'B': dict(alone=(1.0, 4), sweep=(0.1, 2), penalty=M.MU_START),      # chosen before any fit of the setting,
          'D': dict(alone=(0.1, 4), sweep=(0.1, 4), penalty=M.MU_START)}      # from the toy's saved results; see the plans
+FIXED_BY_NOISE = {'A': {                                           # E2: per noise level, what the tuning picked most often
+    0.05: dict(alone=(0.1, 4), sweep=(0.1, 2), penalty=M.MU_START),          # when the ported methods ran on the toy's own
+    0.1: dict(alone=(0.1, 4), sweep=(1.0, 4), penalty=M.MU_START),           # model (toy_noise_sweep.json of activity 03);
+    0.3: dict(alone=(1.0, 4), sweep=(1.0, 2), penalty=M.MU_START),           # frozen before any project fit of setting A
+    0.6: dict(alone=(1.0, 4), sweep=(1.0, 2), penalty=M.MU_START),
+    1.0: dict(alone=(1.0, 4), sweep=(1.0, 2), penalty=M.MU_START)}}
+STRICT_TUNING = ('A',)                                             # tuned winners need a finite misfit and finite frame errors
+FAIL_LINE = 0.1                                                    # E2: "each frame alone fails" above this (E1's sense)
 PASS_FRACTION, PASS_ERROR = 0.5, 0.025                             # E1 (setting B): table <= half of static, and <= 0.025
 CONTROL_LINE = 0.1                                                 # E4 (setting D): does a method do clearly better?
 TOY_COSINE_TERMS = {'D': (2, 3, 4)}                                # the cosine counts the toy ran, where it ran fewer
@@ -259,9 +268,23 @@ def row(record, **more):
     return dict(values, **more)
 
 
-def tuned(records, method, grid):
-    """The toy's choice with the truth: the smallest 48-frame mean error of the draw, first in grid order."""
-    names = [name for name in grid if records[name] is not None and records[name]['status'] == 'ok']
+def fixed_settings(setting, noise):
+    """The settings chosen without the truth: the setting's own, or for a noise sweep those of the level."""
+    if setting in FIXED:
+        return FIXED[setting]
+    for level, settings in FIXED_BY_NOISE.get(setting, {}).items():
+        if np.isclose(level, noise, rtol=1e-9, atol=0.0):
+            return settings
+    raise ValueError(f'Setting {setting} has no fixed settings at noise {noise:g}; they are chosen before any fit.')
+
+
+def tuned(records, method, grid, strict=False):
+    """The toy's choice with the truth: the smallest mean error of the draw over the frames, first in grid order.
+
+    ``strict`` (setting A, review of plan 03) admits only candidates with a finite misfit and finite frame
+    errors, the ones the grid shows. Without it any record that ran is a candidate, as in E1 and E4."""
+    names = [name for name in grid if records[name] is not None and records[name]['status'] == 'ok'
+             and (not strict or (usable(records[name]) and np.all(np.isfinite(records[name]['error']))))]
     if not names:
         return None
     best = M.best_against_truth([records[name]['error'] for name in names], need_finite=method != 'penalty')
@@ -296,14 +319,15 @@ def summarise_draw(run_date, setting, noise, draw):
                stale_no_start=[name for name, first in after.items() if records[name] is not None
                                and records[name]['status'] == 'no_start' and usable(records[first])])
     out['static'] = row(records['static']) if usable(records['static']) else None
+    chosen_before, strict = fixed_settings(setting, noise), setting in STRICT_TUNING
     for method in ('alone', 'sweep'):
         grid = [f'{method}_lam{lam:g}_nit{nit}' for lam in M.LAMS for nit in M.NITS]
-        best, fixed = tuned(records, method, grid), '{}_lam{:g}_nit{}'.format(method, *FIXED[setting][method])
+        best, fixed = tuned(records, method, grid, strict), '{}_lam{:g}_nit{}'.format(method, *chosen_before[method])
         out[method] = dict(tuned=None if best is None else row(records[best], **records[best]['options']),
                            fixed=row(records[fixed], **records[fixed]['options']) if usable(records[fixed]) else None,
                            grid={name: None if not usable(records[name]) else records[name]['mean_error'] for name in grid})
     grid = [f'penalty_mu{mu:g}' for mu in M.MUS]
-    best, fixed = tuned(records, 'penalty', grid), f"penalty_mu{FIXED[setting]['penalty']:g}"
+    best, fixed = tuned(records, 'penalty', grid, strict), f"penalty_mu{chosen_before['penalty']:g}"
     out['penalty'] = dict(tuned=None if best is None else row(records[best], **records[best]['options']),
                           fixed=row(records[fixed], **records[fixed]['options']) if usable(records[fixed]) else None,
                           grid={name: None if not usable(records[name]) else records[name]['mean_error'] for name in grid})
@@ -418,13 +442,104 @@ def verdict_control(rows, draws):
     return verdict
 
 
-VERDICT = {'B': verdict_e1, 'D': verdict_control}
+SWEEP_ROWS = ('alone', 'sweep', 'penalty')         # rows 2 to 4, in the order that breaks a tie of means
+
+
+def verdict_sweep_level(rows, draws):
+    """E2, setting A, one noise level: does the Legendre table gain on the methods that fit each frame?
+
+    Two readings, kept apart (review of plan 03). A row's score in a draw is its unrounded mean over the frames.
+
+      mean gain            the table's six-draw mean against the lowest six-draw mean among rows 2 to 4 at their
+                           fixed settings: below it is a mean gain; equal or above is no mean gain. The best fixed
+                           row is one row for the level, named, never a different one in each draw.
+      against_tuned        the same against the lowest mean among the three truth-tuned rows, shown beside.
+      ahead_in_every_draw  the table strictly below every fixed and every tuned row in all six draws (a flag).
+
+    ``alone_fails``: the six-draw mean of "each frame alone" at its fixed setting is above the fail line.
+    Withheld (every statement None) while a record is missing, a code error or a stale no_start is left, or the
+    draws are not 0 to 5, each once. A recorded refusal is a result: a row without a usable score in a draw
+    has no score there, a comparison that needs it is unclear with the row's count, and no difference or
+    ratio is formed from a partial mean.
+    """
+    def read(pick, key='mean_error'):
+        scores = [None if pick(r) is None else pick(r)[key] for r in rows]
+        usable_scores = [score for score in scores if score is not None]
+        complete = bool(rows) and len(usable_scores) == len(rows)
+        return dict(by_draw=scores, usable_draws=len(usable_scores), complete=complete,
+                    mean=float(np.mean(usable_scores)) if complete else None,
+                    partial_mean=float(np.mean(usable_scores)) if usable_scores and not complete else None,
+                    lowest=min(usable_scores, default=None), highest=max(usable_scores, default=None))
+
+    def best_count(r):                                 # the Legendre table at its best term count against the truth
+        errors = [t['mean_error'] for t in r['table_leg']['tried'] if t['mean_error'] is not None]
+        return dict(mean_error=min(errors)) if errors else None
+
+    picks = dict(fixed={m: (lambda r, m=m: r[m]['fixed']) for m in SWEEP_ROWS},
+                 tuned={m: (lambda r, m=m: r[m]['tuned']) for m in SWEEP_ROWS})
+    table_pick = lambda r: r['table_leg']['result']
+    table, floorless = read(table_pick), read(table_pick, 'mean_error_without_floor')
+    groups = {name: {m: read(pick) for m, pick in group.items()} for name, group in picks.items()}
+
+    def compare(name):
+        group = groups[name]
+        short = {m: v['usable_draws'] for m, v in dict(group, table_leg=table).items() if not v['complete']}
+        if short:
+            return dict(outcome='unclear', usable_draws_of_incomplete_rows=short, of=len(rows))
+        best = min(SWEEP_ROWS, key=lambda m: group[m]['mean'])                 # the first of equal means
+        other = group[best]['mean']
+        other_floorless = read(picks[name][best], 'mean_error_without_floor')['mean']
+        return dict(outcome='mean gain' if table['mean'] < other else 'no mean gain', best_row=best, best_row_mean=other,
+                    table_mean=table['mean'], difference=table['mean']-other, ratio=table['mean']/other,
+                    without_floor=dict(table_mean=floorless['mean'], best_row_mean=other_floorless,
+                                       difference=floorless['mean']-other_floorless),
+                    table_lower_in={m: sum(t < o for t, o in zip(table['by_draw'], group[m]['by_draw'])) for m in SWEEP_ROWS})
+
+    flags = [f"draw {r['draw']}: {name} has no usable result" for r in rows
+             for name, pick in dict(JUDGED).items() if pick(r) is None]
+    flags += [f"draw {r['draw']}: Legendre table chosen by the smallest misfit, above the limit" for r in rows
+              if r['table_leg']['result'] is not None and r['table_leg']['fallback']]
+    faults = ([f"draw {r['draw']}: no record of {name}" for r in rows for name in r['missing']]
+              + [f"draw {r['draw']}: code error in {name}" for r in rows for name in r['errors']]
+              + [f"draw {r['draw']}: {name} never ran after its start was repaired" for r in rows for name in r['stale_no_start']])
+    if sorted(draws) != SIX_DRAWS:
+        faults.append('the draws are not 0 to 5, each once')
+    everyone = [v for group in groups.values() for v in group.values()]
+    alone = groups['fixed']['alone']
+    verdict = dict(rule='mean gain: the six-draw mean of the Legendre table is below the lowest six-draw mean among each frame '
+                        'alone, frame after frame and the change penalty at their fixed settings; equal or above is no mean '
+                        'gain; unclear when a row of the comparison lacks a usable score in a draw; withheld while a record is '
+                        'missing, a code error or a stale no_start is left, or the draws are not 0 to 5',
+                   fail_line=FAIL_LINE, draws=draws, static=read(lambda r: r['static']), table_leg=table,
+                   fixed=groups['fixed'], tuned=groups['tuned'], table_cos=read(lambda r: r['table_cos']['result']),
+                   table_leg_best_count_with_the_truth=read(best_count),
+                   table_ended_worse_than_its_start=dict(
+                       draws=[r['draw'] for r in rows if table_pick(r) is not None
+                              and table_pick(r)['mean_error'] > table_pick(r)['start_error']],
+                       of=sum(table_pick(r) is not None for r in rows)),
+                   flags=flags, faults=faults)
+    if faults:
+        verdict.update(outcome=None, withheld=faults[0], against_fixed=None, against_tuned=None, ahead_in_every_draw=None,
+                       alone_fails=None, alone_fails_tuned=None)
+        return verdict
+    complete = table['complete'] and all(v['complete'] for v in everyone)
+    verdict.update(against_fixed=compare('fixed'), against_tuned=compare('tuned'),
+                   ahead_in_every_draw=(all(t < o for v in everyone for t, o in zip(table['by_draw'], v['by_draw']))
+                                        if complete else None),
+                   alone_fails=bool(alone['mean'] > FAIL_LINE) if alone['complete'] else None,
+                   alone_fails_tuned=(bool(groups['tuned']['alone']['mean'] > FAIL_LINE)
+                                      if groups['tuned']['alone']['complete'] else None))
+    verdict['outcome'] = verdict['against_fixed']['outcome']
+    return verdict
+
+
+VERDICT = {'B': verdict_e1, 'D': verdict_control, 'A': verdict_sweep_level}
 
 
 def summarise(run_date, setting, noise, draws, write=True):
     rows = [summarise_draw(run_date, setting, noise, draw) for draw in draws]
     summary = dict(setting=setting, noise=noise, run_date=run_date,
-                   fixed_settings={k: list(np.atleast_1d(v)) for k, v in FIXED[setting].items()},
+                   fixed_settings={k: list(np.atleast_1d(v)) for k, v in fixed_settings(setting, noise).items()},
                    verdict=VERDICT[setting](rows, list(draws)), draws=rows)
     if write:
         (folder(run_date, setting, noise)/'summary.json').write_text(json.dumps(summary, indent=1))

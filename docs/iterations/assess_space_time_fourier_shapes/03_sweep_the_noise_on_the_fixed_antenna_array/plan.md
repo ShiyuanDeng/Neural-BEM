@@ -5,7 +5,7 @@ Planned 21 December 2026 by `investigator-fable` (Claude Fable 5.2, Herdr wD:p1)
 - **Sources.** The user's [experiment instructions](../source_experiment_instructions.md) (E2 and section 0) and [report](../source_report_space_time_fourier_shapes.md). Both were written by another agent: they are the specification and its claims, not checked facts.
 - **Reused from activities [01](../01_test_the_moving_antenna_pair_on_the_project_solver/plan.md) and [02](../02_test_the_single_fixed_pair_control_on_the_project_solver/plan.md), unchanged:** the scene code, the truth-data generator, the one-frame forward model, the port of the five methods, the scoring, the task runner and its recovery. This plan lists only what differs.
 - **Ran before the go** (CPU only, no fit on the project solver): setting A's truth data, the [scene and one-frame check](check_setting_a.py) ([output](check_setting_a_output.txt)), and the [port check on the toy's own model](check_port_on_toy.py) with the toy's noise sweep ([output](check_port_on_toy_output.txt), [numbers](toy_noise_sweep.json)).
-- **Order.** Activity 02 (E4) is running. The driver change of this plan is made only after E4's six-draw summary is committed.
+- **Order.** Activity 02 (E4) has ended ([results](../02_test_the_single_fixed_pair_control_on_the_project_solver/results.md), commit `8a6661ec9`). The driver change of this plan was made after E4's six-draw summary was committed; the commit that holds it is the one to pin.
 
 ## The review and what changed
 
@@ -161,7 +161,7 @@ Activity 02's [reading](../02_test_the_single_fixed_pair_control_on_the_project_
 
 ## Code changes before the smoke run
 
-**Not made yet.** [`run_setting.py`](../../../../experiments/fit_space_time_shapes/run_setting.py) is one of the nine hashed modules, and activity 02's run reads it from disk when each task ends. It is edited only after E4's six-draw summary is committed.
+**Made on 21 December, after E4's six-draw summary was committed** (`8a6661ec9`) and with no run going. [`run_setting.py`](../../../../experiments/fit_space_time_shapes/run_setting.py) is one of the nine hashed modules, and activity 02's run read it from disk when each task ended; so the change waited as a patch file until then. Still to write, during the run: setting A's rows in `tabulate.py` and `figures.py` (item 3; no hashed module, no solve).
 
 1. **`run_setting.py`: the summary for setting A.**
    - The fixed settings of the table above, per noise level. Settings B and D keep theirs.
@@ -190,6 +190,12 @@ Activity 02's [reading](../02_test_the_single_fixed_pair_control_on_the_project_
 
 The commit with these changes is the one to pin.
 
+**The checks, run on 21 December before the pin commit:**
+1. E4's six-draw summary is in `8a6661ec9`. No `run_setting` process and no lock file were there when the patch was applied.
+2. **Replay:** setting B: 0 keys with another value; the replay adds only `stale_no_start` and `start_error` (18 keys); verdict passed, ratio 0.2729. Setting D: 0 keys with another value, none added; verdict "control holds". Both files untouched.
+3. **Hashes:** the eight other modules have the hashes of activity 01's records and no difference from `bb518c546`; `solvers/` has none either. The diff of `run_setting.py` is the pin commit's.
+4. **Tests:** 58 passed.
+
 ## Budget and run
 
 One **evaluation** is one frame's forward solve and sensitivity at 3 wavenumbers. Setting A has 24 frames and 30 tasks per draw, like setting D, and five levels of six draws: **30 draws, 900 tasks**.
@@ -215,12 +221,25 @@ One **evaluation** is one frame's forward solve and sensitivity at 3 wavenumbers
 
 - **This can be wrong in both directions.** The solves per draw are not known for setting A. A fit with much data may need fewer steps; a fit at 100% noise may wander, as setting D's joint solves do.
 - **At the step limits** (activity 02's count for 24 frames): 142,448 evaluations per draw, 17 task hours at 0.44 s, 37 hours elapsed for the 30 draws, before other costs. A scenario, not a bound.
-- **E4's measured numbers** (same frame count, 16 workers) will be put here once its run ends, before the go.
+- **E4's measured numbers** (setting D, the same 24 frames and 30 tasks per draw, 16 workers; [results](../02_test_the_single_fixed_pair_control_on_the_project_solver/results.md), "Cost"):
+
+| | Setting D, draw 0 | Setting D, draws 1 to 5 |
+|---|---|---|
+| Elapsed | 2,628 s | 11,082 s (3.08 h) |
+| Cores busy on average | 6.4 | 14.6 |
+| Solves per draw | 55,466 | 38,059 to 54,949 |
+| Task wall seconds per solve | 0.305 | 0.648 |
+| Summed task hours per draw | 4.7 | 9.0 |
+
+  - **The projection from the smoke run was low:** 5,862 s projected for draws 1 to 5, 11,082 s measured, a factor of 1.9. In activity 01 the factor was 1.4.
+  - A timing check without a fit found two causes, not the whole factor: a solve takes 0.095 s alone and 0.226 s with 16 processes at once, and up to twice as long at curves that reach near the antennas.
+  - **If a level of setting A costs what setting D's six draws did** (3.81 h elapsed), the five levels take about 19 hours, not 7. Setting D's joint solves wandered; setting A's may not. Step 4's rule decides from the measured 30% level.
+  - A solve of setting A handles 64 traces a frame, not 1. It took 0.20 s in the check before the go (other jobs were running then), against 0.095 s for setting D on an idle machine.
 
 **The run, in steps** (the coordinator's decisions of 21 December):
 
 1. **Smoke run:** draw 0 at 30%, the toy's level. Wait for its records and for the projection: `--project 5` replays its task times for the other five draws of the level.
-2. **The rest of the 30% level:** draws 1 to 5. **The three-hour rule concerns only these five draws:** at most three hours projected, they start without asking; above, I stop and ask. The projection times 1.4 is reported beside it.
+2. **The rest of the 30% level:** draws 1 to 5. **The three-hour rule concerns only these five draws:** at most three hours projected, they start without asking; above, I stop and ask. The projection times 1.4 (activity 01's factor) and times 1.9 (activity 02's) are reported beside it.
 3. **Wait for the complete 30% summary.** It is the first complete answer, at the toy's own level.
 4. **The launch decision for the other four levels:** four times the measured elapsed time of the 30% level (its two batches added). **At most 10 hours: the chain starts without asking. Above: I ask before starting it.** It is a decision about a launch; no running fit is cut by a time limit.
 5. **The chain:** 100, 5, 60, 10%, six draws each, one level after another, detached.
