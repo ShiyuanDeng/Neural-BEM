@@ -3,7 +3,8 @@
 It answers four things and runs no inversion:
 1. Does the scene hold up (valid truths, antennas clear of the body)?
 2. Does the default physics (modal Muller) agree with the nodal Kress generator on the truth?
-3. Is the reciprocal sensitivity to the slider's normal moves right (against centred differences)?
+3. Is the reciprocal sensitivity right (against centred differences)? The directions here are the
+   solver's own slider matrix, named explicitly; the ported methods use the 34 coefficient steps (check 7).
 4. What does one frame cost (forward solves and sensitivity at 3 frequencies), and how much memory?
 
     PYTHONPATH=solvers:. python docs/iterations/assess_space_time_fourier_shapes/01_test_the_moving_antenna_pair_on_the_project_solver/check_one_frame.py
@@ -79,16 +80,16 @@ def main():
     step = 1e-5
     for label, curve in (('truth, padded to band 8', resize(setting.truth(frame), CURVE_MODES)),
                          ('start circle, radius 0.9', resize(setting.start(), CURVE_MODES))):
-        line = modal.linearize(curve, acquisition)
-        other = nodal.linearize(curve, acquisition)
+        line = modal.linearize(curve, acquisition, modal.slider_directions(curve))
+        other = nodal.linearize(curve, acquisition, nodal.slider_directions(curve))
         difference = np.empty_like(line.jacobian)
         for i in range(line.jacobian.shape[-1]):
-            plus = FourierCurve(curve.coefficients+step*line.slider[:, i])
-            minus = FourierCurve(curve.coefficients-step*line.slider[:, i])
+            plus = FourierCurve(curve.coefficients+step*line.directions[:, i])
+            minus = FourierCurve(curve.coefficients-step*line.directions[:, i])
             difference[:, :, i] = (modal.predict(plus, acquisition)-modal.predict(minus, acquisition))/(2*step)
         print(f'   {label}: modal reciprocal vs modal centred difference {relative(line.jacobian, difference):.2e}; '
               f'modal vs nodal N128 reciprocal {relative(line.jacobian, other.jacobian):.2e}; '
-              f'slider matrix modal-prep vs nodal-prep {relative(line.slider, other.slider):.1e}')
+              f'slider matrix modal-prep vs nodal-prep {relative(line.directions, other.directions):.1e}')
         size = np.linalg.norm(line.jacobian, axis=(0, 1))
         print('      column sizes |dF/da| (a0, cos 1..6, sin 1..6):', ' '.join(f'{v:.2e}' for v in size))
 
@@ -101,9 +102,11 @@ def main():
         for _ in range(6):            # a new curve each time, so nothing is served from a geometry cache
             curve = FourierCurve(base.coefficients+1e-3*(rng.standard_normal(17)+1j*rng.standard_normal(17)))
             clock = perf_counter()
-            line = forward.linearize(curve, acquisition)
+            directions = forward.slider_directions(curve)
+            slider_seconds = perf_counter()-clock
+            line = forward.linearize(curve, acquisition, directions)
             totals.append(perf_counter()-clock)
-            parts.append(line.seconds)
+            parts.append(dict(line.seconds, slider=slider_seconds))
         clock = perf_counter()
         for _ in range(3):
             curve = FourierCurve(base.coefficients+1e-3*(rng.standard_normal(17)+1j*rng.standard_normal(17)))

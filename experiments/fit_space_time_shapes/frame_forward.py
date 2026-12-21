@@ -1,12 +1,14 @@
-"""One frame on the project solver: predicted traces and their sensitivity to the slider's normal moves.
+"""One frame on the project solver: predicted traces and their sensitivity to a change of the stored curve.
 
 This is the only physics the five methods need (the toy's ``frame_forward``). In the terms of
 docs/reference/inverse_information_chain.md, for one stored curve c (band K = 8) and one frame's antennas:
 
 - A1-A4, ``forward_solve``: scattered field at the frame's measured pairs, one solve per frequency;
-- B6, ``SliderUpdate.prepare``: the slider matrix A (17 complex coefficients by 13 normal-move amplitudes);
-- B7, ``physics.derivative``: the data change per unit amplitude, from the forward factors (one
-  reciprocal solve per frequency serves all 13 amplitudes).
+- B6: the directions of change are named by the caller, as coefficient changes. The ported methods
+  ask for the 34 real coefficient steps and apply the toy's slider themselves; ``slider_directions``
+  gives the solver's own slider matrix A (17 complex coefficients by 13 normal-move amplitudes);
+- B7, ``physics.derivative``: the data change per unit of each direction, from the forward factors
+  (one reciprocal solve per frequency serves every direction).
 
 Nothing here reads the truth or the data. Lengths are in units of a, so the amplitudes are too
 (``SliderUpdate(length_unit_m=1)``). The default physics is ``modal_muller``, the project default;
@@ -33,7 +35,7 @@ class FrameLinearization:
     curve: FourierCurve
     prediction: np.ndarray        # (frequency, trace) complex scattered field
     jacobian: np.ndarray          # (frequency, trace, n) complex: field change per unit of each direction
-    slider: np.ndarray            # (2K+1, n) complex: the coefficient directions (the slider matrix A by default)
+    directions: np.ndarray        # (2K+1, n) complex: the coefficient directions that were asked for
     seconds: dict
 
 
@@ -74,22 +76,25 @@ class ProjectForward:
         return np.stack([self.forward_solve(curve, self.observation(acquisition, k), self.contrast,
                                             self.resolution).prediction.reshape(-1) for k in self.wavenumbers])
 
-    def linearize(self, curve, acquisition, directions=None):
+    def slider_directions(self, curve):
+        """The solver's own slider matrix A at ``curve``: 2M+1 normal-move amplitudes as coefficient directions."""
+        return self.update.prepare(curve, self.update_modes, self.curve_modes).derivatives
+
+    def linearize(self, curve, acquisition, directions, count=None):
         """Prediction and its sensitivity along coefficient directions at ``curve``.
 
-        ``directions`` holds one coefficient change per column, axes (2K+1, n). By default it is the
-        project slider's matrix A, so the columns are the 2M+1 normal-move amplitudes. A method that
-        builds its own slider matrix (the start pin) passes it here; B7 is unchanged.
+        ``directions`` holds one coefficient change per column, axes (2K+1, n). The caller always
+        names them: the 34 real coefficient steps for the ported methods, or ``slider_directions``
+        for the solver's own slider. ``count`` solves only the lowest ``count`` wavenumbers.
         """
         if curve.band != self.curve_modes:
             raise ValueError('The curve must use the stored band.')
-        clock = perf_counter()
-        if directions is None:
-            directions = self.update.prepare(curve, self.update_modes, self.curve_modes).derivatives
         space = Directions(curve, np.asarray(directions, complex))
-        seconds = dict(slider=perf_counter()-clock, forward=0., derivative=0.)
+        if space.derivatives.ndim != 2 or space.derivatives.shape[0] != 2*self.curve_modes+1:
+            raise ValueError('Directions need one row per stored coefficient.')
+        seconds = dict(forward=0., derivative=0.)
         predictions, jacobians = [], []
-        for k in self.wavenumbers:
+        for k in self.wavenumbers[:count]:
             clock = perf_counter()
             solved = self.forward_solve(curve, self.observation(acquisition, k), self.contrast, self.resolution)
             seconds['forward'] += perf_counter()-clock

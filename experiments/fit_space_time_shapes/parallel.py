@@ -21,22 +21,49 @@ def free_gb():
     raise RuntimeError('MemAvailable not found')
 
 
-def guarded_map(function, items, workers, minimum_free_gb=MINIMUM_FREE_GB, poll_seconds=2.0):
-    """Results of ``function(item)`` in the order of ``items``.
+def run_tasks(function, tasks, workers, *, after=None, minimum_free_gb=MINIMUM_FREE_GB, poll_seconds=2.0,
+              free=free_gb, on_done=None, log=None):
+    """Run ``function(argument)`` for every ``name: argument`` of ``tasks``; return ``name: result``.
 
-    A task starts only while at least ``minimum_free_gb`` of memory is available; otherwise the
-    guard waits for running tasks to finish. It never stops a task and has no time limit.
+    ``after[name]`` names a task that must finish before ``name`` starts. The memory guard holds
+    every submission, the first one and those after an idle period included: no task starts while
+    less than ``minimum_free_gb`` is available. The guard only waits; it never stops a task and has
+    no time limit. A task that raises stops the run, so task functions record their own failures.
     """
-    items = list(items)
-    results, running, waiting = [None]*len(items), {}, list(enumerate(items))[::-1]
+    after = dict(after or {})
+    missing = {name: first for name, first in after.items() if name in tasks and first not in tasks}
+    if missing:
+        raise ValueError(f'Tasks wait for tasks that are not in the run: {missing}')
+    pending, running, results, held = dict(tasks), {}, {}, False
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        while waiting or running:
-            while waiting and len(running) < workers and (not running or free_gb() >= minimum_free_gb):
-                index, item = waiting.pop()
-                running[pool.submit(function, item)] = index
+        while pending or running:
+            ready = [name for name in pending if after.get(name) is None or after[name] in results]
+            if not ready and not running:
+                raise RuntimeError(f'Tasks wait for each other: {sorted(pending)}')
+            for name in ready:
+                if len(running) >= workers:
+                    break
+                if free() < minimum_free_gb:
+                    if log and not held:
+                        log(f'memory guard: less than {minimum_free_gb:g} GB free, holding {len(pending)} tasks')
+                    held = True
+                    break
+                held = False
+                running[pool.submit(function, pending.pop(name))] = name
+            if not running:
+                time.sleep(poll_seconds)        # held by the guard with nothing running: wait for memory
+                continue
             done, _ = wait(running, timeout=poll_seconds, return_when=FIRST_COMPLETED)
             for future in done:
-                results[running.pop(future)] = future.result()
-            if waiting and not done and running and free_gb() < minimum_free_gb:
-                time.sleep(poll_seconds)
+                name = running.pop(future)
+                results[name] = future.result()
+                if on_done:
+                    on_done(name, results[name])
     return results
+
+
+def guarded_map(function, items, workers, **options):
+    """Results of ``function(item)`` in the order of ``items``, under the same guard."""
+    items = list(items)
+    results = run_tasks(function, dict(enumerate(items)), workers, **options)
+    return [results[index] for index in range(len(items))]

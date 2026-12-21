@@ -2,7 +2,6 @@
 import numpy as np
 
 from experiments.fit_space_time_shapes import truth_data as T
-from experiments.fit_space_time_shapes.parallel import guarded_map
 
 
 def test_one_frame_agrees_between_node_counts():
@@ -13,7 +12,3 @@ def test_one_frame_agrees_between_node_counts():
 
 def test_all_pairs_frame_has_64_traces():
     assert T.frame_fields(('A', 0, 64)).shape == (3, 64)
-
-
-def test_guarded_map_keeps_the_order():
-    assert guarded_map(abs, [-3, 2, -1, 0], workers=2, minimum_free_gb=0.0) == [3, 2, 1, 0]

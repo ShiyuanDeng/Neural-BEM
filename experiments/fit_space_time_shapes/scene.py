@@ -92,6 +92,11 @@ class Frame:
     def traces(self):
         return len(self.sources) if self.paired else len(self.sources)*len(self.receivers)
 
+    @property
+    def t(self):
+        """The toy's name for the frame's time."""
+        return self.time
+
 
 @dataclass(frozen=True)
 class Setting:
