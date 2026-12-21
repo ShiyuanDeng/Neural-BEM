@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overnight summary, 21 December 2026</title>
+<meta name="claude:search" content="A one-page morning summary of one night of research runs on a boundary-element inverse solver: where the work of a shape-tracking fit goes stage by stage, a test of a shorter stop rule for tracking, and space-time Fourier shape experiments compared with a toy model. Mostly figures and bar charts, with a status badge on each result. A poster-style research handout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fcfcfb;--ink:#0b0b0b;--mut:#52514e;--spine:#c9c8c2;--blue:#2a78d6;--navy:#123a6b;--sky:#9cc7f2;--green:#1baf7a;--orange:#eb6834;--amber:#eda100;--pale:#f2f8fe;--toy:#a8a69f}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.pale{background:var(--pale)}
+.kick{color:var(--mut);font-size:15px;margin:0}
+h1{font-weight:800;font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:.25em 0 .35em}
+h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+h3{font-size:17px;line-height:1.3;margin:0}
+.lead{font-size:17px;max-width:72ch;margin:0}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap;vertical-align:2px}
+.b-ok{background:var(--green);color:#fff}
+.b-check{background:var(--amber);color:var(--ink)}
+.b-run{border:1.5px solid var(--blue);color:var(--blue);background:#fff}
+.b-wait{border:1.5px solid var(--spine);color:var(--mut);background:#fff;font-weight:600}
+.learned{margin:18px 0 0;padding:14px 18px;border:1.5px dashed var(--spine);border-radius:8px;max-width:80ch}
+.learned p{margin:0;color:var(--mut)}
+.learned b{color:var(--ink)}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:18px}
+.status div{border-top:3px solid var(--ink);padding-top:6px;font-size:14px}
+.status b{display:block;font-size:15px}
+.status span.badge{margin-top:4px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:10px}
+.sub{color:var(--mut);font-size:15px;margin:0 0 14px;max-width:90ch}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--spine);border-radius:6px;background:#fff}
+figcaption{color:var(--mut);font-size:14px;margin-top:8px;max-width:110ch}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;margin:18px 0 0}
+.kf div{border-top:3px solid var(--ink);padding-top:8px}
+.kf strong{display:block;font-weight:800;font-size:30px;line-height:1.1}
+.kf .g strong{color:var(--green)}
+.kf .n strong{color:var(--navy)}
+.kf span{font-size:14px;color:var(--mut)}
+.slot{border:1.5px dashed var(--spine);border-radius:8px;padding:16px 18px;background:#fff}
+.slot .ph{color:var(--mut);font-size:14px;margin:6px 0 0}
+.policy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.policy li{background:var(--pale);border-radius:6px;padding:10px 12px;font-size:14px}
+.policy b{display:block;color:var(--navy)}
+.exps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.exp{background:#fff;border:1px solid var(--spine);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.exp p{margin:0;font-size:14px}
+.exp .q{font-size:15px}
+.exp .m{color:var(--mut)}
+.pic{margin-top:auto;border:1.5px dashed var(--spine);border-radius:6px;aspect-ratio:16/7;display:grid;place-items:center;text-align:center;color:var(--mut);font-size:13px;padding:8px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:18px 22px;margin-top:8px}
+.chart h3{font-size:15px}
+.chart .m{color:var(--mut);font-size:13px;margin:0 0 6px}
+.mrow{display:grid;grid-template-columns:minmax(0,7.6em) minmax(0,1fr);gap:8px;align-items:center;margin:3px 0;font-size:13px}
+.mrow .lab{line-height:1.2}
+.mrow .lab.t{font-weight:700}
+.pair{display:grid;gap:2px}
+.track{position:relative;height:13px}
+.bar{height:13px;border-radius:2px}
+.bar.toy{background:var(--toy)}
+.bar.our{background:var(--blue)}
+.val{position:absolute;top:0;line-height:13px;font-size:12px;padding-left:5px;white-space:nowrap}
+.val.na{color:var(--mut);font-style:italic}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mut);margin:6px 0 0}
+.key i{display:inline-block;width:22px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.note{color:var(--mut);font-size:13.5px;margin:10px 0 0;max-width:110ch}
+.src{color:var(--mut);font-size:13px;margin:0}
+code{font-size:.92em;overflow-wrap:anywhere}
+@page{size:A4;margin:9mm}
+@media print{body{font-size:11px}.band{padding:6px 0}h1{font-size:24px}h2{font-size:16px}.lead,.sub{font-size:12px}figure img{max-height:92mm;width:auto;margin:0 auto}.kf strong{font-size:20px}.pic{aspect-ratio:auto;min-height:18mm}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<p class="kick">Overnight summary · night of 20 to 21 December 2026 · from saved records and committed figures only</p>
+<h1>One night: a shorter stop rule for tracking, and shapes that change through time</h1>
+<p class="lead">Two lines of work ran overnight. A tracking fit spends most of its time after it is already within 5% area error, so a shorter stop rule is being tested on the turning and stretching sequences. Separately, the space-time Fourier shape experiments from the user's report are being moved from the toy model onto our solver.</p>
+<div class="learned" id="learned">
+<p><b>What we learned tonight.</b> Three lines from the coordinator, written once every result below is checked.</p>
+</div>
+<div class="status" id="status">
+<div><b>10 · where the work goes</b><span class="badge b-check">Recounted · not reviewed</span></div>
+<div><b>11 · the new stop rule</b><span class="badge b-run">Running · not yet reviewed</span></div>
+<div><b>E1 · moving antenna pair</b><span class="badge b-wait">Planned · not yet run</span></div>
+<div><b>E4 · control, nothing moves</b><span class="badge b-wait">Not yet run</span></div>
+<div><b>E2 · antenna line, noise sweep</b><span class="badge b-wait">Not yet run</span></div>
+<div><b>E3 · body passes three pairs</b><span class="badge b-wait">Not yet run</span></div>
+</div>
+</div>
+</header>
+
+<section class="band pale" id="tracking">
+<div class="wrap">
+<div class="head"><h2>1 · Tracking: where the work of a fit goes</h2><span class="badge b-check">Activity 10 · recounted by the coordinator · not independently reviewed</span></div>
+<p class="sub">Each new frame's fit starts from the last answer. We read the saved records of the 52 contrast-4 fits that tracked (turns in activity 07, stretches in 09) to see how much of each stage they use. No new fits.</p>
+<figure>
+<img src="img/work_10.png" alt="Left: 52 horizontal bars, one per tracked fit, coloured by stage. Each bar reaches 5% area error near its start, in stage 1, and most of its length is later stages. Right: replaying the saved traces, stopping after stage 1 or stage 3 takes 2.4 to 10.5 seconds against 7.3 to 26.0 for the full schedule, with median area error 0.24 to 2.32% against 0.06 to 0.75%.">
+<figcaption>Left: one bar per tracked fit, in work units; green tick where it is first within 5% area error, open circle where it settles. Right: the same saved traces, cut after stage 1 or stage 3, against the full schedule. Seconds are the fit clock with the GPU alone; about 2.9 s of setup comes on top.</figcaption>
+</figure>
+<div class="kf">
+<div class="g"><strong>50 of 52</strong><span>tracked fits are within 5% by the end of stage 1. A 5° step needs one accepted step.</span></div>
+<div class="n"><strong>94%</strong><span>of a fit's work, median, comes after it is first within 5%: 1655 units, about 17 s.</span></div>
+<div><strong>5.9–10.5 s</strong><span>if each fit stops after stage 3, median area error 0.24–1.03%. The full schedule takes 7.3–26.0 s for 0.06–0.75%.</span></div>
+<div><strong>1 of 16</strong><span>clean 15° fits, and 1 of 9 noisy ones, end above 5% when stopped after stage 1 or 3: the slow fits the full schedule rescued late.</span></div>
+</div>
+<p class="note">The replay restarts each frame from its saved start, so it cannot show drift along a sequence. That is what activity 11 measures. The user chose the rule to test from this reading: stages 1 to 3 only, and inside each stage, from step 4, stop once a step cuts the loss by less than 10% of the previous step's cut.</p>
+
+<div class="slot" id="act11" style="margin-top:22px">
+<div class="head" style="margin:0"><h3>Activity 11 · the user's stop rule on the 07 and 09 sequences</h3><span class="badge b-run">Running · not yet reviewed</span></div>
+<ul class="policy">
+<li><b>Stages 1 to 3 only</b>Bands 11, 15 and 19; the 304-unit stages and the frontier stages are dropped. Tracking fits only; cold fits keep the default.</li>
+<li><b>10% loss cut from step 4</b>End a stage once an accepted step cuts the loss by less than 10% of the previous step's cut.</li>
+<li><b>Each arm feeds itself</b>Each frame starts from that arm's own last answer, so drift shows. Clean data and 1% noise.</li>
+</ul>
+<p class="ph">To come here, once checked: time per frame against area error, new rule against the full schedule; which frames are still within 5%; the drift verdict.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="spacetime">
+<div class="wrap">
+<div class="head"><h2>2 · Space-time Fourier shapes on our solver</h2><span class="badge b-wait">Investigation opened tonight</span></div>
+<p class="sub">The idea: store a moving, changing body as one small table of shape terms by time terms, fitted to all frames at once, instead of one shape per frame. The user's report tested it on a toy single-scattering model. Here the same experiments run on our full-wave solver, in the order E1, E4, E2, E3. Body radius a; boundary error is the rms distance between recovered and true outlines, over a.</p>
+<div class="exps">
+<div class="exp" id="e1">
+<div class="head" style="margin:0"><h3>E1 · one moving antenna pair</h3><span class="badge b-wait">Planned · not yet run</span></div>
+<p class="q">One transmitter–receiver pair scans along a line, four passes, while the body grows. Does the table still beat normal processing with real wave physics?</p>
+<p class="m">Pass: table error at most half of normal processing, and at most 0.025 (toy 0.011 against 0.046).</p>
+<div class="pic">Outlines at four times against the truth (table and normal processing), and error against time</div>
+</div>
+<div class="exp" id="e4">
+<div class="head" style="margin:0"><h3>E4 · control: nothing moves</h3><span class="badge b-wait">Not yet run</span></div>
+<p class="q">One fixed pair straight above a still body. The toy says every method fails here (above 0.1).</p>
+<p class="m">If our solver does clearly better than 0.1, multiple scattering inside the body carries shape the toy model cannot see.</p>
+<div class="pic">Outlines at four times and error against time; the control's meaning in one line</div>
+</div>
+<div class="exp" id="e2">
+<div class="head" style="margin:0"><h3>E2 · fixed line of 8 antennas, noise 5 to 100%</h3><span class="badge b-wait">Not yet run</span></div>
+<p class="q">Is a fixed antenna array worth pitching? The toy shows no gain for the table up to 30% noise.</p>
+<p class="m">A gain should appear only where single frames start to fail.</p>
+<div class="pic">Outlines at four times and error against time, per noise level</div>
+</div>
+<div class="exp" id="e3">
+<div class="head" style="margin:0"><h3>E3 · body passes three fixed pairs</h3><span class="badge b-wait">Not yet run</span></div>
+<p class="q">The body moves past while it pulses, with and without one turn; its position is given. Does turning help once there is a real far side?</p>
+<p class="m">Toy: rigid shape about 0.09, table 0.014–0.016, no difference with turning.</p>
+<div class="pic">Outlines at four times and error against time, turning and not</div>
+</div>
+</div>
+
+<h3 style="margin-top:28px">Boundary error by method and setting, toy model beside our solver</h3>
+<div class="key"><span><i style="background:var(--toy)"></i>toy model, from the user's report (not rerun here)</span><span><i style="background:var(--blue)"></i>project solver</span><span>Lower is better. Scale 0 to 0.2 of the body radius.</span></div>
+<div class="charts" id="charts"></div>
+<p class="note">Toy values for setting A are at 30% noise; the others at 5%. Toy values are the report's claims as written; the toy code was not rerun here.</p>
+</div>
+</section>
+
+<section class="band pale">
+<div class="wrap">
+<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 10 (<code>results.md</code>, <code>count_stage_use_output.md</code> Q3a, Q5, Q6; figure script <code>plot_slide_where_the_work_goes.py</code>) and activity 11 (<code>plan.md</code>); <code>docs/iterations/assess_space_time_fourier_shapes/</code> (toy values: <code>source_report_space_time_fourier_shapes.md</code>, table of settings A to D). Area error: missing plus extra area over the true area, no alignment. Badges follow the coordinator's checks; nothing is added before it is checked.</p>
+</div>
+</section>
+
+<script>
+{
+const M=['normal processing','each frame alone','frame after frame','change penalty','space-time table'];
+// Toy values: source_report_space_time_fourier_shapes.md, table of settings A to D. "our" fills in as results are checked.
+const S=[
+ {id:'B',e:'E1',name:'B · one moving pair',note:'5% noise, body grows',toy:[.046,.173,.029,.018,.011],our:null},
+ {id:'D',e:'E4',name:'D · control, nothing moves',note:'5% noise',toy:[.189,.147,.146,.147,.53],our:null},
+ {id:'A',e:'E2',name:'A · fixed line of 8',note:'toy at 30% noise',toy:[.125,.022,.018,.018,.021],our:null},
+ {id:'C1',e:'E3',name:'C · passes and turns',note:'5% noise, pulsing',toy:[.090,.038,.025,.026,.014],our:null},
+ {id:'C0',e:'E3',name:'C · passes, no turn',note:'5% noise, pulsing',toy:[.093,.039,.027,.024,.016],our:null}
+];
+const top=.2,w=v=>Math.min(v,top)/top*82;
+const bar=(v,c)=>v==null
+ ?`<div class="track"><span class="val na" style="left:0;padding-left:0">not yet run</span></div>`
+ :`<div class="track"><div class="bar ${c}" style="width:${w(v)}%"></div><span class="val" style="left:${w(v)}%">${v>top?v.toFixed(2)+' →':v.toFixed(3)}</span></div>`;
+document.getElementById('charts').innerHTML=S.map(s=>`<div class="chart"><h3>${s.e} · ${s.name}</h3><p class="m">${s.note}</p>${
+ M.map((m,i)=>`<div class="mrow"><span class="lab${i==4?' t':''}">${m}</span><div class="pair">${bar(s.toy[i],'toy')}${bar(s.our?s.our[i]:null,'our')}</div></div>`).join('')}</div>`).join('');
+}
+</script>
+</body>
+</html>
