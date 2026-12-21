@@ -5,6 +5,11 @@ The costs and proposed adaptations in the [assessment](../assessment.md)
 are our estimates. Quotes refer to the linked versions. Where only an
 abstract was available, the page is the first page of the article.
 
+The [follow-up review](../review_opus_diagnostic.md#new-sources) could
+not independently check the quoted wording in Blom and Bar-Shalom,
+Zavala et al. or the 1994 Evensen abstract. It confirmed the other
+motion and filter sources below.
+
 ## Constant turns and switching motion
 
 - Oreshkin, Liu and Coates, [*Efficient delay-tolerant particle

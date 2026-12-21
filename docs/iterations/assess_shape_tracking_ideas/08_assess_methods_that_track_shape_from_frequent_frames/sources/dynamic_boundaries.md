@@ -1,8 +1,7 @@
 # What did the impedance trackers carry?
 
-Checked against primary texts on 20 December 2026. Page numbers in the
-dissertation refer to printed pages. The distinction between the coordinates
-of a boundary and a field of conductivities matters here.
+Checked 20 December 2026 and revised 21 December after the [Opus reading](opus_eit.md).
+Page numbers in the dissertation refer to printed pages.
 
 ## A moving Fourier curve is established practice in EIT
 
@@ -12,24 +11,26 @@ Jeju National University, PhD thesis, 2010, chapter 4.
 
 > The unknown Fourier coefficients that represent the boundary of the void are regarded as state variables
 
-Page 42, §4.2.1, immediately before (4.22). Equations (4.19)–(4.21)
-expand two Cartesian coordinates in a periodic parameter and collect the
-coefficients. This is a direct counterexample to treating a Cartesian
-Fourier state as unexplored in all tracking. It does not establish recovery
-of arbitrary concavities. The examples use low-order circles and ellipses.
+Page 42, §4.2.1, immediately before (4.22). Equation (4.17) expands
+each Cartesian coordinate. Equations (4.18)–(4.20) define the periodic
+basis and (4.21) collects the coefficients. The examples use low-order
+circles and ellipses. Recovery of arbitrary concavities remains open.
 
 - Equations (4.22)–(4.25) combine linear evolution with a nonlinear finite
   element voltage prediction. Process and observation errors are independent
   zero-mean Gaussians. Section 4.2.5 differentiates voltages with respect to
-  boundary parameters. Conductivities are assigned in §4.3.1.
+  boundary parameters. Section 4.3.1 assigns fixed
+  conductivities. Equation (4.16) weights them by area in cut elements.
 - Pages 49–50 separate the motion that generates the data from the random
-  walk used for inversion. Case 1 moves with each current pattern. Cases 2
+  walk used for inversion. Case 1 moves with each current pattern. Table 4.1
+  suggests an update per pattern, though the count is uncertain. Cases 2
   and 3 include expansion and contraction or simultaneous motion and size
   change. See Figs. 4.11–4.12 and 4.20–4.22. The reported EKF lags during
   expansion. A noisy comparison uses 2% voltage noise.
 - Section 4.2.4 explicitly uses future samples in the backward sweep. Its
-  fixed-interval smoother and repeated parameter estimation cannot be counted
-  as one causal EKF update. The forward pass alone needs a voltage prediction
+  fixed-interval smoother feeds the offline estimation of model parameters,
+  including the transition matrix in (4.39). These results need data beyond
+  one causal EKF update. The forward pass alone needs a voltage prediction
   and a sensitivity matrix per update. No explicit velocity state in (4.21).
 
 ## Two short original reports
@@ -65,9 +66,10 @@ of arbitrary concavities. The examples use low-order circles and ellipses.
   The known conductivities and elliptic cavity allow a small state of
   Fourier coefficients for centre and radii. BEM predicts voltages and an
   EKF tracks the coefficients in numerical examples. This is the closest
-  boundary-element precedent here. The reviewer accessed the abstract.
-  I checked the [same authors’ abstract as reproduced in the index](https://www.mendeley.com/catalogue/ba8a5ab1-35bb-3afa-98b1-9adbebd7252a/).
-  I could not open the IOP text, so the exact block size, number of
+  boundary-element precedent here. After the initial indexed reading,
+  [lit-opus](opus_eit.md) retrieved the [publisher abstract](https://iopscience.iop.org/article/10.1088/0957-0233/23/3/035401)
+  and I checked it directly. We could not verify the full text,
+  so the exact block size, number of
   solves and any velocity state remain unverified.
 - Adler et al., [*GREIT: a unified approach to 2D linear EIT reconstruction
   of lung images*](https://www.sce.carleton.ca/faculty/adler/publications/2009/GREIT-2009-algorithm.pdf),
@@ -84,4 +86,8 @@ of arbitrary concavities. The examples use low-order circles and ellipses.
 **Kaipio and Somersalo** chapter range (login). I read the dissertation
 and the PubMed abstract above. The [book contents](https://link.springer.com/book/10.1007/b138659)
 list “Nonstationary Inverse Problems” on pp. 115–143. The book is a
-pointer only. The new 2004 and 2012 readings above are abstract-level.
+pointer only. The 2004 and 2012 readings are abstract-level.
+The [follow-up review](../review_opus_diagnostic.md#new-sources) confirmed
+the 2012 abstract. It saw only a snippet for GREIT and a mirror of the
+2004 abstract, leaving the resistivity derivative detail unchecked by
+the reviewer.

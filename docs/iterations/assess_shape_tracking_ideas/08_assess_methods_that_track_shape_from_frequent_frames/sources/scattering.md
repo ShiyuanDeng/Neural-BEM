@@ -60,6 +60,7 @@ or tracking recursion is estimated.
 The experiment before Fig. 11 differences two 24 by 24 matrices, with
 and without a sphere. Measurements took under four minutes per location,
 the acquisitions were about ten minutes apart, and processing took under
-a second. I checked those times in the paper text before Fig. 11. Opus saw only a
-fetch summary for those figures. Acquisition dominates processing here.
+a second. I checked those times in the paper text before Fig. 11. The [second
+check](../review_opus_diagnostic.md#new-sources) confirmed all three in
+§3.2. Acquisition dominates processing here.
 Here we would have to build a different operator for the paired channels.

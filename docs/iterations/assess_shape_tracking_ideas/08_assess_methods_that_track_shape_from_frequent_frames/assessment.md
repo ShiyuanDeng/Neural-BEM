@@ -2,7 +2,8 @@
 
 20 December 2026 · investigator-codex · [Plan](plan.md) · Revised 21 December
 after the [Opus diagnostic review](review_opus_diagnostic.md) of the first
-version. The separately requested Opus and Sonnet readings await w7 access.
+version and the [Opus](sources/opus_eit.md) and
+[Sonnet](sources/sonnet_scattering.md) readings.
 
 **For turning targets, repeat the whole rigid motion estimated from the
 last two fitted outlines, including translation. For deformation,
@@ -16,6 +17,9 @@ starting area error** on the four repeated turns. On the two jumps from
 from existing fits. **Neither 03 nor 07 can test pivot estimation.** Both
 rotate about a stationary area centroid. No new inverse fit ran. No required
 frame interval, sensor acquisition time or sustained tracking speed is known.
+The completed 07 records leave seven of the 16 proposed carry comparisons
+without usable timing in seconds. [Test 1](#two-proposed-tests) needs a
+matched carry run to settle the speed question.
 
 ## What is already established
 
@@ -30,6 +34,14 @@ frame interval, sensor acquisition time or sustained tracking speed is known.
   impedance. Kim et al. (2004) estimate resistivity and consider its time
   derivatives with shape and location known. GREIT maps voltage differences
   to image changes after calibration.
+- [Opus found a joint shape and material estimate](sources/opus_eit.md).
+  In a tank, Liu, Smyl and Du used four current patterns per frame to
+  estimate 31 level-set weights and two conductivities. Their random walk
+  carries uncertainty without estimating a rate. They update five times
+  per image by reusing the fourth pattern. The reported 2.10 s per state
+  means 10.5 s per simulated image in Fig. 5. The experiment supports
+  joint estimation on partial scans in EIT. How many paired wave readings
+  would suffice here remains open.
 - [Scattering](sources/scattering.md) offers a rigid-pose method using
   precomputed far fields, a radar tracker that filters positions after
   inversion, and microwave methods that detect small objects or reconstruct
@@ -37,6 +49,12 @@ frame interval, sensor acquisition time or sustained tracking speed is known.
   stationary centre. I found no verified example in this reading of our
   full combination of deforming Cartesian outline, rates, fitted contrast
   and paired wave measurements. This search cannot establish novelty.
+- [Sonnet's additional sources](sources/sonnet_scattering.md) distinguish
+  a changing target from a fixed one probed in sequence. A 3D scattering
+  search tries several orientations. A conductivity tracker can lose angle
+  while retaining position. Naik et al. combine affine motion and local
+  normal changes in straight-ray tomography. None compares the two
+  deformation forecasts below on paired waves.
 - [Prediction and contour tracking](sources/prediction.md) give separate
   precedents for predicting Fourier descriptors, evolving positions with
   velocities, estimating a time derivative at fixed geometry, and limiting
@@ -94,7 +112,9 @@ then correct only the lowest-loss start. This costs at most 3F (57 forward
 solves, roughly 0.44 s at the mixed-call proxy) before correction. It is
 a discrete selection after arrival, without mode mixing. The factor three
 was suggested after seeing the jumps. It would need independent testing
-and is excluded from test 1.
+and is excluded from test 1. The [3D far-field search](sources/sonnet_scattering.md)
+also includes the previous orientation among its candidates. It obtains
+the others from the new data and gives no evidence for a factor of three.
 
 **Shape space changes cost.** A template restricted to pose and log contrast
 can use three rigid B6 directions and the material column. The EKF shares
@@ -369,7 +389,11 @@ changes in turn rate per sequence. Report frame 5 separately as well.
   over frames 2–5 in each sequence, assigning positive infinity to missing
   times for this calculation. Require both forecast medians to be finite
   and strictly lower in every sequence. Compare seconds only when both
-  runs had the GPU alone by 07's before-and-after rule. If any required
+  runs had the GPU alone by 07's before-and-after rule. Follow
+  [07's revised plan](../07_test_tracking_a_turning_target_at_permittivity_4/plan.md#changes-during-the-run--21-december-2026)
+  for reruns, keeping first attempts visible. For a shared GPU report
+  the trace work units at both thresholds. These cannot measure the
+  time spent on registration. If any required
   pair lacks comparable timing, leave the speed claim unresolved and
   report the available pairs without dropping failures.
 - **Work.** As a separate check require strictly fewer total ledger work
@@ -378,10 +402,24 @@ changes in turn rate per sequence. Report frame 5 separately as well.
   Incomplete sequences cannot claim work savings from skipped fits.
   Call the test a win only if accuracy, both times and work all pass.
 
-Budget up to 16 new fits, roughly 2–15 minutes plus setup at the old
-6.56–55.80 s scale. This is a planning estimate. Reprice from the completed
-07 records before running. Neither timed threshold is an online stop rule,
-since only the scorer sees truth.
+**Feasibility after 07 finished.** The [final carry records](../../../../results/bem/turning_target_c4/2026-12-20/)
+at `7629eafba` cover 14 of 16 slots. Nine had the GPU alone and five
+shared it. Noisy hook lost its usable endpoint at frame 3, leaving gaps
+at frames 4 and 5. There is no carry start error to beat on that repeated
+frame 4. Keep both gaps in the report. Under the rule above the saved
+comparison alone cannot earn an overall win. Even a fresh carry run
+could leave gaps. If so, report recovery by the forecast separately and
+leave the strict comparison unresolved.
+
+**Budget.** [The nine fits with the GPU alone](checks_output.txt#L39)
+already took 733.6 s in total. The old 2–15 minute forecast budget
+based on cold fits looks optimistic. Allow 16 forecast fits and, for a
+timed comparison, up to 16 matched carry fits from the same shared
+frame 1. Running each arm in sequence preserves its own history. At the
+120 s fit wall that allocates 32 minutes per arm, 64 minutes together,
+plus setup, prediction and any wall overruns. This is a planning allowance.
+Neither timed threshold is an online stop rule, since only the scorer
+sees truth.
 
 ### Test 2 · Compare deformation predictors on 09
 
@@ -428,8 +466,12 @@ The [review of the first version](review_opus_diagnostic.md) requested
 four fixes. The revised [geometry check](checks.py#L106) repeats the full
 motion. Ranks 3 and 4 now favour registration and test 2 includes both.
 Rows 5 and 7 price rigid and deforming states separately. Test 1 now
-defines both trace times and total work for each sequence. The new source
-notes have not undergone a second independent review.
+defines both trace times and total work for each sequence. The
+[reviewer confirmed all four fixes](review_opus_diagnostic.md#fixes-checked)
+at `a740cd97d`, before 07 finished. The two readers then checked EIT
+and searched scattering respectively. I checked the
+passages used here. The readers did not repeat the diagnostic review of
+the ranking, implementation or timing rules.
 
 Run `/home/drdeng/miniconda3/envs/EMNerf/bin/python checks.py > checks_output.txt`
 from this folder. [Script](checks.py) · [Output](checks_output.txt) ·

@@ -142,8 +142,27 @@ def forecast():
             print(scene, frame, f'{np.degrees(angle):.3f}', *(f'{v:.4f}' for v in scores))
 
 
+def carry_availability():
+    """Activity 07 final records only. Count missing predecessors as gaps."""
+    root = BEM / 'turning_target_c4/2026-12-20'
+    print('07: test 1 carry slots | data, scene, frames 2-5 (alone/shared/gap), work, alone seconds')
+    total = 0
+    for data in ('clean', 'd0'):
+        for scene in SCENES:
+            rows = [read(root / data / 'sequence' / scene / str(i) / 'previous/record.json')
+                    for i in range(2, 6)]
+            flags = ['gap' if r['outcome'] == 'missing predecessor' else
+                     'alone' if r['gpu_alone'] else 'shared' for r in rows]
+            work = sum(r['work_units'] for r, flag in zip(rows, flags) if flag != 'gap')
+            seconds = sum(r['seconds'] for r, flag in zip(rows, flags) if flag == 'alone')
+            total += seconds
+            print(data, scene, *flags, work, f'{seconds:.3f}')
+    print(f'07: GPU-alone subset only, sum of fit seconds {total:.3f}')
+
+
 if __name__ == '__main__':
     timing()
     labels()
     field_change()
     forecast()
+    carry_availability()
