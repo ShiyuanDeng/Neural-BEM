@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From scratch vs from the last answer</title>
+<meta name="claude:search" content="Two short videos comparing a boundary-element inverse fit started from scratch on every frame with one started from the previous frame's answer, on a target turning in steps of 5 to 45 degrees at contrast 4, from saved simulation records.">
+<style>
+:root{--surface:#fcfcfb;--ink:#0b0b0b;--mut:#52514e;--spine:#c9c8c2;--blue:#2a78d6;--green:#1baf7a;--orange:#eb6834;--pale:#f2f8fe}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+header{padding:36px 0 18px;border-bottom:1px solid var(--spine)}
+.kick{margin:0 0 8px;color:var(--mut);font-size:14px}
+h1{margin:0 0 10px;font-size:30px;line-height:1.2;letter-spacing:-.01em}
+.lead{margin:0;max-width:70ch;font-size:17px}
+section{padding:26px 0;border-bottom:1px solid var(--spine)}
+h2{margin:0 0 6px;font-size:20px}
+p.sub{margin:0 0 14px;color:var(--mut);max-width:75ch}
+video{width:100%;height:auto;display:block;border:1px solid var(--spine);border-radius:6px;background:#fff}
+ul{margin:0;padding-left:20px;max-width:78ch}
+li{margin:0 0 6px}
+.src{color:var(--mut);font-size:13px;margin-top:12px}
+code{font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<p class="kick">Activity 07 · tracking a turning target at contrast 4 · our boundary-element fit, simulated benchmark data · 21 December 2026</p>
+<h1>From scratch on every frame, or from the last answer: the same turning shape, side by side</h1>
+<p class="lead">Each video steps through six frames as the shape turns by 5°, 5°, 15°, 15°, then 45°. Left: the usual fit, started from the benchmark's centred circle every frame. Right: each fit started from the previous frame's answer. The true outline is dashed. Both panels run on the same clock of computation, so you can see which gets close first.</p>
+</div>
+</header>
+
+<section>
+<div class="wrap">
+<h2>C-shape: the fit from scratch misses every frame; tracking follows every 5° and 15° turn</h2>
+<p class="sub">Tracking was given the true first frame. It ends within 0.17% on frames 1 to 4 and misses the 45° jump (20%). The fit from scratch ends 34% to 65% off.</p>
+<video src="../07_test_tracking_a_turning_target_at_permittivity_4/figures/video_cold_and_tracking_c_shape.mp4" controls muted playsinline preload="metadata"></video>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>Asymmetric: both succeed on the small turns, and only the fit from scratch survives the 45° jump</h2>
+<p class="sub">Here tracking starts from our own fit of the first frame. It ends within 0.19% on frames 1 to 4 and returns no valid outline at 45°. The fit from scratch recovers all six frames, within 0.02%.</p>
+<video src="../07_test_tracking_a_turning_target_at_permittivity_4/figures/video_cold_and_tracking_asymmetric.mp4" controls muted playsinline preload="metadata"></video>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>Say with it</h2>
+<ul>
+<li><b>Same end cost, earlier arrival.</b> A tracked fit still runs every stage, so a whole fit costs about the same either way. Tracking gets within 5% sooner: on the asymmetric frames, 76 to 133 work units against 177 to 201 from scratch.</li>
+<li><b>The clock is work units,</b> which another user's GPU jobs cannot change. Seconds leave out 0.4 to 3.2 s of setup per fit.</li>
+<li><b>The C-shape fits from scratch on frames 1 to 5 stopped at the 120 s limit on a shared GPU</b> and were not rerun. Its saved 19 November fit of the first frame also missed (44%).</li>
+<li><b>One shape per video, one turn sequence, clean data.</b> Activity 07's results also cover hook and 1% noise.</li>
+</ul>
+<p class="src">Built from saved activity 07 records only, no new fits: <code>results/bem/turning_target_c4/2026-12-20/</code>; report <code>docs/iterations/assess_shape_tracking_ideas/07_test_tracking_a_turning_target_at_permittivity_4/results.md</code> (reviewed, fixes applied); video script <code>animate_cold_and_tracking.py</code> in that folder. Area error: missing plus extra area over true area, unaligned.</p>
+</div>
+</section>
+</body>
+</html>
