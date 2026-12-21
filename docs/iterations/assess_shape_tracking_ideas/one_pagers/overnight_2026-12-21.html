@@ -58,7 +58,7 @@ figcaption{color:var(--mut);font-size:14px;margin-top:8px;max-width:110ch}
 .bar2{height:22px;border-radius:2px;background:var(--navy)}
 .bar2.c{background:var(--blue)}
 .val2{position:absolute;top:0;line-height:22px;font-size:13px;font-weight:600;padding-left:8px;white-space:nowrap}
-@media(max-width:700px){.val2{position:static;display:block;white-space:normal;padding-left:0}.track2{height:auto}}
+@media(max-width:700px){.val2{position:static;display:block;white-space:normal;padding-left:0}.track2{height:auto}.badge{white-space:normal}}
 .kf span{font-size:14px;color:var(--mut)}
 .slot{border:1.5px dashed var(--spine);border-radius:8px;padding:16px 18px;background:#fff}
 .slot .ph{color:var(--mut);font-size:14px;margin:6px 0 0}
@@ -106,7 +106,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="status" id="status">
 <div><b>10 · where the work goes</b><span class="badge b-check">Recounted · not reviewed</span></div>
 <div><b>11 · the new stop rule</b><span class="badge b-ok">Reviewed with fixes</span></div>
-<div><b>E1 · moving antenna pair</b><span class="badge b-wait">Planned · not yet run</span></div>
+<div><b>E1 · moving antenna pair</b><span class="badge b-check">Not yet reviewed</span></div>
 <div><b>E4 · control, nothing moves</b><span class="badge b-wait">Not yet run</span></div>
 <div><b>E2 · antenna line, noise sweep</b><span class="badge b-wait">Not yet run</span></div>
 <div><b>E3 · body passes three pairs</b><span class="badge b-wait">Not yet run</span></div>
@@ -174,15 +174,28 @@ code{font-size:.92em;overflow-wrap:anywhere}
 
 <section class="band" id="spacetime">
 <div class="wrap">
-<div class="head"><h2>2 · Space-time Fourier shapes on our solver</h2><span class="badge b-wait">Investigation opened tonight</span></div>
+<div class="head"><h2>2 · Space-time Fourier shapes on our solver</h2><span class="badge b-run">E1 in · E4, E2, E3 to come</span></div>
 <p class="sub">The idea: store a moving, changing body as one small table of shape terms by time terms, fitted to all frames at once, instead of one shape per frame. The user's report tested it on a toy single-scattering model. Here the same experiments run on our full-wave solver, in the order E1, E4, E2, E3. Body radius a; boundary error is the rms distance between recovered and true outlines, over a.</p>
-<div class="exps">
-<div class="exp" id="e1">
-<div class="head" style="margin:0"><h3>E1 · one moving antenna pair</h3><span class="badge b-wait">Planned · not yet run</span></div>
-<p class="q">One transmitter–receiver pair scans along a line, four passes, while the body grows. Does the table still beat normal processing with real wave physics?</p>
-<p class="m">Pass: table error at most half of normal processing, and at most 0.025 (toy 0.011 against 0.046).</p>
-<div class="pic">Outlines at four times against the truth (table and normal processing), and error against time</div>
+<div id="e1" style="margin:22px 0 30px">
+<div class="head"><h3>E1 · one moving antenna pair: the table passes on our solver</h3><span class="badge b-check">Not yet reviewed</span></div>
+<p class="sub" style="margin-bottom:10px">One transmitter–receiver pair scans along a line above the body, 12 positions and four passes (48 frames), while the body grows. 5% noise, wavenumbers k a = 1.5, 3.0 and 4.5, six noise draws, one centred start circle. Pass: table error at most half of normal processing's, and at most 0.025. The coordinator recounted the headline from the 180 records; Codex is reviewing.</p>
+<figure>
+<img src="img/e1_case_B.png" alt="Top: the true outline at four times (t = 0.01, 0.26, 0.51, 0.99) with normal processing in orange and the joint space-time table in blue. The blue outline lies on the truth at every time; the orange one bulges out, most at t = 0.99. Bottom: boundary error against time on a log scale. Normal processing runs about 0.05 to 0.1, worst in pass 4; frame after frame about 0.05; the change penalty 0.025 to 0.06; the table lowest at 0.015 to 0.03 throughout. A dashed line at 0.006 marks what a perfect fit scores.">
+<figcaption>"Joint table" is the space-time table, with Legendre polynomials in time. Outlines are noise draw 0. Lines are means of the six draws; bands run from the lowest to the highest draw. Each method uses a setting chosen without the truth.</figcaption>
+</figure>
+<div class="kf">
+<div class="g"><strong>0.27</strong><span>table against normal processing: 0.0186 of the radius against 0.0680. Limits 0.5 and 0.025 both hold. Toy: 0.011 against 0.046.</span></div>
+<div class="g"><strong>6 of 6</strong><span>draws where the table is lowest of all methods. Next best: change penalty 0.030 (0.028 tuned against the truth), then frame after frame 0.051.</span></div>
+<div class="n"><strong>3 terms</strong><span>Legendre in time, chosen in every draw from the misfit alone. That count also had the lowest error.</span></div>
+<div class="w"><strong>0.203</strong><span>each frame alone fails (above 0.1). It barely leaves the start circle, which scores 0.237.</span></div>
 </div>
+<ul class="say" style="margin-top:16px">
+<li><b>Against the instructions:</b> normal processing (0.068) and the change penalty (0.030) are above their expected ranges, 0.04–0.06 and 0.015–0.025. The table's 0.019 is inside its range, 0.010–0.020.</li>
+<li><b>Against the toy:</b> every row is 1.2 to 1.8 times the toy's, in the same order. Our data are not the toy's: three wavenumbers and full-wave fields.</li>
+<li><b>The score's floor:</b> the score samples points on the outlines, so even a perfect fit scores about 0.006. Without that floor every row moves by at most 0.001: the table becomes 0.018 (0.013 to 0.022). What remains of the table's error is mostly on the far side: 0.026, against 0.007 on the side facing the antennas.</li>
+</ul>
+</div>
+<div class="exps">
 <div class="exp" id="e4">
 <div class="head" style="margin:0"><h3>E4 · control: nothing moves</h3><span class="badge b-wait">Not yet run</span></div>
 <p class="q">One fixed pair straight above a still body. The toy says every method fails here (above 0.1).</p>
@@ -206,13 +219,13 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <h3 style="margin-top:28px">Boundary error by method and setting, toy model beside our solver</h3>
 <div class="key"><span><i style="background:var(--toy)"></i>toy model, from the user's report (not rerun here)</span><span><i style="background:var(--blue)"></i>project solver</span><span>Lower is better. Scale 0 to 0.2 of the body radius.</span></div>
 <div class="charts" id="charts"></div>
-<p class="note">Toy values for setting A are at 30% noise; the others at 5%. Toy values are the report's claims as written; the toy code was not rerun here.</p>
+<p class="note">Toy values for setting A are at 30% noise; the others at 5%. Toy values are the report's claims as written; the toy code was not rerun here. The toy's rows for frame-by-frame methods are tuned against the truth; ours are the settings fixed before the run (tuned ones differ by at most 0.002). Our space-time table is Legendre in time, 3 terms.</p>
 </div>
 </section>
 
 <section class="band pale">
 <div class="wrap">
-<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 10 (<code>results.md</code>, <code>count_stage_use_output.md</code> Q3a, Q5, Q6; figure script <code>plot_slide_where_the_work_goes.py</code>) and activity 11 (<code>results.md</code>, reviewed with fixes; <code>summarise_results_output.md</code>; figure script <code>plot_slide_policy_against_full.py</code> and <code>figures/drift_clean.png</code>; records in <code>results/bem/stop_rule_c4/2026-12-21/</code>); <code>docs/iterations/assess_space_time_fourier_shapes/</code> (toy values: <code>source_report_space_time_fourier_shapes.md</code>, table of settings A to D). Area error: missing plus extra area over the true area, no alignment. Badges follow the coordinator's checks; nothing is added before it is checked.</p>
+<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 10 (<code>results.md</code>, <code>count_stage_use_output.md</code> Q3a, Q5, Q6; figure script <code>plot_slide_where_the_work_goes.py</code>) and activity 11 (<code>results.md</code>, reviewed with fixes; <code>summarise_results_output.md</code>; figure script <code>plot_slide_policy_against_full.py</code> and <code>figures/drift_clean.png</code>; records in <code>results/bem/stop_rule_c4/2026-12-21/</code>); <code>docs/iterations/assess_space_time_fourier_shapes/</code> E1: activity 01 (<code>results.md</code> and <code>tables.md</code>, not yet reviewed; <code>figures/case_B.png</code>, animation <code>figures/setting_B.gif</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_B/</code>); toy values: <code>source_report_space_time_fourier_shapes.md</code>, table of settings A to D. Area error: missing plus extra area over the true area, no alignment. Badges follow the coordinator's checks; nothing is added before it is checked.</p>
 </div>
 </section>
 
@@ -221,16 +234,16 @@ code{font-size:.92em;overflow-wrap:anywhere}
 const M=['normal processing','each frame alone','frame after frame','change penalty','space-time table'];
 // Toy values: source_report_space_time_fourier_shapes.md, table of settings A to D. "our" fills in as results are checked.
 const S=[
- {id:'B',e:'E1',name:'B · one moving pair',note:'5% noise, body grows',toy:[.046,.173,.029,.018,.011],our:null},
+ {id:'B',e:'E1',name:'B · one moving pair',note:'5% noise, body grows. Ours: six-draw means, fixed settings',toy:[.046,.173,.029,.018,.011],our:[.068,.203,.051,.030,.019]},
  {id:'D',e:'E4',name:'D · control, nothing moves',note:'5% noise',toy:[.189,.147,.146,.147,.53],our:null},
  {id:'A',e:'E2',name:'A · fixed line of 8',note:'toy at 30% noise',toy:[.125,.022,.018,.018,.021],our:null},
  {id:'C1',e:'E3',name:'C · passes and turns',note:'5% noise, pulsing',toy:[.090,.038,.025,.026,.014],our:null},
  {id:'C0',e:'E3',name:'C · passes, no turn',note:'5% noise, pulsing',toy:[.093,.039,.027,.024,.016],our:null}
 ];
-const top=.2,w=v=>Math.min(v,top)/top*82;
+const top=.2,w=v=>Math.min(v,top)/top*66;
 const bar=(v,c)=>v==null
  ?`<div class="track"><span class="val na" style="left:0;padding-left:0">not yet run</span></div>`
- :`<div class="track"><div class="bar ${c}" style="width:${w(v)}%"></div><span class="val" style="left:${w(v)}%">${v>top?v.toFixed(2)+' →':v.toFixed(3)}</span></div>`;
+ :`<div class="track"><div class="bar ${c}" style="width:${w(v)}%"></div><span class="val" style="left:${w(v)}%">${v>top?v+' →':v.toFixed(3)}</span></div>`;
 document.getElementById('charts').innerHTML=S.map(s=>`<div class="chart"><h3>${s.e} · ${s.name}</h3><p class="m">${s.note}</p>${
  M.map((m,i)=>`<div class="mrow"><span class="lab${i==4?' t':''}">${m}</span><div class="pair">${bar(s.toy[i],'toy')}${bar(s.our?s.our[i]:null,'our')}</div></div>`).join('')}</div>`).join('');
 }
