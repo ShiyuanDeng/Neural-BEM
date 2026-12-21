@@ -24,6 +24,13 @@ ROWS = (('Normal processing', lambda d: d['static'], None),
         ('Joint table, cosines', lambda d: d['table_cos']['result'], ('time_terms',)))
 
 
+CONTROL_ROWS = dict(static='Normal processing', alone='Each frame alone, fixed', sweep='Frame after frame, fixed',
+                    penalty='Change penalty, fixed', table_leg='Joint table, Legendre',
+                    alone_tuned='Each frame alone, best against the truth', sweep_tuned='Frame after frame, best against the truth',
+                    penalty_tuned='Change penalty, best against the truth', table_cos='Joint table, cosines',
+                    table_cos_toy_terms="Joint table, cosines, within the toy's term counts")
+
+
 def spread(values, digits=3):
     values = [v for v in values if v is not None]
     if not values:
@@ -180,6 +187,35 @@ def main():
         print(f"| {label} | the selected fit alone | {np.mean([p['selected_fit'] for p in parts if p['selected_fit'] is not None]):.0f} |")
         print(f"| {label} | every term count tried | {np.mean([p['all_term_counts'] for p in parts]):.0f} |")
         print(f"| {label} | its start (the fixed-penalty solve, counted once) | {np.mean([p['fixed_penalty_start'] for p in parts]):.0f} |")
+
+    verdict = summary['verdict']
+    if 'judged' in verdict:                            # the control (setting D): every row against the line, in words
+        line = verdict['line']
+        print(f"\n### The rows against the line of {line:g} (score of each draw; unrounded means)\n")
+        print('| Row | Judged | ' + ' | '.join(f'draw {n}' for n in numbers) + ' | Mean | Lowest | Highest | Mean minus the line | Draws below the line |')
+        print('|---|---|' + '---|'*(len(numbers)+5))
+        for group, judged in (('judged', 'yes'), ('beside', 'no')):
+            for name, value in verdict[group].items():
+                cells = ['none' if v is None else f'{v:.4f}' for v in value['by_draw']]
+                def show(v, sign=''):
+                    return 'none' if v is None else f'{v:{sign}.4f}'
+                count = '' if value['complete'] else f" ({value['usable_draws']} draws)"
+                print(f"| {CONTROL_ROWS[name]} | {judged} | " + ' | '.join(cells) + f" | {show(value['mean'])}{count} | {show(value['lowest'])} | "
+                      f"{show(value['highest'])} | {show(value['mean_minus_line'], '+')} | {value['draws_below_line'] or 'none'} |")
+        worse = verdict['table_ended_worse_than_its_start']
+        print(f"\noutcome: {verdict.get('outcome')}" + (f" (withheld: {verdict['withheld']})" if verdict.get('withheld') else '')
+              + f"; rows beside with a mean below the line: {verdict['beside_below_line'] or 'none'}")
+        print(f"the Legendre table ended worse than its projected start in draws {worse['draws']}, of {worse['of']} draws with both")
+        print(f"flags: {verdict['flags'] or 'none'}; faults: {verdict['faults'] or 'none'}")
+        starts = [(d['draw'], d['table_leg']['result']) for d in draws if d['table_leg']['result'] is not None]
+        if starts:
+            print('\n| Draw | Fixed change penalty | Projected start of the chosen table | The table | Terms |')
+            print('|---|---|---|---|---|')
+            for d in draws:
+                result, fixed_row = d['table_leg']['result'], d['penalty']['fixed']
+                if result is not None:
+                    print(f"| {d['draw']} | {'none' if fixed_row is None else format(fixed_row['mean_error'], '.4f')} | "
+                          f"{result['start_error']:.4f} | {result['mean_error']:.4f} | {result['time_terms']} |")
 
     print('\n### Verdict\n')
     print('```json\n' + json.dumps({k: v for k, v in summary['verdict'].items()}, indent=1) + '\n```')
