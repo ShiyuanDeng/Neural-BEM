@@ -25,14 +25,14 @@ HERE = Path(__file__).resolve().parent
 FRAMES = range(6)
 TURNS = (5, 5, 15, 15, 45)
 GIVEN = ('c_shape',)
-LINE, FLOOR, CAP = .05, 1e-4, 259
+LINE, FLOOR, CAP = .05, 1e-4, 259              # the fits' fit_units; each stops 12 units earlier, at 247
 PURPLE, GOLD, PINK = '#7d4fc4', '#b07d12', '#c2408a'
 ARMS = dict(
     previous=('Carry', 'carry the last\nreturned outline', BLUE),
     cold=('Cold fit', 'centred circle,\nevery frame', ORANGE),
     forecast=('Forecast', 'repeat the last\nnormal move', PURPLE),
-    capped=('Capped', f'carry, stopped\nat {CAP} work units', GOLD),
-    forecast_capped=('Forecast + cap', f'forecast, stopped\nat {CAP} work units', PINK))
+    capped=('Capped', f'carry, capped at\n{CAP} units\n(stops at {CAP-12})', GOLD),
+    forecast_capped=('Forecast + cap', f'forecast, capped at\n{CAP} units\n(stops at {CAP-12})', PINK))
 CAPPED = ('capped', 'forecast_capped')
 DATA_ARMS = dict(clean=('previous', 'cold', 'forecast', 'capped', 'forecast_capped'), d0=('previous', 'forecast', 'capped'))
 READINGS = ('held: start and end within 5% · corrected: start above 5%, end within 5% · missed: end above 5% '
