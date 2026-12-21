@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E1 in space and time</title>
+<meta name="claude:search" content="An interactive 3-D view of one moving, growing body as a tube in space and time, beside the tubes three fitting methods recovered from one moving antenna pair. A plane sweeps up through time and shows each frame's slice, the antenna pair's position and each method's error. Space-time tube, animation, shape tracking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111214);--ink:light-dark(#0b0b0b,#ecebe8);--mut:light-dark(#52514e,#a9a8a3);--spine:light-dark(#c9c8c2,#3b3b39);--card:#ffffff;--cink:#0b0b0b;--cmut:#52514e;--blue:#2a78d6;--orange:#eb6834;--amber:#eda100;--green:#1baf7a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,34px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.kick{color:var(--mut);font-size:15px;margin:0}
+h1{font-weight:800;font-size:clamp(28px,3.8vw,44px);line-height:1.06;margin:.2em 0 .3em}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}
+.lead{font-size:17px;max-width:76ch;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0 12px}
+.seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--spine);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:14.5px;min-height:44px;padding:6px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer;text-align:left;line-height:1.25}
+.seg button+button{border-left:1.5px solid var(--spine)}
+.seg button small{display:block;color:var(--mut);font-size:12.5px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.8}
+.seg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+.play{font:inherit;font-size:15px;min-height:44px;min-width:92px;border:1.5px solid var(--spine);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;padding:0 14px}
+.scrub{display:flex;align-items:center;gap:10px;flex:1 1 260px}
+.scrub input{flex:1;accent-color:var(--blue);min-height:44px}
+.scrub output{font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stage{position:relative;background:var(--card);border:1px solid var(--spine);border-radius:10px;overflow:hidden}
+#gl{display:block;width:100%;height:clamp(360px,58vh,600px);touch-action:none;cursor:grab}
+.cap{position:absolute;top:10px;font-size:14px;color:var(--cink);font-weight:600;pointer-events:none;max-width:48%}
+.cap small{display:block;font-weight:400;color:var(--cmut);font-size:12.5px}
+#capL{left:14px}#capR{left:calc(50% + 14px)}
+.divider{position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #e4e3de;pointer-events:none}
+.hint{position:absolute;right:12px;bottom:8px;font-size:12.5px;color:var(--cmut);pointer-events:none}
+.ramp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--mut);margin-top:8px}
+.ramp .g{width:220px;height:12px;border-radius:2px;background:linear-gradient(90deg,#ece7f8 0%,#b7a6e3 25%,#7e62c9 50%,#3b2470 100%)}
+.ramp .t{display:flex;justify-content:space-between;width:220px;font-size:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px;margin-top:22px;align-items:start}
+.card{background:var(--card);color:var(--cink);border:1px solid var(--spine);border-radius:10px;padding:12px 14px}
+.card h3{font-size:15px;margin:0 0 4px}
+.card p{margin:0;font-size:13.5px;color:var(--cmut)}
+svg{display:block;width:100%}
+.leg{display:grid;gap:2px;margin-top:8px}
+.leg button{font:inherit;display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;border:0;background:transparent;padding:6px 4px;min-height:36px;border-radius:6px;cursor:pointer;color:var(--cink);font-size:14px}
+.leg button[aria-pressed=true]{background:#f1f0ec;font-weight:600}
+.leg span.v{font-variant-numeric:tabular-nums;color:var(--cmut);font-size:13.5px}
+.leg i{display:block;width:14px;height:3px;border-radius:2px}
+.say{margin:14px 0 0;padding-left:1.1em;max-width:95ch}
+.say li{margin:5px 0;font-size:15px}
+.slot{border:1.5px dashed var(--spine);border-radius:10px;padding:18px 20px;margin-top:10px}
+.slot p{margin:6px 0 0;color:var(--mut);font-size:15px;max-width:90ch}
+.src{color:var(--mut);font-size:13px;margin:0}
+code{font-size:.92em;overflow-wrap:anywhere}
+#status{color:var(--mut);font-size:14px;margin:0}
+@media(max-width:640px){#gl{height:680px}.cap{max-width:90%}#capR{left:14px;top:calc(50% + 10px)}.divider{left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:1px solid #e4e3de}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<p class="kick">E1 · setting B · one moving antenna pair · 5% noise · noise draw 0 · from saved records, no new fit</p>
+<h1>The table's tube stays on the true one; one shape per pass and each frame alone drift off it</h1>
+<p class="lead">Stack the body's outline at each of the 48 frame times and it becomes a tube in space and time. Left: the true tube. Right: the tube a method recovered, coloured by how far each point lies from the true outline. A plane sweeps up through time and shows that frame's slice and where the antenna pair is.</p>
+<div class="bar">
+<div class="seg" role="group" aria-label="Fitted tube">
+<button id="m-table" data-m="table" aria-pressed="true"><i style="background:var(--blue)"></i>Legendre table<small>mean error 0.020 a</small></button>
+<button id="m-static" data-m="static" aria-pressed="false"><i style="background:var(--orange)"></i>Normal processing<small>0.073 a</small></button>
+<button id="m-alone" data-m="alone" aria-pressed="false"><i style="background:var(--amber)"></i>Each frame alone<small>0.203 a</small></button>
+</div>
+<button class="play" id="play" aria-pressed="false">Pause</button>
+<div class="scrub"><input id="frame" type="range" min="0" max="47" step="1" value="0" aria-label="Frame"><output id="fout" for="frame">frame 1 of 48</output></div>
+</div>
+<div class="stage">
+<canvas id="gl" aria-label="Two 3-D views, the true tube and a fitted tube, with a plane sweeping up through time"></canvas>
+<div class="divider"></div>
+<div class="cap" id="capL">True boundary<small>body 1 at the 48 frame times</small></div>
+<div class="cap" id="capR">Legendre table<small>coloured by distance to the true outline</small></div>
+<div class="hint">drag to turn · scroll or pinch to zoom</div>
+</div>
+<div class="ramp"><span>Distance to the true outline</span><div><div class="g"></div><div class="t"><span>0</span><span>15</span><span>30</span><span>60+ mm</span></div></div><span>30 mm is 0.1 a, E1's line for a failed fit; a = 0.30 m.</span></div>
+<p id="status">Loading the curves (230 KB)…</p>
+</div>
+</header>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<div class="two">
+<div class="card">
+<h3>The slice at this frame</h3>
+<p id="sliceNote">Truth in black, the three methods in colour; the chosen one is drawn heavy.</p>
+<svg id="slice" aria-label="The true outline and the three fitted outlines at the current frame, with the antenna pair's position above"></svg>
+<div class="leg" id="leg"></div>
+</div>
+<div class="card">
+<h3>Error of each frame</h3>
+<p>Boundary error over the true radius scale a, this noise draw; log scale. Drag on it to pick a frame.</p>
+<svg id="err" aria-label="Boundary error of each frame for the three methods, with a cursor at the current frame"></svg>
+</div>
+</div>
+<ul class="say">
+<li><b>Legendre table:</b> all 48 frames fitted at once, as one table of shape terms by 3 Legendre time terms (51 numbers). The count of 3 was chosen from the misfit alone.</li>
+<li><b>Normal processing:</b> one still shape for each of the 4 passes (68 numbers). It cannot follow the growth inside a pass, so its tube is a stack of 4 steps.</li>
+<li><b>Each frame alone:</b> every frame fitted on its own from the start circle (lam 1, 4 steps; 816 numbers). One trace a frame cannot pin the shape; it barely leaves the circle.</li>
+<li>This is noise draw 0 of six. The six-draw means are 0.019, 0.068 and 0.203 a (activity 01's results, reviewed with fixes).</li>
+</ul>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Part 2 · how the table gets there</h2>
+<div class="slot">
+<b>Not yet made.</b>
+<p>The table's convergence: its start (the change-penalty solve projected on 3 Legendre terms), then each accepted step, as the same tube. It needs a history file that will be made by rerunning this one fit after tonight's runs.</p>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<p class="src">Curves: <code>e1_tube_curves.json</code>, written by <code>docs/iterations/assess_space_time_fourier_shapes/one_pagers/export_e1_tube_curves.py</code> from <code>results/bem/space_time_shapes/2026-12-21/setting_B/noise_0.05/draw_0/</code> (<code>table_leg_nt3.json</code>, <code>static.json</code>, <code>alone_lam1_nit4.json</code>), each curve rebuilt with <code>stored()</code> of <code>experiments/fit_space_time_shapes/figures.py</code>; the truth and the antennas from <code>scene.py</code>. Per-frame errors are the records' own. Lengths in metres; the time axis is the window t = 0 to 1, drawn 2 m tall.</p>
+</div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const COL = {table: '#2a78d6', static: '#eb6834', alone: '#eda100'};
+const NAME = {table: 'Legendre table', static: 'Normal processing', alone: 'Each frame alone'};
+const STOPS = [[0, [236, 231, 248]], [15, [183, 166, 227]], [30, [126, 98, 201]], [60, [59, 36, 112]]];
+const TH = 2.0, LINE_Y = 0.96, FPS = 6;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let D, state = {method: 'table', frame: 0, playing: !reduce};
+
+function ramp(mm) {
+  if (mm >= STOPS[3][0]) return STOPS[3][1];
+  for (let i = 1; i < STOPS.length; i++) {
+    const [b, cb] = STOPS[i], [a, ca] = STOPS[i - 1];
+    if (mm <= b) { const u = (mm - a) / (b - a); return ca.map((v, k) => v + u * (cb[k] - v)); }
+  }
+}
+const P3 = (x, y, t) => new THREE.Vector3(x, t * TH, -y);
+
+function boot(saved) {
+  Object.assign(state, saved || {});
+  fetch('e1_tube_curves.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { D = d; $('status').textContent = ''; start(); })
+    .catch(e => { $('status').textContent = 'Could not load the curves (' + e.message + ').'; });
+}
+
+function start() {
+  const canvas = $('gl');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0xffffff);
+  renderer.setScissorTest(true);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 100);
+  camera.position.set(2.9, 3.3, 5.4);
+  const controls = new THREE.OrbitControls(camera, canvas);
+  controls.target.set(0, TH * 0.46, -0.35);
+  controls.enableDamping = true;
+  controls.minDistance = 1.5; controls.maxDistance = 14;
+  controls.update();
+
+  const F = D.frames.length, P = D.points;
+  const views = [makeView(), makeView()];
+  const truthTube = tubeMesh(D.truth, null);
+  views[0].scene.add(truthTube);
+  let fitTube = null;
+
+  function makeView() {
+    const scene = new THREE.Scene();
+    scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(2, 4, 3); scene.add(sun);
+    const grid = new THREE.GridHelper(4, 16, 0xd9d8d2, 0xecebe6); grid.position.set(0, 0, -0.2); scene.add(grid);
+    const line = (pts, color, opacity = 1) => {
+      const m = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({color, transparent: opacity < 1, opacity}));
+      scene.add(m); return m;
+    };
+    // antenna line on the floor, and the transmitter's path through time
+    line([P3(D.positions[0], LINE_Y, 0), P3(D.positions[11] + 0.09, LINE_Y, 0)], 0x9a9993);
+    line(D.frames.map(f => P3(f.tx[0], f.tx[1], f.t)), 0xeb6834, 0.45);
+    // time axis
+    const ax = -1.95, az = -1.07;
+    line([new THREE.Vector3(ax, 0, az), new THREE.Vector3(ax, TH, az)], 0x52514e);
+    [0, 0.25, 0.5, 0.75, 1].forEach(t => {
+      line([new THREE.Vector3(ax, t * TH, az), new THREE.Vector3(ax + 0.06, t * TH, az)], 0x52514e);
+      const s = label(t === 0 ? 't = 0' : String(t), 0.12); s.position.set(ax + 0.24, t * TH, az); scene.add(s);
+    });
+    const tl = label('time t', 0.13); tl.position.set(ax + 0.1, TH + 0.2, az); scene.add(tl);
+    const al = label('antenna line, 0.96 m from the origin', 0.11); al.position.set(0.7, 0.08, -LINE_Y - 0.2); scene.add(al);
+    // the time plane, its antenna line and the pair
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 1.75),
+      new THREE.MeshBasicMaterial({color: 0x2a78d6, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false}));
+    plane.rotation.x = -Math.PI / 2; plane.position.set(0, 0, -0.2);
+    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(plane.geometry), new THREE.LineBasicMaterial({color: 0x2a78d6, transparent: true, opacity: 0.5}));
+    plane.add(edge);
+    const pl = line([P3(D.positions[0], LINE_Y, 0), P3(D.positions[11] + 0.09, LINE_Y, 0)], 0x52514e, 0.6);
+    const tx = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.09, 3), new THREE.MeshBasicMaterial({color: 0xeb6834}));
+    tx.rotation.x = Math.PI;
+    const rx = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 12), new THREE.MeshBasicMaterial({color: 0x1baf7a}));
+    scene.add(plane, tx, rx);
+    return {scene, plane, pl, tx, rx, ring: null};
+  }
+
+  function label(text, h) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), fs = 44;
+    g.font = `${fs}px Inter, system-ui, sans-serif`;
+    c.width = Math.ceil(g.measureText(text).width) + 12; c.height = Math.ceil(fs * 1.35);
+    g.font = `${fs}px Inter, system-ui, sans-serif`; g.fillStyle = '#52514e'; g.textBaseline = 'middle';
+    g.fillText(text, 6, c.height / 2);
+    const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false}));
+    s.scale.set(h * c.width / c.height, h, 1);
+    return s;
+  }
+
+  function tubeMesh(curves, dist) {
+    const pos = new Float32Array(F * P * 3), col = new Float32Array(F * P * 3), idx = [];
+    for (let f = 0; f < F; f++) for (let i = 0; i < P; i++) {
+      const k = (f * P + i) * 3, x = curves[f][2 * i], y = curves[f][2 * i + 1];
+      pos[k] = x; pos[k + 1] = D.frames[f].t * TH; pos[k + 2] = -y;
+      const c = dist ? ramp(dist[f][i]) : [214, 212, 205];
+      col[k] = c[0] / 255; col[k + 1] = c[1] / 255; col[k + 2] = c[2] / 255;
+    }
+    for (let f = 0; f < F - 1; f++) for (let i = 0; i < P; i++) {
+      const a = f * P + i, b = f * P + (i + 1) % P, c = a + P, d = b + P;
+      idx.push(a, c, b, b, c, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    const group = new THREE.Group();
+    group.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide})));
+    for (let f = 0; f < F; f += 4) {                                   // faint frame rings
+      const pts = []; for (let i = 0; i <= P; i++) { const j = i % P; pts.push(P3(curves[f][2 * j], curves[f][2 * j + 1], D.frames[f].t)); }
+      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: 0x52514e, transparent: true, opacity: 0.35})));
+    }
+    return group;
+  }
+
+  function ringMesh(flat, t, color) {
+    const pts = []; for (let i = 0; i < P; i++) pts.push(P3(flat[2 * i], flat[2 * i + 1], t + 0.002));
+    const curve = new THREE.CatmullRomCurve3(pts, true);
+    return new THREE.Mesh(new THREE.TubeGeometry(curve, 128, 0.007, 6, true), new THREE.MeshBasicMaterial({color}));
+  }
+
+  function setMethod(m) {
+    state.method = m;
+    if (fitTube) { views[1].scene.remove(fitTube); fitTube.traverse(o => { o.geometry && o.geometry.dispose(); }); }
+    fitTube = tubeMesh(D.fits[m].curves, D.fits[m].dist);
+    views[1].scene.add(fitTube);
+    document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+    $('capR').innerHTML = NAME[m] + '<small>coloured by distance to the true outline</small>';
+    placeRings(); drawSlice(); drawErr();
+  }
+
+  function placeRings() {
+    const f = state.frame, fr = D.frames[f];
+    views.forEach((v, k) => {
+      if (v.ring) { v.scene.remove(v.ring); v.ring.traverse(o => { o.geometry && o.geometry.dispose(); }); }
+      v.ring = new THREE.Group();
+      v.ring.add(ringMesh(D.truth[f], fr.t, 0x0b0b0b));
+      if (k === 1) v.ring.add(ringMesh(D.fits[state.method].curves[f], fr.t, COL[state.method]));
+      v.scene.add(v.ring);
+      v.plane.position.y = fr.t * TH;
+      v.pl.position.y = fr.t * TH;
+      v.tx.position.copy(P3(fr.tx[0], fr.tx[1], fr.t)).add(new THREE.Vector3(0, 0.045, 0));
+      v.rx.position.copy(P3(fr.rx[0], fr.rx[1], fr.t));
+    });
+  }
+
+  function setFrame(f) {
+    state.frame = Math.max(0, Math.min(F - 1, f));
+    $('frame').value = state.frame;
+    const fr = D.frames[state.frame];
+    $('fout').textContent = `frame ${state.frame + 1} of ${F} · t = ${fr.t.toFixed(2)} · pass ${fr.pass}`;
+    placeRings(); drawSlice(); drawErr();
+  }
+
+  // 2-D slice: antenna strip on top, the outlines below at equal scale
+  const allPts = [D.truth, ...Object.values(D.fits).map(m => m.curves)].flat();
+  let bx = [Infinity, -Infinity], by = [Infinity, -Infinity];
+  allPts.forEach(c => { for (let i = 0; i < c.length; i += 2) { bx = [Math.min(bx[0], c[i]), Math.max(bx[1], c[i])]; by = [Math.min(by[0], c[i + 1]), Math.max(by[1], c[i + 1])]; } });
+  bx = [bx[0] - 0.03, bx[1] + 0.03]; by = [by[0] - 0.03, by[1] + 0.03];
+
+  function drawSlice() {
+    const svg = $('slice'), W = svg.clientWidth || 400, strip = 54;
+    const H = strip + 16 + Math.round((W - 20) * (by[1] - by[0]) / (bx[1] - bx[0])) + 12;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+    const f = state.frame, fr = D.frames[f];
+    const lx0 = D.positions[0] - 0.05, lx1 = D.positions[11] + 0.14, sx = x => 10 + (x - lx0) / (lx1 - lx0) * (W - 20);
+    const k = (W - 20) / (bx[1] - bx[0]), X = x => 10 + (x - bx[0]) * k, Y = y => strip + 22 + (by[1] - y) * k;
+    const path = c => { let s = ''; for (let i = 0; i < c.length; i += 2) s += (i ? 'L' : 'M') + X(c[i]).toFixed(1) + ' ' + Y(c[i + 1]).toFixed(1); return s + 'Z'; };
+    const dir = fr.pass % 2 ? '→' : '←';
+    let s = `<line x1="${sx(lx0)}" x2="${sx(lx1)}" y1="22" y2="22" stroke="#c9c8c2" stroke-dasharray="4 3"/>`;
+    s += D.positions.map(x => `<line x1="${sx(x)}" x2="${sx(x)}" y1="18" y2="26" stroke="#c9c8c2"/>`).join('');
+    s += `<path d="M${sx(fr.tx[0]) - 6} 12 L${sx(fr.tx[0]) + 6} 12 L${sx(fr.tx[0])} 22 Z" fill="#eb6834"/><circle cx="${sx(fr.rx[0])}" cy="22" r="3.6" fill="#1baf7a"/>`;
+    s += `<text x="10" y="44" font-size="12.5" fill="#52514e">antenna line, 0.96 m up (its own scale)</text><text x="10" y="60" font-size="12.5" fill="#52514e">pair at x = ${fr.tx[0].toFixed(2)} m · pass ${fr.pass} ${dir}</text>`;
+    s += `<line x1="${X(0)}" x2="${X(0)}" y1="${Y(0) - 5}" y2="${Y(0) + 5}" stroke="#a9a8a3"/><line x1="${X(0) - 5}" x2="${X(0) + 5}" y1="${Y(0)}" y2="${Y(0)}" stroke="#a9a8a3"/>`;
+    s += `<path d="${path(D.truth[f])}" fill="#ecebe8" stroke="#0b0b0b" stroke-width="2.2"/>`;
+    ['alone', 'static', 'table'].filter(m => m !== state.method).forEach(m => {
+      s += `<path d="${path(D.fits[m].curves[f])}" fill="none" stroke="${COL[m]}" stroke-width="1.4" opacity=".55"/>`;
+    });
+    s += `<path d="${path(D.fits[state.method].curves[f])}" fill="none" stroke="${COL[state.method]}" stroke-width="3"/>`;
+    const bar = 0.1, b0 = X(bx[1]) - 10 - bar * k;
+    s += `<line x1="${b0}" x2="${b0 + bar * k}" y1="${H - 8}" y2="${H - 8}" stroke="#52514e" stroke-width="2"/><text x="${b0 - 6}" y="${H - 4}" font-size="12" fill="#52514e" text-anchor="end">0.10 m</text>`;
+    svg.innerHTML = s;
+    $('leg').innerHTML = ['table', 'static', 'alone'].map(m => {
+      const e = D.fits[m].error[f];
+      return `<button data-m="${m}" aria-pressed="${m === state.method}"><i style="background:${COL[m]}"></i><span>${NAME[m]}</span><span class="v">${e.toFixed(3)} a · ${(e * D.a * 1000).toFixed(0)} mm</span></button>`;
+    }).join('') + `<div style="font-size:13px;color:#52514e;padding:4px">Black: the true outline. Error: this frame's boundary error.</div>`;
+  }
+
+  // error of each frame, log scale
+  const LO = 0.005, HI = 0.5;
+  function drawErr() {
+    const svg = $('err'), W = svg.clientWidth || 400, H = 250, L = 44, R = 10, T = 10, B = 28;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+    const X = f => L + (D.frames[f].t) * (W - L - R), Y = e => T + (Math.log(HI) - Math.log(Math.max(e, LO))) / (Math.log(HI) - Math.log(LO)) * (H - T - B);
+    let s = '';
+    [0.01, 0.02, 0.05, 0.1, 0.2].forEach(v => { s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ecebe6"/><text x="${L - 6}" y="${Y(v) + 4}" font-size="12" fill="#52514e" text-anchor="end">${v}</text>`; });
+    [0.25, 0.5, 0.75].forEach(t => { const x = L + t * (W - L - R); s += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H - B}" stroke="#e4e3de"/>`; });
+    [1, 2, 3, 4].forEach(p => s += `<text x="${L + (p - 0.5) / 4 * (W - L - R)}" y="${H - 9}" font-size="12" fill="#52514e" text-anchor="middle">pass ${p}</text>`);
+    ['alone', 'static', 'table'].forEach(m => {
+      const e = D.fits[m].error, on = m === state.method;
+      s += `<polyline fill="none" stroke="${COL[m]}" stroke-width="${on ? 2.6 : 1.5}" opacity="${on ? 1 : 0.6}" points="${e.map((v, f) => X(f).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/>`;
+    });
+    const x = X(state.frame);
+    s += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H - B}" stroke="#0b0b0b" stroke-width="1.2"/>`;
+    ['alone', 'static', 'table'].forEach(m => s += `<circle cx="${x}" cy="${Y(D.fits[m].error[state.frame])}" r="4" fill="${COL[m]}" stroke="#fff" stroke-width="2"/>`);
+    svg.innerHTML = s;
+    svg.dataset.l = L; svg.dataset.r = R;
+  }
+  const scrubErr = ev => {
+    const svg = $('err'), r = svg.getBoundingClientRect(), L = 44, R = 10;
+    const t = (ev.clientX - r.left - L) / (r.width - L - R);
+    let best = 0; D.frames.forEach((fr, f) => { if (Math.abs(fr.t - t) < Math.abs(D.frames[best].t - t)) best = f; });
+    state.playing = false; syncPlay(); setFrame(best);
+  };
+  $('err').addEventListener('pointerdown', ev => { $('err').setPointerCapture(ev.pointerId); scrubErr(ev); });
+  $('err').addEventListener('pointermove', ev => { if (ev.buttons) scrubErr(ev); });
+
+  // controls
+  document.addEventListener('click', ev => { const b = ev.target.closest('[data-m]'); if (b) setMethod(b.dataset.m); });
+  const syncPlay = () => { $('play').textContent = state.playing ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', String(!state.playing)); };
+  $('play').addEventListener('click', () => { state.playing = !state.playing; syncPlay(); });
+  $('frame').addEventListener('input', e => { state.playing = false; syncPlay(); setFrame(+e.target.value); });
+  window.claude?.hot?.snapshot?.(() => ({method: state.method, frame: state.frame, playing: state.playing}));
+
+  function size() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w < 640 ? w / (h / 2) : (w / 2) / h; camera.updateProjectionMatrix();
+    drawSlice(); drawErr();
+  }
+  const ro = new ResizeObserver(size); ro.observe(canvas);
+
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    const dt = (now - last) / 1000; last = now;
+    if (state.playing) { acc += dt; if (acc >= 1 / FPS) { acc = 0; setFrame((state.frame + 1) % F); } }
+    controls.update();
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    views.forEach((v, k) => {
+      const r = w < 640 ? [0, (1 - k) * h / 2, w, h / 2] : [k * w / 2, 0, w / 2, h];
+      renderer.setViewport(...r); renderer.setScissor(...r);
+      renderer.render(v.scene, camera);
+    });
+    requestAnimationFrame(loop);
+  }
+  syncPlay(); setMethod(state.method); setFrame(state.frame); size();
+  requestAnimationFrame(loop);
+}
+
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
