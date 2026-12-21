@@ -107,7 +107,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div><b>10 · where the work goes</b><span class="badge b-check">Recounted · not reviewed</span></div>
 <div><b>11 · the new stop rule</b><span class="badge b-ok">Reviewed with fixes</span></div>
 <div><b>E1 · moving antenna pair</b><span class="badge b-ok">Reviewed with fixes</span></div>
-<div><b>E4 · control, nothing moves</b><span class="badge b-check">Not yet reviewed</span></div>
+<div><b>E4 · control, one fixed pair</b><span class="badge b-ok">Reviewed with fixes</span></div>
 <div><b>E2 · antenna line, noise sweep</b><span class="badge b-wait">Not yet run</span></div>
 <div><b>E3 · body passes three pairs</b><span class="badge b-wait">Not yet run</span></div>
 </div>
@@ -197,10 +197,10 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </ul>
 </div>
 <div id="e4" style="margin:0 0 30px">
-<div class="head"><h3>E4 · control, one fixed pair and nothing moves: the control holds</h3><span class="badge b-check">Not yet reviewed</span></div>
-<p class="sub" style="margin-bottom:10px">One antenna pair fixed straight above the body, 24 frames, while the body grows. 5% noise, k a = 1.5, 3.0 and 4.5, six noise draws. The toy says every method fails here (above 0.1). If ours did clearly better, the full wave would carry shape the toy cannot see. The coordinator checked the results against the records; Codex is reviewing.</p>
+<div class="head"><h3>E4 · control, one fixed antenna pair: the control holds</h3><span class="badge b-ok">Reviewed with fixes</span></div>
+<p class="sub" style="margin-bottom:10px">One antenna pair, fixed above the body, 24 frames. Only the antennas are fixed: the body grows, changes shape and drifts. 5% noise, k a = 1.5, 3.0 and 4.5, six noise draws. The toy says every method fails here (above 0.1). If ours did clearly better, the full wave would carry shape the toy cannot see. Codex rescored all 180 records and redrew both figures; the control holds, and its fixes changed wording and figure labels only.</p>
 <figure>
-<img src="img/e4_case_D.png" alt="Top: the true outline at four times with normal processing in orange and the joint table in blue. Normal processing keeps one wavy shape near the body; the table's outline wanders off below and to the right of the body. Bottom: boundary error against time on a log scale. The change penalty and the table run at about 0.6; normal processing and the two frame-wise methods at 0.15 to 0.26. Every line stays above the dotted 0.1 line.">
+<img src="img/e4_case_D.png" alt="Top: the true outline at four times, growing, changing shape and drifting, with normal processing in orange and the joint table in blue. Normal processing keeps one wavy shape near the body; the table's outline wanders off below and to the right of the body. Bottom: boundary error against time on a log scale. The change penalty and the table run at about 0.6; normal processing and the two frame-wise methods at 0.15 to 0.26. Every line stays above the dotted 0.1 line.">
 <figcaption>Joint table: Legendre in time, 2 terms in five draws and 3 in one. Outlines are noise draw 0. Lines are means of the six draws; bands run from the lowest to the highest draw. The dotted line is E4's 0.1.</figcaption>
 </figure>
 <div class="kf">
@@ -208,7 +208,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="n"><strong>0.167–0.190</strong><span>frame after frame 0.167, each frame alone 0.178, normal processing 0.190. The toy has 0.146–0.189.</span></div>
 <div class="w"><strong>0.615 · 0.595</strong><span>change penalty and Legendre table. Both end worse than the unchanged start circle (0.237) in 6 of 6 draws.</span></div>
 </div>
-<p class="note" style="font-size:15px;color:var(--ink);margin-top:16px"><b>What the control means:</b> the full-wave data of this scene do not rescue a single fixed pair. As in the toy, no method reaches 0.1. That says nothing about the cause: the scene also differs from the toy in near antennas, a receiver offset and the wavenumbers.</p>
+<p class="note" style="font-size:15px;color:var(--ink);margin-top:16px"><b>What the control means:</b> the full-wave data of this scene do not rescue a single fixed pair. As in the toy, no method reaches 0.1. That says nothing about the cause: the scene also differs from the toy in near-field antennas, a receiver offset and the wavenumbers.</p>
 <ul class="say" style="margin-top:10px">
 <li><b>Against the toy:</b> normal processing and the frame-wise methods are 0.00 to 0.03 above the toy's values. The change penalty is far worse: 0.359 tuned against the truth, against the toy's 0.147. The cause was not looked for.</li>
 <li><b>The joint fits:</b> they fit the data at or below the noise level and still end far off. Their centre ends 0.6 radii from the truth's. The table starts from the penalty's solve (0.52 to 0.80) and ended worse than that start in 3 of 6 draws.</li>
@@ -238,7 +238,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 
 <section class="band pale">
 <div class="wrap">
-<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 10 (<code>results.md</code>, <code>count_stage_use_output.md</code> Q3a, Q5, Q6; figure script <code>plot_slide_where_the_work_goes.py</code>) and activity 11 (<code>results.md</code>, reviewed with fixes; <code>summarise_results_output.md</code>; figure script <code>plot_slide_policy_against_full.py</code> and <code>figures/drift_clean.png</code>; records in <code>results/bem/stop_rule_c4/2026-12-21/</code>); <code>docs/iterations/assess_space_time_fourier_shapes/</code> E1: activity 01 (<code>results.md</code> and <code>tables.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_B.png</code>, animation <code>figures/setting_B.gif</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_B/</code>); E4: activity 02 (<code>results.md</code>, not yet reviewed; <code>figures/case_D.png</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_D/</code>); toy values: <code>source_report_space_time_fourier_shapes.md</code>, table of settings A to D. Area error: missing plus extra area over the true area, no alignment. Badges follow the coordinator's checks; nothing is added before it is checked.</p>
+<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 10 (<code>results.md</code>, <code>count_stage_use_output.md</code> Q3a, Q5, Q6; figure script <code>plot_slide_where_the_work_goes.py</code>) and activity 11 (<code>results.md</code>, reviewed with fixes; <code>summarise_results_output.md</code>; figure script <code>plot_slide_policy_against_full.py</code> and <code>figures/drift_clean.png</code>; records in <code>results/bem/stop_rule_c4/2026-12-21/</code>); <code>docs/iterations/assess_space_time_fourier_shapes/</code> E1: activity 01 (<code>results.md</code> and <code>tables.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_B.png</code>, animation <code>figures/setting_B.gif</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_B/</code>); E4: activity 02 (<code>results.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_D.png</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_D/</code>); toy values: <code>source_report_space_time_fourier_shapes.md</code>, table of settings A to D. Area error: missing plus extra area over the true area, no alignment. Badges follow the coordinator's checks; nothing is added before it is checked.</p>
 </div>
 </section>
 
@@ -248,7 +248,7 @@ const M=['normal processing','each frame alone','frame after frame','change pena
 // Toy values: source_report_space_time_fourier_shapes.md, table of settings A to D. "our" fills in as results are checked.
 const S=[
  {id:'B',e:'E1',name:'B · one moving pair',note:'5% noise, body grows. Ours: six-draw means, fixed settings',toy:[.046,.173,.029,.018,.011],our:[.068,.203,.051,.030,.019]},
- {id:'D',e:'E4',name:'D · control, nothing moves',note:'5% noise. Toy\'s table: cosines; ours: Legendre (cosines 0.590)',toy:[.189,.147,.146,.147,.53],our:[.190,.178,.167,.615,.595]},
+ {id:'D',e:'E4',name:'D · control, one fixed pair',note:'5% noise. Toy\'s table: cosines; ours: Legendre (cosines 0.590)',toy:[.189,.147,.146,.147,.53],our:[.190,.178,.167,.615,.595]},
  {id:'A',e:'E2',name:'A · fixed line of 8',note:'toy at 30% noise',toy:[.125,.022,.018,.018,.021],our:null},
  {id:'C1',e:'E3',name:'C · passes and turns',note:'5% noise, pulsing',toy:[.090,.038,.025,.026,.014],our:null},
  {id:'C0',e:'E3',name:'C · passes, no turn',note:'5% noise, pulsing',toy:[.093,.039,.027,.024,.016],our:null}
