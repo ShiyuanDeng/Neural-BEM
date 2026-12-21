@@ -7,8 +7,8 @@ Each step's area error between consecutive truths equals activity 07's turn of t
 and 45 degrees). Activity 07's driver (``track_turning_target_c4``) supplies the fit wrapper, the step trace,
 the GPU rule, the noise rule, the archive rule, the entry rule and the base check; it stays unchanged.
 
-  --checks          the base fit, the generator check, the 15 catalogs, then the truth, forecast, noise and
-                    noisy frame-0 checks, in that order
+  --checks          the base fit, the generator check, the frame-0 control, the 15 catalogs, then the truth,
+                    forecast, noise and noisy frame-0 checks, in that order
   --list            the production slots, in run order
   --slot SLOT       one slot
 """
@@ -43,10 +43,17 @@ GIVEN = D7.GIVEN                                  # c_shape: the carry arm's fra
 NOISY_CASES = ('asymmetric', 'hook')              # the two cases with a fitted frame 0
 TURNS = (5, 5, 15, 15, 45)                        # 07's step of each frame, in degrees
 FRAMES = range(len(TURNS)+1)
-ARMS = ('cold', 'previous', 'forecast', 'capped')  # run order within a frame
-NOISY_ARMS = ('previous', 'forecast')
-SHARED = {'forecast': 2, 'capped': 1}             # an arm shares the carry arm's frames before this one
-CAP_UNITS = 260                                   # 247 (07's fourth accepted step) + the 12-unit end reserve + 1
+ARMS = ('cold', 'previous', 'forecast', 'capped', 'forecast_capped')  # run order within a frame
+NOISY_ARMS = ('previous', 'forecast', 'capped')
+CAPPED = ('capped', 'forecast_capped')
+FORECASTING = ('forecast', 'forecast_capped')
+# An arm takes its frames before the given one from another arm (frame 0 always from carry): one outline gives no
+# rate, so a forecast arm's frame 1 is its source arm's fit.
+SHARED = {'forecast': ('previous', 2), 'capped': ('previous', 1), 'forecast_capped': ('capped', 2)}
+# The smallest cap that keeps four accepted steps (07's first-within-5% came at 1 to 4): the fourth step's trial is
+# reserved at 228 units, and 228 + 19 + the ledger's 12-unit end reserve = 259 (review note 2).
+CAP_UNITS = 259
+IDENTITY_TOLERANCE = 1e-4                         # capped frame 1 against carry's trace, as in the base check
 FORECAST_BAND, FORECAST_SAMPLES, STORAGE = 11, 8192, 192
 STEP_TOLERANCE = 1e-6                             # a step's area error against 07's turn
 # The plan's forecast table: (carry %, forecast %) on consecutive truths, as printed by the geometry check before
@@ -57,6 +64,8 @@ FORECAST_TABLE = {
     'c_shape': {2: (8.549, .484), 3: (25.285, 16.751), 4: (25.285, 4.147), 5: (68.856, 44.513)}}
 RUN_07 = C.ROOT/'results/bem/turning_target_c4/2026-12-20'
 COMMIT_07 = 'afb93ce08'                           # 07's production code: solvers/ and the benchmark must not differ
+UNCHANGED = ('solvers', 'experiments/benchmark', 'experiments/cleaned_interface/benchmark.py')  # ring, frequencies
+CONTROL_SCENE = 'asymmetric'                      # base check and frame-0 control, as in 07
 HERE = Path(__file__).resolve()
 ACTIVITY = C.ROOT/'docs/iterations/assess_shape_tracking_ideas/09_test_tracking_a_smoothly_deforming_target'
 
@@ -167,11 +176,20 @@ def frame_data(folder, scene, frame):
     write(folder/'observations.json', data)
     steps, totals = path(scene)
     check.update(scene=scene, case=case_of(scene), contrast=CONTRAST, frame=frame, stretch_s=totals[frame],
-                 step_s=steps[frame-1], elapsed_s=perf_counter()-started,
+                 step_s=steps[frame-1] if frame else None, elapsed_s=perf_counter()-started,
                  peak_process_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                  observations_sha256=digest(folder/'observations.json'), truth_sha256=digest(folder/'truth.json'),
                  source_truth_sha256=digest(truth_path), driver_sha256=digest(HERE),
                  generator_sha256=digest(Path(C.__file__)))
+    if frame == 0:                                # 07's frame-0 control: the regenerated catalog is the sealed one
+        _, data_path = sealed_paths(scene)
+        sealed = read(data_path)
+        expected = np.array(sealed['observed_real'])+1j*np.array(sealed['observed_imag'])
+        actual = np.array(data['observed_real'])+1j*np.array(data['observed_imag'])
+        relative = np.linalg.norm(expected-actual, axis=0)/np.linalg.norm(expected, axis=0)
+        check.update(sealed_sha256=digest(data_path), sealed_relative=relative.tolist(),
+                     passed=bool(check['passed'] and max(relative) <= C.QUALIFICATION_TOLERANCE
+                                 and list(data['frequencies_hz']) == sealed['frequencies_hz']))
     write(folder/'qualification.json', check)
     if not check['passed']:
         raise ValueError(f'Frame failed qualification: {folder}')
@@ -258,16 +276,35 @@ def labels(scene, frame):
 
 
 def shared(root, data_set, scene, frame, arm):
-    """A frame the arm shares with the carry arm: the carry record, labelled."""
-    folder = sequence_folder(root, data_set, scene, frame, 'previous')
-    return dict(read(folder/'record.json'), arm=arm, shared_with='previous',
+    """A frame the arm takes from another: carry's frame 0, or its source arm's later frame, labelled."""
+    source = 'previous' if frame == 0 else SHARED[arm][0]
+    folder = sequence_folder(root, data_set, scene, frame, source)
+    return dict(read(folder/'record.json'), arm=arm, shared_with=source,
                 shared_record=str((folder/'record.json').relative_to(root)))
+
+
+def identity_check(root, data_set, scene, record):
+    """Capped frame 1 starts where carry's frame 1 does, so its trace must be carry's cut short (review note 3):
+    the same accepted rows (stage, step, work units), area errors within 1e-4, and the cap's stop."""
+    carry = own(root, data_set, scene, 1, 'previous')
+    ours = read(root/record['trace'])['rows'] if record.get('trace') else []
+    theirs = read(root/carry['trace'])['rows'] if carry.get('trace') else []
+    last = ours[-1]['work_units'] if ours else None
+    prefix = [r for r in theirs if last is not None and r['work_units'] <= last]
+    key = ('stage', 'iteration', 'work_units')
+    same = bool(ours) and len(prefix) == len(ours) and all(
+        tuple(a[k] for k in key) == tuple(b[k] for k in key) for a, b in zip(ours, prefix))
+    largest = max((abs(a['area_error']-b['area_error']) for a, b in zip(ours, prefix)), default=None)
+    passed = same and largest is not None and largest <= IDENTITY_TOLERANCE and record.get('outcome') == 'TRIAL_SOLVE_CAP'
+    return dict(passed=bool(passed), rows=len(ours), carry_rows_up_to_stop=len(prefix), same_rows=same,
+                largest_area_difference=largest, tolerance=IDENTITY_TOLERANCE, outcome=record.get('outcome'),
+                carry_record=str((sequence_folder(root, data_set, scene, 1, 'previous')/'record.json').relative_to(root)))
 
 
 def sequence_slot(root, data_set, scene, frame, arm):
     folder = sequence_folder(root, data_set, scene, frame, arm)
     truth_path, clean_path = clean_paths(root, scene, frame)
-    if arm in SHARED and frame < SHARED[arm]:
+    if arm in SHARED and frame < SHARED[arm][1]:
         return dict(shared(root, data_set, scene, frame, arm), data_set=data_set, **labels(scene, frame))
     if data_set == 'clean':
         data_path, real = clean_path, D7.clean_real(scene, clean_path)
@@ -288,7 +325,7 @@ def sequence_slot(root, data_set, scene, frame, arm):
     extra = {}
     if arm == 'cold':
         initial, contrast = D7.cold_start(scene, real)
-    elif arm == 'forecast':
+    elif arm in FORECASTING:
         older, latest = own(root, data_set, scene, frame-2, arm), own(root, data_set, scene, frame-1, arm)
         if not (older.get('usable') and latest.get('usable')):
             return dict(unavailable(arm), data_set=data_set, **labels(scene, frame))
@@ -306,12 +343,14 @@ def sequence_slot(root, data_set, scene, frame, arm):
         if state is None:
             return dict(unavailable(arm), data_set=data_set, **labels(scene, frame))
         initial, contrast = state
-    if arm == 'capped':
+    if arm in CAPPED:
         with capped():
             record = D7.fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path, real)
     else:
         record = D7.fit_slot(root, folder, scene, arm, initial, contrast, truth_path, data_path, real)
-    record.update(fit_units=CAP_UNITS if arm == 'capped' else starts.policy('full').fit_units, **extra)
+    record.update(fit_units=CAP_UNITS if arm in CAPPED else starts.policy(record.get('entry', 'full')).fit_units, **extra)
+    if arm == 'capped' and frame == 1:
+        record['identity_check'] = identity_check(root, data_set, scene, record)
     if data_set != 'clean':
         record = N06.entry_after_cleanup(record, folder, initial)
         with np.load(data_path) as saved:
@@ -344,10 +383,10 @@ def generator_check(root):
             q = RUN_07/'frames'/scene/str(frame)/'qualification.json'
             rows.append(dict(scene=scene, frame=frame, generator_sha256_07=read(q)['generator_sha256']))
     ours = digest(Path(C.__file__))
-    same = subprocess.run(['git', 'diff', '--quiet', COMMIT_07, '--', 'solvers', 'experiments/benchmark'],
-                          cwd=C.ROOT).returncode == 0
+    same = subprocess.run(['git', 'diff', '--quiet', COMMIT_07, '--', *UNCHANGED], cwd=C.ROOT).returncode == 0
     return dict(passed=bool(all(r['generator_sha256_07'] == ours for r in rows) and same), generator_sha256=ours,
-                rows=rows, unchanged_since=COMMIT_07, solvers_and_benchmark_unchanged=same, d09_driver_sha256=digest(HERE))
+                rows=rows, unchanged_since=COMMIT_07, unchanged_paths=list(UNCHANGED), unchanged=same,
+                d09_driver_sha256=digest(HERE))
 
 
 def truth_check(root):
@@ -427,6 +466,7 @@ CHECKS = {'checks/generator': generator_check, 'checks/truths': truth_check, 'ch
 def check_slots():
     yield 'checks/base'
     yield 'checks/generator'
+    yield 'checks/frame0'
     for scene in CASES:
         for frame in FRAMES[1:]:
             yield f'frames/{scene}/{frame}'
@@ -463,9 +503,10 @@ def execute(root, slot):
         record = base_check(root, folder)
     elif slot in CHECKS:
         record = CHECKS[slot](root)
-    elif parts[0] == 'frames':
+    elif slot == 'checks/frame0' or parts[0] == 'frames':
         if not (folder/'qualification.json').exists():
-            frame_data(folder, parts[1], int(parts[2]))
+            scene, frame = (CONTROL_SCENE, 0) if slot == 'checks/frame0' else (parts[1], int(parts[2]))
+            frame_data(folder, scene, frame)
         T.check_catalog(folder)
         record = read(folder/'qualification.json')
     elif parts[1] == 'sequence':
@@ -498,6 +539,8 @@ def main():
         record = execute(root, slot)
         if slot in checks and not record['passed']:
             raise RuntimeError(f'{slot} failed; see its record')
+        if not (record.get('identity_check') or {}).get('passed', True):
+            raise RuntimeError(f'Identity check failed at {slot}: a code fault; the run stops for the coordinator')
         if 'noisy_base_check' in record and not record['noisy_base_check']['passed'] and not D7.cleared(root, slot):
             raise RuntimeError(f'Noisy base check failed at {slot}; the noisy half waits for the coordinator')
 

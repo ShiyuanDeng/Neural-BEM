@@ -63,7 +63,7 @@ def test_capped_policy_differs_from_the_full_one_only_in_fit_units():
         assert asdict(D.starts.policy('default')) == cold
     assert D.starts.policy is original
     assert {k for k in full if full[k] != inside[k]} == {'fit_units'}
-    assert inside['fit_units'] == D.CAP_UNITS == 260 and full['fit_units'] == 13412
+    assert inside['fit_units'] == D.CAP_UNITS == 259 and full['fit_units'] == 13412
 
 
 def record(curve, contrast=4., **extra):
@@ -99,6 +99,18 @@ def test_arms_share_frames_then_carry_forecast_or_cap(tmp_path, monkeypatch):
     assert ahead['forecast_fallback'] is False and ahead['forecast_seconds'] > 0
     saved = D.read(D.sequence_folder(tmp_path, 'clean', 'hook', 2, 'forecast')/'forecast.json')
     assert saved['fallback'] is False and saved['cyclic_shift'] >= 0
+
+    out = D.sequence_slot(tmp_path, 'clean', 'hook', 0, 'forecast_capped')
+    assert out['shared_with'] == 'previous' and out['arm'] == 'forecast_capped'
+    D.write(D.sequence_folder(tmp_path, 'clean', 'hook', 0, 'forecast_capped')/'record.json', out)
+    D.write(D.sequence_folder(tmp_path, 'clean', 'hook', 1, 'capped')/'record.json', record(frames[1], 4.2))
+    out = D.sequence_slot(tmp_path, 'clean', 'hook', 1, 'forecast_capped')
+    assert out['shared_with'] == 'capped' and out['contrast'] == 4.2
+    D.write(D.sequence_folder(tmp_path, 'clean', 'hook', 1, 'forecast_capped')/'record.json', out)
+    both = D.sequence_slot(tmp_path, 'clean', 'hook', 2, 'forecast_capped')
+    assert np.array_equal(both['curve'].coefficients, expected.coefficients) and both['contrast'] == 4.2
+    assert seen[-1] == D.CAP_UNITS and both['fit_units'] == D.CAP_UNITS and both['forecast_fallback'] is False
+    assert (D.sequence_folder(tmp_path, 'clean', 'hook', 2, 'forecast_capped')/'forecast.json').is_file()
 
     def refuse(*args, **kwargs):
         raise UpdateRefused('self-crossing', 'segments 3 and 40 cross')
@@ -141,16 +153,19 @@ def test_truth_check_passes_rule_frames_and_fails_a_changed_one(tmp_path):
 
 def test_slot_order_counts_and_attempt_limit(tmp_path):
     checks = list(D.check_slots())
-    assert checks[:2] == ['checks/base', 'checks/generator'] and len(checks) == 21
+    assert len(checks) == 22
     assert checks[-4:] == ['checks/truths', 'checks/forecast', 'checks/noise', 'checks/noisy_frame0']
     slots = list(D.production_slots())
     assert len(set(slots)) == len(slots)
-    assert slots[:4] == [f'clean/sequence/asymmetric/0/{arm}' for arm in D.ARMS]
+    assert D.ARMS == ('cold', 'previous', 'forecast', 'capped', 'forecast_capped')
+    assert D.NOISY_ARMS == ('previous', 'forecast', 'capped')
+    assert slots[:5] == [f'clean/sequence/asymmetric/0/{arm}' for arm in D.ARMS]
     assert slots.index('plot/clean/c_shape') < slots.index('d0/sequence/asymmetric/0/cold')
     assert slots.index('d0/sequence/hook/0/cold') < slots.index('d0/sequence/hook/0/previous')
     fits = [s for s in slots if '/sequence/' in s and not s.split('/')[3] == '0'
-            and not (s.endswith('/forecast') and s.split('/')[3] == '1')]
-    assert sum(s.startswith('clean') for s in fits) == 57 and sum(s.startswith('d0') for s in fits) == 18
+            and not (s.split('/')[-1] in ('forecast', 'forecast_capped') and s.split('/')[3] == '1')]
+    assert sum(s.startswith('clean') for s in fits) == 69 and sum(s.startswith('d0') for s in fits) == 28
+    assert checks[:3] == ['checks/base', 'checks/generator', 'checks/frame0']
     (tmp_path/'attempts').mkdir()
     for n in range(D.D7.MAX_ATTEMPTS):
         (tmp_path/'attempts'/f'{n:03}.json').write_text('{}')
@@ -171,3 +186,49 @@ def test_paths_rows_and_noise_keys_are_the_contrast_4_cases_and_07s(tmp_path, mo
     with np.load(made) as ours, np.load(D.RUN_07/'d0/noise/hook/1.npz') as theirs:
         assert set(ours.files) == set(theirs.files)
         assert all(np.array_equal(ours[k], theirs[k]) for k in ours.files)
+
+
+def test_the_cap_reaches_the_fit_call_through_one_fit(monkeypatch):
+    """``one_fit`` looks up ``policy`` at call time, so the capped context reaches the runner; outside it, it does not."""
+    seen = []
+
+    class Stop(Exception):
+        pass
+
+    def fit(problem, **kwargs):
+        seen.append(kwargs['policy'].fit_units)
+        raise Stop
+    monkeypatch.setattr(D.starts, 'fit', fit)
+    monkeypatch.setattr(D.starts.campaign, '_physics', lambda solver, execution: (object(), None))
+    monkeypatch.setattr(D.starts, 'Problem', lambda *args: None)
+    monkeypatch.setattr(D.starts, 'first_fit', lambda policy_, problem, physics: type('Op', (), dict(
+        label=D.starts.FIRST_STAGE['full'], stage=type('S', (), dict(curve_modes=D.starts.STORED['full']))))())
+    start = resize(sealed('hook'), 192)
+    for wrapped in (True, False):
+        with pytest.raises(Stop):
+            if wrapped:
+                with D.capped():
+                    D.starts.one_fit('full', start, (), 4., None)
+            else:
+                D.starts.one_fit('full', start, (), 4., None)
+    assert seen == [D.CAP_UNITS, 13412]
+
+
+def test_identity_check_passes_a_cut_short_carry_trace_and_fails_a_changed_one(tmp_path):
+    rows = [dict(stage='full_1_M11', iteration=i, work_units=u, area_error=e, seconds=.1*i)
+            for i, (u, e) in enumerate(((19, .076), (76, .017), (133, .0041), (190, .0041), (247, .0041), (304, .004),
+                                        (361, .004)))]
+    def save(arm, kept, outcome, **change):
+        folder = D.sequence_folder(tmp_path, 'clean', 'hook', 1, arm)
+        trace = [dict(r, **change) if r['work_units'] == 190 else r for r in rows[:kept]]
+        D.write(folder/'attempt-001'/'trace.json', dict(rows=trace))
+        record = dict(trace=str((folder/'attempt-001'/'trace.json').relative_to(tmp_path)), outcome=outcome)
+        D.write(folder/'record.json', record)
+        return record
+    save('previous', 7, 'COMPLETED_SCHEDULE')
+    found = D.identity_check(tmp_path, 'clean', 'hook', save('capped', 5, 'TRIAL_SOLVE_CAP'))
+    assert found['passed'] and found['rows'] == 5 and found['largest_area_difference'] == 0
+    assert not D.identity_check(tmp_path, 'clean', 'hook', save('capped', 5, 'COMPLETED_SCHEDULE'))['passed']
+    assert not D.identity_check(tmp_path, 'clean', 'hook', save('capped', 5, 'TRIAL_SOLVE_CAP', area_error=.0043))['passed']
+    assert not D.identity_check(tmp_path, 'clean', 'hook', save('capped', 5, 'TRIAL_SOLVE_CAP', work_units=191))['passed']
+    assert D.identity_check(tmp_path, 'clean', 'hook', save('capped', 5, 'TRIAL_SOLVE_CAP', area_error=.00415))['passed']

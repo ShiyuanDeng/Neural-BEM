@@ -25,14 +25,16 @@ HERE = Path(__file__).resolve().parent
 FRAMES = range(6)
 TURNS = (5, 5, 15, 15, 45)
 GIVEN = ('c_shape',)
-LINE, FLOOR, CAP = .05, 1e-4, 260
-PURPLE, GOLD = '#7d4fc4', '#b07d12'
+LINE, FLOOR, CAP = .05, 1e-4, 259
+PURPLE, GOLD, PINK = '#7d4fc4', '#b07d12', '#c2408a'
 ARMS = dict(
     previous=('Carry', 'carry the last\nreturned outline', BLUE),
     cold=('Cold fit', 'centred circle,\nevery frame', ORANGE),
     forecast=('Forecast', 'repeat the last\nnormal move', PURPLE),
-    capped=('Capped', f'carry, stopped\nat {CAP} work units', GOLD))
-DATA_ARMS = dict(clean=('previous', 'cold', 'forecast', 'capped'), d0=('previous', 'forecast'))
+    capped=('Capped', f'carry, stopped\nat {CAP} work units', GOLD),
+    forecast_capped=('Forecast + cap', f'forecast, stopped\nat {CAP} work units', PINK))
+CAPPED = ('capped', 'forecast_capped')
+DATA_ARMS = dict(clean=('previous', 'cold', 'forecast', 'capped', 'forecast_capped'), d0=('previous', 'forecast', 'capped'))
 READINGS = ('held: start and end within 5% · corrected: start above 5%, end within 5% · missed: end above 5% '
             '(area error: missing plus extra area over true area, no alignment)')
 
@@ -93,7 +95,8 @@ def cell_text(record):
     if record.get('frame0') == 'fitted':
         return f'fitted · {percent(end)}%', 'the cold frame-0 fit'
     if record.get('shared_with'):
-        return f'{percent(record.get("start_area_error"))} → {percent(end)}%', 'shared with carry'
+        return (f'{percent(record.get("start_area_error"))} → {percent(end)}%',
+                f'shared with {ARMS[record["shared_with"]][0].lower()}')
     return f'{percent(record.get("start_area_error"))} → ' + ('–' if end is None else f'{percent(end)}%'), word
 
 
@@ -213,7 +216,7 @@ def sequence_figure(root, data_set, case, truths, rows):
         early = [(f, first_within_units(root, r)) for f, r in fits]
         work_axes.plot([f+nudge for f, u in early if u is not None], [u for _, u in early if u is not None], lw=0,
                        marker='o', ms=5.5, mfc=SURFACE, mec=colour, mew=1.3)
-    if 'capped' in arms:
+    if any(a in arms for a in CAPPED):
         work_axes.axhline(CAP, color=GOLD, lw=.9, ls=(0, (2, 2)))
         work_axes.text(5.45, CAP*1.15, f'cap {CAP}', fontsize=7.5, color=GOLD, ha='right', va='bottom')
     error_axes.axhline(LINE, color=INK, lw=1., ls=(0, (2, 2)))
@@ -236,8 +239,8 @@ def sequence_figure(root, data_set, case, truths, rows):
                labelcolor=INK, handlelength=1.8, columnspacing=1.3)
     notes = [READINGS,
              'Step: the area error between consecutive truths, set equal to activity 07\'s turn of the same frame.',
-             'Each cell: area error of the start → of the fit. Carry and capped start from their own last outline; the '
-             'forecast repeats the normal move between its last two outlines (08, rank 3); cold starts from the centred circle.',
+             'Each cell: area error of the start → of the fit. Carry and capped start from their own last outline; the forecast '
+             'arms repeat the normal move between their own last two outlines (08, rank 3); cold starts from the centred circle.',
              'Work: the runner\'s work units for the whole fit (solid) and at its first step within 5% (hollow, from the '
              'step trace). Work units do not change with GPU load; seconds are in results.md for fits that had the GPU alone.',
              f'Activity 09 records ({noise_words(data_set)}). modal_muller + slider, real data only, recovered contrast, '
@@ -269,7 +272,7 @@ def trace_figure(root, data_set, case, rows):
             ax.plot([max(r['work_units'], 1) for r in trace], [max(r['area_error'], FLOOR) for r in trace],
                     color=shades[f], lw=1.4, label=f'frame {f}')
         ax.axhline(LINE, color=INK, lw=1., ls=(0, (2, 2)))
-        if arm == 'capped':
+        if arm in CAPPED:
             ax.axvline(CAP, color=GOLD, lw=1., ls=(0, (2, 2)))
         ax.set_xscale('log'), ax.set_xlim(10, 8000)
         ax.set_yscale('log'), ax.set_ylim(FLOOR*.6, 16.), ax.minorticks_off()
@@ -280,7 +283,7 @@ def trace_figure(root, data_set, case, rows):
     first.set_yticklabels(['≤0.01%', '0.1%', '1%', '10%', '100%'])
     first.text(12, LINE*1.25, '5%', fontsize=8.5, color=INK, va='bottom')
     fig.text(.07, .08, 'One point per accepted step, against the runner\'s work units (log scale), which do not change '
-             'with GPU load. Frames shared with carry are drawn only in the carry panel; frame 0 is the cold fit.\n'
+             'with GPU load. A shared frame is drawn only in the panel of the arm that fitted it; frame 0 is the cold fit.\n'
              + READINGS + '.', fontsize=7.4, color=MUTED, va='top', linespacing=1.5)
     return fig
 
