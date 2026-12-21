@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space-time scenes: E1, E4 and E2</title>
+<meta name="claude:search" content="Scene diagrams for three space-time shape experiments on a 2-D wave solver: an antenna line above a growing, drifting air-filled body, drawn in metres as a cross-section and as a space-time view. Distances, frequencies, wavelengths and what each frame records. Geometry only, no results.">
+<style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--mut:#52514e;--spine:#c9c8c2;--pale:#f1f6fd;--navy:#123a6b;--blue:#2a78d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.pale{background:var(--pale)}
+.kick{color:var(--mut);font-size:15px;margin:0}
+h1{font-weight:800;font-size:clamp(28px,4vw,42px);line-height:1.08;margin:.25em 0 .35em}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}
+.lead{font-size:17px;max-width:78ch;margin:0}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;margin:22px 0 0}
+.kf div{border-top:3px solid var(--ink);padding-top:8px}
+.kf strong{display:block;font-weight:800;font-size:24px;line-height:1.15}
+.kf span{font-size:14px;color:var(--mut)}
+.tw{overflow-x:auto;margin-top:22px}
+table{border-collapse:collapse;font-size:14.5px;min-width:640px;width:100%}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--spine)}
+th{color:var(--mut);font-weight:600;font-size:13.5px;border-bottom:2px solid var(--ink)}
+td b{color:var(--navy)}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--spine);border-radius:6px;background:#fff}
+figcaption{color:var(--mut);font-size:14px;margin-top:8px;max-width:110ch}
+.fig + .fig{margin-top:34px}
+.src{color:var(--mut);font-size:13px;margin:0}
+code{font-size:.92em;overflow-wrap:anywhere}
+@page{size:A4 landscape;margin:9mm}
+@media print{.band{padding:6px 0}.fig{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<p class="kick">Space-time Fourier shapes · the scenes of E1, E4 and E2 · geometry only, no results</p>
+<h1>Where the antennas and the body are, in metres</h1>
+<p class="lead">Each experiment recovers one body that grows, changes shape and drifts over a time window, from antennas on a line above it. The model is two-dimensional: a cross-section, uniform along the third axis, like a long air-filled cavity with line antennas parallel to it. So each figure pairs the cross-section and its distances with a 3-D view whose third axis is time.</p>
+<div class="kf">
+<div><strong>a = 0.30 m</strong><span>the unit length of the experiments. Every "a" below is 0.30 m.</span></div>
+<div><strong>97 · 195 · 292 MHz</strong><span>three frequencies (k a = 1.5, 3.0, 4.5). Wavelength in the background: 1.26, 0.63 and 0.42 m.</span></div>
+<div><strong>0.96 m</strong><span>antenna line above the origin (3.2 a), from x = −1.65 to +1.65 m. Each receiver sits 0.09 m (0.3 a) right of its transmitter.</span></div>
+<div><strong>0.79 → 0.64 m</strong><span>gap from the top of the body to the antenna line, first frame to last. The body's mean radius grows from 0.23 to 0.33 m.</span></div>
+</div>
+<p class="lead" style="font-size:15px;color:var(--mut);margin-top:16px">Materials: background relative permittivity 6, lossless and unbounded, with no ground surface; the body is air-filled (permittivity 1). Frames are spread evenly over the window t = 0 to 1; no physical duration is set.</p>
+<div class="tw">
+<table>
+<thead><tr><th>Experiment</th><th>Setting</th><th>Antennas</th><th>Frames</th><th>One frame records</th><th>Noise</th></tr></thead>
+<tbody>
+<tr><td><b>E1</b></td><td>B</td><td>one pair, scanned along the line: 12 positions 0.30 m apart, 4 passes back and forth</td><td>48</td><td>1 trace at 3 frequencies: 3 complex numbers</td><td>5%</td></tr>
+<tr><td><b>E4</b></td><td>D, the control</td><td>one pair, fixed above the origin; the body still grows, changes shape and drifts</td><td>24</td><td>1 trace at 3 frequencies: 3 complex numbers</td><td>5%</td></tr>
+<tr><td><b>E2</b></td><td>A</td><td>8 fixed transmitters 0.47 m apart, each with its receiver; every transmitter with every receiver</td><td>24</td><td>64 traces at 3 frequencies: 192 complex numbers</td><td>5, 10, 30, 60, 100%</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</header>
+
+<section class="band pale">
+<div class="wrap">
+<div class="fig">
+<h2>E1 · setting B: one pair scans while the body grows</h2>
+<figure>
+<img src="img/scene_E1_B.png" alt="Left: cross-section in metres. Twelve transmitter positions 0.30 m apart on a line 0.96 m above the origin, from x = −1.65 to +1.65 m, each with a receiver 0.09 m to its right. Below, the body's outline grows from mean radius 0.23 m at the first frame to 0.33 m at the last; the gap from its top to the line shrinks from 0.79 to 0.64 m, and its centre drifts 0.09 m. Bars show the wavelengths 1.26, 0.63 and 0.42 m to scale. Right: the outlines stacked by time, with the transmitter's path zig-zagging across the line in four passes.">
+<figcaption>The pair records one trace per frame, at one of the 12 positions. On the right, the zig-zag is the transmitter's path through time: pass 1 runs left to right, pass 2 back, and so on.</figcaption>
+</figure>
+</div>
+<div class="fig">
+<h2>E4 · setting D, the control: one pair stays put</h2>
+<figure>
+<img src="img/scene_E4_D.png" alt="Left: cross-section in metres. One transmitter at x = 0, 0.96 m above the origin, with its receiver 0.09 m to the right. The body below grows from mean radius 0.23 to 0.33 m and drifts 0.08 m; the gap to the antenna height shrinks from 0.79 to 0.64 m. Right: the stacked outlines with two straight vertical lines, the fixed transmitter and receiver, through the whole window.">
+<figcaption>Only the antennas are fixed. Every frame sees the body from the same point, so a frame differs from the last only because the body has changed.</figcaption>
+</figure>
+</div>
+<div class="fig">
+<h2>E2 · setting A: eight fixed antennas, every pair</h2>
+<figure>
+<img src="img/scene_E2_A.png" alt="Left: cross-section in metres. Eight transmitters 0.47 m apart on the line 0.96 m above the origin, each with a receiver 0.09 m to its right. The same growing, drifting body below. Right: the stacked outlines with sixteen vertical lines, the eight transmitters and eight receivers fixed through the window.">
+<figcaption>Every frame records all 64 transmitter–receiver combinations, so a single frame already sees the body from many directions. E2 sweeps the noise from 5% to 100%.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<p class="src">Geometry from <code>experiments/fit_space_time_shapes/scene.py</code>, which follows sections 0.2 to 0.4 of <code>docs/iterations/assess_space_time_fourier_shapes/source_experiment_instructions.md</code>. Figures drawn by <code>docs/iterations/assess_space_time_fourier_shapes/one_pagers/plot_scenes.py</code>. No solve and no result record was read. The centre's drift is 0.09 m over E1's 48 frames and 0.08 m over the 24 frames of E4 and E2, whose first and last frames sit a little further from the ends of the window.</p>
+</div>
+</section>
+
+</body>
+</html>
