@@ -42,6 +42,23 @@ figcaption{color:var(--mut);font-size:14px;margin-top:8px;max-width:110ch}
 .kf strong{display:block;font-weight:800;font-size:30px;line-height:1.1}
 .kf .g strong{color:var(--green)}
 .kf .n strong{color:var(--navy)}
+.kf .w strong{color:var(--orange)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,40px);margin-top:24px;align-items:start}
+.seq{display:grid;grid-template-columns:minmax(0,10em) repeat(4,minmax(0,1fr)) minmax(0,5.6em);gap:3px;font-size:13px}
+.seq>span{padding:3px 2px;text-align:center}
+.seq .h{color:var(--mut);font-weight:600}
+.seq .l{text-align:start;font-weight:600}
+.seq .d{font-size:12px;color:var(--mut)}
+.seq .d.x{color:var(--orange);font-weight:700;background:none}
+.c{background:#d3efe2}.x{background:#fad9cc}.k{background:#ebe9e5;color:var(--mut)}
+.say{margin:0;padding-left:1.1em}
+.say li{margin:6px 0;max-width:95ch;font-size:15px}
+.row2{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.track2{position:relative;height:22px}
+.bar2{height:22px;border-radius:2px;background:var(--navy)}
+.bar2.c{background:var(--blue)}
+.val2{position:absolute;top:0;line-height:22px;font-size:13px;font-weight:600;padding-left:8px;white-space:nowrap}
+@media(max-width:700px){.val2{position:static;display:block;white-space:normal;padding-left:0}.track2{height:auto}}
 .kf span{font-size:14px;color:var(--mut)}
 .slot{border:1.5px dashed var(--spine);border-radius:8px;padding:16px 18px;background:#fff}
 .slot .ph{color:var(--mut);font-size:14px;margin:6px 0 0}
@@ -82,13 +99,13 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="wrap">
 <p class="kick">Overnight summary · night of 20 to 21 December 2026 · from saved records and committed figures only</p>
 <h1>One night: a shorter stop rule for tracking, and shapes that change through time</h1>
-<p class="lead">Two lines of work ran overnight. A tracking fit spends most of its time after it is already within 5% area error, so a shorter stop rule is being tested on the turning and stretching sequences. Separately, the space-time Fourier shape experiments from the user's report are being moved from the toy model onto our solver.</p>
+<p class="lead">Two lines of work ran overnight. A tracking fit spends most of its time after it is already within 5% area error, so a shorter stop rule was tested on the turning and stretching sequences. Separately, the space-time Fourier shape experiments from the user's report are being moved from the toy model onto our solver.</p>
 <div class="learned" id="learned">
 <p><b>What we learned tonight.</b> Three lines from the coordinator, written once every result below is checked.</p>
 </div>
 <div class="status" id="status">
 <div><b>10 · where the work goes</b><span class="badge b-check">Recounted · not reviewed</span></div>
-<div><b>11 · the new stop rule</b><span class="badge b-run">Running · not yet reviewed</span></div>
+<div><b>11 · the new stop rule</b><span class="badge b-ok">Reviewed with fixes</span></div>
 <div><b>E1 · moving antenna pair</b><span class="badge b-wait">Planned · not yet run</span></div>
 <div><b>E4 · control, nothing moves</b><span class="badge b-wait">Not yet run</span></div>
 <div><b>E2 · antenna line, noise sweep</b><span class="badge b-wait">Not yet run</span></div>
@@ -99,7 +116,8 @@ code{font-size:.92em;overflow-wrap:anywhere}
 
 <section class="band pale" id="tracking">
 <div class="wrap">
-<div class="head"><h2>1 · Tracking: where the work of a fit goes</h2><span class="badge b-check">Activity 10 · recounted by the coordinator · not independently reviewed</span></div>
+<h2 style="margin-bottom:14px">1 · Tracking: a shorter stop rule</h2>
+<div class="head"><h3>Activity 10 · where the work of a fit goes</h3><span class="badge b-check">Recounted by the coordinator · not independently reviewed</span></div>
 <p class="sub">Each new frame's fit starts from the last answer. We read the saved records of the 52 contrast-4 fits that tracked (turns in activity 07, stretches in 09) to see how much of each stage they use. No new fits.</p>
 <figure>
 <img src="img/work_10.png" alt="Left: 52 horizontal bars, one per tracked fit, coloured by stage. Each bar reaches 5% area error near its start, in stage 1, and most of its length is later stages. Right: replaying the saved traces, stopping after stage 1 or stage 3 takes 2.4 to 10.5 seconds against 7.3 to 26.0 for the full schedule, with median area error 0.24 to 2.32% against 0.06 to 0.75%.">
@@ -111,16 +129,45 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div><strong>5.9–10.5 s</strong><span>if each fit stops after stage 3, median area error 0.24–1.03%. The full schedule takes 7.3–26.0 s for 0.06–0.75%.</span></div>
 <div><strong>1 of 16</strong><span>clean 15° fits, and 1 of 9 noisy ones, end above 5% when stopped after stage 1 or 3: the slow fits the full schedule rescued late.</span></div>
 </div>
-<p class="note">The replay restarts each frame from its saved start, so it cannot show drift along a sequence. That is what activity 11 measures. The user chose the rule to test from this reading: stages 1 to 3 only, and inside each stage, from step 4, stop once a step cuts the loss by less than 10% of the previous step's cut.</p>
+<p class="note">The replay restarts each frame from its saved start, so it cannot show drift along a sequence. Activity 11 below measures that. The user chose the rule to test from this reading: stages 1 to 3 only, and inside each stage, from step 4, stop once a step cuts the loss by less than 10% of the previous step's cut.</p>
 
-<div class="slot" id="act11" style="margin-top:22px">
-<div class="head" style="margin:0"><h3>Activity 11 · the user's stop rule on the 07 and 09 sequences</h3><span class="badge b-run">Running · not yet reviewed</span></div>
-<ul class="policy">
+<div id="act11" style="margin-top:34px">
+<div class="head"><h3>Activity 11 · the user's stop rule on the 07 and 09 sequences</h3><span class="badge b-ok">Reviewed with fixes</span></div>
+<ul class="policy" style="margin-bottom:16px">
 <li><b>Stages 1 to 3 only</b>Bands 11, 15 and 19; the 304-unit stages and the frontier stages are dropped. Tracking fits only; cold fits keep the default.</li>
 <li><b>10% loss cut from step 4</b>End a stage once an accepted step cuts the loss by less than 10% of the previous step's cut.</li>
-<li><b>Each arm feeds itself</b>Each frame starts from that arm's own last answer, so drift shows. Clean data and 1% noise.</li>
+<li><b>Each arm feeds itself</b>Each frame starts from that arm's own last answer, so drift shows. Clean data and one draw of 1% noise.</li>
 </ul>
-<p class="ph">To come here, once checked: time per frame against area error, new rule against the full schedule; which frames are still within 5%; the drift verdict.</p>
+<figure>
+<img src="img/policy_11.png" alt="Two scatter panels, clean and noisy. Each frame tracked by the full schedule is a pair of points joined by a line: the full schedule at 1,000 to 5,000 work units and the new policy at 570 to 1,100 units, with slightly higher end error. On clean data two frames end above the 5% line: 07 hook frame 4 at 8.34% and 09 asymmetric frame 3 at 11.75%. All 16 noisy frames stay below 5%.">
+<figcaption>Each pair is one frame that the full schedule tracked: the saved full-schedule fit (light) and the new policy (dark), each from its own last answer. Fit time follows the work units, at a median of 10 ms a unit.</figcaption>
+</figure>
+<div class="kf">
+<div class="n"><strong>6.2–8.4 s</strong><span>a frame, medians on the fit clock, plus about 2.9 s setup. The full schedule took 6.7–27.0 s.</span></div>
+<div class="n"><strong>About ⅓</strong><span>of the full schedule's work on clean data: 684–798 units a frame against 1864–2719.</span></div>
+<div class="g"><strong>21 of 23</strong><span>clean frames kept within 5%. Noisy: 16 of 16 held, from one noise draw.</span></div>
+<div class="w"><strong>2 of 6</strong><span>clean sequences drift. 09's cap at 247 units drifted on all 3 of its clean sequences.</span></div>
+</div>
+<div class="grid2">
+<div>
+<h3 style="margin-bottom:6px">Which frames stay within 5%</h3>
+<div class="seq" id="seq"></div>
+<p class="note">✓ within 5% under the new policy. – the full schedule did not track this frame either, so it is not counted. Drift: the carry's end against a fit of the same frame from the saved start, on clean data only.</p>
+</div>
+<figure>
+<img src="img/drift_11.png" alt="Bars of drift in points on frames 2 to 4 for each clean sequence. 07 hook frame 4 is marked lost at about 5 points; 09 asymmetric frames 3 and 4 are near 6 points. The other bars stay near or under the 0.25-point floor, while 09's capped arm rises above it on all three shapes.">
+<figcaption>Drift, clean sequences: the new-policy carry's end minus a fit of the same frame from the saved start. Gold: 09's cap at 247 units, against its own reference.</figcaption>
+</figure>
+</div>
+<h3 style="margin:22px 0 6px">Why the two clean frames were lost</h3>
+<ul class="say">
+<li><b>07 hook frame 4: 8.34%, against 2.02% for the full schedule.</b> Stage 3's shortfall was carried forward. Frame 3 ended at 3.67%, where the full schedule reached 1.45% only in its later stages. Frame 4 started from that outline. The same frame fitted from the saved start holds at 2.97%.</li>
+<li><b>09 asymmetric frame 3: 11.75%, against 4.14%.</b> The carried start and the saved start are 0.47% apart. At step 10 one small loss drop, 0.050 of the step before, fired the 10% cut and ended stage 1; another single small drop ended stage 2. From the saved start, stage 1 ran on to step 16, and the frame still missed, at 5.64%. The cut's share of the 6.11-point gap is not measured.</li>
+</ul>
+<h3 style="margin:22px 0 6px">The two parts of the policy, on the 29 fits that share a saved start</h3>
+<div class="row2"><span>Dropping stages 4 to 15</span><div class="track2"><div class="bar2" style="width:56%"></div><span class="val2" style="left:56%">56% fewer units (clean 59.6%) · +0.14 points median, up to +2.27</span></div></div>
+<div class="row2"><span>Then the 10% cut</span><div class="track2"><div class="bar2 c" style="width:5%"></div><span class="val2" style="left:5%">a further 5% of the full schedule's units · median 0 points, largest +0.15</span></div></div>
+<p class="note">Both clean losses are on frames the full schedule reached only when the 120 s wall stopped it. One contrast (4), three shapes, 5° and 15° steps. At the 45° step (frame 5), no carried fit tracks under either policy.</p>
 </div>
 </div>
 </section>
@@ -165,7 +212,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 
 <section class="band pale">
 <div class="wrap">
-<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 10 (<code>results.md</code>, <code>count_stage_use_output.md</code> Q3a, Q5, Q6; figure script <code>plot_slide_where_the_work_goes.py</code>) and activity 11 (<code>plan.md</code>); <code>docs/iterations/assess_space_time_fourier_shapes/</code> (toy values: <code>source_report_space_time_fourier_shapes.md</code>, table of settings A to D). Area error: missing plus extra area over the true area, no alignment. Badges follow the coordinator's checks; nothing is added before it is checked.</p>
+<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 10 (<code>results.md</code>, <code>count_stage_use_output.md</code> Q3a, Q5, Q6; figure script <code>plot_slide_where_the_work_goes.py</code>) and activity 11 (<code>results.md</code>, reviewed with fixes; <code>summarise_results_output.md</code>; figure script <code>plot_slide_policy_against_full.py</code> and <code>figures/drift_clean.png</code>; records in <code>results/bem/stop_rule_c4/2026-12-21/</code>); <code>docs/iterations/assess_space_time_fourier_shapes/</code> (toy values: <code>source_report_space_time_fourier_shapes.md</code>, table of settings A to D). Area error: missing plus extra area over the true area, no alignment. Badges follow the coordinator's checks; nothing is added before it is checked.</p>
 </div>
 </section>
 
@@ -186,6 +233,18 @@ const bar=(v,c)=>v==null
  :`<div class="track"><div class="bar ${c}" style="width:${w(v)}%"></div><span class="val" style="left:${w(v)}%">${v>top?v.toFixed(2)+' →':v.toFixed(3)}</span></div>`;
 document.getElementById('charts').innerHTML=S.map(s=>`<div class="chart"><h3>${s.e} · ${s.name}</h3><p class="m">${s.note}</p>${
  M.map((m,i)=>`<div class="mrow"><span class="lab${i==4?' t':''}">${m}</span><div class="pair">${bar(s.toy[i],'toy')}${bar(s.our?s.our[i]:null,'our')}</div></div>`).join('')}</div>`).join('');
+}
+</script>
+<script>
+{
+// Activity 11, summarise_results_output.md rule 1 (per sequence) and rule 2 (drift). k kept, L lost, - not a comparator frame.
+const Q=[['07 clean asymmetric','kkkk','no drift'],['07 clean hook','kkkL','drift'],['07 clean c_shape','kkkk','no drift'],
+ ['09 clean asymmetric','kkL-','drift'],['09 clean hook','kkkk','no drift'],['09 clean c_shape','kkkk','no drift'],
+ ['07 noisy asymmetric','kkkk',''],['07 noisy hook','kk--',''],['07 noisy c_shape','kkkk',''],
+ ['09 noisy asymmetric','kk--',''],['09 noisy hook','kkkk','']];
+const cell=c=>c=='k'?'<span class="c">✓</span>':c=='L'?'<span class="x">lost</span>':'<span class="k">–</span>';
+document.getElementById('seq').innerHTML='<span class="h"></span><span class="h">frame 1</span><span class="h">2</span><span class="h">3</span><span class="h">4</span><span class="h">drift</span>'+
+ Q.map(([n,f,d])=>`<span class="l">${n}</span>${[...f].map(cell).join('')}<span class="d${d=='drift'?' x':''}">${d||'no verdict'}</span>`).join('');
 }
 </script>
 </body>
