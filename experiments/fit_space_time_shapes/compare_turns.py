@@ -204,12 +204,23 @@ def print_tables(result):
         print(f"\n### Case {case}: the body {words}\n")
         print(f"faults: {c['faults'] or 'none'}; rows without a usable result: {c['not_usable'] or 'none'}")
         print(f"tables not run because a lower term count reached the misfit limit: {c['tables_not_run_by_the_rule'] or 'none'}\n")
-        print('| Row | ' + ' | '.join(f'draw {n}' for n in c['draws']) + ' | Mean | Lowest | Highest | Without the floor | Misfit/noise |')
-        print('|---|' + '---|'*(len(c['draws'])+5))
+        print('| Row | ' + ' | '.join(f'draw {n}' for n in c['draws']) + ' | Mean | Lowest | Highest | Without the floor | Misfit/noise '
+              '| Wall seconds | Solves |')
+        print('|---|' + '---|'*(len(c['draws'])+7))
+
+        def mean(values):
+            return 'none' if any(v is None for v in values) else f'{np.mean(values):.0f}'
+
         for key, label in ROWS:
             e = c['rows'][key]['error']
+            beside = f" (its start beside: {mean(c['rows']['penalty']['seconds'])})" if key == 'table' else ''
             print(f'| {label} | ' + ' | '.join(show(v) for v in e['by_draw']) + f" | {show(e['mean'])} | {show(e['lowest'])} | "
-                  f"{show(e['highest'])} | {show(c['rows'][key]['error_without_floor']['mean'])} | {show(c['rows'][key]['misfit']['mean'], 2)} |")
+                  f"{show(e['highest'])} | {show(c['rows'][key]['error_without_floor']['mean'])} | "
+                  f"{show(c['rows'][key]['misfit']['mean'], 2)} | {mean(c['rows'][key]['seconds'])}{beside} | "
+                  f"{mean(c['rows'][key]['solves'])} |")
+        tried = c['table']['tried']
+        print(f"\nwall seconds of every table count run, by draw: {[round(sum(t['seconds'] or 0 for t in one)) for one in tried]}; "
+              f"counts run by draw: {[sum(t['seconds'] is not None for t in one) for one in tried]}")
         print(f"\ntwo-cycle table, terms chosen by draw: {c['table']['chosen']}; by the lowest misfit (flagged): {c['table']['fallback']}")
         print('every count tried (misfit/noise, error): ' + '; '.join(
             f"draw {n}: " + ', '.join(f"{t['time_terms']}: " + (t['status'] if t['misfit'] is None else f"{t['misfit']:.2f}, {t['mean_error']:.4f}")

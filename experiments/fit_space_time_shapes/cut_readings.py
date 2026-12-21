@@ -48,17 +48,25 @@ def level(run_date, noise, draws):
         (cut if 'no record of ' in fault and name not in judged else faults).append(fault)
     faults = [fault for fault in faults if fault != 'the draws are not 0 to 5, each once']
     rows = dict(static=verdict['static'], table_leg=verdict['table_leg'], **verdict['fixed'])
-    floorless = {}
+    floorless, cost = {}, {}
     for key in rows:
         picks = [(d['static'] if key == 'static' else d['table_leg']['result'] if key == 'table_leg' else d[key]['fixed'])
                  for d in summary['draws']]
-        floorless[key] = (float(np.mean([p['mean_error_without_floor'] for p in picks]))
-                          if picks and all(p is not None for p in picks) else None)
+        whole = bool(picks) and all(p is not None for p in picks)
+        floorless[key] = float(np.mean([p['mean_error_without_floor'] for p in picks])) if whole else None
+        # task wall seconds and solves, means over the draws; the table's own fit, with its start and its other counts beside
+        cost[key] = dict(seconds=float(np.mean([p['seconds'] for p in picks])) if whole else None,
+                         solves=float(np.mean([p['solves'] for p in picks])) if whole else None)
+    times = [d['table_leg']['seconds'] for d in summary['draws']]
+    if times and all(t['fixed_penalty_start'] is not None for t in times):
+        cost['table_leg'].update(start_seconds=float(np.mean([t['fixed_penalty_start'] for t in times])),
+                                 all_counts_run_seconds=float(np.mean([t['all_term_counts'] for t in times])),
+                                 counts_run=[sum(t['seconds'] is not None for t in d['table_leg']['tried']) for d in summary['draws']])
     table = rows['table_leg']
     out = dict(setting=SETTING, noise=noise, draws=list(draws), six_draws=sorted(draws) == R.SIX_DRAWS,
                every_row_ran=not cut, tasks_not_run=sorted({fault.split('no record of ')[-1] for fault in cut}),
                tables_not_run_by_the_rule=sorted(fault.replace(': no record of', '') for fault in spared),
-               faults=faults, fixed_settings=summary['fixed_settings'], rows=rows, without_floor=floorless,
+               faults=faults, fixed_settings=summary['fixed_settings'], rows=rows, without_floor=floorless, cost=cost,
                chosen_terms=[d['table_leg']['chosen'] for d in summary['draws']],
                fallback=[d['table_leg']['fallback'] for d in summary['draws']],
                tried=[d['table_leg']['tried'] for d in summary['draws']],
@@ -99,6 +107,16 @@ def print_tables(levels):
                          f"not complete: {row['usable_draws']} of {len(got['draws'])} draws")
         print(f"| {got['noise']:.0%} | {got['draws']} | {'yes' if got['every_row_ran'] else 'no, judged rows only'} | "
               + ' | '.join(cells) + f" | {got['chosen_terms']} |")
+    print('\n### Each level: task wall seconds and solves of the judged rows (means over the draws)\n')
+    print('| Noise | ' + ' | '.join(ROW_NAMES.values()) + ' | The table\'s start beside | Every table count run |')
+    print('|---|' + '---|'*(len(ROW_NAMES)+2))
+    for got in levels:
+        cells = ['none' if got['cost'][key]['seconds'] is None else
+                 f"{got['cost'][key]['seconds']:.0f} s, {got['cost'][key]['solves']:.0f} solves" for key in ROW_NAMES]
+        table = got['cost']['table_leg']
+        beside = 'none' if 'start_seconds' not in table else f"{table['start_seconds']:.0f} s"
+        every = 'none' if 'start_seconds' not in table else f"{table['all_counts_run_seconds']:.0f} s ({table['counts_run']} counts by draw)"
+        print(f"| {got['noise']:.0%} | " + ' | '.join(cells) + f' | {beside} | {every} |')
     print('\n### Each level: the table against the best fixed row (rule 4), and "each frame alone fails" (rule 3)\n')
     print('| Noise | Draws | Reading | Best fixed row | Its mean | Table mean | Difference | Ratio | Difference without the floor | '
           'Table lower than alone, sweep, penalty in | Each frame alone fails |')

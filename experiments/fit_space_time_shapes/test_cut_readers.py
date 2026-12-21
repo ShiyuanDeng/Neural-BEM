@@ -70,8 +70,9 @@ def read(scores):
 
 def summary(table, alone, sweep, penalty, faults=(), draws=6, tried=None):
     def cell(score):
-        return None if score is None else dict(mean_error_without_floor=score-0.001)
-    rows = [dict(static=cell(0.2), table_leg=dict(result=cell(table[n]), chosen=2, fallback=False, tried=tried or []),
+        return None if score is None else dict(mean_error_without_floor=score-0.001, seconds=10.0, solves=100)
+    rows = [dict(static=cell(0.2), table_leg=dict(result=cell(table[n]), chosen=2, fallback=False, tried=tried or [],
+                                                 seconds=dict(fixed_penalty_start=50.0, all_term_counts=30.0, selected_fit=10.0)),
                  alone=dict(fixed=cell(alone[n])), sweep=dict(fixed=cell(sweep[n])), penalty=dict(fixed=cell(penalty[n])))
             for n in range(draws)]
     verdict = dict(faults=list(faults), static=read([0.2]*draws), table_leg=read(table),
@@ -120,11 +121,12 @@ def test_fewer_draws_are_read_and_labelled(monkeypatch):
 
 def test_a_higher_count_not_run_is_no_fault_only_when_a_lower_count_reached_the_limit(monkeypatch):
     rows = dict(table=[0.05]*6, alone=[0.15]*6, sweep=[0.08]*6, penalty=[0.06]*6)
-    fits = [dict(time_terms=2, status='ok', misfit=1.02), dict(time_terms=3, status='missing', misfit=None)]
+    fits = [dict(time_terms=2, status='ok', misfit=1.02, seconds=9.0), dict(time_terms=3, status='missing', misfit=None, seconds=None)]
     spared = level(monkeypatch, faults=['draw 4: no record of table_leg_nt3'], tried=fits, **rows)
     assert spared['faults'] == [] and spared['reading']['outcome'] == 'mean gain'
     assert 'draw 4 table_leg_nt3' in spared['tables_not_run_by_the_rule']
-    above = [dict(time_terms=2, status='ok', misfit=1.2), dict(time_terms=3, status='missing', misfit=None)]
+    assert spared['cost']['table_leg']['counts_run'] == [1]*6 and spared['cost']['alone']['seconds'] == 10.0
+    above = [dict(time_terms=2, status='ok', misfit=1.2, seconds=9.0), dict(time_terms=3, status='missing', misfit=None, seconds=None)]
     needed = level(monkeypatch, faults=['draw 4: no record of table_leg_nt3'], tried=above, **rows)
     assert needed['reading'] is None and needed['withheld'] == 'draw 4: no record of table_leg_nt3'
 
