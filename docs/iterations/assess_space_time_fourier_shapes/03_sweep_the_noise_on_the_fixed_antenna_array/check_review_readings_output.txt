@@ -1,0 +1,75 @@
+1. records of each level
+| Noise | Records | All ok | Judged tasks | No launcher field (the driver) | run_judged.py | Also the resolver | Launcher sha256 |
+|---|---|---|---|---|---|---|---|
+| 30% | 96 | True | 48 | 66 | 30 | 0 | {'d0f021f73900': 30} |
+| 60% | 30 | True | 30 | 0 | 30 | 5 | {'d0f021f73900': 30} |
+| 100% | 36 | True | 36 | 0 | 36 | 0 | {'d0f021f73900': 36} |
+   judged records in all: 114; records in all: 162
+   records with a refused evaluation: {'0.3 draw 0 penalty_mu100': {'curve check: Curve self-intersects.': 1}, '0.3 draw 1 penalty_mu100': {'curve check: Curve self-intersects.': 1}, '0.3 draw 3 penalty_mu100': {'curve check: Curve self-intersects.': 1}, '0.3 draw 4 penalty_mu100': {'curve check: Curve self-intersects.': 1}}
+
+   30%, records by draw: all, beside the judged tasks, candidates of "each frame alone", of "frame after frame"
+   draw 0: 30 records, 22 beside, 8 of 8 alone, 8 of 8 sweep
+   draw 1: 24 records, 16 beside, 8 of 8 alone, 8 of 8 sweep
+   draw 2: 12 records, 4 beside, 3 of 8 alone, 1 of 8 sweep
+   draw 3: 10 records, 2 beside, 1 of 8 alone, 1 of 8 sweep
+   draw 4: 10 records, 2 beside, 1 of 8 alone, 1 of 8 sweep
+   draw 5: 10 records, 2 beside, 1 of 8 alone, 1 of 8 sweep
+   beside the judged tasks in draws 1 to 5: 26
+
+2. 30%, "each frame alone" with four steps: the fixed damping 1 against damping 0.01
+   draw 0: damping 1 0.1376, damping 0.01 0.0530
+   draw 1: damping 1 0.1397, damping 0.01 0.0645
+   draw 0, all eight candidates: lowest 0.0530 at alone_lam0.01_nit4, highest 0.2028
+   draw 1, all eight candidates: lowest 0.0645 at alone_lam0.01_nit4, highest 0.2029
+
+3. "each frame alone" at its fixed setting (damping 1, four steps), by draw
+   30%: mean 0.13936; by draw 0.1376, 0.1397, 0.1395, 0.1402, 0.1381, 0.1410
+   60%: mean 0.14122; by draw 0.1375, 0.1420, 0.1410, 0.1426, 0.1392, 0.1449
+   100%: mean 0.14607; by draw 0.1407, 0.1472, 0.1446, 0.1480, 0.1430, 0.1529
+   100% above 30% in 6 of 6 draws; the mean rises by 0.00671 (1.048 times)
+
+4. 30%, the Legendre table: 2 against 3 time terms, and 3 terms against the fixed change penalty
+| Draw | Misfit over noise, 2 terms | 3 terms | Error, 2 terms | 3 terms | 4 terms | 5 terms | Change penalty | Lowest count |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 1.0265 | 1.0007 | 0.0328 | 0.0197 | 0.0256 | 0.0285 | 0.0237 | 3 |
+| 1 | 1.0170 | 0.9955 | 0.0451 | 0.0283 | 0.0332 | 0.0414 | 0.0283 | 3 |
+| 2 | 1.0285 | 1.0039 | 0.0511 | 0.0219 | 0.0277 | 0.0326 | 0.0233 | 3 |
+| 3 | 1.0303 | 1.0041 | 0.0386 | 0.0224 | 0.0378 | 0.0334 | 0.0216 | 3 |
+| 4 | 0.9986 | 0.9879 | 0.0347 | 0.0236 | 0.0246 | 0.0243 | 0.0254 | 3 |
+| 5 | 1.0296 | 1.0033 | 0.0546 | 0.0270 | 0.0323 | 0.0377 | 0.0323 | 3 |
+   3 terms lowers the misfit against 2 terms in 6 of 6 draws
+   3 terms: mean 0.023794; change penalty: 0.025778; 3 terms lower in 5 of 6 draws
+   without the sampling floor: 3 terms 0.023042, change penalty 0.025113
+   100%, draws with 3 terms: draw 0 2 terms 0.0469, 3 terms 0.0550, draw 1 2 terms 0.0668, 3 terms 0.0761
+   60%, records of 3 or more terms: 0
+
+5. the table by the rule (2 terms in every draw)
+| Noise | Table mean | Change penalty mean | Ratio | Table lower than the penalty in | Smallest table minus penalty | Start below the table in | 2-term misfit, lowest to highest | Facing side | Far side |
+|---|---|---|---|---|---|---|---|---|---|
+| 30% | 0.042825 | 0.025778 | 1.661 | 0 of 6 | +0.009122 (draw 0) | 6 of 6 | 0.99858 to 1.03025 | 0.0130 | 0.0605 |
+| 60% | 0.047083 | 0.039713 | 1.186 | 0 of 6 | +0.000056 (draw 1) | 5 of 6 | 0.99042 to 1.01052 | 0.0152 | 0.0661 |
+| 100% | 0.068870 | 0.057518 | 1.197 | 2 of 6 | +0.007426 (draw 5) | 4 of 6 | 0.98685 to 1.00603 | 0.0206 | 0.0966 |
+
+   facing and far side of every judged row, six-draw means (facing, far)
+| Noise | Normal processing | Each frame alone, fixed | Frame after frame, fixed | Change penalty, fixed | Legendre table, 2 terms |
+|---|---|---|---|---|---|
+| 30% | 0.1761, 0.1738 | 0.0354, 0.2001 | 0.0157, 0.0712 | 0.0124, 0.0347 | 0.0130, 0.0605 |
+| 60% | 0.1767, 0.1714 | 0.0399, 0.2016 | 0.0212, 0.0725 | 0.0175, 0.0541 | 0.0152, 0.0661 |
+| 100% | 0.1778, 0.1726 | 0.0494, 0.2061 | 0.0297, 0.0781 | 0.0236, 0.0786 | 0.0206, 0.0966 |
+
+   30%, the grids of draws 0 to 2: candidates with a record, the lowest and its setting
+   draw 0 alone: 8 of 8; lowest 0.0530 at alone_lam0.01_nit4; highest 0.2028
+   draw 0 sweep: 8 of 8; lowest 0.0320 at sweep_lam0.1_nit2; highest 0.1347
+   draw 1 alone: 8 of 8; lowest 0.0645 at alone_lam0.01_nit4; highest 0.2029
+   draw 1 sweep: 8 of 8; lowest 0.0413 at sweep_lam0.1_nit2; highest 0.1363
+   draw 2 alone: 3 of 8; lowest 0.0622 at alone_lam0.01_nit2; highest 0.1395
+   draw 2 sweep: 1 of 8; lowest 0.0497 at sweep_lam1_nit2; highest 0.0497
+
+6. the chosen table: task wall seconds and CPU seconds, means over the six draws
+   30%: wall 1514 s, CPU 1130 s
+   60%: wall 961 s, CPU 910 s
+   100%: wall 1370 s, CPU 904 s
+
+7. records that ended after 2026-12-21T13:45:00Z, and the run of draw 0
+   12 records, by level {'1': 6, '0.6': 5, '0.3': 1}; the last: 1 draw 4 table_leg_nt2 at 2026-12-21T13:57:43Z
+   draw 0 of 30%, the driver's 30 records: 18541 solves in 671 s of wall time, 27.6 solves a second with 16 workers, its tail included

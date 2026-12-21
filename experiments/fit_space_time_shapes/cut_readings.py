@@ -105,7 +105,7 @@ def print_tables(levels):
             row = got['rows'][key]
             cells.append(f"{show(row['mean'])} ({show(row['lowest'])} to {show(row['highest'])})" if row['complete'] else
                          f"not complete: {row['usable_draws']} of {len(got['draws'])} draws")
-        print(f"| {got['noise']:.0%} | {got['draws']} | {'yes' if got['every_row_ran'] else 'no, judged rows only'} | "
+        print(f"| {got['noise']:.0%} | {got['draws']} | {'yes' if got['every_row_ran'] else 'no'} | "
               + ' | '.join(cells) + f" | {got['chosen_terms']} |")
     print('\n### Each level: task wall seconds and solves of the judged rows (means over the draws)\n')
     print('| Noise | ' + ' | '.join(ROW_NAMES.values()) + ' | The table\'s start beside | Every table count run |')
