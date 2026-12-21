@@ -411,6 +411,31 @@ The coordinator's words:
   16 workers, both cases, every method and count, six draws, no shortening, no clock cutoff."
 - On Codex's results review of activity 02 (21 December): "Use 1.9 times only as a scenario, also in plans 03 and
   04 where they call it a cause." Wording in "Budget and run" only; no rule, setting or command changed.
+- **The user's time limit, 21 December, 12:16 UTC:** "aim to finish experiments in one hr, one and half hour at
+  max". The coordinator: it covers E2 and E3, all fits ended by 13:45 UTC at the latest, aim 13:15.
+- **The coordinator's cuts for it** (no new Codex plan review; Codex reviews the results): "For 100%, 5%, 60% and
+  10% and for E3: run only what the plans' rules judge. Drop the truth-tuned grids and any row that is only shown
+  beside. ... Say in each results.md which rows and draws were cut, and why."
+  - **What E3 runs** (5 tasks a draw, in place of 28): row 1 (normal processing), the fixed change penalty
+    (mu 1e4, the table's start) and row 5 (the two-cycle table at 4, 6 and 8 terms). Six draws, both cases.
+  - **Not run:** rows 2 and 3 (rule 4 reports them and has no rule), the tuning grids, and the cosine table.
+    Rule 4 can then compare row 5 with row 1 and with the fixed change penalty only. Rules 2, 3 and 6 are read
+    as planned.
+  - **No smoke run and no draw 0 in series:** both cases and all six draws were started together, at
+    12:26:59 UTC, on 12 workers beside activity 03's 30% level (the coordinator's yes to 28 processes on 24
+    threads for about 15 minutes). The four-hour rule and the two smoke runs of "Budget and run" fall away.
+  - **The driver is not changed.** The plan's change to `run_setting.py` is replaced by
+    [`run_judged.py`](../../../../experiments/fit_space_time_shapes/run_judged.py), a new file that is not
+    hashed: the task filter, and setting C's table task as a copy of the driver's table branch with
+    `M.four_time`. The nine hashed modules stay at `663b401c2`; the launcher's sha256 is written into each
+    record. The coordinator's words: "(a) yes: the unhashed launcher with the task filter and setting C's table
+    task, the nine hashed modules at 663b401c2 for every run tonight, the launcher's sha256 in each record."
+  - **The coordinator's check before the start**, on one worker: the copied branch redid a saved record of
+    setting A (30%, draw 0, Legendre, 3 terms) with zero difference in the curves, the errors and the misfit,
+    and the same 408 solves ([script](check_launcher_table_branch.py),
+    [output](check_launcher_table_branch_output.txt)).
+  - **The summary and the verdict of a case** are written after the fits by code that is not hashed
+    (`compare_turns.py` and a reader of the judged rows); the driver's `summarise` does not know setting C.
 
 ## Open questions
 

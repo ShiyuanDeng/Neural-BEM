@@ -217,6 +217,56 @@ def main():
                     print(f"| {d['draw']} | {'none' if fixed_row is None else format(fixed_row['mean_error'], '.4f')} | "
                           f"{result['start_error']:.4f} | {result['mean_error']:.4f} | {result['time_terms']} |")
 
+    if 'against_fixed' in verdict:                     # the noise sweep (setting A): this level's readings, in words
+        def show(v, sign=''):
+            return 'none' if v is None else f'{v:{sign}.4f}'
+        groups = [('Normal processing', verdict['static'], 'judged row 1')]
+        groups += [(CONTROL_ROWS[m], verdict['fixed'][m], 'fixed, in the comparison') for m in R.SWEEP_ROWS]
+        groups += [('Joint table, Legendre', verdict['table_leg'], 'the table judged')]
+        groups += [(CONTROL_ROWS[f'{m}_tuned'], verdict['tuned'][m], 'tuned, beside') for m in R.SWEEP_ROWS]
+        groups += [('Joint table, cosines', verdict['table_cos'], 'beside'),
+                   ('Joint table, Legendre, at its best count against the truth',
+                    verdict['table_leg_best_count_with_the_truth'], 'beside')]
+        print(f"\n### This level's rows (score of each draw; unrounded means)\n")
+        print('| Row | Role | ' + ' | '.join(f'draw {n}' for n in numbers) + ' | Mean | Lowest | Highest |')
+        print('|---|---|' + '---|'*(len(numbers)+3))
+        for label, value, role in groups:
+            count = ''
+            if not value['complete']:
+                count = f" (not complete: {value['usable_draws']} of {len(numbers)} draws"
+                count += f", their mean {show(value['partial_mean'])})" if value['partial_mean'] is not None else ')'
+            print(f"| {label} | {role} | " + ' | '.join(show(v) for v in value['by_draw'])
+                  + f" | {show(value['mean'])}{count} | {show(value['lowest'])} | {show(value['highest'])} |")
+
+        print("\n### This level's two readings (the Legendre table against rows 2 to 4)\n")
+        if verdict.get('withheld'):
+            print(f"withheld: {verdict['withheld']}. No reading is formed.")
+        else:
+            print('| Against | Outcome | Best row | Its mean | Table mean | Difference | Ratio | Difference without the floor | '
+                  + ' | '.join(f'Table lower than {CONTROL_ROWS[m].split(",")[0].lower()} in' for m in R.SWEEP_ROWS) + ' |')
+            print('|---|---|---|---|---|---|---|---|' + '---|'*len(R.SWEEP_ROWS))
+            for label, key, suffix in (('the fixed rows (the E2 reading)', 'against_fixed', ''),
+                                       ('the rows tuned against the truth (beside)', 'against_tuned', '_tuned')):
+                got = verdict[key]
+                if got['outcome'] == 'unclear':
+                    print(f"| {label} | unclear: usable draws {got['usable_draws_of_incomplete_rows']} of {got['of']} |" + ' |'*(6+len(R.SWEEP_ROWS)))
+                    continue
+                print(f"| {label} | {got['outcome']} | {CONTROL_ROWS[got['best_row']+suffix]} | {got['best_row_mean']:.4f} | "
+                      f"{got['table_mean']:.4f} | {got['difference']:+.4f} | {got['ratio']:.3f} | "
+                      f"{got['without_floor']['difference']:+.4f} | "
+                      + ' | '.join(f"{got['table_lower_in'][m]} of {len(numbers)}" for m in R.SWEEP_ROWS) + ' |')
+            words = {True: 'yes', False: 'no', None: 'not known (a draw has no score)'}
+            print(f"\n\"each frame alone fails\" (its mean above {verdict['fail_line']:g}): at the fixed setting "
+                  f"{words[verdict['alone_fails']]}; tuned against the truth {words[verdict['alone_fails_tuned']]}")
+            print(f"the table is ahead of every fixed and tuned row in every draw: {words[verdict['ahead_in_every_draw']]}")
+            best, table = verdict['table_leg_best_count_with_the_truth'], verdict['table_leg']
+            if best['complete'] and table['complete']:
+                print(f"what the misfit rule costs: the chosen count scores {table['mean']:.4f}, the best count against the truth "
+                      f"{best['mean']:.4f} (difference {table['mean']-best['mean']:+.4f})")
+        worse = verdict['table_ended_worse_than_its_start']
+        print(f"the Legendre table ended worse than its projected start in draws {worse['draws']}, of {worse['of']} draws with both")
+        print(f"flags: {verdict['flags'] or 'none'}; faults: {verdict['faults'] or 'none'}")
+
     print('\n### Verdict\n')
     print('```json\n' + json.dumps({k: v for k, v in summary['verdict'].items()}, indent=1) + '\n```')
     print(f"\ncode heads in the records: {sorted({records[n]['static']['code']['head'][:9] for n in numbers})}; "
