@@ -32,6 +32,7 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter  # noqa
 from . import methods as M  # noqa: E402
 from . import run_setting as R  # noqa: E402
 from . import scene as S  # noqa: E402
+from . import placeholders
 from .toy_slider import evalc, tnodes  # noqa: E402
 
 SURFACE, INK, MUTED, SPINE, FILL = '#fcfcfb', '#0b0b0b', '#52514e', '#c9c8c2', '#ececea'
@@ -270,9 +271,115 @@ def noise_figure(setting_name, run_date, levels, target):
     fig.savefig(target, bbox_inches='tight'); plt.close(fig)
 
 
+def turn_figure(run_date, target, shown_draw=0, times=(0.1, 0.36, 0.5, 0.64, 0.9)):
+    """Setting C, both cases: outlines in the body's own frame with the direction to the antennas, and error against time.
+
+    From ``compare_turns`` (saved records only). Row 1 is normal processing, row 5 the two-cycle table at the
+    term count the misfit rule chose. The matched split is plan 04's judged one: the same true points in both cases.
+    """
+    from . import compare_turns as C                 # it imports the cut launcher; only this figure needs it
+
+    result = C.compare(run_date)
+    dashes = {'C_turns0': (0, (4, 2)), 'C_turns1': 'solid'}          # colour is the method everywhere; the dash is the case
+    fig = plt.figure(figsize=(12.4, 9.6))
+    grid = fig.add_gridspec(3, len(times), height_ratios=[1, 1, 1.25], hspace=0.30, wspace=0.04, top=0.90, bottom=0.07)
+    for line, (case, words) in enumerate(C.CASES):
+        setting = S.SETTINGS[case]()
+        tt = np.array([frame.time for frame in setting.frames])
+        got = C.read_case(run_date, case, [shown_draw])['draws'][shown_draw]['rows']
+        matched, now = C.directions(case)
+        for column, t in enumerate(times):
+            f = int(np.argmin(np.abs(tt-t)))
+            ax = fig.add_subplot(grid[line, column]); bare(ax)
+            truth = setting.truth(setting.frames[f]).values(600)
+            ax.fill(truth.real, truth.imag, color=FILL, zorder=0)
+            outline(ax, truth, color=INK, lw=1.5, label='true boundary')
+            for key, colour, label in (('static', COLOUR['static'], 'normal processing'), ('table', COLOUR['table'], 'two-cycle table')):
+                if got[key] is not None:
+                    outline(ax, stored(got[key], f), color=colour, lw=1.9, label=label)
+            for toward, style, label in ((now[f], dict(color=INK, lw=1.6), 'to the antennas now'),
+                                         (matched[f], dict(color=MUTED, lw=1.2, ls=(0, (2, 2))), 'matched direction (the still case)')):
+                unit = toward/abs(toward)
+                ax.plot([0, 1.75*unit.real], [0, 1.75*unit.imag], label=label, **style)
+            ax.set_xlim(-2.0, 2.0); ax.set_ylim(-2.0, 2.0)
+            ax.set_title(f't = {tt[f]:.2f}', loc='center', fontsize=10.5, color=INK)
+            if column == 0:
+                ax.text(-0.02, 0.5, f'the body\n{words}', transform=ax.transAxes, rotation=90, ha='right', va='center',
+                        fontsize=10.5, color=INK, fontweight='bold')
+            if line == 0 and column == 0:
+                ax.legend(loc='lower left', bbox_to_anchor=(-0.02, 1.16), frameon=False, ncol=5, fontsize=9.5, labelcolor=INK)
+    panels = [fig.add_subplot(grid[2, :2]), fig.add_subplot(grid[2, 3:])]
+    readings = ((panels[0], 'whole boundary (the E1 score)', lambda rows, key: rows[key]['by_frame']),
+                (panels[1], 'far side, matched split (the judged side)', lambda rows, key: rows[key]['sides']['matched']['far']['by_frame']))
+    for ax, title, pick in readings:
+        for case, words in C.CASES:
+            rows = result['cases'][case]['rows']
+            tt = np.array([frame.time for frame in S.SETTINGS[case]().frames])
+            for key, width, label in (('table', 2.4, 'two-cycle table'), ('static', 1.4, 'normal processing')):
+                errors = np.array([e for e in pick(rows, key) if e is not None], float)
+                if not len(errors):
+                    continue
+                ax.plot(tt, np.nanmean(errors, axis=0), color=COLOUR[key], lw=width, ls=dashes[case], label=f'{label}, the body {words}')
+                if key == 'table':
+                    ax.fill_between(tt, np.nanmin(errors, axis=0), np.nanmax(errors, axis=0), color=COLOUR[key], alpha=0.13, lw=0)
+        ax.set_yscale('log'); ax.set_xlim(0, 1); ax.set_xlabel('time t'); plain_log(ax)
+        ax.set_title(title, loc='left', fontsize=10.5, color=INK)
+        ax.grid(color=SPINE, lw=0.6, alpha=0.6, which='major', axis='y'); ax.set_axisbelow(True)
+    panels[0].set_ylabel('boundary error\n(fraction of the body radius)')
+    handles, labels = panels[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, fontsize=9.5, loc='center', bbox_to_anchor=(0.5, 0.385), ncol=4, labelcolor=INK)
+    fig.suptitle('Setting C. Three fixed antenna pairs; the body passes below them, pulsing, with its pose known',
+                 x=0.07, ha='left', fontsize=13, fontweight='bold', color=INK, y=0.985)
+    fig.text(0.07, 0.952, f'project solver (modal Müller), 5% noise; outlines in the body\'s own frame, noise draw {shown_draw}; '
+             'lines: mean of the noise draws, bands: lowest to highest draw', color=MUTED, fontsize=9.5)
+    fig.text(0.07, 0.012, f'From the saved records of {run_date} (results/bem/space_time_shapes); no new solves. '
+             'Only the judged rows ran (the user\'s time limit).', color=MUTED, fontsize=9)
+    fig.savefig(target, bbox_inches='tight'); plt.close(fig)
+
+
+def sides_figure(run_date, target):
+    """Setting C, row 5: the three ways to split the boundary, both cases side by side, every noise draw."""
+    from . import compare_turns as C
+
+    result = C.compare(run_date)
+    names = (('matched', 'matched split (judged)\nthe direction of the case that does not turn'),
+             ('now', "each case's own direction at each time\nfacing now, away now"),
+             ('halves', "body-fixed halves\nupper half 'facing', lower half 'far'"))
+    fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.6), sharey=True)
+    for ax, (split, title) in zip(axes, names):
+        ticks = []
+        for place, side in enumerate(('far', 'facing')):
+            got = result['rule_6']['table'][split][side]
+            still, turning = np.array(got['still'], float), np.array(got['turning'], float)
+            x0, x1 = 5*place, 5*place+1
+            for a, b in zip(still, turning):
+                ax.plot([x0, x1], [a, b], color=SPINE, lw=1.0, zorder=1)
+            ax.scatter(np.full(still.size, x0), still, s=34, facecolor=SURFACE, edgecolor=COLOUR['table'], lw=1.6, zorder=2,
+                       label='the body does not turn' if place == 0 else None)
+            ax.scatter(np.full(turning.size, x1), turning, s=34, color=COLOUR['table'], zorder=2,
+                       label='the body turns once' if place == 0 else None)
+            for x, values, align, shift in ((x0, still, 'right', -0.42), (x1, turning, 'left', 0.42)):
+                ax.plot([x-0.32, x+0.32], [values.mean()]*2, color=INK, lw=2.0, zorder=3)
+                ax.text(x+shift, values.mean(), f'{values.mean():.4f}', ha=align, va='center', fontsize=9, color=INK)
+            ticks.append(f'{side} side' if 'ratio' not in got else
+                         f"{side} side\nratio {got['ratio']:.2f}\nturning better\nin {got['turning_better_in']} of {got['of']} draws")
+        ax.set_xticks([0.5, 5.5]); ax.set_xticklabels(ticks, fontsize=9.5); ax.set_xlim(-2.0, 8.0)
+        ax.set_yscale('log'); plain_log(ax); ax.set_title(title, loc='left', fontsize=10, color=INK, pad=10)
+        ax.grid(color=SPINE, lw=0.6, alpha=0.6, which='major', axis='y'); ax.set_axisbelow(True)
+    axes[0].set_ylabel('boundary error of the side\n(fraction of the body radius)')
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, fontsize=9.5, loc='upper left', bbox_to_anchor=(0.06, 1.075), ncol=2, labelcolor=INK)
+    fig.suptitle('Setting C, the two-cycle table: far and facing side, not turning against turning', x=0.07, ha='left',
+                 fontsize=13, fontweight='bold', color=INK, y=1.20)
+    fig.text(0.07, 1.085, 'project solver (modal Müller), 5% noise; one dot per noise draw, lines join the same draw, bars and numbers are six-draw means',
+             color=MUTED, fontsize=9.5)
+    fig.text(0.07, -0.14, f'From the saved records of {run_date} (compare_turns); no new solves.', color=MUTED, fontsize=9)
+    fig.savefig(target, bbox_inches='tight'); plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--setting', required=True)
+    parser.add_argument('--setting', required=True, help='A, B, D, or C for the figure of both cases of setting C')
     parser.add_argument('--noise', type=float, required=True)
     parser.add_argument('--run-date', required=True)
     parser.add_argument('--draws', type=int, nargs='+', default=[0, 1, 2, 3, 4, 5])
@@ -281,7 +388,13 @@ def main():
     parser.add_argument('--against-noise', type=float, nargs='+', help='also draw the judged rows against these noise levels')
     parser.add_argument('--out', required=True)
     arguments = parser.parse_args()
+    placeholders.refuse(arguments.run_date)
     out = Path(arguments.out); out.mkdir(parents=True, exist_ok=True)
+    if arguments.setting == 'C':
+        turn_figure(arguments.run_date, out/'case_C_both.png')
+        sides_figure(arguments.run_date, out/'sides_C.png')
+        print(f"wrote {out/'case_C_both.png'} and {out/'sides_C.png'}")
+        return
     lines = {'D': [(0.1, "E4's line: 0.1")], 'A': [(R.FAIL_LINE, f'"each frame alone fails" above {R.FAIL_LINE:g}')]}.get(arguments.setting, [])
     level = f'_noise_{arguments.noise:g}' if arguments.setting == 'A' else ''      # setting A has one pair of files per level
     case = out/f'case_{arguments.setting}{level}.png'
