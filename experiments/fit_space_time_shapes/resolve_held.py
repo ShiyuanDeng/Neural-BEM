@@ -6,8 +6,16 @@ noise is at most ``methods.MISFIT_LIMIT``. So, for each held draw, with its coun
 
 - once a lower count has reached the limit, the higher held counts are never run; their placeholders are
   removed when the launcher that would have run them has ended (before that it would start them);
-- if no lower count reached the limit, the next held count is run here, at once, by the launcher's own code
-  (``run_judged.run_task`` for setting A, ``run_judged.table_record`` for setting C).
+- if no lower count reached the limit, the next held count is run here, at once, by
+  ``run_judged.table_record``. That is the launcher's copy of the pinned driver's table branch; the check
+  of activity 04 (``check_launcher_table_branch_output.txt``) redid a saved setting A record with it, with
+  no difference.
+
+The run of 21 December 2026 used this file with sha256 ``b414632ddd73...``. The settler itself wrote no
+record: every held draw had a lower count that reached the limit. ``run_held_now.py`` wrote nine records
+through ``work`` below, and they carry that sha256 in their ``resolver`` field. Only this module text was
+corrected afterwards (it had named ``run_judged.run_task`` for setting A; the code used ``table_record``
+for both settings), so the file's sha256 is no longer the one in those records.
 
 It ends when every held table is a result or is removed, and says which.
 
