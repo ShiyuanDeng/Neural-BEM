@@ -1,0 +1,21 @@
+setting D: nearest antenna at 3.200 from the origin; frames timed (0, 8, 16, 23)
+
+1. one process alone: seconds per solve by curve (best of 3 at each of four frames)
+| Curve | Reach / antenna distance | Seconds per solve (four frames) | Mean |
+|---|---|---|---|
+| start circle | 0.281 | 0.095, 0.095, 0.095, 0.095 | 0.095 |
+| band-8 fit of the truth | 0.477 | 0.095, 0.097, 0.100, 0.099 | 0.098 |
+| draw 0 table_leg_nt2 (score 0.540, refusals 0, 0.435 s per solve in the run) | 0.719 | 0.102, 0.103, 0.105, 0.092 | 0.101 |
+| draw 1 table_leg_nt3 (score 0.813, refusals 17, 1.092 s per solve in the run) | 0.897 | 0.120, 0.120, 0.133, 0.212 | 0.146 |
+| draw 2 table_leg_nt5 (score 0.760, refusals 10, 1.120 s per solve in the run) | 0.898 | 0.088, 0.098, 0.099, 0.129 | 0.103 |
+| draw 1 penalty_mu10000 (score 0.796, refusals 0, 0.575 s per solve in the run) | 0.881 | 0.127, 0.119, 0.119, 0.121 | 0.122 |
+| draw 2 penalty_mu100000 (score 0.735, refusals 129, 0.732 s per solve in the run) | 0.879 | 0.210, 0.183, 0.182, 0.198 | 0.193 |
+| draw 5 table_leg_nt2 (score 0.423, refusals 0, 0.506 s per solve in the run) | 0.783 | 0.088, 0.088, 0.089, 0.095 | 0.090 |
+
+2. the start circle with several processes at once, one thread each (24 solves per process)
+| Processes at once | Seconds per solve, mean over the processes (lowest to highest) |
+|---|---|
+| 1 | 0.095 (0.095 to 0.095) |
+| 8 | 0.144 (0.143 to 0.145) |
+| 13 | 0.191 (0.182 to 0.210) |
+| 16 | 0.226 (0.207 to 0.246) |

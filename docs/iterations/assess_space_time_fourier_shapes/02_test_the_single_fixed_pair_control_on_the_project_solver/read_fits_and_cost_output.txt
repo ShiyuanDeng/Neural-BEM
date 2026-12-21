@@ -1,0 +1,59 @@
+setting D, noise 0.05, draws [0, 1, 2, 3, 4, 5]
+
+1. cost of each batch
+   draw 0: 30 records, elapsed 2628 s (0.73 h), last record at 2026-12-21T08:43:47Z; task wall 4.6930 h, CPU 4.6883 h; 55466 solves; per solve 0.3046 s wall, 0.3043 s CPU; busy cores (CPU time over elapsed time) 6.42
+      solves by draw: [55466]; task wall seconds per solve by draw: 0.305
+   draws 1 to 5: 150 records, elapsed 11082 s (3.08 h), last record at 2026-12-21T11:48:48Z; task wall 44.8978 h, CPU 44.8241 h; 249474 solves; per solve 0.6479 s wall, 0.6468 s CPU; busy cores (CPU time over elapsed time) 14.56
+      solves by draw: [38059, 50630, 54326, 54949, 51510]; task wall seconds per solve by draw: 0.751, 0.783, 0.666, 0.602, 0.468
+   all: elapsed 13710 s (3.81 h); task wall 49.5908 h, CPU 49.5124 h; 304940 solves; per solve 0.5854 s wall, 0.5845 s CPU
+   task wall seconds per solve by kind of task, draw 0 against draws 1 to 5 (same 16 workers):
+      static: 0.656 s (34 solves) against 0.486 s (166 solves): 0.74 times
+      alone: 0.415 s (1168 solves) against 0.381 s (5840 solves): 0.92 times
+      sweep: 0.285 s (1744 solves) against 0.375 s (8443 solves): 1.32 times
+      penalty: 0.237 s (16976 solves) against 0.537 s (85061 solves): 2.26 times
+      table: 0.334 s (35544 solves) against 0.737 s (149964 solves): 2.21 times
+   projection for draws 1 to 5 from draw 0: 5862 s; measured 11082 s: +89.04% against the projection; against the measured time the projection was +47.10% low
+
+2. refusals, unusable results, fits that ended worse than the start circle
+   records by status: {'ok': 180}
+   refused evaluations: 716; by method: {'penalty': 131, 'table': 444, 'sweep': 141}
+   by reason (the Graf reasons name a ratio rho/d from 0.967 to 1, dropped here):
+      319: solver: ValueError: Graf expansion needs more than 1024 orders.
+      250: curve check: Curve self-intersects.
+      82: curve check: Node-based solver geometry must be counterclockwise so normals are outward.
+      65: solver: ValueError: Graf expansion requires every source and receiver outside the coefficient bounding circle of the curve.
+   by task (all draws): {'penalty_mu100000': 131, 'sweep_lam0.01_nit2': 141, 'table_cos_nt2': 99, 'table_cos_nt3': 84, 'table_cos_nt4': 40, 'table_cos_nt5': 38, 'table_cos_nt6': 33, 'table_leg_nt2': 15, 'table_leg_nt3': 23, 'table_leg_nt4': 26, 'table_leg_nt5': 86}
+   records with a refusal: 27 of 180; by draw: draw 0: 0, draw 1: 10, draw 2: 8, draw 3: 4, draw 4: 3, draw 5: 2
+   frame-wise fits that ran fewer than half the solves of the same task in another draw:
+      draw 2 sweep_lam0.01_nit2: 8 solves of 146, score 0.3446, misfit/noise 1329, refusals {'curve check: Curve self-intersects.': 58, 'curve check: Node-based solver geometry must be counterclockwise so normals are outward.': 12}
+      draw 3 sweep_lam0.01_nit2: 7 solves of 146, score 0.5623, misfit/noise 399, refusals {'curve check: Curve self-intersects.': 1, 'curve check: Node-based solver geometry must be counterclockwise so normals are outward.': 70}
+   results that ran without a finite misfit: none
+   the unchanged start circle scores 0.2373. Draws in which a row ended above it:
+      Normal processing: 0 of 6 
+      Each frame alone, fixed: 0 of 6 
+      Frame after frame, fixed: 0 of 6 
+      Change penalty, fixed: 6 of 6 [0, 1, 2, 3, 4, 5]
+      Joint table, Legendre: 6 of 6 [0, 1, 2, 3, 4, 5]
+      Each frame alone, best against the truth: 0 of 6 
+      Frame after frame, best against the truth: 0 of 6 
+      Change penalty, best against the truth: 6 of 6 [0, 1, 2, 3, 4, 5]
+      Joint table, cosines: 6 of 6 [0, 1, 2, 3, 4, 5]
+
+3. what the fits found (a description; every length in units of the body radius a)
+   the truth: size (radius of the circle of equal area) 0.761 to 1.113 over the window; its centre of area moves by 0.279
+   the start circle, unchanged: size error (rms over frames) 0.112; centre distance (mean over frames) 0.235; growth followed 0.00
+   size error: rms over the frames of fitted size minus true size. Centre distance: mean over the frames.
+   growth followed: slope of the fitted size against the true size over the 24 frames (1 = follows, 0 = no change).
+   Each value: mean over the draws (lowest to highest draw).
+
+| Row | Size error | Centre distance | Growth followed | E1 score | Draws |
+|---|---|---|---|---|---|
+| Normal processing | 0.108 (0.106 to 0.110) | 0.236 (0.235 to 0.236) | -0.00 (-0.00 to 0.00) | 0.190 (0.188 to 0.191) | 6 of 6 |
+| Each frame alone, fixed | 0.020 (0.018 to 0.023) | 0.226 (0.225 to 0.226) | 1.01 (0.98 to 1.05) | 0.178 (0.177 to 0.179) | 6 of 6 |
+| Frame after frame, fixed | 0.017 (0.013 to 0.022) | 0.225 (0.223 to 0.227) | 1.06 (1.02 to 1.14) | 0.167 (0.159 to 0.172) | 6 of 6 |
+| Change penalty, fixed | 0.315 (0.197 to 0.499) | 0.594 (0.388 to 0.703) | 0.65 (0.58 to 0.70) | 0.615 (0.520 to 0.796) | 6 of 6 |
+| Joint table, Legendre | 0.269 (0.165 to 0.515) | 0.607 (0.436 to 0.834) | 0.60 (0.31 to 0.89) | 0.595 (0.423 to 0.813) | 6 of 6 |
+| Each frame alone, best against the truth | 0.032 (0.022 to 0.038) | 0.228 (0.226 to 0.229) | 0.98 (0.93 to 1.02) | 0.174 (0.170 to 0.178) | 6 of 6 |
+| Frame after frame, best against the truth | 0.020 (0.013 to 0.026) | 0.223 (0.213 to 0.227) | 1.05 (1.02 to 1.14) | 0.165 (0.151 to 0.172) | 6 of 6 |
+| Change penalty, best against the truth | 0.129 (0.066 to 0.229) | 0.319 (0.234 to 0.371) | 0.88 (0.66 to 1.04) | 0.359 (0.263 to 0.473) | 6 of 6 |
+| Joint table, cosines | 0.255 (0.119 to 0.574) | 0.590 (0.351 to 0.874) | 0.66 (0.25 to 1.20) | 0.590 (0.373 to 0.822) | 6 of 6 |
