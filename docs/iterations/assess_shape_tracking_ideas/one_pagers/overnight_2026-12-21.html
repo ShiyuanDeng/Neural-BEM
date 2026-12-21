@@ -27,6 +27,10 @@ h3{font-size:17px;line-height:1.3;margin:0}
 .b-wait{border:1.5px solid var(--spine);color:var(--mut);background:#fff;font-weight:600}
 .learned{margin:18px 0 0;padding:14px 18px;border:1.5px dashed var(--spine);border-radius:8px;max-width:80ch}
 .learned p{margin:0;color:var(--mut)}
+.learned .lh{color:var(--ink)}
+.learned ol{margin:8px 0 0;padding-left:1.3em;font-size:16px}
+.learned li{margin:6px 0}
+.learned{border-style:solid;border-color:var(--ink);background:#fff}
 .learned b{color:var(--ink)}
 .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:18px}
 .status div{border-top:3px solid var(--ink);padding-top:6px;font-size:14px}
@@ -112,15 +116,20 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <h1>One night: a shorter stop rule for tracking, and shapes that change through time</h1>
 <p class="lead">Two lines of work ran overnight. A tracking fit spends most of its time after it is already within 5% area error, so a shorter stop rule was tested on the turning and stretching sequences. Separately, the space-time Fourier shape experiments from the user's report are being moved from the toy model onto our solver.</p>
 <div class="learned" id="learned">
-<p><b>What we learned tonight.</b> Three lines from the coordinator, written once every result below is checked.</p>
+<p class="lh"><b>What we learned tonight</b></p>
+<ol>
+<li>Tracking: stopping after stage 3 with a 10% loss cut costs about a third of the full schedule per tracked frame; it held all 16 noisy frames and lost 2 of 23 clean ones.</li>
+<li>The space-time table wins where each frame sees little and the body changes during the scan: 0.019 against 0.068 for normal processing with one moving pair (E1), and 0.030 to 0.038 against 0.063 to 0.071 for the change penalty with a body passing three fixed pairs (E3); turning the body cuts the far-side error 2.65 times.</li>
+<li>It does not help where every method fails (one fixed pair, E4) or where a full fixed array sees each frame well (E2: the change penalty is better at 30 to 100% noise; the rule's choice of 2 time terms may be the reason).</li>
+</ol>
 </div>
 <div class="status" id="status">
 <div><b>10 · where the work goes</b><span class="badge b-check">Recounted · not reviewed</span></div>
 <div><b>11 · the new stop rule</b><span class="badge b-ok">Reviewed with fixes</span></div>
 <div><b>E1 · moving antenna pair</b><span class="badge b-ok">Reviewed with fixes</span></div>
 <div><b>E4 · control, one fixed pair</b><span class="badge b-ok">Reviewed with fixes</span></div>
-<div><b>E2 · antenna line, noise sweep</b><span class="badge b-check">Not yet reviewed</span></div>
-<div><b>E3 · body passes three pairs</b><span class="badge b-check">Not yet reviewed</span></div>
+<div><b>E2 · antenna line, noise sweep</b><span class="badge b-ok">Reviewed with fixes</span></div>
+<div><b>E3 · body passes three pairs</b><span class="badge b-ok">Reviewed with fixes</span></div>
 </div>
 </div>
 </header>
@@ -185,7 +194,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 
 <section class="band" id="spacetime">
 <div class="wrap">
-<div class="head"><h2>2 · Space-time Fourier shapes on our solver</h2><span class="badge b-run">All four in · E2, E3 not yet reviewed</span></div>
+<div class="head"><h2>2 · Space-time Fourier shapes on our solver</h2><span class="badge b-ok">All four in · reviewed with fixes</span></div>
 <p class="sub">The idea: store a moving, changing body as one small table of shape terms by time terms, fitted to all frames at once, instead of one shape per frame. The user's report tested it on a toy single-scattering model. Here the same experiments run on our full-wave solver, in the order E1, E4, E2, E3. Body radius a; boundary error is the rms distance between recovered and true outlines, over a.</p>
 <div id="e1" style="margin:22px 0 30px">
 <div class="head"><h3>E1 · one moving antenna pair: the table passes on our solver</h3><span class="badge b-ok">Reviewed with fixes</span></div>
@@ -228,41 +237,46 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="rt" id="rt-E4"></div>
 </div>
 <div id="e2" style="margin:0 0 30px">
-<div class="head"><h3>E2 · fixed line of 8 antennas: no gain for the table at 30, 60 or 100% noise</h3><span class="badge b-check">Not yet reviewed</span></div>
-<p class="sub" style="margin-bottom:10px">Eight fixed antennas, every transmitter with every receiver, record each of 24 frames while the body grows, changes shape and drifts. k a = 1.5, 3.0 and 4.5, six noise draws a level. The question: is a fixed array worth pitching? The toy shows no gain for the table up to 30% noise and expects one only where single frames start to fail. <b>Cut readings:</b> for the user's 1.5-hour limit only 30, 60 and 100% noise ran, and only the rows the plan's rules judge. 5% and 10%, the truth-tuned rows and the cosine table were cut, so the sweep as a whole is not read.</p>
+<div class="head"><h3>E2 · fixed line of 8 antennas: no gain for the table at 30, 60 or 100% noise</h3><span class="badge b-ok">Reviewed with fixes</span></div>
+<p class="sub" style="margin-bottom:10px">Eight fixed antennas, every transmitter with every receiver, record each of 24 frames while the body grows, changes shape and drifts. k a = 1.5, 3.0 and 4.5, six noise draws a level. The question: is a fixed array worth pitching? The toy shows no gain for the table up to 30% noise and expects one only where single frames start to fail. <b>Cut readings:</b> for the user's 1.5-hour limit only 30, 60 and 100% noise ran, and only the rows the plan's rules judge. 5% and 10%, the truth-tuned rows and the cosine table were cut, so the sweep as a whole is not read. The run ended 13 minutes past the 13:45 UTC limit. That was a departure from the user's limit, and the coordinator's: it let the runs continue without the user's yes. Codex rescored all 162 records; the readings stand, and its fixes changed wording and tables only.</p>
 <figure>
 <img src="img/e2_error_against_noise_A.png" alt="Boundary error against noise, log scales, at 30%, 60% and 100% noise; 5% and 10% not run. Normal processing stays near 0.18 and each frame alone near 0.14, both above the dotted 0.1 line. Frame after frame runs 0.050 to 0.058. The change penalty rises from 0.026 to 0.058 and the joint table from 0.043 to 0.069, above the change penalty at every level. A dashed line at 0.006 marks what a perfect fit scores.">
 <figcaption>Lines are means of the six draws; bands run from the lowest to the highest draw. Every method at a setting chosen without the truth. Joint table: Legendre in time, 2 terms, the misfit rule's choice in every draw.</figcaption>
 </figure>
 <div class="kf">
 <div class="n"><strong>no gain</strong><span>at any level that ran. Table (2 terms) 0.043, 0.047 and 0.069 at 30, 60 and 100% noise, against the fixed change penalty's 0.026, 0.040 and 0.058, the best fixed row at each level.</span></div>
-<div class="w"><strong>0.139–0.146</strong><span>each frame alone, above 0.1 at all three levels, at its fixed setting from the toy (lam 1, 4 steps). In the one draw with its tuning grid (30%, draw 0), lam 0.01 scores 0.053.</span></div>
-<div class="n"><strong>2 terms</strong><span>chosen by the misfit rule in every draw: 2 terms already fit the data to the noise. Beside, not judged: at 30%, 3 terms would score 0.024, just below the penalty's 0.026, but only the truth could pick that count.</span></div>
+<div class="w"><strong>0.139–0.146</strong><span>each frame alone, above 0.1 at all three levels, but only at the toy's fixed setting (damping 1, 4 steps, frozen from the toy's truth-tuned results). In the two draws with its tuning grid (30%, draws 0 and 1), damping 0.01 scores 0.053 and 0.065. Its six-draw result with our own tuning is not known.</span></div>
+<div class="n"><strong>2 terms</strong><span>chosen by the misfit rule in every draw: 2 terms already meet its limit of 1.1, though 3 terms lowered the misfit in all six. Retrospective, not judged: at 30%, 3 terms scores 0.024 against the penalty's 0.026, lower in 5 of 6 draws; that count is picked with the truth.</span></div>
 </div>
 <ul class="say" style="margin-top:16px">
 <li><b>Against the instructions:</b> "no gain up to 30%" agrees at the one such level that ran. "A gain appears only where each frame alone starts to fail" is not tested: no level has a gain.</li>
-<li><b>Against the toy:</b> at 30% the toy also has the table behind (0.021 against 0.018). Each frame alone never fails in the toy (0.022 at 30%); here it is about 0.14 at every level and barely moves with the noise, so its fixed setting, not the noise, limits it.</li>
+<li><b>Against the toy:</b> at 30% the toy also has the table behind (0.021 against 0.018). Each frame alone never fails in the toy (0.022 at 30%); here, at the toy's fixed setting, it is about 0.14 at every level and rises a little with the noise (0.139 to 0.146, in all six draws).</li>
 </ul>
 <div class="rt" id="rt-E2"></div>
 </div>
 <div id="e3" style="margin:0 0 30px">
-<div class="head"><h3>E3 · the body passes three fixed pairs: turning once cuts the table's far-side error by 2.65</h3><span class="badge b-check">Not yet reviewed</span></div>
-<p class="sub" style="margin-bottom:10px">A pulsing body passes below three fixed antenna pairs, 40 frames, 5% noise, six noise draws, its position and angle given to the solver. Two cases: the body does not turn, or turns once during the pass. Normal processing is one rigid shape for the whole pass. The joint table uses time functions that repeat twice in the window, as the body pulses twice: 6 terms by the misfit rule, 8 in one draw. <b>Cut readings:</b> for the user's limit only the judged rows ran: the rigid shape, the fixed change penalty (the table's start) and the table. Each frame alone, frame after frame and the tuned rows were cut.</p>
+<div class="head"><h3>E3 · the body passes three fixed pairs: turning once cuts the table's far-side error by 2.65</h3><span class="badge b-ok">Reviewed with fixes</span></div>
+<p class="sub" style="margin-bottom:10px">A pulsing body passes below three fixed antenna pairs, 40 frames, 5% noise, six noise draws, its position and angle given to the solver. Two cases: the body does not turn, or turns once during the pass. Normal processing is one rigid shape for the whole pass. The joint table uses time functions that repeat twice in the window, as the body pulses twice: 6 terms by the misfit rule, 8 in one draw. <b>Cut readings:</b> for the user's limit only the judged rows ran: the rigid shape, the fixed change penalty (the table's start) and the table. Each frame alone, frame after frame and the tuned rows were cut. The run ended 22 minutes past the 13:45 UTC limit, and one fit started after it. That was a departure from the user's limit, and the coordinator's: it let the runs continue without the user's yes. Codex rescored all 51 records; the readings stand, and its fixes changed wording and tables and added the animation.</p>
 <figure>
 <img src="img/e3_case_C_both.png" alt="Top two rows: the true outline in the body's own frame at five times, with normal processing in orange and the two-cycle table in blue, for the body that does not turn and the body that turns once. The blue outline lies close to the truth in both; the orange one bulges, more without turning. Bottom: error against time on log scales, for the whole boundary and for the far side. Normal processing runs about 0.2 without turning and 0.1 with. The table runs 0.02 to 0.06 on the whole boundary; on the far side about 0.03 to 0.07 without turning and 0.01 to 0.04 with.">
 <figcaption>Outlines in the body's own frame, noise draw 0; black lines point to the antennas now, dashed lines to where they point in the case that does not turn. Lines are means of the six draws; bands run from the lowest to the highest draw. Far side, matched split: the side that faces away when the body does not turn, scored on the same true points in both cases.</figcaption>
 </figure>
 <div class="kf">
 <div class="n"><strong>0.038 · 0.030</strong><span>the table without and with turning, against one rigid shape at 0.227 and 0.116 and the fixed change penalty at 0.071 and 0.063. Lower than both in 6 of 6 draws, in both cases.</span></div>
-<div class="g"><strong>2.65×</strong><span>far side, turning against not: 0.051 to 0.019, better in 6 of 6 draws. The plan's "clear benefit of turning". The toy's two cases differ by 0.002.</span></div>
+<div class="g"><strong>2.65×</strong><span>far side, turning against not: 0.051 to 0.019, the ratio of the means. Every draw improves, by 1.78 to 3.44 times. The plan's "clear benefit of turning".</span></div>
 <div class="w"><strong>0.017 → 0.036</strong><span>the facing side gets worse with turning, in 6 of 6 draws. Turning moves the error around the body and lowers the whole boundary's error from 0.038 to 0.030.</span></div>
 </div>
+<figure style="margin-top:22px">
+<img src="img/e3_setting_C_both.gif" alt="Animation over the 40 frames: the two cases side by side in the body's own frame, the true outline in black, normal processing in orange and the two-cycle table in blue, with a line to the antennas now and a dashed line to where they point in the case that does not turn. Each panel gives that frame's error; at frame 21, normal processing 0.230 and the table 0.040 without turning, 0.103 and 0.025 with.">
+<figcaption>Animation: both cases over the 40 frames, noise draw 0, from the saved curves with no fit. Made after the review.</figcaption>
+</figure>
 <figure style="margin-top:22px">
 <img src="img/e3_sides_C.png" alt="Three panels of per-draw dots for the far and the facing side, the body not turning (open circles) and turning once (filled). Matched split: far side 0.0506 to 0.0191, turning better in 6 of 6 draws; facing side 0.0167 to 0.0355, turning better in 0 of 6. Each case's own direction at each time: far 0.0506 to 0.0374, facing 0.0167 to 0.0162. Body-fixed halves: far 0.0508 to 0.0166, facing 0.0168 to 0.0377.">
 <figcaption>The table's error on each side, in three ways of splitting the boundary. Dots are draws, lines join the same draw, bars and numbers are six-draw means. The matched split, left, is the judged one.</figcaption>
 </figure>
 <ul class="say" style="margin-top:16px">
-<li><b>Against the instructions:</b> the rigid shape is not "about 0.09" (0.227 and 0.116), and the table reaches the expected 0.03 only when the body turns. So the expectation as a whole does not hold. Its main point does: a clear far-side difference that the toy cannot show.</li>
+<li><b>Against the instructions:</b> the rigid shape is not "about 0.09" (0.227 and 0.116), and the table reaches the expected 0.03 only when the body turns. So the expectation as a whole does not hold. Its main point does: a clear far-side difference.</li>
+<li><b>Against the toy, on its own measure</b> (one-way error on the body-fixed halves, turning against not): the lower half gains 3.01 times here against the toy's 1.14; the upper half loses here (ratio 0.45) and gains in the toy (1.15). This is not the judged split.</li>
 <li><b>Why the facing side loses</b> was not tested. The side that faces the antennas at each time scores about the same in both cases (0.0167 and 0.0162).</li>
 <li><b>A repair:</b> the rigid fits without turning first ended in a code error, because stacking all frames put one frame's transmitter on another frame's receiver. They were solved as two clash-free sets of frames. In a check on the turning case, this matched one solve to rounding (5e-15). The solver limit behind it was not fixed tonight.</li>
 </ul>
@@ -273,13 +287,13 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <h3 style="margin-top:28px">Boundary error by method and setting, toy model beside our solver</h3>
 <div class="key"><span><i style="background:var(--toy)"></i>toy model, from the user's report (not rerun here)</span><span><i style="background:var(--blue)"></i>project solver</span><span>Lower is better. Scale 0 to 0.2 of the body radius.</span></div>
 <div class="charts" id="charts"></div>
-<p class="note">Toy values for setting A are at 30% noise; the others at 5%. Toy values are the report's claims as written; the toy code was not rerun here. The toy's rows for frame-by-frame methods and its change penalty are tuned against the truth; ours are the settings fixed before the run. In E1 those were within about 0.002 of the tuned ones; in E2's one draw with a tuning grid, each frame alone scores 0.053 tuned against 0.138 fixed. Our space-time table is Legendre in time in E1, E4 and E2 (3 terms; 2 or 3; 2) and repeats twice in the window in E3 (6 terms, 8 in one draw). E2 and E3 are cut readings, judged rows only.</p>
+<p class="note">Toy values for setting A are at 30% noise; the others at 5%. Toy values are the report's claims as written; the toy code was not rerun here. The toy's rows for frame-by-frame methods and its change penalty are tuned against the truth; ours are the settings fixed before the run. In E1 those were within about 0.002 of the tuned ones; in E2's two draws with a tuning grid, each frame alone scores 0.053 and 0.065 at its best grid setting against 0.138 and 0.140 fixed. Our space-time table is Legendre in time in E1, E4 and E2 (3 terms; 2 or 3; 2) and repeats twice in the window in E3 (6 terms, 8 in one draw). E2 and E3 are cut readings, judged rows only.</p>
 </div>
 </section>
 
 <section class="band pale">
 <div class="wrap">
-<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 10 (<code>results.md</code>, <code>count_stage_use_output.md</code> Q3a, Q5, Q6; figure script <code>plot_slide_where_the_work_goes.py</code>) and activity 11 (<code>results.md</code>, reviewed with fixes; <code>summarise_results_output.md</code>; figure script <code>plot_slide_policy_against_full.py</code> and <code>figures/drift_clean.png</code>; records in <code>results/bem/stop_rule_c4/2026-12-21/</code>); <code>docs/iterations/assess_space_time_fourier_shapes/</code> E1: activity 01 (<code>results.md</code> and <code>tables.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_B.png</code>, animation <code>figures/setting_B.gif</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_B/</code>; run time from <code>tables.md</code> "Run time per method" and <code>results.md</code> "Cost"); E4: activity 02 (<code>results.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_D.png</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_D/</code>; run time likewise); E2: activity 03 (<code>results.md</code> and <code>tables.md</code>, not yet reviewed; <code>figures/error_against_noise_A.png</code>; readings <code>setting_A/cut_readings.json</code>; run time from the Measurements table of <code>results.md</code>); E3: activity 04 (<code>results.md</code> and <code>tables.md</code>, not yet reviewed; <code>figures/case_C_both.png</code>, <code>figures/sides_C.png</code>; readings <code>compare_turns.json</code>; run time likewise); toy values: <code>source_report_space_time_fourier_shapes.md</code>, table of settings A to D. Area error: missing plus extra area over the true area, no alignment. Badges follow the coordinator's checks; nothing is added before it is checked.</p>
+<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 10 (<code>results.md</code>, <code>count_stage_use_output.md</code> Q3a, Q5, Q6; figure script <code>plot_slide_where_the_work_goes.py</code>) and activity 11 (<code>results.md</code>, reviewed with fixes; <code>summarise_results_output.md</code>; figure script <code>plot_slide_policy_against_full.py</code> and <code>figures/drift_clean.png</code>; records in <code>results/bem/stop_rule_c4/2026-12-21/</code>); <code>docs/iterations/assess_space_time_fourier_shapes/</code> E1: activity 01 (<code>results.md</code> and <code>tables.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_B.png</code>, animation <code>figures/setting_B.gif</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_B/</code>; run time from <code>tables.md</code> "Run time per method" and <code>results.md</code> "Cost"); E4: activity 02 (<code>results.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_D.png</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_D/</code>; run time likewise); E2: activity 03 (<code>results.md</code> and <code>tables.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/error_against_noise_A.png</code>; readings <code>setting_A/cut_readings.json</code>; run time from the Measurements table of <code>results.md</code>); E3: activity 04 (<code>results.md</code> and <code>tables.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_C_both.png</code>, <code>figures/setting_C_both.gif</code>, <code>figures/sides_C.png</code>; readings <code>compare_turns.json</code>; run time likewise); toy values: <code>source_report_space_time_fourier_shapes.md</code>, table of settings A to D. Area error: missing plus extra area over the true area, no alignment. Badges follow the coordinator's checks; nothing is added before it is checked. The three lines at the top are the coordinator's, verbatim.</p>
 </div>
 </section>
 
@@ -322,7 +336,7 @@ const RT={
      table:{name:'Two-cycle table',fit:2427,start:2140,all:'5,055 to 9,653 s a draw (2 or 3 counts), plus the start'},note:null},
  E3b:{title:'E3, the body turns once',rows:[['normal processing (one rigid shape)',61],['each frame alone, frame after frame',null],['change penalty (fixed)',2387]],
      table:{name:'Two-cycle table',fit:1009,start:2387,all:'1,655 to 3,768 s a draw (2 counts), plus the start'},
-     note:ONE+' <b>These do not compare between rows or cases:</b> they were measured with 12 to 43 processes on 24 threads. The last table, alone on the machine, did 1,760 solves in 272 s; under load, 1,440 solves took 1,745 s. Solve counts: the table 3,413 without turning and 1,360 with; the change penalty 3,080 and 3,613. All draws of both cases started together at 12:26:59 UTC; the last fit ended at 14:07:20 UTC.'}};
+     note:ONE+' <b>These do not compare between rows or cases:</b> most fits ran with 12 to 43 processes on 24 threads. The last table ran alone on the machine and did 1,760 solves in 272 s; under load, 1,440 solves took 1,745 s. Solve counts: the table 3,413 without turning and 1,360 with; the change penalty 3,080 and 3,613. The table's CPU seconds: 2,028 and 915. All draws of both cases started together at 12:26:59 UTC; the last fit ended at 14:07:20 UTC.'}};
 const TOP=4800,pc=v=>v/TOP*62,f=v=>v.toLocaleString('en-GB');
 for(const [k,d] of Object.entries(RT)){
  const row=(lab,segs,val)=>`<div class="rtrow"><span>${lab}</span><div class="rttrack">${segs.map(([v,c])=>`<span class="seg ${c}" style="width:${pc(v)}%"></span>`).join('')}<span class="rtval" style="left:${pc(segs.reduce((a,[v])=>a+v,0))}%">${val}</span></div></div>`;
