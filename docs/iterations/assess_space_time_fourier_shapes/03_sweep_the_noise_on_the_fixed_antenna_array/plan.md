@@ -192,7 +192,7 @@ The commit with these changes is the one to pin.
 
 **The checks, run on 21 December before the pin commit:**
 1. E4's six-draw summary is in `8a6661ec9`. No `run_setting` process and no lock file were there when the patch was applied.
-2. **Replay:** setting B: 0 keys with another value; the replay adds only `stale_no_start` and `start_error` (18 keys); verdict passed, ratio 0.2729. Setting D: 0 keys with another value, none added; verdict "control holds". Both files untouched.
+2. **Replay** ([script](replay_summaries.py), [output](replay_summaries_output.txt)): setting B: 0 keys with another value; the replay adds only `stale_no_start` and `start_error` (18 keys); verdict passed, ratio 0.2729. Setting D: 0 keys with another value, none added; verdict "control holds". Both files untouched.
 3. **Hashes:** the eight other modules have the hashes of activity 01's records and no difference from `bb518c546`; `solvers/` has none either. The diff of `run_setting.py` is the pin commit's.
 4. **Tests:** 58 passed.
 
