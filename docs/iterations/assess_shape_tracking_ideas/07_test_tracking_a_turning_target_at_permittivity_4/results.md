@@ -2,7 +2,7 @@
 
 **Reviewed with fixes.** Written 21 December 2026 by `investigator-claude` (Opus 5.5, Herdr w6:p1). [Results review](review_results_reviewer_claude.md) by `reviewer-claude` at `be442f2fb`: every number recounts; its three wording fixes are applied, as the coordinator accepted them. [Plan](plan.md) · [Plan review](review_reviewer_claude.md) · [Raw run](../../../../results/bem/turning_target_c4/2026-12-20/)
 
-At contrast 4, carrying the last answer tracked every 5° and 15° step on clean data. For asymmetric and hook the first frame was **fitted**; c_shape was given its true first frame. Every sequence that reached the 45° step lost it: five of six, as noisy hook stopped earlier. Under 1% noise the result held for asymmetric and c_shape, but hook lost its first 15° step. On a 5° step the carried fit was within 5% area error after its **first accepted step**: 76 work units, 0.65 to 0.80 s with the GPU alone. The cold fit took 177 to 201 units on clean asymmetric and 565 to 722 units on clean hook to get there, and never got there on c_shape. A whole clean fit costs about the same either way, because the schedule runs to its end.
+At contrast 4, carrying the last answer tracked every 5° and 15° step on clean data. For asymmetric and hook the first frame was **fitted**; c_shape was given its true first frame. Every sequence that reached the 45° step lost it: five of six, as noisy hook stopped earlier. Under 1% noise the result held for asymmetric and c_shape, but hook lost its first 15° step. On a 5° step the carried fit was within 5% area error after its **first accepted step**: 76 work units, 0.65 to 0.80 s with the GPU alone. That is the runner's fit clock: each carried fit with the GPU alone also spent 0.8 to 3.2 s on setup (most near 3 s), which a tracker that stays running would likely pay once. Within a stage, a step's time is estimated from its share of work units. The cold fit took 177 to 201 units on clean asymmetric and 565 to 722 units on clean hook to get there, and never got there on c_shape. A whole clean fit costs about the same either way, because the schedule runs to its end.
 
 **Clean hook's 15° steps read corrected only on reruns with the GPU alone, and both reruns still stopped at the 120 s wall.** The first tries, on a shared GPU, missed both (5.24% and 9.27%); by them hook's largest tracked step would be 5°. See [Reruns](#reruns). Six cold fits that also stopped at the wall on a shared GPU were kept, not rerun: clean c_shape frames 1 to 5 and noisy c_shape frame 0. "The cold fit never got within 5% on c_shape" rests on these for clean frames 1 to 5.
 
@@ -17,12 +17,12 @@ At contrast 4, carrying the last answer tracked every 5° and 15° step on clean
 1. **Does the last answer track from a fitted frame 0?** On clean data, yes for every 5° and 15° step of asymmetric and hook, whose frame 0 came from the cold fit (0.015% and 0.18% error). Hook's 15° steps count only on the reruns with the GPU alone, both stopped at the wall; the first tries missed. Neither held all five moving frames: both lost the 45° step. c_shape, given its true frame 0, behaved the same.
 2. **Work per frame.** Clean fits run their whole schedule, so a carried fit costs about as much as a cold one: asymmetric 2149 to 3061 units against 2466 to 2564. By the plan's rule, the last answer was cheaper only on c_shape, where it used fewer units on every moving frame, clean and noisy. On c_shape the cold fit misses anyway.
 3. **Largest step tracked:** 15° in five of the six sequences, and 5° for noisy hook. For clean hook the 15° comes from the reruns; its first tries would give 5°. The 45° step was lost in all five sequences that reached it; noisy hook stopped at frame 3. No step between 15° and 45° was tested.
-4. **How soon within 5%.** The carried fit needs 1 accepted step on a 5° step and 2 to 4 on a 15° step: 76 to 247 units. One exception is noisy c_shape at 40° (2356 units). The cold fit needs 167 to 1286 units on asymmetric and hook, and never gets within 5% on c_shape. With the GPU alone, and apart from that exception, that is 0.65 to 3.8 s for the carried fit, against 1.4 to 6.2 s for the cold fit.
+4. **How soon within 5%.** The carried fit needs 1 accepted step on a 5° step and 2 to 4 on a 15° step: 76 to 247 units. One exception is noisy c_shape at 40° (2356 units). The cold fit needs 167 to 1286 units on asymmetric and hook, and never gets within 5% on c_shape. With the GPU alone, and apart from that exception, that is 0.65 to 3.8 s for the carried fit, against 1.4 to 6.2 s for the cold fit, on the fit clock: setup is not included.
    **How soon it stays within 5%.** In every fit that got within 5% but one, it stayed within 5% from that step on. The exception is clean hook frame 3, the rerun: within 5% at 247 units (3.8 s, 4.45%), above 5% again from 1881 to 2263 units (42 to 54 s, peak 5.24%), and within 5% for good only from 2358 units (57.6 s). The tables below give both times for every fit.
 
 ## Clean data
 
-Each cell: **start → end area error (%)**. Frame 0 of the last answer is the cold fit's frame-0 endpoint ("fitted"), except for c_shape, where it is given. Hook frames 3 to 5 of the last answer are the reruns on a free GPU (see [Reruns](#reruns)).
+Each cell: **start → end area error (%)**. Frame 0 of the last answer is the cold fit's frame-0 endpoint ("fitted"), except for c_shape, where it is given. Cells marked (rerun) are reruns with the GPU alone; see [Reruns](#reruns).
 
 ![Hook, clean: both arms frame by frame](figures/sequence_clean_hook.png)
 
@@ -44,9 +44,9 @@ Each cell: **start → end area error (%)**. Frame 0 of the last answer is the c
 | 0 | 0° | — | fitted (cold fit) · 0.184 | 203 → 0.184 C |
 | 1 | 5° | 5° | 7.64 → 0.301 C | 203 → 0.00987 C |
 | 2 | 10° | 5° | 7.64 → 0.453 C | 203 → 0.00924 C |
-| 3 | 25° | 15° | 22.6 → 1.45 C | 206 → 0.007 C |
-| 4 | 40° | 15° | 22.6 → 2.02 C | 207 → 0.167 C |
-| 5 | 85° | 45° | 61.5 → 43.6 M | 199 → 0.149 C |
+| 3 | 25° | 15° | 22.6 → 1.45 C (rerun) | 206 → 0.007 C |
+| 4 | 40° | 15° | 22.6 → 2.02 C (rerun) | 207 → 0.167 C |
+| 5 | 85° | 45° | 61.5 → 43.6 M (rerun) | 199 → 0.149 C |
 
 **c_shape**
 
@@ -57,7 +57,7 @@ Each cell: **start → end area error (%)**. Frame 0 of the last answer is the c
 | 2 | 10° | 5° | 8.55 → 0.00366 C | 152 → 34.3 M |
 | 3 | 25° | 15° | 25.3 → 0.0725 C | 151 → 38.2 M |
 | 4 | 40° | 15° | 25.3 → 0.169 C | 150 → 46.9 M |
-| 5 | 85° | 45° | 68.9 → 20 M | 153 → 64.5 M |
+| 5 | 85° | 45° | 68.9 → 20 M (rerun) | 153 → 64.5 M |
 
 - **Hook's 15° steps ended within 5% only on the reruns, and at the time wall.** Both reruns had the GPU alone and still stopped at 120 s: frame 3 at 1.45% and frame 4 at 2.02%. The first tries, on a shared GPU, missed: 5.24% and 9.27%. Frame 3's rerun went back above 5% between 42 and 54 s before settling. Hook's carried ends (0.30% to 2.02%) are larger than asymmetric's (0.02% to 0.19%).
 - **The 45° losses:**
@@ -79,7 +79,7 @@ Each cell: **start → end area error (%)**. Frame 0 of the last answer is the c
 | 2 | 10° | 5° | 8.23 → 0.267 C | 141 → 0.262 C |
 | 3 | 25° | 15° | 23.3 → 0.472 C | 144 → 0.239 C |
 | 4 | 40° | 15° | 23.3 → 0.72 C | 145 → 0.293 C |
-| 5 | 85° | 45° | 46.7 → 47.7 M | 135 → 0.291 C |
+| 5 | 85° | 45° | 46.7 → 47.7 M (rerun) | 135 → 0.291 C |
 
 **hook**
 
@@ -88,9 +88,9 @@ Each cell: **start → end area error (%)**. Frame 0 of the last answer is the c
 | 0 | 0° | — | fitted (cold fit) · 0.484 | 203 → 0.484 C |
 | 1 | 5° | 5° | 7.68 → 0.712 C | 203 → 0.145 C |
 | 2 | 10° | 5° | 7.71 → 1.89 C | 203 → 0.128 C |
-| 3 | 25° | 15° | 22.7 → – no usable state | 206 → 0.0962 C |
-| 4 | 40° | 15° | unavailable | 207 → 0.19 C |
-| 5 | 85° | 45° | unavailable | 199 → 0.563 C |
+| 3 | 25° | 15° | 22.7 → – no usable state (rerun) | 206 → 0.0962 C |
+| 4 | 40° | 15° | unavailable (rerun) | 207 → 0.19 C |
+| 5 | 85° | 45° | unavailable (rerun) | 199 → 0.563 C |
 
 **c_shape**
 
@@ -104,7 +104,7 @@ Each cell: **start → end area error (%)**. Frame 0 of the last answer is the c
 | 5 | 85° | 45° | 68.9 → – no usable state | 153 → 63.6 M |
 
 - **Noise raises the carried ends.** Asymmetric reached 0.25% to 0.72%, against 0.02% to 0.19% on clean data. c_shape reached 0.08% to 3.0%, against 0.004% to 0.17%.
-- **Hook frame 3 (rerun, GPU alone).** The schedule completed, but the returned outline crosses itself. Its last accepted state was already at 5.11%. So frames 4 and 5 of that arm were not fitted.
+- **Hook frame 3 (rerun, GPU alone).** The schedule completed, but the returned outline crosses itself. No accepted state was ever within 5%: the stage ends fell from 8.19% to 5.45% and stayed valid up to `full_5_M31`, and the outline crossed itself from `full_6_M37` on, at 5.11%. So frames 4 and 5 of that arm were not fitted.
 - **Stops.** Carried fits that tracked stopped at the noise level after 627 to 1368 units. The exception is c_shape at 40°, which completed its schedule after 4904 units. The cold fits on asymmetric and hook also stopped at the noise level.
 
 [Figures](figures/) · [Records](../../../../results/bem/turning_target_c4/2026-12-20/d0/sequence/)
@@ -112,6 +112,8 @@ Each cell: **start → end area error (%)**. Frame 0 of the last answer is the c
 ## Work and time
 
 Work units are the runner's ledger and do not change with GPU load. Seconds are given only for fits that had the GPU alone (coordinator's decision of 21 December). Archived frame-0 fits come from 19 November.
+
+**What the seconds leave out.** All seconds here are the runner's fit clock. Setup before the fit (elapsed minus fit seconds) was 0.76 to 3.23 s for the 17 carried fits with the GPU alone, 16 of them between 2.8 and 3.2 s. For the 11 cold fits with the GPU alone it was 0.43 to 0.46 s, probably because the weak-contrast start had already started the GPU backend before the clock began. Within a stage, a step's seconds are placed by its share of the stage's work units, so the times to within 5% are exact only at stage edges.
 
 **What a work unit costs.** Most fits with the GPU alone cost 7.6 to 11.4 ms per unit, including the cold c_shape fits that ended in numerical failure. Fits that struggled cost 19 to 70 ms per unit even with the GPU alone: the 45° steps, hook's 15° steps at the wall, and noisy c_shape at 40°. So work units understate the time of a hard fit.
 
@@ -141,10 +143,11 @@ With the GPU alone, noisy c_shape's carried fits took 5.7 s at 5° and 10.6 s at
    - The cold fit recovered every frame of asymmetric and hook, clean and noisy, including 85°. It missed every c_shape frame.
    - On asymmetric and hook, the carried fit was within 5% 1.3 to 8.7 times sooner, in work units. The gain is largest on 5° steps of hook.
    - It lost every 45° step.
-2. **Fitted against given frame 0.** Asymmetric and hook started from 0.015% and 0.18% fitted outlines, and c_shape from the truth. All three tracked 5° and 15° steps on clean data. The fitted start made no visible difference at this accuracy.
+2. **Fitted against given frame 0.** Asymmetric and hook started from 0.015% and 0.18% fitted outlines, and c_shape from the truth. All three tracked 5° and 15° steps on clean data. This activity did not run any case both ways, so it cannot separate the start from the case.
 3. **Contrast 4 against activity 03's 13.3.**
    - At 13.3, with a given frame 0, both cases also tracked every 5° and 15° step and lost 45° ([activity 03](../03_test_tracking_a_turning_target_from_a_known_first_frame/results.md)).
-   - At contrast 4, hook's carried ends are larger: 0.30% to 2.02%, against 0.001% to 0.022%. Asymmetric's are 0.02% to 0.19%, against 0.019% to 0.108%.
+   - At contrast 4, hook's carried ends are larger: 0.30% to 2.02%, against 0.0006% to 0.022%. Asymmetric's are 0.02% to 0.19%, against 0.019% to 0.108%.
+   - Contrast is not the only difference for hook. Its frame 0 was fitted at 0.18% here, but exact at 13.3, and its two 15° fits here stopped at the wall. Either could also enlarge its ends.
    - The step limit is the same at both contrasts.
 4. **Clean against 1% noise.** Noise raised every carried end and cost hook its 15° steps. Asymmetric and c_shape kept the same step limit.
 

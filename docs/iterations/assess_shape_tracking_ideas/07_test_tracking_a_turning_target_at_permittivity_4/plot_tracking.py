@@ -94,7 +94,7 @@ def tags(root, data_set, case, frame, arm, record):
     """Small marks under a cell: a rerun, and a stop at the 120 s wall."""
     out = []
     if first_try(root, data_set, case, frame, arm) is not None:
-        out.append('rerun, GPU alone')
+        out.append('rerun, GPU alone' if record.get('attempt') else 'rerun slot, no fit')
     if record.get('outcome') == 'TRIAL_WALL_LIMIT':
         out.append('120 s wall')
     return '\n'.join(out)
@@ -187,7 +187,8 @@ def sequence_figure(root, data_set, case, truths, rows):
                 z = mm(record['final_curve'])
                 ax.plot(z.real, z.imag, color=colour, lw=1.7, zorder=3)
             else:
-                ax.text(.5, .5, 'no usable\nstate', transform=ax.transAxes, ha='center', va='center', fontsize=8.5,
+                gone = 'unavailable' if record.get('reading') == 'unavailable' else 'no usable\nstate'
+                ax.text(.5, .5, gone, transform=ax.transAxes, ha='center', va='center', fontsize=8.5,
                         fontweight='bold', color=ORANGE, zorder=6)
             text, word = cell_text(record)
             ax.text(.5, -.05, text, transform=ax.transAxes, ha='center', va='top', fontsize=8.5,

@@ -69,8 +69,9 @@ def readings(data_set):
                   '| Frame | Pose | Step | Last answer | Cold |', '|---:|---:|---:|---|---|']
         for f, angle in enumerate(ANGLES):
             step = '—' if f == 0 else f'{angle-ANGLES[f-1]}°'
-            lines.append(f'| {f} | {angle}° | {step} | {cell(record(data_set, case, f, "previous"))} | '
-                         f'{cell(record(data_set, case, f, "cold"))} |')
+            rerun = (RUN/data_set/'sequence'/case/str(f)/'previous'/'record_first_try.json').is_file()
+            lines.append(f'| {f} | {angle}° | {step} | {cell(record(data_set, case, f, "previous"))}'
+                         f'{" (rerun)" if rerun else ""} | {cell(record(data_set, case, f, "cold"))} |')
     return lines
 
 
