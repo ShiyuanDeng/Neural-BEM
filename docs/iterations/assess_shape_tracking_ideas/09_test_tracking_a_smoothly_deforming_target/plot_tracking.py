@@ -182,7 +182,7 @@ def sequence_figure(root, data_set, case, truths, rows):
                 good = word in ('held', 'corrected')
                 ax.text(.5, -.2, word, transform=ax.transAxes, ha='center', va='top', fontsize=7.2,
                         color=(GREEN if word == 'corrected' else MUTED) if good or ' ' in word else ORANGE)
-            marks = [m for m, on in (('forecast refused: carried', record.get('forecast_fallback')),
+            marks = [m for m, on in (('forecast refused,\ncarried', record.get('forecast_fallback')),
                                      ('120 s wall', record.get('outcome') == 'TRIAL_WALL_LIMIT'),
                                      ('GPU shared', record.get('gpu_shared'))) if on]
             if marks:
