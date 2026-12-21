@@ -91,17 +91,24 @@ def stored(record, frame):
     return evalc(np.array(record['X'][frame]), M.K, tnodes(256))[0]
 
 
-def window(setting):
-    """Axis limits that hold every truth of the window, with room for a poor fit."""
+def window(setting, shown=()):
+    """Axis limits that hold every truth of the window with room for a poor fit, and every fitted curve in ``shown``."""
     z = np.concatenate([setting.truth(frame).values(200) for frame in setting.frames])
-    return (z.real.min()-0.4, z.real.max()+0.4), (z.imag.min()-0.4, z.imag.max()+0.4)
+    low, high = [z.real.min()-0.4, z.imag.min()-0.4], [z.real.max()+0.4, z.imag.max()+0.4]
+    if len(shown):                                     # a fit that wandered off is drawn whole, not cut at the edge
+        fits = np.concatenate(list(shown))
+        low = [min(low[0], fits.real.min()-0.05), min(low[1], fits.imag.min()-0.05)]
+        high = [max(high[0], fits.real.max()+0.05), max(high[1], fits.imag.max()+0.05)]
+    return (low[0], high[0]), (low[1], high[1])
 
 
 def case_figure(setting_name, noise, run_date, draws, methods, times, target, shown_draw=0, lines=()):
     setting = S.SETTINGS[setting_name]()
     records, labels = chosen_records(run_date, setting_name, noise, draws)
     tt = np.array([frame.time for frame in setting.frames])
-    xlim, ylim = window(setting)
+    columns = [int(np.argmin(np.abs(tt-t))) for t in times]
+    xlim, ylim = window(setting, [stored(records[method][shown_draw], f) for method in ('static', 'table')
+                                  if shown_draw in records[method] for f in columns])
     fig = plt.figure(figsize=(11.5, 7.2))
     grid = fig.add_gridspec(2, len(times), height_ratios=[1.15, 1], hspace=0.36, wspace=0.04, top=0.86)
     for column, t in enumerate(times):
@@ -157,7 +164,8 @@ def case_figure(setting_name, noise, run_date, draws, methods, times, target, sh
 def animation(setting_name, noise, run_date, target, shown_draw=0, frames_per_second=8):
     setting = S.SETTINGS[setting_name]()
     records, _ = chosen_records(run_date, setting_name, noise, [shown_draw])
-    xlim, ylim = window(setting)
+    xlim, ylim = window(setting, [stored(records[method][shown_draw], f) for method in ('static', 'table')
+                                  if shown_draw in records[method] for f in range(len(setting.frames))])
     fig, axes = plt.subplots(1, 2, figsize=(9.6, 4.9), dpi=100)
     fig.subplots_adjust(wspace=0.03, top=0.80, bottom=0.14, left=0.02, right=0.98)
     artists = []
