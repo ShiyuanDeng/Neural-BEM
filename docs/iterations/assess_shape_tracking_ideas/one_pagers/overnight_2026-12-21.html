@@ -89,6 +89,17 @@ figcaption{color:var(--mut);font-size:14px;margin-top:8px;max-width:110ch}
 .note{color:var(--mut);font-size:13.5px;margin:10px 0 0;max-width:110ch}
 .src{color:var(--mut);font-size:13px;margin:0}
 code{font-size:.92em;overflow-wrap:anywhere}
+.rt{margin-top:22px}
+.rt h4{font-size:15px;margin:0 0 6px}
+.rtrow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.rttrack{position:relative;height:18px;display:flex}
+.seg{height:18px}
+.seg.m{background:var(--navy)}
+.seg.s{background:#9cc7f2}
+.rtval{position:absolute;top:0;line-height:18px;font-size:13px;padding-left:8px;white-space:nowrap}
+.rtkey{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut);margin:2px 0 4px}
+.rtkey i{display:inline-block;width:18px;height:10px;margin-right:5px;vertical-align:-1px}
+@media(max-width:700px){.rtrow{grid-template-columns:1fr}.rttrack{height:auto;flex-wrap:wrap}.rtval{position:static;white-space:normal;padding-left:6px}}
 @page{size:A4;margin:9mm}
 @media print{body{font-size:11px}.band{padding:6px 0}h1{font-size:24px}h2{font-size:16px}.lead,.sub{font-size:12px}figure img{max-height:92mm;width:auto;margin:0 auto}.kf strong{font-size:20px}.pic{aspect-ratio:auto;min-height:18mm}}
 </style>
@@ -195,6 +206,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <li><b>The score's floor:</b> the score samples points on the outlines, so even a perfect fit scores about 0.006. Without that floor each row's six-draw mean moves by at most 0.001: the table becomes 0.018 (0.013 to 0.022).</li>
 <li><b>Where the table's error is:</b> the far side dominates, 0.026, against 0.007 on the side facing the antennas, which is near the sampling baseline.</li>
 </ul>
+<div class="rt" id="rt-E1"></div>
 </div>
 <div id="e4" style="margin:0 0 30px">
 <div class="head"><h3>E4 · control, one fixed antenna pair: the control holds</h3><span class="badge b-ok">Reviewed with fixes</span></div>
@@ -213,6 +225,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <li><b>Against the toy:</b> normal processing and the frame-wise methods are 0.00 to 0.03 above the toy's values. The change penalty is far worse: 0.359 tuned against the truth, against the toy's 0.147. The cause was not looked for.</li>
 <li><b>The joint fits:</b> they fit the data at or below the noise level and still end far off. Their centre ends 0.6 radii from the truth's. The table starts from the penalty's solve (0.52 to 0.80) and ended worse than that start in 3 of 6 draws.</li>
 </ul>
+<div class="rt" id="rt-E4"></div>
 </div>
 <div class="exps">
 <div class="exp" id="e2">
@@ -238,7 +251,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 
 <section class="band pale">
 <div class="wrap">
-<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 10 (<code>results.md</code>, <code>count_stage_use_output.md</code> Q3a, Q5, Q6; figure script <code>plot_slide_where_the_work_goes.py</code>) and activity 11 (<code>results.md</code>, reviewed with fixes; <code>summarise_results_output.md</code>; figure script <code>plot_slide_policy_against_full.py</code> and <code>figures/drift_clean.png</code>; records in <code>results/bem/stop_rule_c4/2026-12-21/</code>); <code>docs/iterations/assess_space_time_fourier_shapes/</code> E1: activity 01 (<code>results.md</code> and <code>tables.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_B.png</code>, animation <code>figures/setting_B.gif</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_B/</code>); E4: activity 02 (<code>results.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_D.png</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_D/</code>); toy values: <code>source_report_space_time_fourier_shapes.md</code>, table of settings A to D. Area error: missing plus extra area over the true area, no alignment. Badges follow the coordinator's checks; nothing is added before it is checked.</p>
+<p class="src">Sources in the repository: <code>docs/iterations/assess_shape_tracking_ideas/</code> activity 10 (<code>results.md</code>, <code>count_stage_use_output.md</code> Q3a, Q5, Q6; figure script <code>plot_slide_where_the_work_goes.py</code>) and activity 11 (<code>results.md</code>, reviewed with fixes; <code>summarise_results_output.md</code>; figure script <code>plot_slide_policy_against_full.py</code> and <code>figures/drift_clean.png</code>; records in <code>results/bem/stop_rule_c4/2026-12-21/</code>); <code>docs/iterations/assess_space_time_fourier_shapes/</code> E1: activity 01 (<code>results.md</code> and <code>tables.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_B.png</code>, animation <code>figures/setting_B.gif</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_B/</code>; run time from <code>tables.md</code> "Run time per method" and <code>results.md</code> "Cost"); E4: activity 02 (<code>results.md</code>, reviewed with fixes; review <code>review_results_codex.md</code>; <code>figures/case_D.png</code>; records in <code>results/bem/space_time_shapes/2026-12-21/setting_D/</code>; run time likewise); toy values: <code>source_report_space_time_fourier_shapes.md</code>, table of settings A to D. Area error: missing plus extra area over the true area, no alignment. Badges follow the coordinator's checks; nothing is added before it is checked.</p>
 </div>
 </section>
 
@@ -259,6 +272,28 @@ const bar=(v,c)=>v==null
  :`<div class="track"><div class="bar ${c}" style="width:${w(v)}%"></div><span class="val" style="left:${w(v)}%">${v>top?v+' →':v.toFixed(3)}</span></div>`;
 document.getElementById('charts').innerHTML=S.map(s=>`<div class="chart"><h3>${s.e} · ${s.name}</h3><p class="m">${s.note}</p>${
  M.map((m,i)=>`<div class="mrow"><span class="lab${i==4?' t':''}">${m}</span><div class="pair">${bar(s.toy[i],'toy')}${bar(s.our?s.our[i]:null,'our')}</div></div>`).join('')}</div>`).join('');
+}
+</script>
+<script>
+{
+// Run time per method: tables.md "Run time per method" of activity 01 (E1) and 02 (E4), task wall seconds on one
+// thread, six-draw mean. Run wall time: results.md "Cost". One scale for both blocks.
+const RT={
+ E1:{rows:[['normal processing',101],['each frame alone (fixed)',146],['frame after frame (fixed)',142],['change penalty (fixed)',975]],
+     table:{fit:670,start:975,all:4055},wall:['1,964','6,959']},
+ E4:{rows:[['normal processing',17],['each frame alone (fixed)',65],['frame after frame (fixed)',100],['change penalty (fixed)',2138]],
+     table:{fit:1903,start:2138,all:8571},wall:['2,628','11,082']}};
+const TOP=4100,pc=v=>v/TOP*62,f=v=>v.toLocaleString('en-GB');
+for(const [k,d] of Object.entries(RT)){
+ const row=(lab,segs,val)=>`<div class="rtrow"><span>${lab}</span><div class="rttrack">${segs.map(([v,c])=>`<span class="seg ${c}" style="width:${pc(v)}%"></span>`).join('')}<span class="rtval" style="left:${pc(segs.reduce((a,[v])=>a+v,0))}%">${val}</span></div></div>`;
+ const t=d.table;
+ document.getElementById('rt-'+k).innerHTML=`<h4>Run time per method, ${k}</h4>
+<div class="rtkey"><span><i style="background:var(--navy)"></i>the method's own fit</span><span><i style="background:#9cc7f2"></i>the table's start: the fixed-penalty solve</span></div>`+
+ d.rows.map(([l,v])=>row(l,[[v,'m']],f(v)+' s')).join('')+
+ row('<b>Legendre table</b>: selected fit and its start',[[t.start,'s'],[t.fit,'m']],`${f(t.fit)} + ${f(t.start)} = ${f(t.fit+t.start)} s`)+
+ `<div class="rtrow"><span style="color:var(--mut)">… every term count tried</span><span style="color:var(--mut);font-size:13px">${f(t.all)} s, plus the start (${f(t.start)} s)</span></div>`+
+ `<p class="note" style="margin-top:6px">A second here is one CPU thread's time for one noise draw (six-draw mean), not the wall time of the run. The run on 16 workers took ${d.wall[0]} s for draw 0 and ${d.wall[1]} s for draws 1 to 5.</p>`;
+}
 }
 </script>
 <script>
