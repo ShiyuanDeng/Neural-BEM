@@ -1,0 +1,47 @@
+===== setting C_turns0 =====
+1. scene
+   40 frames at t = (f + 0.5)/40; transmitters at x = [-0.8, 0.0, 0.8], receivers at x = [-0.5, 0.3, 1.1], y = 3.2; the same in every frame: True
+   the body goes from x = -5.85 to +5.85 at y = 0; its angle goes from 0.0 to 0.0 degrees; every truth is a valid simple curve
+   data: 3 traces x 3 wavenumbers = 9 complex numbers per frame (18 real), against 13 normal-move amplitudes; start circle of radius 1.0
+2. the pose: body frame with moved antennas against the lab with the moved body (nodal Kress N256, all 3 wavenumbers)
+   largest relative difference over frames 3, 19 and 36: 1.57e-14
+3. modal Muller on each truth against the saved truth data (nodal Kress N1024)
+   doubling check of the saved data: 8.19e-15; modal against saved, largest over the 40 frames: 4.22e-14
+4. noise levels (per real component, at each wavenumber)
+   ported Problem: 4.7404e-04 3.6660e-04 2.6698e-04 | largest relative difference from 5% of rms_field/sqrt(2): 1.1e-16
+   size of a frame's data over the rms of the window: 0.43 (frame 0) to 1.65 (frame 18); the noise is the same in every frame
+5. the port's sensitivity to the 34 real coefficients at a posed frame, against centred differences
+   band-8 fit of the truth, frame 30: 1.69e-09
+   start circle: 1.57e-09
+6. where the antennas are, seen from the body (direction to the middle of the antennas, in the body's own frame)
+   direction angle: 28 degrees in the first frame, 90 mid-window, 151 in the last; it sweeps 123 degrees
+   share of a frame's boundary that faces the antennas in that frame: 0.50; that would face them in at least one frame of the window: 0.74 (the body changes, so this is a guide to coverage)
+7. reference scores for the E1 score (no solver, no fit; the truth only), and the cost of one evaluation
+   start circle: 0.1762; band-8 arclength fit of each truth: 0.0065
+   one true shape for the whole window, the best of 41 times: 0.1014 (the truth at t = 0.625); a guide to what one rigid shape can score, not a bound
+   one linearization of a frame, one thread (16 other workers were busy): 0.388 s (lowest 0.383, highest 0.397)
+
+===== setting C_turns1 =====
+1. scene
+   40 frames at t = (f + 0.5)/40; transmitters at x = [-0.8, 0.0, 0.8], receivers at x = [-0.5, 0.3, 1.1], y = 3.2; the same in every frame: True
+   the body goes from x = -5.85 to +5.85 at y = 0; its angle goes from 4.5 to 355.5 degrees; every truth is a valid simple curve
+   data: 3 traces x 3 wavenumbers = 9 complex numbers per frame (18 real), against 13 normal-move amplitudes; start circle of radius 1.0
+2. the pose: body frame with moved antennas against the lab with the moved body (nodal Kress N256, all 3 wavenumbers)
+   largest relative difference over frames 3, 19 and 36: 1.17e-14
+3. modal Muller on each truth against the saved truth data (nodal Kress N1024)
+   doubling check of the saved data: 5.50e-15; modal against saved, largest over the 40 frames: 3.76e-14
+4. noise levels (per real component, at each wavenumber)
+   ported Problem: 5.1725e-04 4.9387e-04 3.6257e-04 | largest relative difference from 5% of rms_field/sqrt(2): 2.2e-16
+   size of a frame's data over the rms of the window: 0.33 (frame 1) to 1.66 (frame 18); the noise is the same in every frame
+5. the port's sensitivity to the 34 real coefficients at a posed frame, against centred differences
+   band-8 fit of the truth, frame 30: 1.72e-09
+   start circle: 1.57e-09
+6. where the antennas are, seen from the body (direction to the middle of the antennas, in the body's own frame)
+   direction angle: 24 degrees in the first frame, -94 mid-window, -205 in the last; it sweeps 228 degrees
+   share of a frame's boundary that faces the antennas in that frame: 0.49; that would face them in at least one frame of the window: 1.00 (the body changes, so this is a guide to coverage)
+7. reference scores for the E1 score (no solver, no fit; the truth only), and the cost of one evaluation
+   start circle: 0.1762; band-8 arclength fit of each truth: 0.0065
+   one true shape for the whole window, the best of 41 times: 0.1014 (the truth at t = 0.625); a guide to what one rigid shape can score, not a bound
+   one linearization of a frame, one thread (16 other workers were busy): 0.397 s (lowest 0.386, highest 0.411)
+
+solves: 284

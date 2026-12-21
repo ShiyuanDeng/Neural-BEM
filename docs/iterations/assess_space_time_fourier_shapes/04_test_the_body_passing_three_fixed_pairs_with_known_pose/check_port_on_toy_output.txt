@@ -1,0 +1,26 @@
+1. setting C on the toy's forward model: ported methods against the toy as shipped, run here
+case seed | port against the toy run here, largest per-frame error difference: static, alone, sweep, penalty, table | settings, time terms and misfits equal | the toy run here against its saved results, same columns
+   C0 0 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 6.0e-16 8.7e-16 2.0e-16 3.8e-16 2.8e-16
+   C0 1 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 3.3e-16 1.3e-15 2.8e-16 1.7e-16 5.2e-16
+   C0 2 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 6.9e-17 9.6e-16 3.3e-16 4.3e-16 7.8e-16
+   C0 3 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 5.6e-17 1.4e-15 2.9e-16 4.7e-16 1.4e-15
+   C0 4 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 1.1e-15 1.8e-15 4.2e-16 1.6e-16 3.9e-16
+   C0 5 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 6.9e-17 1.6e-15 3.1e-16 7.0e-16 5.8e-16
+   C1 0 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 6.9e-17 2.7e-15 1.0e-15 6.2e-17 2.7e-16
+   C1 1 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 4.2e-17 1.2e-15 1.6e-15 1.9e-16 3.2e-16
+   C1 2 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 2.8e-17 1.2e-15 8.0e-16 3.2e-16 1.0e-15
+   C1 3 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 4.2e-17 1.7e-15 7.5e-16 1.9e-16 3.3e-16
+   C1 4 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 2.8e-17 1.6e-15 4.4e-16 4.5e-17 3.4e-16
+   C1 5 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 6.9e-17 1.5e-15 4.3e-16 2.6e-16 7.3e-16
+
+2. six-seed means on the toy's model (rows 2 to 4 tuned against the truth, as the toy reports them), and the cosine table
+case | static | alone | sweep | penalty | two-cycle table (terms by seed) | cosine table by the misfit rule (terms by seed) | cosine table at each count: terms, misfit/noise, error (seed means)
+   C0 | 0.0926 | 0.0390 | 0.0265 | 0.0243 | 0.0158 [6, 6, 6, 6, 6, 6] | 0.0301 [8, 10, 10, 10, 8, 10] | 4: 7.79, 0.1652; 6: 1.32, 0.0517; 8: 1.10, 0.0431; 10: 0.88, 0.0247
+   C1 | 0.0901 | 0.0382 | 0.0254 | 0.0256 | 0.0137 [6, 6, 6, 6, 6, 6] | 0.0276 [6, 8, 8, 8, 8, 6] | 4: 12.86, 0.1041; 6: 1.12, 0.0284; 8: 0.97, 0.0263; 10: 0.89, 0.0215
+
+3. one-way error on the upper and the lower half of the body (body-fixed; seed means): rigid shape, two-cycle table, cosine table
+   C0 | static: upper 0.0926, lower 0.0947 | table: upper 0.0169, lower 0.0162 | cosine: upper 0.0304, lower 0.0305
+   C1 | static: upper 0.0869, lower 0.0930 | table: upper 0.0147, lower 0.0142 | cosine: upper 0.0282, lower 0.0283
+   two-cycle table, lower half: not turning over turning = 1.14
+
+largest difference of the port from the toy run here: 0.0e+00 (tolerance 1e-08); settings equal: True; PASSED; 83 s on 3 processes; wrote toy_cosine_counts.json
