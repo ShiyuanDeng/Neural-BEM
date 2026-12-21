@@ -37,6 +37,18 @@ def first_within(r):
     return (None, None) if row is None else (row['work_units'], row['seconds'])
 
 
+def stays_within(r):
+    """(work units, seconds) of the first step from which every later step stays within 5%, from the trace."""
+    if not r or not r.get('trace'):
+        return None, None
+    settled = None
+    for row in reversed(read(RUN/r['trace'])['rows']):
+        if row['area_error'] > .05:
+            break
+        settled = row
+    return (None, None) if settled is None else (settled['work_units'], settled['seconds'])
+
+
 def cell(r):
     if r is None:
         return 'not run'
@@ -63,8 +75,9 @@ def readings(data_set):
 
 
 def work(data_set):
-    lines = ['| Case | Frame | Arm | Stop | Work units | First within 5% (work units) | Seconds (GPU alone) | '
-             'First within 5% (s, GPU alone) | Steps | Contrast | GPU |', '|---|---:|---|---|---:|---:|---:|---:|---:|---:|---|']
+    lines = ['| Case | Frame | Arm | Stop | Work units | First within 5% (work units) | Stays within 5% (work units) | '
+             'Seconds (GPU alone) | First within 5% (s, GPU alone) | Stays within 5% (s, GPU alone) | Steps | Contrast | GPU |',
+             '|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|']
     for case in CASES:
         for f in range(len(ANGLES)):
             for arm in ('previous', 'cold'):
@@ -72,6 +85,7 @@ def work(data_set):
                 if not r or r.get('frame0') or r.get('work_units') is None:
                     continue
                 units, seconds = first_within(r)
+                stay_units, stay_seconds = stays_within(r)
                 alone = r.get('gpu_alone')
                 gpu = 'archived' if r.get('archive') else ('alone' if alone else 'shared')
                 if r.get('archive') and r.get('trace'):
@@ -79,8 +93,10 @@ def work(data_set):
                 show = alone or r.get('archive')
                 lines.append(f"| {case} | {f} | {'last answer' if arm == 'previous' else 'cold'} | {r['outcome']} | "
                              f"{r['work_units']} | {units if units is not None else '–'} | "
+                             f"{stay_units if stay_units is not None else '–'} | "
                              f"{round(r['seconds'], 1) if show else '–'} | "
-                             f"{round(seconds, 2) if show and seconds is not None else '–'} | {r.get('accepted_steps', '–')} | "
+                             f"{round(seconds, 2) if show and seconds is not None else '–'} | "
+                             f"{round(stay_seconds, 2) if show and stay_seconds is not None else '–'} | {r.get('accepted_steps', '–')} | "
                              f"{r['contrast']:.4f} | {gpu} |")
     return lines
 

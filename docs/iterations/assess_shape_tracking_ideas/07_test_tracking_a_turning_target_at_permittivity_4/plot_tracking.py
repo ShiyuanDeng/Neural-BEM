@@ -8,6 +8,7 @@ Run from the repository root, EMNerf environment:
 """
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -84,6 +85,47 @@ def cell_text(record):
     return f'{percent(record.get("start_area_error"))} → ' + ('–' if end is None else f'{percent(end)}%'), word
 
 
+def first_try(root, data_set, case, frame, arm):
+    """The first try of a slot that was run again on a free GPU (coordinator's decision, 21 December), or None."""
+    return read(root/data_set/'sequence'/case/str(frame)/arm/'record_first_try.json')
+
+
+def tags(root, data_set, case, frame, arm, record):
+    """Small marks under a cell: a rerun, and a stop at the 120 s wall."""
+    out = []
+    if first_try(root, data_set, case, frame, arm) is not None:
+        out.append('rerun, GPU alone')
+    if record.get('outcome') == 'TRIAL_WALL_LIMIT':
+        out.append('120 s wall')
+    return '\n'.join(out)
+
+
+def ending(record):
+    end = record.get('area_error')
+    if record.get('outcome') == 'missing predecessor' or record.get('reading') == 'unavailable':
+        return 'unavailable'
+    if end is None:
+        return 'no usable state'
+    word = 'missed' if record['reading'] == 'miss' else record['reading']
+    return f'{word} at {percent(end)}%'
+
+
+def rerun_note(root, data_set, case):
+    """Lines naming each rerun of the last-answer arm: its first try and the rerun."""
+    parts = []
+    for frame in range(1, len(ANGLES)):
+        first = first_try(root, data_set, case, frame, 'previous')
+        again = read(root/data_set/'sequence'/case/str(frame)/'previous'/'record.json')
+        if first is None or again is None:
+            continue
+        wall = ', at the 120 s wall' if again.get('outcome') == 'TRIAL_WALL_LIMIT' else ''
+        parts.append(f'frame {frame} {ending(first)} at first, {ending(again)} on the rerun{wall}')
+    if not parts:
+        return []
+    return textwrap.wrap('Last answer: reruns with the GPU alone replace first tries on a shared GPU (coordinator, '
+                         '21 December): ' + '; '.join(parts) + '.', 190)
+
+
 def first_within_units(root, record):
     """Work units at the fit's first accepted step within 5%, from its trace; None without a trace or a pass."""
     if not record.get('trace'):
@@ -154,6 +196,10 @@ def sequence_figure(root, data_set, case, truths, rows):
                 good = word in ('held', 'corrected')
                 ax.text(.5, -.19, word, transform=ax.transAxes, ha='center', va='top', fontsize=7.5,
                         color=(GREEN if word == 'corrected' else MUTED) if good or ' ' in word else ORANGE)
+            mark = tags(root, data_set, case, f, arm, record)
+            if mark:
+                ax.text(.5, -.31, mark, transform=ax.transAxes, ha='center', va='top', fontsize=6.8, color=ORANGE,
+                        linespacing=1.1)
 
     gx, gw = 10.0, 2.95
     error_axes = fig.add_axes([gx/width, 1-(1.75+2.2)/height, gw/width, 2.2/height])
@@ -203,8 +249,12 @@ def sequence_figure(root, data_set, case, truths, rows):
              'trace). Work units do not change with GPU load; seconds are in results.md for fits that had the GPU alone.',
              f'Activity 07 records ({noise_words(data_set)}). modal_muller + slider, real data only, recovered contrast, '
              'localization none, 120 s wall. Contrast 4 is the ratio to a permittivity-6 background.']
+    rerun = rerun_note(root, data_set, case)
+    notes[1:1] = rerun
+    first_line = 6.72-.17*(len(notes)-4)
     for i, note in enumerate(notes):
-        fig.text(*at(.45, 6.72+.17*i), note, fontsize=7.6, color=MUTED if i else INK, va='top')
+        fig.text(*at(.45, first_line+.17*i), note, fontsize=7.6, color=ORANGE if note in rerun else (MUTED if i else INK),
+                 va='top')
     return fig
 
 

@@ -1,8 +1,10 @@
 # Tracking a turning target at permittivity 4
 
-**Not yet reviewed.** Written 21 December 2026 by `investigator-claude` (Opus 5.5, Herdr w6:p1). [Plan](plan.md) · [Plan review](review_reviewer_claude.md) · [Raw run](../../../../results/bem/turning_target_c4/2026-12-20/)
+**Reviewed with fixes.** Written 21 December 2026 by `investigator-claude` (Opus 5.5, Herdr w6:p1). [Results review](review_results_reviewer_claude.md) by `reviewer-claude` at `be442f2fb`: every number recounts; its three wording fixes are applied, as the coordinator accepted them. [Plan](plan.md) · [Plan review](review_reviewer_claude.md) · [Raw run](../../../../results/bem/turning_target_c4/2026-12-20/)
 
-At contrast 4, carrying the last answer tracked every 5° and 15° step on clean data. For asymmetric and hook the first frame was **fitted**; c_shape was given its true first frame. Every case then lost the 45° step. Under 1% noise the result held for asymmetric and c_shape, but hook lost its first 15° step. On a 5° step the carried fit was within 5% area error after its **first accepted step**: 76 work units, 0.65 to 0.80 s with the GPU alone. The cold fit took 177 to 201 units on asymmetric and 565 to 722 units on clean hook to get there, and never got there on c_shape. A whole clean fit costs about the same either way, because the schedule runs to its end.
+At contrast 4, carrying the last answer tracked every 5° and 15° step on clean data. For asymmetric and hook the first frame was **fitted**; c_shape was given its true first frame. Every sequence that reached the 45° step lost it: five of six, as noisy hook stopped earlier. Under 1% noise the result held for asymmetric and c_shape, but hook lost its first 15° step. On a 5° step the carried fit was within 5% area error after its **first accepted step**: 76 work units, 0.65 to 0.80 s with the GPU alone. The cold fit took 177 to 201 units on clean asymmetric and 565 to 722 units on clean hook to get there, and never got there on c_shape. A whole clean fit costs about the same either way, because the schedule runs to its end.
+
+**Clean hook's 15° steps read corrected only on reruns with the GPU alone, and both reruns still stopped at the 120 s wall.** The first tries, on a shared GPU, missed both (5.24% and 9.27%); by them hook's largest tracked step would be 5°. See [Reruns](#reruns). Six cold fits that also stopped at the wall on a shared GPU were kept, not rerun: clean c_shape frames 1 to 5 and noisy c_shape frame 0. "The cold fit never got within 5% on c_shape" rests on these for clean frames 1 to 5.
 
 **Readings.** Each fit is scored by area error: missing plus extra area over true area, in lab coordinates, unaligned.
 - **held (H):** start and end within 5%;
@@ -12,10 +14,11 @@ At contrast 4, carrying the last answer tracked every 5° and 15° step on clean
 
 ## Answers to the plan's questions
 
-1. **Does the last answer track from a fitted frame 0?** On clean data, yes for every 5° and 15° step of asymmetric and hook, whose frame 0 came from the cold fit (0.015% and 0.18% error). Neither held all five moving frames: both lost the 45° step. c_shape, given its true frame 0, behaved the same.
+1. **Does the last answer track from a fitted frame 0?** On clean data, yes for every 5° and 15° step of asymmetric and hook, whose frame 0 came from the cold fit (0.015% and 0.18% error). Hook's 15° steps count only on the reruns with the GPU alone, both stopped at the wall; the first tries missed. Neither held all five moving frames: both lost the 45° step. c_shape, given its true frame 0, behaved the same.
 2. **Work per frame.** Clean fits run their whole schedule, so a carried fit costs about as much as a cold one: asymmetric 2149 to 3061 units against 2466 to 2564. By the plan's rule, the last answer was cheaper only on c_shape, where it used fewer units on every moving frame, clean and noisy. On c_shape the cold fit misses anyway.
-3. **Largest step tracked:** 15° in five of the six sequences, and 5° for noisy hook. The 45° step was lost in all six. No step between 15° and 45° was tested.
+3. **Largest step tracked:** 15° in five of the six sequences, and 5° for noisy hook. For clean hook the 15° comes from the reruns; its first tries would give 5°. The 45° step was lost in all five sequences that reached it; noisy hook stopped at frame 3. No step between 15° and 45° was tested.
 4. **How soon within 5%.** The carried fit needs 1 accepted step on a 5° step and 2 to 4 on a 15° step: 76 to 247 units. One exception is noisy c_shape at 40° (2356 units). The cold fit needs 167 to 1286 units on asymmetric and hook, and never gets within 5% on c_shape. With the GPU alone, and apart from that exception, that is 0.65 to 3.8 s for the carried fit, against 1.4 to 6.2 s for the cold fit.
+   **How soon it stays within 5%.** In every fit that got within 5% but one, it stayed within 5% from that step on. The exception is clean hook frame 3, the rerun: within 5% at 247 units (3.8 s, 4.45%), above 5% again from 1881 to 2263 units (42 to 54 s, peak 5.24%), and within 5% for good only from 2358 units (57.6 s). The tables below give both times for every fit.
 
 ## Clean data
 
@@ -56,7 +59,7 @@ Each cell: **start → end area error (%)**. Frame 0 of the last answer is the c
 | 4 | 40° | 15° | 25.3 → 0.169 C | 150 → 46.9 M |
 | 5 | 85° | 45° | 68.9 → 20 M | 153 → 64.5 M |
 
-- **Hook's 15° steps ended within 5%, but at the time wall.** Both reruns had the GPU alone and still stopped at 120 s: frame 3 at 1.45% and frame 4 at 2.02%. Hook's carried ends (0.30% to 2.02%) are larger than asymmetric's (0.02% to 0.19%).
+- **Hook's 15° steps ended within 5% only on the reruns, and at the time wall.** Both reruns had the GPU alone and still stopped at 120 s: frame 3 at 1.45% and frame 4 at 2.02%. The first tries, on a shared GPU, missed: 5.24% and 9.27%. Frame 3's rerun went back above 5% between 42 and 54 s before settling. Hook's carried ends (0.30% to 2.02%) are larger than asymmetric's (0.02% to 0.19%).
 - **The 45° losses:**
   - asymmetric's outline was invalid after a completed schedule;
   - hook ended at 43.6% with a numerical failure;
@@ -162,6 +165,8 @@ Five last-answer fits stopped at the wall while another user's jobs shared the G
 
 The shared GPU turned two clean hook frames from corrected into missed. The other six slots did not track either time.
 
+**Cold fits not rerun.** The reruns covered last-answer fits only. Six cold fits also stopped at the wall on a shared GPU and were kept as they are: clean c_shape frames 1 to 5, and noisy c_shape frame 0. So "the cold fit missed every clean c_shape frame" rests on fits the wall cut short. Other c_shape cold fits point the same way: the archived clean frame 0 (19 November) and the five noisy cold fits of frames 1 to 5, all with the GPU alone, ended in numerical failure at 43% to 64%.
+
 ## Settings, checks and failures
 
 - **Run dates.**
@@ -201,7 +206,7 @@ The shared GPU turned two clean hook frames from corrected into missed. The othe
 
 ## What this does and does not show
 
-- **Shows:** at contrast 4, on these three cases and this turn sequence, a carried fit tracks 5° and 15° steps from a fitted first frame on clean data, and gets within 5% after one to four accepted steps. The rest of a clean fit is refinement.
+- **Shows:** at contrast 4, on these three cases and this turn sequence, a carried fit tracks 5° and 15° steps from a fitted first frame on clean data, and gets within 5% after one to four accepted steps. For clean hook's 15° steps this holds only on the reruns with the GPU alone, both stopped at the wall. In all but one fit the rest of a clean fit is refinement; clean hook frame 3 went back above 5% between 42 and 54 s.
 - **Does not show:**
   - steps between 15° and 45°;
   - any stopping rule that would end a carried fit once it is within 5% (only the trace shows when that happens);
@@ -211,78 +216,78 @@ The shared GPU turned two clean hook frames from corrected into missed. The othe
 
 ## Tables of work
 
-From [`summarise_results.py`](summarise_results.py). "–" in a seconds column means the GPU was shared.
+From [`summarise_results.py`](summarise_results.py). "–" in a seconds column means the GPU was shared. "Stays within 5%" is the first step from which every later step is within 5%.
 
 **Clean**
 
-| Case | Frame | Arm | Stop | Work units | First within 5% (units) | Seconds (alone) | First within 5% (s, alone) | Steps | Contrast | GPU |
-|---|---:|---|---|---:|---:|---:|---:|---:|---:|---|
-| asymmetric | 0 | cold | COMPLETED_SCHEDULE | 2572 | 188 | 19.4 | 1.55 | 68 | 4.0000 | archived; trace from the base check |
-| asymmetric | 1 | last answer | COMPLETED_SCHEDULE | 2149 | 76 | 17.0 | 0.69 | 29 | 4.0000 | alone |
-| asymmetric | 1 | cold | COMPLETED_SCHEDULE | 2548 | 183 | 19.4 | 1.45 | 69 | 4.0000 | alone |
-| asymmetric | 2 | last answer | COMPLETED_SCHEDULE | 2206 | 76 | 17.6 | 0.65 | 30 | 4.0000 | alone |
-| asymmetric | 2 | cold | COMPLETED_SCHEDULE | 2467 | 178 | 19.2 | 1.43 | 68 | 4.0000 | alone |
-| asymmetric | 3 | last answer | COMPLETED_SCHEDULE | 2529 | 133 | 20.9 | 1.08 | 34 | 4.0000 | alone |
-| asymmetric | 3 | cold | COMPLETED_SCHEDULE | 2547 | 201 | 20.3 | 1.7 | 69 | 4.0000 | alone |
-| asymmetric | 4 | last answer | COMPLETED_SCHEDULE | 3061 | 133 | 27.0 | 1.12 | 35 | 4.0000 | alone |
-| asymmetric | 4 | cold | COMPLETED_SCHEDULE | 2466 | 177 | 19.2 | 1.41 | 68 | 4.0000 | alone |
-| asymmetric | 5 | last answer | COMPLETED_SCHEDULE | 3061 | – | 111.7 | – | 39 | 3.1839 | alone |
-| asymmetric | 5 | cold | COMPLETED_SCHEDULE | 2564 | 180 | 19.7 | 1.4 | 67 | 4.0000 | alone |
-| hook | 0 | cold | COMPLETED_SCHEDULE | 2843 | – | 26.7 | – | 107 | 4.0000 | archived |
-| hook | 1 | last answer | COMPLETED_SCHEDULE | 1712 | 76 | 17.8 | 0.8 | 19 | 4.0000 | alone |
-| hook | 1 | cold | COMPLETED_SCHEDULE | 2452 | 645 | 22.2 | 6.22 | 107 | 4.0000 | alone |
-| hook | 2 | last answer | COMPLETED_SCHEDULE | 1997 | 76 | – | – | 21 | 4.0001 | shared |
-| hook | 2 | cold | COMPLETED_SCHEDULE | 2216 | 580 | – | – | 95 | 4.0000 | shared |
-| hook | 3 | last answer | TRIAL_WALL_LIMIT | 4734 | 247 | 120.1 | 3.79 | 45 | 4.0007 | alone |
-| hook | 3 | cold | COMPLETED_SCHEDULE | 2315 | 565 | – | – | 93 | 4.0000 | shared |
-| hook | 4 | last answer | TRIAL_WALL_LIMIT | 3062 | 190 | 121.1 | 2.94 | 24 | 4.0014 | alone |
-| hook | 4 | cold | COMPLETED_SCHEDULE | 2686 | 708 | – | – | 104 | 4.0000 | shared |
-| hook | 5 | last answer | NUMERICAL_FAILURE | 1959 | – | 104.4 | – | 26 | 3.7266 | alone |
-| hook | 5 | cold | COMPLETED_SCHEDULE | 2757 | 722 | – | – | 109 | 4.0000 | shared |
-| c_shape | 0 | cold | NUMERICAL_FAILURE | 5116 | – | 45.7 | – | 167 | 3.8821 | archived |
-| c_shape | 1 | last answer | COMPLETED_SCHEDULE | 1598 | 76 | – | – | 21 | 4.0000 | shared |
-| c_shape | 1 | cold | TRIAL_WALL_LIMIT | 4580 | – | – | – | 160 | 3.8306 | shared |
-| c_shape | 2 | last answer | COMPLETED_SCHEDULE | 1655 | 76 | – | – | 22 | 4.0000 | shared |
-| c_shape | 2 | cold | TRIAL_WALL_LIMIT | 2789 | – | – | – | 128 | 3.8979 | shared |
-| c_shape | 3 | last answer | COMPLETED_SCHEDULE | 1921 | 247 | – | – | 27 | 4.0000 | shared |
-| c_shape | 3 | cold | TRIAL_WALL_LIMIT | 3026 | – | – | – | 134 | 3.8372 | shared |
-| c_shape | 4 | last answer | COMPLETED_SCHEDULE | 3536 | 247 | – | – | 42 | 4.0000 | shared |
-| c_shape | 4 | cold | TRIAL_WALL_LIMIT | 4509 | – | – | – | 159 | 3.7471 | shared |
-| c_shape | 5 | last answer | TRIAL_WALL_LIMIT | 3592 | – | 123.9 | – | 57 | 3.9324 | alone |
-| c_shape | 5 | cold | TRIAL_WALL_LIMIT | 4986 | – | – | – | 167 | 3.3565 | shared |
+| Case | Frame | Arm | Stop | Work units | First within 5% (work units) | Stays within 5% (work units) | Seconds (GPU alone) | First within 5% (s, GPU alone) | Stays within 5% (s, GPU alone) | Steps | Contrast | GPU |
+|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| asymmetric | 0 | cold | COMPLETED_SCHEDULE | 2572 | 188 | 188 | 19.4 | 1.55 | 1.55 | 68 | 4.0000 | archived; trace from the base check |
+| asymmetric | 1 | last answer | COMPLETED_SCHEDULE | 2149 | 76 | 76 | 17.0 | 0.69 | 0.69 | 29 | 4.0000 | alone |
+| asymmetric | 1 | cold | COMPLETED_SCHEDULE | 2548 | 183 | 183 | 19.4 | 1.45 | 1.45 | 69 | 4.0000 | alone |
+| asymmetric | 2 | last answer | COMPLETED_SCHEDULE | 2206 | 76 | 76 | 17.6 | 0.65 | 0.65 | 30 | 4.0000 | alone |
+| asymmetric | 2 | cold | COMPLETED_SCHEDULE | 2467 | 178 | 178 | 19.2 | 1.43 | 1.43 | 68 | 4.0000 | alone |
+| asymmetric | 3 | last answer | COMPLETED_SCHEDULE | 2529 | 133 | 133 | 20.9 | 1.08 | 1.08 | 34 | 4.0000 | alone |
+| asymmetric | 3 | cold | COMPLETED_SCHEDULE | 2547 | 201 | 201 | 20.3 | 1.7 | 1.7 | 69 | 4.0000 | alone |
+| asymmetric | 4 | last answer | COMPLETED_SCHEDULE | 3061 | 133 | 133 | 27.0 | 1.12 | 1.12 | 35 | 4.0000 | alone |
+| asymmetric | 4 | cold | COMPLETED_SCHEDULE | 2466 | 177 | 177 | 19.2 | 1.41 | 1.41 | 68 | 4.0000 | alone |
+| asymmetric | 5 | last answer | COMPLETED_SCHEDULE | 3061 | – | – | 111.7 | – | – | 39 | 3.1839 | alone |
+| asymmetric | 5 | cold | COMPLETED_SCHEDULE | 2564 | 180 | 180 | 19.7 | 1.4 | 1.4 | 67 | 4.0000 | alone |
+| hook | 0 | cold | COMPLETED_SCHEDULE | 2843 | – | – | 26.7 | – | – | 107 | 4.0000 | archived |
+| hook | 1 | last answer | COMPLETED_SCHEDULE | 1712 | 76 | 76 | 17.8 | 0.8 | 0.8 | 19 | 4.0000 | alone |
+| hook | 1 | cold | COMPLETED_SCHEDULE | 2452 | 645 | 645 | 22.2 | 6.22 | 6.22 | 107 | 4.0000 | alone |
+| hook | 2 | last answer | COMPLETED_SCHEDULE | 1997 | 76 | 76 | – | – | – | 21 | 4.0001 | shared |
+| hook | 2 | cold | COMPLETED_SCHEDULE | 2216 | 580 | 580 | – | – | – | 95 | 4.0000 | shared |
+| hook | 3 | last answer | TRIAL_WALL_LIMIT | 4734 | 247 | 2358 | 120.1 | 3.79 | 57.56 | 45 | 4.0007 | alone |
+| hook | 3 | cold | COMPLETED_SCHEDULE | 2315 | 565 | 565 | – | – | – | 93 | 4.0000 | shared |
+| hook | 4 | last answer | TRIAL_WALL_LIMIT | 3062 | 190 | 190 | 121.1 | 2.94 | 2.94 | 24 | 4.0014 | alone |
+| hook | 4 | cold | COMPLETED_SCHEDULE | 2686 | 708 | 708 | – | – | – | 104 | 4.0000 | shared |
+| hook | 5 | last answer | NUMERICAL_FAILURE | 1959 | – | – | 104.4 | – | – | 26 | 3.7266 | alone |
+| hook | 5 | cold | COMPLETED_SCHEDULE | 2757 | 722 | 722 | – | – | – | 109 | 4.0000 | shared |
+| c_shape | 0 | cold | NUMERICAL_FAILURE | 5116 | – | – | 45.7 | – | – | 167 | 3.8821 | archived |
+| c_shape | 1 | last answer | COMPLETED_SCHEDULE | 1598 | 76 | 76 | – | – | – | 21 | 4.0000 | shared |
+| c_shape | 1 | cold | TRIAL_WALL_LIMIT | 4580 | – | – | – | – | – | 160 | 3.8306 | shared |
+| c_shape | 2 | last answer | COMPLETED_SCHEDULE | 1655 | 76 | 76 | – | – | – | 22 | 4.0000 | shared |
+| c_shape | 2 | cold | TRIAL_WALL_LIMIT | 2789 | – | – | – | – | – | 128 | 3.8979 | shared |
+| c_shape | 3 | last answer | COMPLETED_SCHEDULE | 1921 | 247 | 247 | – | – | – | 27 | 4.0000 | shared |
+| c_shape | 3 | cold | TRIAL_WALL_LIMIT | 3026 | – | – | – | – | – | 134 | 3.8372 | shared |
+| c_shape | 4 | last answer | COMPLETED_SCHEDULE | 3536 | 247 | 247 | – | – | – | 42 | 4.0000 | shared |
+| c_shape | 4 | cold | TRIAL_WALL_LIMIT | 4509 | – | – | – | – | – | 159 | 3.7471 | shared |
+| c_shape | 5 | last answer | TRIAL_WALL_LIMIT | 3592 | – | – | 123.9 | – | – | 57 | 3.9324 | alone |
+| c_shape | 5 | cold | TRIAL_WALL_LIMIT | 4986 | – | – | – | – | – | 167 | 3.3565 | shared |
 
 **1% noise**
 
-| Case | Frame | Arm | Stop | Work units | First within 5% (units) | Seconds (alone) | First within 5% (s, alone) | Steps | Contrast | GPU |
-|---|---:|---|---|---:|---:|---:|---:|---:|---:|---|
-| asymmetric | 0 | cold | NOISE_DISCREPANCY_REACHED | 1261 | 190 | – | – | 51 | 3.9996 | shared |
-| asymmetric | 1 | last answer | NOISE_DISCREPANCY_REACHED | 798 | 76 | – | – | 10 | 4.0000 | shared |
-| asymmetric | 1 | cold | NOISE_DISCREPANCY_REACHED | 1302 | 183 | – | – | 52 | 4.0001 | shared |
-| asymmetric | 2 | last answer | NOISE_DISCREPANCY_REACHED | 969 | 76 | – | – | 13 | 4.0012 | shared |
-| asymmetric | 2 | cold | NOISE_DISCREPANCY_REACHED | 1238 | 167 | – | – | 49 | 4.0012 | shared |
-| asymmetric | 3 | last answer | NOISE_DISCREPANCY_REACHED | 1368 | 133 | – | – | 20 | 3.9994 | shared |
-| asymmetric | 3 | cold | NOISE_DISCREPANCY_REACHED | 1269 | 198 | – | – | 54 | 3.9999 | shared |
-| asymmetric | 4 | last answer | NOISE_DISCREPANCY_REACHED | 1197 | 133 | – | – | 17 | 3.9998 | shared |
-| asymmetric | 4 | cold | NOISE_DISCREPANCY_REACHED | 1021 | 178 | – | – | 48 | 3.9991 | shared |
-| asymmetric | 5 | last answer | TRIAL_WALL_LIMIT | 1711 | – | 120.1 | – | 26 | 3.1138 | alone |
-| asymmetric | 5 | cold | NOISE_DISCREPANCY_REACHED | 1092 | 192 | – | – | 50 | 3.9983 | shared |
-| hook | 0 | cold | NOISE_DISCREPANCY_REACHED | 2008 | 1286 | – | – | 100 | 3.9994 | shared |
-| hook | 1 | last answer | NOISE_DISCREPANCY_REACHED | 798 | 76 | – | – | 10 | 4.0001 | shared |
-| hook | 1 | cold | NOISE_DISCREPANCY_REACHED | 1496 | 660 | – | – | 88 | 4.0002 | shared |
-| hook | 2 | last answer | NOISE_DISCREPANCY_REACHED | 1026 | 76 | – | – | 13 | 4.0007 | shared |
-| hook | 2 | cold | NOISE_DISCREPANCY_REACHED | 1556 | 606 | – | – | 90 | 4.0009 | shared |
-| hook | 3 | last answer | COMPLETED_SCHEDULE | 3213 | – | 90.8 | – | 29 | 4.0066 | alone |
-| hook | 3 | cold | NOISE_DISCREPANCY_REACHED | 1484 | 591 | – | – | 84 | 3.9996 | shared |
-| hook | 4 | cold | NOISE_DISCREPANCY_REACHED | 1562 | 612 | – | – | 85 | 3.9998 | shared |
-| hook | 5 | cold | NOISE_DISCREPANCY_REACHED | 1876 | 1154 | – | – | 95 | 3.9989 | shared |
-| c_shape | 0 | cold | TRIAL_WALL_LIMIT | 4568 | – | – | – | 160 | 3.7892 | shared |
-| c_shape | 1 | last answer | NOISE_DISCREPANCY_REACHED | 627 | 76 | 5.7 | 0.75 | 8 | 3.9998 | alone |
-| c_shape | 1 | cold | NUMERICAL_FAILURE | 5327 | – | 60.8 | – | 169 | 3.9601 | alone |
-| c_shape | 2 | last answer | NOISE_DISCREPANCY_REACHED | 627 | 76 | 5.7 | 0.74 | 8 | 4.0008 | alone |
-| c_shape | 2 | cold | NUMERICAL_FAILURE | 5169 | – | 57.4 | – | 168 | 3.6880 | alone |
-| c_shape | 3 | last answer | NOISE_DISCREPANCY_REACHED | 1197 | 247 | 10.6 | 2.29 | 16 | 3.9991 | alone |
-| c_shape | 3 | cold | NUMERICAL_FAILURE | 5325 | – | 54.1 | – | 169 | 3.7444 | alone |
-| c_shape | 4 | last answer | COMPLETED_SCHEDULE | 4904 | 2356 | 94.7 | 38.74 | 46 | 3.9998 | alone |
-| c_shape | 4 | cold | NUMERICAL_FAILURE | 5150 | – | 50.7 | – | 168 | 3.8381 | alone |
-| c_shape | 5 | last answer | TRIAL_WALL_LIMIT | 2985 | – | 120.1 | – | 41 | 3.8252 | alone |
-| c_shape | 5 | cold | NUMERICAL_FAILURE | 5184 | – | 48.0 | – | 169 | 3.4805 | alone |
+| Case | Frame | Arm | Stop | Work units | First within 5% (work units) | Stays within 5% (work units) | Seconds (GPU alone) | First within 5% (s, GPU alone) | Stays within 5% (s, GPU alone) | Steps | Contrast | GPU |
+|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| asymmetric | 0 | cold | NOISE_DISCREPANCY_REACHED | 1261 | 190 | 190 | – | – | – | 51 | 3.9996 | shared |
+| asymmetric | 1 | last answer | NOISE_DISCREPANCY_REACHED | 798 | 76 | 76 | – | – | – | 10 | 4.0000 | shared |
+| asymmetric | 1 | cold | NOISE_DISCREPANCY_REACHED | 1302 | 183 | 183 | – | – | – | 52 | 4.0001 | shared |
+| asymmetric | 2 | last answer | NOISE_DISCREPANCY_REACHED | 969 | 76 | 76 | – | – | – | 13 | 4.0012 | shared |
+| asymmetric | 2 | cold | NOISE_DISCREPANCY_REACHED | 1238 | 167 | 167 | – | – | – | 49 | 4.0012 | shared |
+| asymmetric | 3 | last answer | NOISE_DISCREPANCY_REACHED | 1368 | 133 | 133 | – | – | – | 20 | 3.9994 | shared |
+| asymmetric | 3 | cold | NOISE_DISCREPANCY_REACHED | 1269 | 198 | 198 | – | – | – | 54 | 3.9999 | shared |
+| asymmetric | 4 | last answer | NOISE_DISCREPANCY_REACHED | 1197 | 133 | 133 | – | – | – | 17 | 3.9998 | shared |
+| asymmetric | 4 | cold | NOISE_DISCREPANCY_REACHED | 1021 | 178 | 178 | – | – | – | 48 | 3.9991 | shared |
+| asymmetric | 5 | last answer | TRIAL_WALL_LIMIT | 1711 | – | – | 120.1 | – | – | 26 | 3.1138 | alone |
+| asymmetric | 5 | cold | NOISE_DISCREPANCY_REACHED | 1092 | 192 | 192 | – | – | – | 50 | 3.9983 | shared |
+| hook | 0 | cold | NOISE_DISCREPANCY_REACHED | 2008 | 1286 | 1286 | – | – | – | 100 | 3.9994 | shared |
+| hook | 1 | last answer | NOISE_DISCREPANCY_REACHED | 798 | 76 | 76 | – | – | – | 10 | 4.0001 | shared |
+| hook | 1 | cold | NOISE_DISCREPANCY_REACHED | 1496 | 660 | 660 | – | – | – | 88 | 4.0002 | shared |
+| hook | 2 | last answer | NOISE_DISCREPANCY_REACHED | 1026 | 76 | 76 | – | – | – | 13 | 4.0007 | shared |
+| hook | 2 | cold | NOISE_DISCREPANCY_REACHED | 1556 | 606 | 606 | – | – | – | 90 | 4.0009 | shared |
+| hook | 3 | last answer | COMPLETED_SCHEDULE | 3213 | – | – | 90.8 | – | – | 29 | 4.0066 | alone |
+| hook | 3 | cold | NOISE_DISCREPANCY_REACHED | 1484 | 591 | 591 | – | – | – | 84 | 3.9996 | shared |
+| hook | 4 | cold | NOISE_DISCREPANCY_REACHED | 1562 | 612 | 612 | – | – | – | 85 | 3.9998 | shared |
+| hook | 5 | cold | NOISE_DISCREPANCY_REACHED | 1876 | 1154 | 1154 | – | – | – | 95 | 3.9989 | shared |
+| c_shape | 0 | cold | TRIAL_WALL_LIMIT | 4568 | – | – | – | – | – | 160 | 3.7892 | shared |
+| c_shape | 1 | last answer | NOISE_DISCREPANCY_REACHED | 627 | 76 | 76 | 5.7 | 0.75 | 0.75 | 8 | 3.9998 | alone |
+| c_shape | 1 | cold | NUMERICAL_FAILURE | 5327 | – | – | 60.8 | – | – | 169 | 3.9601 | alone |
+| c_shape | 2 | last answer | NOISE_DISCREPANCY_REACHED | 627 | 76 | 76 | 5.7 | 0.74 | 0.74 | 8 | 4.0008 | alone |
+| c_shape | 2 | cold | NUMERICAL_FAILURE | 5169 | – | – | 57.4 | – | – | 168 | 3.6880 | alone |
+| c_shape | 3 | last answer | NOISE_DISCREPANCY_REACHED | 1197 | 247 | 247 | 10.6 | 2.29 | 2.29 | 16 | 3.9991 | alone |
+| c_shape | 3 | cold | NUMERICAL_FAILURE | 5325 | – | – | 54.1 | – | – | 169 | 3.7444 | alone |
+| c_shape | 4 | last answer | COMPLETED_SCHEDULE | 4904 | 2356 | 2356 | 94.7 | 38.74 | 38.74 | 46 | 3.9998 | alone |
+| c_shape | 4 | cold | NUMERICAL_FAILURE | 5150 | – | – | 50.7 | – | – | 168 | 3.8381 | alone |
+| c_shape | 5 | last answer | TRIAL_WALL_LIMIT | 2985 | – | – | 120.1 | – | – | 41 | 3.8252 | alone |
+| c_shape | 5 | cold | NUMERICAL_FAILURE | 5184 | – | – | 48.0 | – | – | 169 | 3.4805 | alone |
