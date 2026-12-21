@@ -49,6 +49,12 @@ SHARED = {'forecast': 2, 'capped': 1}             # an arm shares the carry arm'
 CAP_UNITS = 260                                   # 247 (07's fourth accepted step) + the 12-unit end reserve + 1
 FORECAST_BAND, FORECAST_SAMPLES, STORAGE = 11, 8192, 192
 STEP_TOLERANCE = 1e-6                             # a step's area error against 07's turn
+# The plan's forecast table: (carry %, forecast %) on consecutive truths, as printed by the geometry check before
+# its functions moved here (check_deformation_geometry_output.txt, commit 50cc15c1c), to 3 decimals.
+FORECAST_TABLE = {
+    'asymmetric': {2: (8.223, .911), 3: (23.287, 15.361), 4: (23.287, 6.927), 5: (46.749, 25.816)},
+    'hook': {2: (7.632, .485), 3: (22.567, 15.043), 4: (22.567, 2.943), 5: (61.428, 40.013)},
+    'c_shape': {2: (8.549, .484), 3: (25.285, 16.751), 4: (25.285, 4.147), 5: (68.856, 44.513)}}
 RUN_07 = C.ROOT/'results/bem/turning_target_c4/2026-12-20'
 COMMIT_07 = 'afb93ce08'                           # 07's production code: solvers/ and the benchmark must not differ
 HERE = Path(__file__).resolve()
@@ -369,16 +375,21 @@ def truth_check(root):
 
 
 def forecast_check(root):
-    """No fit: the forecast on consecutive truths must start closer than carrying on frames 2 and 4 of every case."""
+    """No fit: the forecast on consecutive truths repeats the plan's table to its 3 printed decimals (in percent),
+    and starts closer than carrying on frames 2 and 4 of every case."""
     rows = []
     for scene in CASES:
         frames = [frame_truth(scene, f) for f in FRAMES]
         for frame in FRAMES[2:]:
             guess, details = forecast(frames[frame-2], frames[frame-1])
-            rows.append(dict(scene=scene, frame=frame, carry=area_error(frames[frame-1], frames[frame]),
-                             forecast=None if guess is None else area_error(guess, frames[frame]),
+            carry = area_error(frames[frame-1], frames[frame])
+            ahead = None if guess is None else area_error(guess, frames[frame])
+            table = FORECAST_TABLE[scene][frame]
+            rows.append(dict(scene=scene, frame=frame, carry=carry, forecast=ahead, table_percent=table,
+                             repeats_table=ahead is not None and (round(100*carry, 3), round(100*ahead, 3)) == table,
                              seconds=details['seconds'], refused=details['refused']))
-    passed = all(r['forecast'] is not None and r['forecast'] < r['carry'] for r in rows if r['frame'] in (2, 4))
+    passed = all(r['repeats_table'] for r in rows) and all(
+        r['forecast'] < r['carry'] for r in rows if r['frame'] in (2, 4))
     return dict(passed=bool(passed), rows=rows, d09_driver_sha256=digest(HERE))
 
 

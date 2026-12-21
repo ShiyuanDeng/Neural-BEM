@@ -156,3 +156,18 @@ def test_slot_order_counts_and_attempt_limit(tmp_path):
         (tmp_path/'attempts'/f'{n:03}.json').write_text('{}')
     with pytest.raises(RuntimeError, match='Attempt 120 needs the coordinator'):
         D.D7.fit_slot(tmp_path, tmp_path, 'hook', 'previous', None, 4., None, None, ())
+
+
+def test_paths_rows_and_noise_keys_are_the_contrast_4_cases_and_07s(tmp_path, monkeypatch):
+    for scene in D.CASES:
+        found = D.row(scene)
+        assert D.case_of(scene) == found['id'] == f'{scene}__c4' and found['contrast'] == D.CONTRAST == 4
+        truth, data = D.sealed_paths(scene)
+        assert truth == D.C.ROOT/found['truth'] and data == D.C.ROOT/found['data'] and f'/{scene}/c4/' in str(data)
+    # Given 07's frame-1 catalog, the noise rule must give back 07's frame-1 noisy catalog bit for bit: same keys.
+    monkeypatch.setattr(D.D7, 'clean_paths', lambda root, scene, frame: (
+        D.RUN_07/'frames'/scene/str(frame)/'truth.json', D.RUN_07/'frames'/scene/str(frame)/'observations.json'))
+    made = D.make_noise(tmp_path, 'hook', 1)
+    with np.load(made) as ours, np.load(D.RUN_07/'d0/noise/hook/1.npz') as theirs:
+        assert set(ours.files) == set(theirs.files)
+        assert all(np.array_equal(ours[k], theirs[k]) for k in ours.files)

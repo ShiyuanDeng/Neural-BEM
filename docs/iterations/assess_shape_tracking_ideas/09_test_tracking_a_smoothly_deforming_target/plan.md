@@ -168,7 +168,7 @@ Per sequence (a case and a data set), unrounded. A missing time counts as slower
   - **Generator check:** the catalog generator's hash equals the one in 07's frame records.
   - **Frames:** the 15 new catalogs pass N1024 vs N2048 at 1e-8, on the CPU.
   - **Truth check:** every frame truth is valid, keeps frame 0's area and centroid (1e-9 relative), and each step's area error equals 07's turn (1e-6).
-  - **Forecast check:** the driver's forecast on consecutive truths repeats the table above to 1e-6, and beats carry on frames 2 and 4 of every case. A failure stops the run as a code fault, not a setting to tune.
+  - **Forecast check:** the driver's forecast on consecutive truths repeats the geometry check's printed table (`check_deformation_geometry_output.txt`, 3 decimals in percent, so within 5e-6), and beats carry on frames 2 and 4 of every case. A failure stops the run as a code fault, not a setting to tune.
   - **Noise check:** realised noise levels between 0.5% and 1.5% on every frame.
   - **Noisy frame 0:** 07's noisy frame-0 cold fits of asymmetric and hook are reused if their noise array, data, settings and declared noise match. Both passed 07's noisy base check. If either is refused, it is fitted again: 2 more fits.
 
@@ -179,7 +179,8 @@ Per sequence (a case and a data set), unrounded. A missing time counts as slower
   - Clean: carry 15, cold 15, forecast 12, capped 15 = 57. Cold frame 0 reuses the 19 November archives.
   - Noise, draw 0, asymmetric and hook: carry 10, forecast 8 = 18. Frame 0 reuses 07's noisy fits.
   - **Total: 76 planned.** Every attempt counts by ticket, failures and retries included. The driver refuses a 120th attempt. Any rerun needs the coordinator's OK.
-- **Time,** estimated from 07's fits with the GPU alone; the base check will replace it:
+- **Base check, run 21 December 2026 (01:42 UTC, GPU alone):** passed. `asymmetric__c4` cold repeated 19 November exactly: same 68 accepted steps, same 2572 work units, same outcome, area error difference 0. It took 21.5 s; 07's base check took 19.5 s with the same work. So 07's times below still hold, up to about 10%.
+- **Time,** estimated from 07's fits with the GPU alone:
   - carried and forecast fits 17 to 27 s, up to the 120 s wall on hard steps; cold fits 19 to 60 s; capped fits about 2 to 3 s; noisy carried fits 627 to 1368 units, about 5 to 16 s; setup about 10 s a slot;
   - about 1 hour of GPU time if the GPU is free, and at most about 2.8 hours if every fit ran to the wall;
   - the 15 catalogs take about 23 minutes on the CPU, before the go.
