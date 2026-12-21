@@ -1,0 +1,14 @@
+1. setting D on the toy's forward model: ported methods against the toy as shipped, run here
+seed | port against the toy run here, largest per-frame error difference: static, alone, sweep, penalty, cosine table | settings and time terms equal | the toy run here against its saved results, same columns | mean errors (port)
+   0 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 1.3e-15 1.9e-15 1.5e-15 8.5e-03 2.7e-01 | 0.1887 0.1465 0.1464 0.1502 0.6923 | alone [0.1, 4] sweep [0.1, 4] mu 100 n_t 3 (saved: mu 1000 n_t 2, table 0.6362)
+   1 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 1.7e-16 2.5e-16 3.6e-15 1.4e-02 1.2e-01 | 0.1894 0.1471 0.1467 0.1447 0.5267 | alone [0.1, 4] sweep [0.1, 4] mu 100 n_t 2 (saved: mu 100 n_t 2, table 0.5627)
+   2 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 6.7e-16 6.9e-16 2.1e-15 7.6e-04 1.4e-01 | 0.1880 0.1461 0.1462 0.1502 0.6704 | alone [0.1, 4] sweep [0.1, 4] mu 100 n_t 2 (saved: mu 100 n_t 2, table 0.5754)
+   3 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 1.3e-14 2.2e-16 8.3e-16 3.7e-02 1.8e-01 | 0.1937 0.1473 0.1473 0.1527 0.4293 | alone [1.0, 4] sweep [0.1, 4] mu 1000 n_t 3 (saved: mu 100 n_t 2, table 0.3444)
+   4 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 2.5e-16 5.6e-16 1.1e-15 3.8e-04 1.5e-01 | 0.1884 0.1477 0.1468 0.1536 0.6259 | alone [0.1, 4] sweep [0.1, 2] mu 100 n_t 2 (saved: mu 100 n_t 2, table 0.5943)
+   5 | 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | True | 1.1e-15 7.4e-16 7.2e-16 2.8e-03 1.7e-01 | 0.1882 0.1458 0.1453 0.1494 0.4643 | alone [0.1, 4] sweep [0.1, 2] mu 100 n_t 2 (saved: mu 100 n_t 2, table 0.4464)
+   the toy run here against its saved results, largest over the seeds: static 1.3e-14, alone 1.9e-15, sweep 3.6e-15, penalty 3.7e-02, table 2.7e-01
+2. the information reading on the toy's forward model, against the toy's saved seed-0 predictions
+setting | cosine terms | table noise part, floor, each frame alone, directions seen: port (toy) | largest difference
+   D | 2 | 0.147259 (0.147259), 0.027478 (0.027478), 0.557227 (0.557227), 6.000000 (6.000000) | 2.6e-14 | table sees 26 of 26; no data 0.7937
+   B | 4 | 0.010386 (0.010386), 0.009563 (0.009563), 0.538653 (0.538653), 6.562500 (6.562500) | 8.1e-15 | table sees 52 of 52; no data 0.7937
+largest difference: methods 0.0e+00, information 2.6e-14 (tolerance 1e-08); settings equal: True; PASSED; 61 s
