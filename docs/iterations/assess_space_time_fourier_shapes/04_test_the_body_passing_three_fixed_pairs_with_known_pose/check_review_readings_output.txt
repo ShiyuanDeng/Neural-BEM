@@ -1,0 +1,41 @@
+1. the final records of both cases
+   51 records, all ok: True; refused evaluations in all: 0; error records kept beside: 6
+   launcher: {'run_judged.py d0f021f73900': 45, 'run_static_split.py da67848a3ec4': 6}
+   also the helper: {'afb25ff4c81e': 11}
+   also the resolver: {'b414632ddd73': 4}
+   ended after 2026-12-21T13:45:00Z: 16 records; the last: C_turns0 draw 3 table_four_nt8 at 2026-12-21T14:07:20Z
+   started after 13:45:00 (end less wall seconds): [('14:02:48', 'C_turns0 draw 3 table_four_nt8')]
+   C_turns0 draw 3 table_four_nt8: started about 14:02:48, ended 14:07:20, 272 s, 1760 solves
+   C_turns0 draw 2 table_four_nt8: started about 13:03:03, ended 13:47:30, 2666 s, 2400 solves
+   C_turns0 draw 1 table_four_nt8: started about 12:55:16, ended 13:42:31, 2834 s, 2560 solves
+
+2. one-way error from true points on the body-fixed halves, the chosen two-cycle table, six-draw means
+| Half | Toy, no turn | Toy, one turn | Toy ratio | Project, no turn | Project, one turn | Project ratio | Project, turning lower in |
+|---|---|---|---|---|---|---|---|
+| Lower | 0.0162 | 0.0142 | 1.14 | 0.05214 | 0.01735 | 3.01 | 6 of 6 |
+| Upper | 0.0169 | 0.0147 | 1.15 | 0.01742 | 0.03888 | 0.45 | 0 of 6 |
+   rigid shape, lower half: 0.3007 without turning, 0.1027 with, ratio 2.93
+   rigid shape, upper half: 0.0998 without turning, 0.1277 with, ratio 0.78
+   fixed change penalty, lower half: 0.0927 without turning, 0.0429 with, ratio 2.16
+   fixed change penalty, upper half: 0.0339 without turning, 0.0721 with, ratio 0.47
+
+3. the matched split of the chosen table, from compare_turns.json
+   far: means 0.050601 and 0.019065, ratio of the means 2.6542, turning lower in 6 of 6; a clear benefit of turning
+      unturned minus turned by draw: +0.03962, +0.02870, +0.04096, +0.02082, +0.02522, +0.03390
+      ratio by draw: 3.44, 2.84, 3.24, 1.78, 2.32, 2.86 (lowest 1.78, highest 3.44)
+   facing: means 0.016745 and 0.035490, ratio of the means 0.4718, turning lower in 0 of 6; clear harm
+      unturned minus turned by draw: -0.01419, -0.00753, -0.02549, -0.01597, -0.02347, -0.02583
+      ratio by draw: 0.58, 0.68, 0.34, 0.52, 0.44, 0.38 (lowest 0.34, highest 0.68)
+
+4. task wall seconds and CPU seconds, means over the six draws
+| Row | No turn, wall | No turn, CPU | One turn, wall | One turn, CPU |
+|---|---|---|---|---|
+| Rigid | 88 | 88 | 61 | 60 |
+| Fixed penalty | 2,140 | 2,073 | 2,387 | 2,189 |
+| Selected table alone | 2,427 | 2,028 | 1,009 | 915 |
+   does not turn: every count run, a draw: wall 5,055 to 9,653 s (mean 6,959), CPU 4,088 to 7,031 s (mean 5,660)
+   turns once: every count run, a draw: wall 1,655 to 3,768 s (mean 2,447), CPU 1,558 to 3,197 s (mean 2,188)
+
+5. the chosen count, the misfit over noise at 6 terms, and the projected start
+   does not turn: chosen [6, 6, 6, 8, 6, 6]; 6 terms 1.02569, 1.08278, 1.03635, 1.10605, 1.01529, 1.03307; start 0.065504; table 0.038099; rigid 0.227045
+   turns once: chosen [6, 6, 6, 6, 6, 6]; 6 terms 0.99356, 0.93906, 0.95563, 0.97578, 0.98530, 0.96111; start 0.054386; table 0.029579; rigid 0.115939

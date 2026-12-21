@@ -353,6 +353,64 @@ def turn_figure(run_date, target, shown_draw=0, times=(0.1, 0.36, 0.5, 0.64, 0.9
     fig.savefig(target, bbox_inches='tight'); plt.close(fig)
 
 
+def turn_animation(run_date, target, shown_draw=0, frames_per_second=8):
+    """Setting C, both cases side by side, frame by frame, in the body's own frame: rows 1 and 5 on the truth.
+
+    The same records, colours and direction lines as the outline panels of ``turn_figure``; no solve.
+    """
+    from . import compare_turns as C
+
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 5.9), dpi=100)
+    fig.subplots_adjust(wspace=0.03, top=0.76, bottom=0.15, left=0.02, right=0.98)
+    panels = []
+    for ax, (case, words) in zip(axes, C.CASES):
+        setting = S.SETTINGS[case]()
+        got = C.read_case(run_date, case, [shown_draw])['draws'][shown_draw]['rows']
+        matched, now = C.directions(case)
+        bare(ax); ax.set_xlim(-2.0, 2.0); ax.set_ylim(-2.0, 2.0)
+        fill, = ax.fill([0], [0], color=FILL, zorder=0)
+        true_line, = ax.plot([], [], color=INK, lw=1.5, label='true boundary')
+        fits = {key: ax.plot([], [], color=COLOUR[key], lw=2.1, label=label)[0]
+                for key, label in (('static', 'normal processing'), ('table', 'two-cycle table'))}
+        now_line, = ax.plot([], [], color=INK, lw=1.6, label='to the antennas now')
+        matched_line, = ax.plot([], [], color=MUTED, lw=1.2, ls=(0, (2, 2)), label='matched direction (the still case)')
+        ax.set_title(f'the body {words}', loc='left', fontsize=11.5, color=INK, fontweight='bold')
+        text = ax.text(0.02, -0.02, '', transform=ax.transAxes, color=MUTED, fontsize=9.5, va='top', linespacing=1.35)
+        panels.append((setting, got, matched, now, fill, true_line, fits, now_line, matched_line, text))
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, fontsize=9.5, loc='upper left', bbox_to_anchor=(0.012, 0.885), ncol=5,
+               labelcolor=INK, columnspacing=1.2, handlelength=1.6)
+    fig.suptitle('Setting C. Three fixed antenna pairs; the body passes below them, pulsing, with its pose known',
+                 x=0.02, ha='left', fontsize=12, fontweight='bold', color=INK, y=0.975)
+    detail = fig.text(0.02, 0.905, '', color=MUTED, fontsize=10)
+    fig.text(0.02, 0.015, f'Saved records of {run_date}, noise draw {shown_draw}; no new solves. '
+             'Only the judged rows ran (the user\'s time limit).', color=MUTED, fontsize=8.5)
+    count = len(panels[0][0].frames)
+
+    def draw(f):
+        for setting, got, matched, now, fill, true_line, fits, now_line, matched_line, text in panels:
+            truth = setting.truth(setting.frames[f]).values(500)
+            fill.set_xy(np.stack([truth.real, truth.imag], 1))
+            true_line.set_data(np.append(truth.real, truth.real[0]), np.append(truth.imag, truth.imag[0]))
+            scores = []
+            for key, line in fits.items():
+                if got[key] is None:
+                    scores.append(f"{'normal processing' if key == 'static' else 'two-cycle table'}: no usable result"); continue
+                z = stored(got[key], f)
+                line.set_data(np.append(z.real, z.real[0]), np.append(z.imag, z.imag[0]))
+                scores.append(f"{'normal processing' if key == 'static' else 'two-cycle table'} {got[key]['error'][f]:.3f}")
+            for toward, line in ((now[f], now_line), (matched[f], matched_line)):
+                unit = toward/abs(toward)
+                line.set_data([0, 1.75*unit.real], [0, 1.75*unit.imag])
+            text.set_text('boundary error, as a fraction of the radius:\n' + ', '.join(scores))
+        detail.set_text(f"Frame {f+1} of {count}, t = {panels[0][0].frames[f].time:.2f}; project solver (modal Müller), 5% noise; "
+                        "outlines in the body's own frame")
+        return []
+
+    FuncAnimation(fig, draw, frames=count, blit=False).save(target, writer=PillowWriter(fps=frames_per_second))
+    plt.close(fig)
+
+
 def sides_figure(run_date, target):
     """Setting C, row 5: the three ways to split the boundary, both cases side by side, every noise draw."""
     from . import compare_turns as C
@@ -409,7 +467,8 @@ def main():
     if arguments.setting == 'C':
         turn_figure(arguments.run_date, out/'case_C_both.png')
         sides_figure(arguments.run_date, out/'sides_C.png')
-        print(f"wrote {out/'case_C_both.png'} and {out/'sides_C.png'}")
+        turn_animation(arguments.run_date, out/'setting_C_both.gif')
+        print(f"wrote {out/'case_C_both.png'}, {out/'sides_C.png'} and {out/'setting_C_both.gif'}")
         return
     lines = {'D': [(0.1, "E4's line: 0.1")], 'A': [(R.FAIL_LINE, f'"each frame alone fails" above {R.FAIL_LINE:g}')]}.get(arguments.setting, [])
     level = f'_noise_{arguments.noise:g}' if arguments.setting == 'A' else ''      # setting A has one pair of files per level
