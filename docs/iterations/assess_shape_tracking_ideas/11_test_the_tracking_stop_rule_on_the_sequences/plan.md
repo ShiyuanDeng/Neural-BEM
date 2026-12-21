@@ -7,6 +7,8 @@ Activity 11 of [assess_shape_tracking_ideas](../). Written 21 December 2026 by `
 - **Rule off:** repeated the saved trace bitwise up to the end of stage 3, ending at 798 units.
 - **Rule on:** cut at stage 1, step 4, at 285 units, as the replay says. It ended at 684 units and 0.21% after 5.4 s on the fit clock, against 1807 units and 15.4 s for the full schedule.
 
+**Production** ran on 21 December, 04:18–04:58 UTC, after the go at `3f9fa6d68`: see [results.md](results.md).
+
 These check fits ran under the driver before the no-inheritance arm was added. That change adds an arm and record keys, not a fit path. The code check run just before production confirms the solvers are the same as when these fits ran ([Checks](#checks-before-production), item 6). Production waits for the go.
 
 ## Question
