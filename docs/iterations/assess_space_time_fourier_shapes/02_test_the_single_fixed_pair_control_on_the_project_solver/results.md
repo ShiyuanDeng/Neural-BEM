@@ -56,13 +56,15 @@ In the figure, "a perfect fit scores 0.006" is the score of the band-8 arclength
 
 Boundary error in units of the body radius a, mean over the 24 frames. Six-draw mean, with the lowest and highest draw. The E1 score is the toy's `bdry_err`.
 
-| Row | Setting | E1 score | Facing side | Far side | Misfit/noise | Numbers stored |
-|---|---|---|---|---|---|---|
-| Normal processing | one shape for the window | 0.190 (0.188 to 0.191) | 0.187 | 0.191 | 193 | 17 |
-| Each frame alone | fixed lam 0.1, 4 steps | 0.178 (0.177 to 0.179) | 0.115 | 0.226 | 0.26 | 408 |
-| Frame after frame | fixed lam 0.1, 4 steps | 0.167 (0.159 to 0.172) | 0.114 | 0.208 | 0.28 | 408 |
-| Change penalty | fixed mu 1e4 | 0.615 (0.520 to 0.796) | 0.528 | 0.657 | 0.21 | 408 |
-| Joint table, Legendre | 2 terms in 5 draws, 3 in 1 | 0.595 (0.423 to 0.813) | 0.503 | 0.622 | 0.78 | 34 or 51 |
+| Row | Setting | E1 score | Facing side | Far side | Misfit/noise | Numbers stored | Seconds |
+|---|---|---|---|---|---|---|---|
+| Normal processing | one shape for the window | 0.190 (0.188 to 0.191) | 0.187 | 0.191 | 193 | 17 | 17 |
+| Each frame alone | fixed lam 0.1, 4 steps | 0.178 (0.177 to 0.179) | 0.115 | 0.226 | 0.26 | 408 | 65 |
+| Frame after frame | fixed lam 0.1, 4 steps | 0.167 (0.159 to 0.172) | 0.114 | 0.208 | 0.28 | 408 | 100 |
+| Change penalty | fixed mu 1e4 | 0.615 (0.520 to 0.796) | 0.528 | 0.657 | 0.21 | 408 | 2,138 |
+| Joint table, Legendre | 2 terms in 5 draws, 3 in 1 | 0.595 (0.423 to 0.813) | 0.503 | 0.622 | 0.78 | 34 or 51 | 1,903 (its start beside: 2,138) |
+
+Seconds are task wall seconds, six-draw means, with 16 workers on 24 threads (column added on 21 December at the user's request, from the saved summary; no number above changed). The table's fit starts from the fixed change-penalty fit, so that fit's seconds stand beside. The seconds are for the chosen term count; every Legendre count tried took 8,571 s a draw. More under "Cost".
 
 Beside these, never judged:
 

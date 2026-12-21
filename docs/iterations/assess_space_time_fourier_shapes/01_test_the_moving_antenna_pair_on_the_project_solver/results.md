@@ -45,14 +45,16 @@ Run 21 December 2026 by `investigator-fable` (Claude Fable 5.2, Herdr wD:p1), af
 
 Boundary error in units of the body radius a, mean over the 48 frames. Six-draw mean, with the lowest and highest draw. The E1 score is the toy's `bdry_err`; its floor is about 0.006.
 
-| Method | Setting | E1 score | Facing side | Far side | Misfit/noise | Numbers stored |
-|---|---|---|---|---|---|---|
-| Normal processing | one shape per pass | 0.068 (0.065 to 0.073) | 0.058 | 0.076 | 2.37 | 68 |
-| Each frame alone | fixed lam 1, 4 steps | 0.203 (0.202 to 0.204) | 0.177 | 0.227 | 1.88 | 816 |
-| Frame after frame | fixed lam 0.1, 2 steps | 0.051 (0.046 to 0.056) | 0.038 | 0.062 | 0.37 | 816 |
-| Change penalty | fixed mu 1e4 | 0.030 (0.024 to 0.033) | 0.024 | 0.035 | 0.32 | 816 |
-| **Joint table, Legendre** | 3 terms by the misfit rule | **0.019 (0.014 to 0.023)** | 0.007 | 0.026 | 0.87 | 51 |
-| Joint table, cosines | 4 terms by the misfit rule | 0.031 (0.023 to 0.035) | 0.015 | 0.041 | 0.98 | 68 |
+| Method | Setting | E1 score | Facing side | Far side | Misfit/noise | Numbers stored | Seconds |
+|---|---|---|---|---|---|---|---|
+| Normal processing | one shape per pass | 0.068 (0.065 to 0.073) | 0.058 | 0.076 | 2.37 | 68 | 101 |
+| Each frame alone | fixed lam 1, 4 steps | 0.203 (0.202 to 0.204) | 0.177 | 0.227 | 1.88 | 816 | 146 |
+| Frame after frame | fixed lam 0.1, 2 steps | 0.051 (0.046 to 0.056) | 0.038 | 0.062 | 0.37 | 816 | 142 |
+| Change penalty | fixed mu 1e4 | 0.030 (0.024 to 0.033) | 0.024 | 0.035 | 0.32 | 816 | 975 |
+| **Joint table, Legendre** | 3 terms by the misfit rule | **0.019 (0.014 to 0.023)** | 0.007 | 0.026 | 0.87 | 51 | 670 (its start beside: 975) |
+| Joint table, cosines | 4 terms by the misfit rule | 0.031 (0.023 to 0.035) | 0.015 | 0.041 | 0.98 | 68 | 1,133 (its start beside: 975) |
+
+Seconds are task wall seconds, six-draw means, with 16 workers on 24 threads (column added on 21 December at the user's request, from the saved summary; no number above changed). A table's fit starts from the fixed change-penalty fit, so that fit's seconds stand beside. The seconds are for the chosen term count; every count tried took 4,055 s (Legendre) and 5,364 s (cosines) a draw. More under "Cost".
 
 Beside these, methods 2 to 4 at their best setting against the truth, chosen within each draw:
 
