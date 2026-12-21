@@ -11,6 +11,10 @@ Run 21 December 2026 by `investigator-fable` (Claude Fable 5.2, Herdr wD:p1). [P
 3. **The expectation is neither confirmed nor contradicted as a whole.** "No gain up to 30%" agrees with the one such level that ran. "A gain appears only where each frame alone starts to fail" is not tested: there is no gain at any level. 5% and 10% did not run, so rules 7 to 12 make no statement about the sweep.
 4. **Beside, not judged:** at 30% the table with 3 time terms scores 0.0238, below the change penalty's 0.0258. The misfit rule takes 2 terms, because 2 terms already fit the data to the noise (misfit over noise 1.00 to 1.03). Part of "no gain" is the rule for the term count.
 
+![Error against noise for the judged rows](figures/error_against_noise_A.png)
+
+![30% noise: outlines at four times and error against time](figures/case_A_noise_0.3.png)
+
 ## What ran and what was cut
 
 **Scene and methods** are the plan's: setting A, eight fixed antennas, 24 frames, the body grows, changes shape and drifts; project solver `modal_muller`, CPU, centred start circle. The nine hashed modules are at `663b401c2` in every record; `solvers/` is unchanged.
@@ -94,6 +98,19 @@ Mean boundary error over the 24 frames, as a fraction of the body radius; six-dr
 - Two terms and three terms fit the data equally well by the misfit (1.00 to 1.03 against 0.99 to 1.00). The misfit cannot tell them apart at this noise, and the rule then takes the smaller.
 - At 100% only draws 0 and 1 have the higher counts: 3 terms gives 0.0550 and 0.0761 there, against 0.0469 and 0.0668 with 2 terms. At 60% no higher count ran.
 
+**Draw 0 of 30%, the one draw with every row** (one draw, so no reading):
+
+| Row | Fixed setting | Tuned against the truth | Its grid |
+|---|---|---|---|
+| Each frame alone | 0.1376 (lam 1, 4 steps) | 0.0530 (lam 0.01, 4 steps) | 0.053 to 0.203 |
+| Frame after frame | 0.0452 (lam 1, 2 steps) | 0.0320 (lam 0.1, 2 steps) | 0.032 to 0.135 |
+| Change penalty | 0.0237 (mu 1e4) | 0.0237 (mu 1e4) | 0.0237 to 0.0526 |
+| Legendre table | 0.0328 (2 terms, by the rule) | 0.0197 (3 terms) | 0.0197 to 0.0328 |
+| Cosine table | 0.0321 (3 terms, by the rule) | | |
+
+- **"Each frame alone" depends strongly on its setting.** At lam 0.01 it scores 0.053 in this draw, against 0.138 at the fixed lam 1. The fixed settings come from the toy's saved results. So "each frame alone fails" here is a statement about that fixed setting.
+- **Draw 0's times were measured before the heavy load** (16 workers, one run): change penalty 278 s, the chosen table fit 335 s, all four table counts 698 s, the whole draw of 30 tasks 671 s of wall time.
+
 **The table against its projected start.** The table starts from the change-penalty result projected on its time functions. It ended with a higher error than that start in 6, 5 and 4 of the six draws at 30%, 60% and 100%.
 
 ## Against the instructions and the toy
@@ -108,7 +125,7 @@ The instructions expect: "No gain for the table up to 30% (toy: 0.021 against 0.
 
 - The toy's rows 2 to 4 are tuned against the truth; the project's are at fixed settings. The two forward models differ. The toy is a guide only.
 - **Same direction as the toy at 30% and 100%:** the table is behind. At 60% the toy has the table level with the best baseline; here it is behind by 0.007.
-- **"Each frame alone" differs most.** In the toy it never fails (0.06 at 100%). Here it scores about 0.14 at every level, at its fixed setting. Its error barely moves with the noise (0.139 to 0.146), so noise is not what limits it. Its truth-tuned setting exists for draw 0 of 30% only and is not read here.
+- **"Each frame alone" differs most.** In the toy it never fails (0.06 at 100%). Here it scores about 0.14 at every level, at its fixed setting. Its error barely moves with the noise (0.139 to 0.146), so noise is not what limits it. In the one draw with the tuning grid, lam 0.01 gives 0.053 (see "Beside").
 
 ## Failures and limits of this run
 
@@ -120,7 +137,7 @@ The instructions expect: "No gain for the table up to 30% (toy: 0.021 against 0.
 ## Conclusions
 
 1. On the project solver, at 30%, 60% and 100% noise, the joint Legendre table with its term count chosen by the misfit rule does not beat the fixed change penalty in the mean. It is ahead of "each frame alone" in every draw. Against "frame after frame" it is ahead in the mean at 30% and 60% and behind at 100%.
-2. "Each frame alone" at its fixed setting fails at all three levels, with an error that does not depend on the noise.
+2. "Each frame alone" at its fixed setting fails at all three levels, with an error that does not depend on the noise. One draw with the tuning grid points at the setting (0.053 at lam 0.01), not at the method.
 3. The misfit rule takes 2 time terms at every level and draw. At 30%, 3 terms would score 0.0238 against 0.0428 with 2 terms. A rule that could tell 2 from 3 terms would change the reading at 30% to roughly level with the change penalty.
 4. Whether the fixed array is worth pitching is the user's judgement (plan, rule 13). These readings give no level with a gain.
 
@@ -130,11 +147,12 @@ The instructions expect: "No gain for the table up to 30% (toy: 0.021 against 0.
 - The comparison with truth-tuned rows, and the cosine table, beyond draw 0 of 30%.
 - What the misfit rule costs at 60% and 100%: the higher term counts did not run there.
 - Run time free of load. The seconds here are for the record, not for comparing methods.
-- Why "each frame alone" stays near 0.14. No test was made of it.
+- How "each frame alone" scores at a better setting over six draws. Only draw 0 of 30% has the grid.
 
 ## Evidence
 
 - **Records:** `results/bem/space_time_shapes/2026-12-21/setting_A/noise_0.3`, `noise_0.6`, `noise_1` (one JSON per task and draw). Logs: `noise_0.3/run_draw_0.log`, `noise_0.3/run_draws_1_to_5.log` (the stopped run), `run_judged_30_100_60.log`, `../run_held_now_E2_60.log`, `../resolve_held.log`.
 - **Readings:** [`cut_readings.json`](../../../../results/bem/space_time_shapes/2026-12-21/setting_A/cut_readings.json), printed in [tables.md](tables.md) by [`cut_readings.py`](../../../../experiments/fit_space_time_shapes/cut_readings.py); its rules are tested in [`test_cut_readers.py`](../../../../experiments/fit_space_time_shapes/test_cut_readers.py).
+- **Figures:** [error_against_noise_A.png](figures/error_against_noise_A.png); [case_A_noise_0.3.png](figures/case_A_noise_0.3.png), [case_A_noise_0.6.png](figures/case_A_noise_0.6.png), [case_A_noise_1.png](figures/case_A_noise_1.png); the animation [setting_A_noise_0.3.gif](figures/setting_A_noise_0.3.gif). Drawn by [`figures.py`](../../../../experiments/fit_space_time_shapes/figures.py) from the saved records; outlines are noise draw 0.
 - **Commits:** draw 0 `1ba9c5196`; the launcher and its check `e407c0f9d`; the cuts in the plan `4fcd0ccb0`; the records `d21679352`; the readings `9bf8cd48a`.
 - **The launcher check:** [check_launcher_table_branch_output.txt](../04_test_the_body_passing_three_fixed_pairs_with_known_pose/check_launcher_table_branch_output.txt): the launcher's copy of the table code redid a saved record of this setting with no difference.

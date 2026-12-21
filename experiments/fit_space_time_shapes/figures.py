@@ -49,9 +49,25 @@ plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11, 'axes.edgeco
                      'figure.dpi': 150, 'savefig.dpi': 150})
 
 
+def level_summary(run_date, setting, noise, draws):
+    """The driver's summary of a level: its file when that covers ``draws``, else formed here and not written.
+
+    A level cut to the judged rows has no summary file for all its draws (the driver withholds it), but its
+    judged rows are all there; the driver's own ``summarise`` reads them. None when the level has no records.
+    """
+    path = R.folder(run_date, setting, noise)/'summary.json'
+    if path.exists():
+        summary = json.loads(path.read_text())
+        if {row['draw'] for row in summary['draws']} >= set(draws):
+            return summary
+    if not any((R.folder(run_date, setting, noise)/f'draw_{draw}').is_dir() for draw in draws):
+        return None
+    return json.loads(json.dumps(R.summarise(run_date, setting, noise, list(draws), write=False)))
+
+
 def chosen_records(run_date, setting, noise, draws):
     """Per method, one record per draw at its truth-free setting; and the label of that setting."""
-    summary = json.loads((R.folder(run_date, setting, noise)/'summary.json').read_text())
+    summary = level_summary(run_date, setting, noise, draws)
     fixed = summary['fixed_settings']
     by_draw = {row['draw']: row for row in summary['draws']}
     names, labels = {}, {}
@@ -219,21 +235,21 @@ def animation(setting_name, noise, run_date, target, shown_draw=0, frames_per_se
     plt.close(fig)
 
 
-def noise_figure(setting_name, run_date, levels, target):
+def noise_figure(setting_name, run_date, levels, target, draws=(0, 1, 2, 3, 4, 5)):
     """The judged rows against the noise level: six-draw mean, band from the lowest to the highest draw.
 
-    From each level's ``summary.json``. A row is drawn at a level only when all of the level's draws have a score.
+    From each level's summary (``level_summary``). A row is drawn at a level only when all of the level's draws
+    have a score. A level without records is named as not run.
     """
     rows = (('static', lambda v: v['static']), ('alone', lambda v: v['fixed']['alone']),
             ('sweep', lambda v: v['fixed']['sweep']), ('penalty', lambda v: v['fixed']['penalty']),
             ('table', lambda v: v['table_leg']))
-    verdicts, draws = {}, set()
+    verdicts, counts = {}, set()
     for noise in levels:
-        path = R.folder(run_date, setting_name, noise)/'summary.json'
-        if path.exists():
-            summary = json.loads(path.read_text())
+        summary = level_summary(run_date, setting_name, noise, draws)
+        if summary is not None:
             verdicts[noise] = summary['verdict']
-            draws.add(len(summary['draws']))
+            counts.add(len(summary['draws']))
     fig, ax = plt.subplots(figsize=(8.6, 5.4))
     fig.subplots_adjust(top=0.71, bottom=0.17, left=0.11, right=0.97)
     for method, pick in rows:
@@ -262,11 +278,11 @@ def noise_figure(setting_name, run_date, levels, target):
     fig.suptitle(TITLES.get(setting_name, f'Setting {setting_name}'), x=0.11, ha='left', fontsize=12.5, fontweight='bold',
                  color=INK, y=0.975)
     missing = [f'{noise:.0%}' for noise in levels if noise not in verdicts]
-    count = '/'.join(str(n) for n in sorted(draws)) or 'no'
+    count = '/'.join(str(n) for n in sorted(counts)) or 'no'
     fig.text(0.11, 0.935, 'Error against noise, project solver (modal Müller).\n'
              f"Lines: mean over the noise draws ({count} at each level); bands: lowest to highest draw."
-             + (f"\nNo summary yet: {', '.join(missing)}." if missing else ''), color=MUTED, fontsize=9.5, va='top', linespacing=1.35)
-    fig.text(0.11, 0.02, f'From the summaries of {run_date} (results/bem/space_time_shapes); no new solves. '
+             + (f"\nNot run: {', '.join(missing)}." if missing else ''), color=MUTED, fontsize=9.5, va='top', linespacing=1.35)
+    fig.text(0.11, 0.02, f'From the saved records of {run_date} (results/bem/space_time_shapes); no new solves. '
              'Every method at a setting chosen without the truth.', color=MUTED, fontsize=9)
     fig.savefig(target, bbox_inches='tight'); plt.close(fig)
 
@@ -405,7 +421,7 @@ def main():
     print(f'wrote {case} and {movie}')
     if arguments.against_noise:
         sweep = out/f'error_against_noise_{arguments.setting}.png'
-        noise_figure(arguments.setting, arguments.run_date, arguments.against_noise, sweep)
+        noise_figure(arguments.setting, arguments.run_date, arguments.against_noise, sweep, arguments.draws)
         print(f'wrote {sweep}')
 
 
