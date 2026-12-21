@@ -10,7 +10,11 @@ recover, with the toy's weak prior of size ``TAU`` on every unknown:
   (eigenvalues of F'F above 1/TAU^2). A frame cannot see more directions than it has real data.
 - ``table``: all frames tied to the time functions Z. The noise part is the rms normal move that
   the noise leaves undetermined; the floor is what Z cannot represent of the true motion. One
-  constant time function (n_t = 1) is the window read as one shape.
+  constant time function (n_t = 1) is the window read as one shape; no table fit tries it.
+
+What it says is limited (review of plan 02): it is the local uncertainty at the truth under a chosen
+prior. A small value can go with a poor fit in time or with another shape that fits the data. It is
+compared at the same time functions and term count, with the floor beside it.
 
 With no data at all the prior alone gives ``no_data``. Plan: activity 02 of
 docs/iterations/assess_space_time_fourier_shapes, "The added reading".
@@ -114,12 +118,13 @@ def main():
         target = R.folder(arguments.run_date, setting, arguments.noise)/'information_at_truth.json'
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(out, indent=1))
-        best = min(out['table']['leg'], key=lambda row: row['noise_part'])
         print(f"setting {setting}: each frame alone sees {out['alone']['seen_mean']:.1f} of {M.NA} directions "
               f"(predicted error {out['alone']['predicted_error']:.3f}; no data {out['no_data']:.3f}); "
-              f"Legendre table, smallest noise part {best['noise_part']:.3f} at {best['time_terms']} terms "
-              f"(floor {best['floor']:.3f}, sees {best['seen']} of {best['unknowns']}); wrote {target.relative_to(R.ROOT)}")
-
+              f"wrote {target.relative_to(R.ROOT)}")
+        for basis, rows in out['table'].items():          # every count, as it is: no smallest value is picked
+            print(f'   {basis} table, terms: noise part, floor, seen of unknowns | '
+                  + ' | '.join(f"{row['time_terms']}: {row['noise_part']:.3f}, {row['floor']:.3f}, {row['seen']} of {row['unknowns']}"
+                               for row in rows))
 
 if __name__ == '__main__':
     main()
