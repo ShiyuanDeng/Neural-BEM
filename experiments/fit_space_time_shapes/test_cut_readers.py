@@ -68,10 +68,10 @@ def read(scores):
                 highest=max(usable_scores, default=None))
 
 
-def summary(table, alone, sweep, penalty, faults=(), draws=6):
+def summary(table, alone, sweep, penalty, faults=(), draws=6, tried=None):
     def cell(score):
         return None if score is None else dict(mean_error_without_floor=score-0.001)
-    rows = [dict(static=cell(0.2), table_leg=dict(result=cell(table[n]), chosen=2, fallback=False, tried=[]),
+    rows = [dict(static=cell(0.2), table_leg=dict(result=cell(table[n]), chosen=2, fallback=False, tried=tried or []),
                  alone=dict(fixed=cell(alone[n])), sweep=dict(fixed=cell(sweep[n])), penalty=dict(fixed=cell(penalty[n])))
             for n in range(draws)]
     verdict = dict(faults=list(faults), static=read([0.2]*draws), table_leg=read(table),
@@ -82,6 +82,7 @@ def summary(table, alone, sweep, penalty, faults=(), draws=6):
 
 def level(monkeypatch, noise=0.6, draws=6, **rows):
     monkeypatch.setattr(R, 'summarise', lambda *a, **k: summary(draws=draws, **rows))
+    monkeypatch.setattr(Q.placeholders, 'refuse', lambda run_date: None)
     return Q.level('2026-12-21', noise, list(range(draws)))
 
 
@@ -115,3 +116,31 @@ def test_fewer_draws_are_read_and_labelled(monkeypatch):
     got = level(monkeypatch, noise=0.05, draws=2, table=[0.02]*2, alone=[0.03]*2, sweep=[0.025]*2, penalty=[0.015]*2,
                 faults=['the draws are not 0 to 5, each once'])
     assert got['draws'] == [0, 1] and not got['six_draws'] and got['reading']['outcome'] == 'no mean gain'
+
+
+def test_a_higher_count_not_run_is_no_fault_only_when_a_lower_count_reached_the_limit(monkeypatch):
+    rows = dict(table=[0.05]*6, alone=[0.15]*6, sweep=[0.08]*6, penalty=[0.06]*6)
+    fits = [dict(time_terms=2, status='ok', misfit=1.02), dict(time_terms=3, status='missing', misfit=None)]
+    spared = level(monkeypatch, faults=['draw 4: no record of table_leg_nt3'], tried=fits, **rows)
+    assert spared['faults'] == [] and spared['reading']['outcome'] == 'mean gain'
+    assert 'draw 4 table_leg_nt3' in spared['tables_not_run_by_the_rule']
+    above = [dict(time_terms=2, status='ok', misfit=1.2), dict(time_terms=3, status='missing', misfit=None)]
+    needed = level(monkeypatch, faults=['draw 4: no record of table_leg_nt3'], tried=above, **rows)
+    assert needed['reading'] is None and needed['withheld'] == 'draw 4: no record of table_leg_nt3'
+
+
+def test_no_reading_while_a_placeholder_remains(tmp_path):
+    import json
+    import pytest
+    from experiments.fit_space_time_shapes import placeholders
+    from experiments.fit_space_time_shapes import run_tables_helper as H
+    draw = tmp_path/'2026-12-21'/'setting_A'/'noise_0.6'/'draw_3'
+    draw.mkdir(parents=True)
+    (draw/'static.json').write_text(json.dumps(dict(spec={}, status='ok', reason='a claimed thing in the text')))
+    placeholders.refuse('2026-12-21', tmp_path)                                  # a real record alone: nothing refused
+    assert H.hold(draw/'table_leg_nt3.json')
+    assert placeholders.left('2026-12-21', tmp_path) == ['setting_A/noise_0.6/draw_3/table_leg_nt3.json']
+    with pytest.raises(SystemExit, match='1 placeholders'):
+        placeholders.refuse('2026-12-21', tmp_path)
+    H.release(draw/'table_leg_nt3.json')
+    placeholders.refuse('2026-12-21', tmp_path)

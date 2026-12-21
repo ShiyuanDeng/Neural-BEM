@@ -19,6 +19,8 @@ import json
 
 import numpy as np
 
+from . import methods as M
+from . import placeholders
 from . import run_judged as J
 from . import run_setting as R
 
@@ -28,12 +30,21 @@ ROW_NAMES = dict(static='Normal processing', alone='Each frame alone, fixed', sw
 
 
 def level(run_date, noise, draws):
+    placeholders.refuse(run_date)
     summary = R.summarise(run_date, SETTING, noise, draws, write=False)
     verdict = summary['verdict']
     judged = set(J.judged_names(SETTING, noise)[0])
+    spared = set()                      # a higher term count not run because a lower one reached the misfit limit
+    for draw, row in zip(draws, summary['draws']):
+        tried = row['table_leg']['tried']
+        met = [t['time_terms'] for t in tried if t['misfit'] is not None and t['misfit'] <= M.MISFIT_LIMIT]
+        spared |= {f"draw {draw}: no record of table_leg_nt{t['time_terms']}" for t in tried
+                   if met and t['status'] == 'missing' and t['time_terms'] > met[0]}
     cut, faults = [], []
     for fault in verdict['faults']:
         name = fault.split('no record of ')[-1]
+        if fault in spared:
+            continue
         (cut if 'no record of ' in fault and name not in judged else faults).append(fault)
     faults = [fault for fault in faults if fault != 'the draws are not 0 to 5, each once']
     rows = dict(static=verdict['static'], table_leg=verdict['table_leg'], **verdict['fixed'])
@@ -46,6 +57,7 @@ def level(run_date, noise, draws):
     table = rows['table_leg']
     out = dict(setting=SETTING, noise=noise, draws=list(draws), six_draws=sorted(draws) == R.SIX_DRAWS,
                every_row_ran=not cut, tasks_not_run=sorted({fault.split('no record of ')[-1] for fault in cut}),
+               tables_not_run_by_the_rule=sorted(fault.replace(': no record of', '') for fault in spared),
                faults=faults, fixed_settings=summary['fixed_settings'], rows=rows, without_floor=floorless,
                chosen_terms=[d['table_leg']['chosen'] for d in summary['draws']],
                fallback=[d['table_leg']['fallback'] for d in summary['draws']],
@@ -107,6 +119,8 @@ def print_tables(levels):
     print()
     for got in levels:
         worse = got['table_ended_worse_than_its_start']
+        print(f"{got['noise']:.0%}: tables not run because a lower term count reached the misfit limit: "
+              f"{got['tables_not_run_by_the_rule'] or 'none'}")
         print(f"{got['noise']:.0%}: tasks not run {got['tasks_not_run'] or 'none'}; faults {got['faults'] or 'none'}; flags "
               f"{got['flags'] or 'none'}; table by the lowest misfit in draws "
               f"{[n for n, f in zip(got['draws'], got['fallback']) if f] or 'none'}; table worse than its start in draws "

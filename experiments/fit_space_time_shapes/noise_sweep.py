@@ -143,12 +143,14 @@ def print_tables(summaries, statement):
 
 
 def main():
+    from . import placeholders
     from . import run_setting as R
     parser = argparse.ArgumentParser()
     parser.add_argument('--setting', default='A')
     parser.add_argument('--run-date', required=True)
     parser.add_argument('--noise', type=float, nargs='+', default=list(LEVELS))
     arguments = parser.parse_args()
+    placeholders.refuse(arguments.run_date)
     summaries = {}
     for noise in arguments.noise:
         path = R.folder(arguments.run_date, arguments.setting, noise)/'summary.json'

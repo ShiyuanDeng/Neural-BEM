@@ -19,6 +19,7 @@ import json
 import numpy as np
 
 from . import methods as M
+from . import placeholders
 from . import run_judged as J
 from . import run_setting as R
 from . import scene as S
@@ -47,14 +48,19 @@ def directions(case):
 
 def read_case(run_date, case, draws):
     """Records of the judged tasks, the chosen table and the faults of one case."""
+    placeholders.refuse(run_date)
     names, after = J.judged_names(case, NOISE)
     start = f'penalty_mu{M.MU_START:g}'
-    out = dict(draws={}, missing=[], errors=[], stale_no_start=[], not_usable=[])
+    out = dict(draws={}, missing=[], errors=[], stale_no_start=[], not_usable=[], not_run_by_the_rule=[])
     for draw in draws:
         base = R.folder(run_date, case, NOISE)/f'draw_{draw}'
         records = {name: json.loads((base/f'{name}.json').read_text()) if (base/f'{name}.json').exists() else None
                    for name in names}
-        out['missing'] += [f'draw {draw} {name}' for name, record in records.items() if record is None]
+        fits = [n for n in J.TWO_CYCLE_TERMS if R.usable(records[f'table_four_nt{n}'])
+                and records[f'table_four_nt{n}']['misfit'] <= M.MISFIT_LIMIT]
+        spared = [f'table_four_nt{n}' for n in J.TWO_CYCLE_TERMS if fits and n > fits[0] and records[f'table_four_nt{n}'] is None]
+        out['not_run_by_the_rule'] += [f'draw {draw} {name}' for name in spared]
+        out['missing'] += [f'draw {draw} {name}' for name, record in records.items() if record is None and name not in spared]
         out['errors'] += [f'draw {draw} {name}' for name, record in records.items()
                           if record is not None and record['status'] == 'error']
         out['stale_no_start'] += [f'draw {draw} {name}' for name in after if records[name] is not None
@@ -63,6 +69,9 @@ def read_case(run_date, case, draws):
         chosen = None if choice['chosen'] is None else records[f"table_four_nt{choice['chosen']}"]
         rows = dict(static=records['static'], penalty=records[start], table=chosen)
         out['not_usable'] += [f'draw {draw} {key}' for key, record in rows.items() if not R.usable(record)]
+        for tried in choice['tried']:
+            if f"table_four_nt{tried['time_terms']}" in spared:
+                tried['status'] = 'not run, a lower count reached the limit'
         out['draws'][draw] = dict(records=records, choice=choice,
                                   rows={key: record if R.usable(record) else None for key, record in rows.items()})
     return out
@@ -124,7 +133,8 @@ def case_summary(run_date, case, draws):
                  start_error=six([None if got['draws'][draw]['rows']['table'] is None
                                   else float(np.mean(got['draws'][draw]['rows']['table']['start_error'])) for draw in draws]))
     rigid, joint = rows['static']['error'], rows['table']['error']
-    summary = dict(case=case, noise=NOISE, draws=list(draws), faults=faults, not_usable=got['not_usable'], rows=rows, table=table,
+    summary = dict(case=case, noise=NOISE, draws=list(draws), faults=faults, not_usable=got['not_usable'],
+                   tables_not_run_by_the_rule=got['not_run_by_the_rule'], rows=rows, table=table,
                    withheld=faults[0] if faults else None)
     if faults:
         summary.update(rule_2=None, rule_3=None, rule_4=None)
@@ -167,6 +177,7 @@ def far_side(still, turning, key, split='matched', side='far'):
 
 
 def compare(run_date, draws=SIX_DRAWS):
+    placeholders.refuse(run_date)
     cases = {case: case_summary(run_date, case, draws) for case, _ in CASES}
     still, turning = cases['C_turns0'], cases['C_turns1']
     rule_6 = {key: {split: {side: far_side(still, turning, key, split, side) for side in ('far', 'facing')}
@@ -191,7 +202,8 @@ def print_tables(result):
     for case, words in CASES:
         c = cases[case]
         print(f"\n### Case {case}: the body {words}\n")
-        print(f"faults: {c['faults'] or 'none'}; rows without a usable result: {c['not_usable'] or 'none'}\n")
+        print(f"faults: {c['faults'] or 'none'}; rows without a usable result: {c['not_usable'] or 'none'}")
+        print(f"tables not run because a lower term count reached the misfit limit: {c['tables_not_run_by_the_rule'] or 'none'}\n")
         print('| Row | ' + ' | '.join(f'draw {n}' for n in c['draws']) + ' | Mean | Lowest | Highest | Without the floor | Misfit/noise |')
         print('|---|' + '---|'*(len(c['draws'])+5))
         for key, label in ROWS:

@@ -12,6 +12,7 @@ import numpy as np
 
 from . import methods as M
 from . import run_setting as R
+from . import placeholders
 
 ROWS = (('Normal processing', lambda d: d['static'], None),
         ('Each frame alone, best against the truth', lambda d: d['alone']['tuned'], ('lam', 'nit')),
@@ -52,6 +53,7 @@ def main():
     parser.add_argument('--noise', type=float, required=True)
     parser.add_argument('--run-date', required=True)
     arguments = parser.parse_args()
+    placeholders.refuse(arguments.run_date)
     base = R.folder(arguments.run_date, arguments.setting, arguments.noise)
     summary = json.loads((base/'summary.json').read_text())
     draws = summary['draws']
