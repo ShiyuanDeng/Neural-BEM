@@ -195,3 +195,70 @@ These are leads, not quote-checked in this review except where marked.
 
 From this folder, run `CUDA_VISIBLE_DEVICES="" /home/drdeng/miniconda3/envs/EMNerf/bin/python review_opus_diagnostic_checks.py`.
 It reads the 03 records and frame truths, and the 19 November cold records. It writes nothing.
+
+## Fixes checked
+
+Checked 21 December 2026 against `a740cd97d`. I checked only the four must-fix items and the newly
+added sources. No fit and no GPU use. `checks.py` reruns byte for byte against the new
+`checks_output.txt`.
+
+### Verdict: done
+
+**1. Pivot: done.** The forecast now applies the whole old-to-latest map, the latest outline turned
+about the older centroid and then moved to the latest centroid ([checks.py](checks.py#L128)). This is
+the map I asked for. Its scores match my independent ones to 1e-4 (38.8069%, 0.0168%). The headline,
+the table and test 1 now say that neither 03 nor 07 can test pivot estimation.
+
+**2. Ranks 3 and 4: done.** Registration is now rank 3 and the field change rank 4, with the reason
+given. Test 2 has three arms: carry, registration and field change. The field change is preferred
+only if it beats registration on start error at no extra median time. The budget works out: 24
+two-step corrections plus 8 preparations come to about 35 s, or 42 s with extra trials.
+
+**3. Shape-space costs: done.** Rows 5 and 7 price the rigid state (4 variables, 9F, 171 forward
+solves, about 1.32 s) separately from free deformation (47 variables, 95F). Ensembles are added at
+N F each. The candidate-start scoring (3F, about 0.44 s) is described honestly. The factor three
+was chosen after seeing the jumps, so it is kept out of test 1.
+
+**4. Test 1 rule: done.** The rule now:
+
+- holds in each of the four sequences;
+- defines a baseline pass;
+- takes both trace times from 07's rule, plus the forecast's own time;
+- counts missing times as slower than any finite time;
+- requires the GPU alone before seconds are compared;
+- requires fewer work units in every sequence.
+
+A win needs all of these.
+
+### New sources
+
+Checked against the primary text unless marked:
+
+- **Oreshkin et al.:** holds. "unknown constant turn rate and cartesian velocity", PDF p. 18.
+- **Oxtoby et al.:** holds. The mixing sentence is in the appendix around (A7), PDF p. 9.
+- **Blake, Curwen and Zisserman:** holds. The abstract quote is on the Oxford record, pp. 127–145.
+- **Zahn and Roskies:** holds. The OCR text interleaves the two columns, but the passage on "the same
+  curve with different starting points" is on PDF p. 12.
+- **Persoon and Fu:** holds. "adjust the starting point" is on journal p. 173.
+- **Kuhl and Giardina:** holds. "the starting point on the contour" is on p. 236. The text is
+  scanned, so I read the page image.
+- **Evensen (2003 EnKF paper):** holds. The finite-ensemble sentence follows (20), PDF p. 10.
+- **Iglesias, Law and Stuart:** holds. "spanned by the initial ensemble" is on p. 1.
+- **2012 BEM cavity paper:** holds. The abstract confirms known conductivities, an elliptic cavity
+  whose Fourier coefficients give centre and radii, and numerical experiments only.
+- **Tobon Vasquez et al.:** holds. All three times are now confirmed word for word in PMC §3.2.
+- **GREIT:** "a linear reconstruction matrix" appears only in a search snippet of the Carleton PDF.
+  The PDF itself failed on a TLS error.
+- **Kim et al. (2004):** a mirror of the abstract confirms the substance. Obstacle shape and location
+  are known, and an EKF estimates fast-changing resistivity. The publisher page returned 403, and the
+  time-derivative detail is unchecked.
+  **My first review got this lead wrong:** I called it "the earliest EIT obstacle tracker". It does
+  not track a boundary. The revision corrects this.
+- **Not opened:**
+  - Blom and Bar-Shalom: the exact phrase "the timing of hypotheses merging" (IEEE page empty;
+    records confirm the subject).
+  - Zavala et al.: the exact phrase "a predicted future measurement" (publisher stub; secondary
+    sources describe the same predicted-measurement step).
+  - Evensen (1994): the abstract phrase (PDF over 10 MB).
+
+None of these carries a ranking or a test.
