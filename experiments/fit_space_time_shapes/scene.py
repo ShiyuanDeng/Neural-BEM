@@ -1,4 +1,4 @@
-"""The scene of the space-time Fourier shape experiments: materials, bodies, sensing settings, noise.
+"""The scene of the space-time Fourier shape experiments: materials, bodies and sensing settings.
 
 Source: docs/iterations/assess_space_time_fourier_shapes/source_experiment_instructions.md, sections
 0.2 to 0.5. This is not the TG-002 ring: the settings need a line of antennas above the body (an
@@ -11,10 +11,13 @@ Truth. A body is star-shaped about a centre: z(phi) = centre + r(phi) exp(i phi)
 cosine series in the polar angle phi. Such a curve is an exact finite Fourier curve in phi (r's
 harmonic n feeds modes 1+n and 1-n), so ``body_1`` and ``body_2`` return exact coefficients, not a fit.
 
-Readings of the prose that the toy ``scenes.py`` must confirm (it is not on this machine yet):
-transmitters sit at the stated positions and each receiver 0.3 a further along +x; the 12 positions of
-setting B and the 8 antennas of setting A are equally spaced from -5.5 a to +5.5 a, ends included; a
-pass of B runs left to right and the next one back; the fixed pair of D has its transmitter at x = 0.
+Antennas. The positions and the pass order are those of the toy ``scenes.py`` (``frames_A`` to
+``frames_D``): equally spaced from -5.5 a to +5.5 a, ends included; a pass of B runs left to right and
+the next one back; the pair of D is straight above the origin. The toy is a far-field stand-in with the
+transmitter and receiver in one direction. Here each transmitter sits at the toy's position and its
+receiver 0.3 a further along +x, as the instructions say for the solver.
+
+Noise is not here: it follows the toy's ``Problem`` class, ported in ``methods.py``.
 """
 from dataclasses import dataclass
 
@@ -28,8 +31,6 @@ CONTRAST = BODY_PERMITTIVITY/BACKGROUND_PERMITTIVITY          # k_i^2/k_e^2: an 
 WAVENUMBERS = (1.5, 3.0, 4.5)                                 # k_e a
 LIGHT_SPEED = 299792458.0
 LINE_HEIGHT, LINE_HALF_WIDTH, RECEIVER_OFFSET = 3.2, 5.5, 0.3
-NOISE_DRAWS = 6
-NOISE_ENTROPY = 20261221                                      # fixed before any run
 
 
 def frequency_hz(wavenumber):
@@ -74,6 +75,12 @@ class Frame:
     offset: complex = 0j
     angle: float = 0.0
 
+    @property
+    def signature(self):
+        """Identifies the antennas as the body sees them: frames with one signature record the same thing."""
+        acquisition = self.acquisition()
+        return acquisition.sources.tobytes()+acquisition.receivers.tobytes()+bytes([self.paired])
+
     def acquisition(self):
         """Antennas in the body's own frame, where the solver works (a rigid move changes no field)."""
         def own(points):
@@ -89,7 +96,6 @@ class Frame:
 @dataclass(frozen=True)
 class Setting:
     name: str
-    key: int                       # fixed number of the setting in the noise seeds
     body: object                   # t -> exact FourierCurve in the body's own frame
     frames: tuple
     start_radius: float            # the start circle, at the origin of the body's own frame
@@ -114,7 +120,7 @@ def _times(count):
 def setting_a():
     """24 frames; 8 fixed antennas on the line, every transmitter with every receiver."""
     sources, receivers = _on_line(np.linspace(-LINE_HALF_WIDTH, LINE_HALF_WIDTH, 8))
-    return Setting('A', 0, body_1, tuple(Frame(f, t, sources, receivers, False) for f, t in enumerate(_times(24))), 0.9)
+    return Setting('A', body_1, tuple(Frame(f, t, sources, receivers, False) for f, t in enumerate(_times(24))), 0.9)
 
 
 def setting_b(positions=12, passes=4):
@@ -124,7 +130,7 @@ def setting_b(positions=12, passes=4):
     for f, t in enumerate(_times(positions*passes)):
         scan, step = divmod(f, positions)
         frames.append(Frame(f, t, *_on_line(x[step] if scan % 2 == 0 else x[positions-1-step]), True))
-    return Setting('B', 1, body_1, tuple(frames), 0.9)
+    return Setting('B', body_1, tuple(frames), 0.9)
 
 
 def setting_c(turns):
@@ -132,37 +138,19 @@ def setting_c(turns):
     sources, receivers = _on_line([-0.8, 0.0, 0.8])
     frames = tuple(Frame(f, t, sources, receivers, True, offset=complex(-6+12*t, 0), angle=2*np.pi*turns*t)
                    for f, t in enumerate(_times(40)))
-    return Setting(f'C_turns{turns:g}', 2+int(turns), body_2, frames, 1.0)
+    return Setting(f'C_turns{turns:g}', body_2, frames, 1.0)
 
 
 def setting_d():
     """24 frames; one fixed pair straight above the body; nothing moves (the control)."""
     sources, receivers = _on_line(0.0)
-    return Setting('D', 9, body_1, tuple(Frame(f, t, sources, receivers, True) for f, t in enumerate(_times(24))), 0.9)
+    return Setting('D', body_1, tuple(Frame(f, t, sources, receivers, True) for f, t in enumerate(_times(24))), 0.9)
+
+
+SETTINGS = {'A': setting_a, 'B': setting_b, 'C_turns0': lambda: setting_c(0), 'C_turns1': lambda: setting_c(1),
+            'D': setting_d}
 
 
 def pass_of(frame, positions=12):
     """Scan pass of a setting-B frame."""
     return frame.index//positions
-
-
-def noise_sigma(clean, fraction):
-    """Noise level of each frequency: ``fraction`` of the rms scattered field over all frames and traces.
-
-    ``clean`` has axes (frame, frequency, trace). The level is the rms size of the complex noise, so
-    its real and imaginary parts each have standard deviation sigma/sqrt(2).
-    """
-    return fraction*np.sqrt(np.mean(np.abs(clean)**2, axis=(0, 2)))
-
-
-def noise_draw(shape, setting, fraction, draw):
-    """Unit complex Gaussian noise (mean square 1) for one setting, noise level and draw."""
-    key = (setting.key, int(round(1e4*fraction)), int(draw))
-    rng = np.random.default_rng(np.random.SeedSequence(NOISE_ENTROPY, spawn_key=key))
-    return (rng.standard_normal(shape)+1j*rng.standard_normal(shape))/np.sqrt(2)
-
-
-def noisy(clean, setting, fraction, draw):
-    """Noisy data and the per-frequency noise level."""
-    sigma = noise_sigma(clean, fraction)
-    return clean+sigma[None, :, None]*noise_draw(clean.shape, setting, fraction, draw), sigma

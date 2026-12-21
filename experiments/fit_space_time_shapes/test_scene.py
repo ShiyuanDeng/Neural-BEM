@@ -53,14 +53,8 @@ def test_given_pose_moves_the_antennas_into_the_body_frame():
     np.testing.assert_allclose(still.acquisition().sources, still.sources-[still.offset.real, 0.0], atol=1e-13)
 
 
-def test_noise_level_is_a_fraction_of_the_rms_field_per_frequency():
-    setting = S.setting_b()
-    rng = np.random.default_rng(1)
-    clean = (rng.standard_normal((48, 3, 1))+1j*rng.standard_normal((48, 3, 1)))*np.array([1.0, 2.0, 5.0])[None, :, None]
-    data, sigma = S.noisy(clean, setting, 0.05, 0)
-    np.testing.assert_allclose(sigma, 0.05*np.sqrt(np.mean(np.abs(clean)**2, axis=(0, 2))))
-    again, _ = S.noisy(clean, setting, 0.05, 0)
-    other, _ = S.noisy(clean, setting, 0.05, 1)
-    assert np.array_equal(data, again) and not np.array_equal(data, other)
-    unit = S.noise_draw((200000,), setting, 0.05, 0)
-    assert abs(np.mean(np.abs(unit)**2)-1) < 0.01 and abs(np.mean(unit.real**2)-0.5) < 0.01
+def test_frames_with_the_same_antennas_share_a_signature():
+    a, b = S.setting_a(), S.setting_b()
+    assert len({frame.signature for frame in a.frames}) == 1
+    assert len({frame.signature for frame in b.frames}) == 12
+    assert len({frame.signature for frame in S.setting_c(1).frames}) == 40
