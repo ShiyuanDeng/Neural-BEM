@@ -1,6 +1,6 @@
 # Tables for activity 01 (setting B, 5% noise, six noise draws)
 
-Printed by `python -m experiments.fit_space_time_shapes.tabulate --setting B --noise 0.05 --run-date 2026-12-21` from the saved records and `summary.json`. No new solves. Read with [results.md](results.md).
+Printed by `python -m experiments.fit_space_time_shapes.tabulate --setting B --noise 0.05 --run-date 2026-12-21` from the saved records and `summary.json`. No new solves. Read with [results.md](results.md). Printed again after Codex's [results review](review_results_codex.md): the same numbers, with the time, the empty sides and the one fit without a finite misfit labelled as it asks.
 
 draws [0, 1, 2, 3, 4, 5]; missing [[], [], [], [], [], []]; code errors [[], [], [], [], [], []]
 
@@ -61,7 +61,7 @@ draws [0, 1, 2, 3, 4, 5]; missing [[], [], [], [], [], []]; code errors [[], [],
 | alone | draw 0 | draw 1 | draw 2 | draw 3 | draw 4 | draw 5 | mean |
 |---|---|---|---|---|---|---|---|
 | lam0.01_nit2 | 0.2117 | 0.2035 | 0.2038 | 0.2090 | 0.2074 | 0.2044 | 0.2066 |
-| lam0.01_nit4 | 0.2087 | 0.2043 | none | 0.2088 | 0.2056 | **0.2016** | 0.2058 |
+| lam0.01_nit4 | 0.2087 | 0.2043 | 0.2096 (misfit not finite) | 0.2088 | 0.2056 | **0.2016** | 0.2058 (5 draws) |
 | lam0.1_nit2 | 0.2184 | 0.2211 | 0.2226 | 0.2258 | 0.2211 | 0.2253 | 0.2224 |
 | lam0.1_nit4 | 0.2069 | 0.2078 | 0.2080 | 0.2091 | 0.2131 | 0.2109 | 0.2093 |
 | lam1_nit2 | 0.2077 | 0.2074 | 0.2080 | 0.2072 | 0.2076 | 0.2079 | 0.2076 |
@@ -86,6 +86,8 @@ draws [0, 1, 2, 3, 4, 5]; missing [[], [], [], [], [], []]; code errors [[], [],
 | mu1000 | 0.0544 | 0.0516 | 0.0611 | 0.0508 | 0.0516 | 0.0402 | 0.0516 |
 | mu10000 | **0.0319** | 0.0295 | 0.0332 | **0.0302** | 0.0318 | **0.0243** | 0.0301 |
 | mu100000 | 0.0351 | **0.0276** | **0.0291** | 0.0313 | **0.0257** | 0.0281 | 0.0295 |
+
+misfit not finite (a final curve could not be evaluated): draw 2 alone_lam0.01_nit4. Such a fit is left out of its row's mean. The choice against the truth reads errors only, so it did consider it.
 
 ### Paired comparisons with the Legendre table (six-draw means; draws in which the table is lower)
 
@@ -114,9 +116,10 @@ draws [0, 1, 2, 3, 4, 5]; missing [[], [], [], [], [], []]; code errors [[], [],
 | Joint table, Legendre | 0.008 (0.008 to 0.008) | 0.027 (0.020 to 0.034) |
 | Joint table, cosines | 0.015 (0.015 to 0.016) | 0.042 (0.029 to 0.049) |
 
-frames with an empty side, over all rows and draws: 0
+frames with an empty side, over the 9 rows above and all draws: 0
+frames with an empty side, over every record (tuning grids and all term counts; frames count from 0): 5: draw 1 alone_lam0.1_nit2 frame 45 (far); draw 2 alone_lam0.1_nit2 frame 45 (far); draw 2 penalty_mu100 frame 47 (facing); draw 3 alone_lam0.1_nit2 frame 45 (far); draw 5 alone_lam0.1_nit2 frame 45 (far)
 
-### Time and solves per task (seconds on one thread, 16 workers busy; six-draw mean, lowest to highest)
+### Time and solves per task (wall seconds of the task, one thread each; six-draw mean, lowest to highest)
 
 | Task | Seconds | Solves | Refused evaluations |
 |---|---|---|---|
@@ -151,10 +154,10 @@ frames with an empty side, over all rows and draws: 0
 | table_cos_nt5 | 616 (337 to 980) | 1776 (1104 to 2592) | 0 |
 | table_cos_nt6 | 1200 (669 to 1677) | 3752 (1824 to 5184) | 0 |
 
-all tasks: 31.10 CPU hours, 317258 solves, 0.353 s per solve; refusals by reason: {'curve check: Curve self-intersects.': 437, 'curve check: Node-based solver geometry must be counterclockwise so normals are outward. Reverse the continuous parameterization before discretizing.': 85, 'solver: ValueError: Graf expansion requires every source and receiver outside the coefficient bounding circle of the curve.': 2}
+all tasks: 31.10 task wall hours (the sum of the tasks' seconds), 30.84 CPU hours, 317258 solves; per solve 0.353 s of task wall time, 0.350 s of CPU time; refusals by reason: {'curve check: Curve self-intersects.': 437, 'curve check: Node-based solver geometry must be counterclockwise so normals are outward. Reverse the continuous parameterization before discretizing.': 85, 'solver: ValueError: Graf expansion requires every source and receiver outside the coefficient bounding circle of the curve.': 2}
 records by status: {'ok': 180}
 
-### Run time per method (seconds; six-draw mean)
+### Run time per method (task wall seconds; six-draw mean)
 
 | Method | What is counted | Seconds |
 |---|---|---|

@@ -134,10 +134,12 @@ def case_figure(setting_name, noise, run_date, draws, methods, times, target, sh
         ax.axhline(value, color=MUTED, lw=1, ls=(0, (1, 3)))
         ax.text(0.995, value*1.05, text, color=MUTED, fontsize=9, ha='right', va='bottom')
     if setting_name == 'B':
+        low, high = ax.get_ylim()
+        ax.set_ylim(low, high*1.3)                    # room for the pass labels above the curves, clear of the floor's caption
         for edge in (0.25, 0.5, 0.75):
             ax.axvline(edge, color=SPINE, lw=1, zorder=0)
         for number in range(4):
-            ax.text(0.125+0.25*number, 0.16, f'pass {number+1}', transform=ax.get_xaxis_transform(), color=MUTED,
+            ax.text(0.125+0.25*number, 0.985, f'pass {number+1}', transform=ax.get_xaxis_transform(), color=MUTED,
                     fontsize=9, ha='center', va='top')
     ax.set_xlabel('time t'); ax.set_ylabel('boundary error\n(fraction of the body radius)'); plain_log(ax)
     ax.grid(color=SPINE, lw=0.6, alpha=0.6, which='major', axis='y'); ax.set_axisbelow(True)
@@ -157,7 +159,7 @@ def animation(setting_name, noise, run_date, target, shown_draw=0, frames_per_se
     records, _ = chosen_records(run_date, setting_name, noise, [shown_draw])
     xlim, ylim = window(setting)
     fig, axes = plt.subplots(1, 2, figsize=(9.6, 4.9), dpi=100)
-    fig.subplots_adjust(wspace=0.03, top=0.80, bottom=0.07, left=0.02, right=0.98)
+    fig.subplots_adjust(wspace=0.03, top=0.80, bottom=0.14, left=0.02, right=0.98)
     artists = []
     for ax, method in zip(axes, ('static', 'table')):
         bare(ax); ax.set_xlim(*xlim); ax.set_ylim(*ylim)
@@ -165,7 +167,7 @@ def animation(setting_name, noise, run_date, target, shown_draw=0, frames_per_se
         true_line, = ax.plot([], [], color=INK, lw=1.6)
         fit_line, = ax.plot([], [], color=COLOUR[method], lw=2.4)
         ax.set_title(NAME[method], loc='left', fontsize=11.5, color=INK, fontweight='bold')
-        text = ax.text(0.02, 0.03, '', transform=ax.transAxes, color=MUTED, fontsize=10)
+        text = ax.text(0.02, -0.02, '', transform=ax.transAxes, color=MUTED, fontsize=10, va='top')   # below the outlines
         artists.append((fill, true_line, fit_line, text, method))
     title = fig.suptitle('', x=0.02, ha='left', fontsize=12, fontweight='bold', color=INK, y=0.975)
     detail = fig.text(0.02, 0.875, '', color=MUTED, fontsize=10)

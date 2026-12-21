@@ -92,6 +92,7 @@ def main():
         print()
 
     print('### Tuning grids (E1 score by draw; best against the truth in bold)\n')
+    unfit = []                                        # fits that ran and have no finite misfit
     for method in ('alone', 'sweep', 'penalty'):
         names = list(draws[0][method]['grid'])
         print('| ' + method + ' | ' + ' | '.join(f'draw {n}' for n in numbers) + ' | mean |')
@@ -100,9 +101,18 @@ def main():
             values = [d[method]['grid'][name] for d in draws]
             best = [min((v for v in d[method]['grid'].values() if v is not None), default=None) for d in draws]
             cells = ['none' if v is None else (f'**{v:.4f}**' if v == b else f'{v:.4f}') for v, b in zip(values, best)]
+            for i, (n, v) in enumerate(zip(numbers, values)):
+                record = records[n][name]
+                if v is None and record is not None and record['status'] == 'ok':
+                    cells[i] = f"{record['mean_error']:.4f} (misfit not finite)"
+                    unfit.append(f'draw {n} {name}')
             usable = [v for v in values if v is not None]
-            print(f"| {name.split('_', 1)[1]} | " + ' | '.join(cells) + f" | {np.mean(usable):.4f} |" if usable else f'| {name} | none |')
+            count = '' if len(usable) == len(values) else f' ({len(usable)} draws)'
+            print(f"| {name.split('_', 1)[1]} | " + ' | '.join(cells) + f" | {np.mean(usable):.4f}{count} |" if usable else f'| {name} | none |')
         print()
+    if unfit:
+        print(f"misfit not finite (a final curve could not be evaluated): {', '.join(unfit)}. Such a fit is left out of its "
+              "row's mean. The choice against the truth reads errors only, so it did consider it.\n")
 
     print('### Paired comparisons with the Legendre table (six-draw means; draws in which the table is lower)\n')
     table = [d['table_leg']['result'] for d in draws]
@@ -123,28 +133,33 @@ def main():
         got = [pick(d) for d in draws if pick(d) is not None]
         print(f"| {label} | {spread([g['facing_one_way'] for g in got])} | {spread([g['far_one_way'] for g in got])} |")
     empty = sum(pick(d)['frames_with_an_empty_side'] for d in draws for _, pick, _ in rows if pick(d) is not None)
-    print(f'\nframes with an empty side, over all rows and draws: {empty}')
+    print(f'\nframes with an empty side, over the {len(rows)} rows above and all draws: {empty}')
+    everywhere = [f"draw {n} {name} frame {f} ({', '.join(sides)})" for n in numbers for name, record in records[n].items()
+                  if record is not None for f, sides in enumerate(record.get('empty_sides', [])) if sides]
+    print(f"frames with an empty side, over every record (tuning grids and all term counts; frames count from 0): "
+          f"{len(everywhere)}{': ' + '; '.join(everywhere) if everywhere else ''}")
 
-    print('\n### Time and solves per task (seconds on one thread, 16 workers busy; six-draw mean, lowest to highest)\n')
+    print('\n### Time and solves per task (wall seconds of the task, one thread each; six-draw mean, lowest to highest)\n')
     print('| Task | Seconds | Solves | Refused evaluations |')
     print('|---|---|---|---|')
     names, _ = R.task_names(arguments.setting)
-    total_seconds, total_solves, refusals = 0.0, 0, Counter()
+    total_seconds, total_cpu, total_solves, refusals = 0.0, 0.0, 0, Counter()
     for name in names:
         got = [records[n][name] for n in numbers if records[n][name] is not None]
         seconds, solves = [g['seconds'] for g in got], [g['counts']['solves'] for g in got]
         refused = [sum(g['counts']['refused'].values()) for g in got]
         for g in got:
             refusals.update(g['counts']['refused'])
-        total_seconds += sum(seconds); total_solves += sum(solves)
+        total_seconds += sum(seconds); total_solves += sum(solves); total_cpu += sum(g['cpu_seconds'] for g in got)
         print(f'| {name} | {np.mean(seconds):.0f} ({min(seconds):.0f} to {max(seconds):.0f}) | '
               f'{np.mean(solves):.0f} ({min(solves)} to {max(solves)}) | {sum(refused)} |')
-    print(f'\nall tasks: {total_seconds/3600:.2f} CPU hours, {total_solves} solves, {total_seconds/total_solves:.3f} s per solve; '
+    print(f'\nall tasks: {total_seconds/3600:.2f} task wall hours (the sum of the tasks\' seconds), {total_cpu/3600:.2f} CPU hours, '
+          f'{total_solves} solves; per solve {total_seconds/total_solves:.3f} s of task wall time, {total_cpu/total_solves:.3f} s of CPU time; '
           f'refusals by reason: {dict(refusals)}')
     statuses = Counter(records[n][name]['status'] if records[n][name] is not None else 'missing' for n in numbers for name in names)
     print(f'records by status: {dict(statuses)}')
 
-    print('\n### Run time per method (seconds; six-draw mean)\n')
+    print('\n### Run time per method (task wall seconds; six-draw mean)\n')
     print('| Method | What is counted | Seconds |')
     print('|---|---|---|')
     def mean_seconds(tasks):

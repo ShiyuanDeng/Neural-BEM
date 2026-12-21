@@ -2,12 +2,28 @@
 
 Run 21 December 2026 by `investigator-fable` (Claude Fable 5.2, Herdr wD:p1), after the coordinator's go at `PINNED_COMMIT=5cd3bd271`. [Plan](plan.md) · [all tables](tables.md) · [figure](figures/case_B.png) · [animation](figures/setting_B.gif)
 
+**Reviewed with fixes.** `investigator-codex` checked these results ([review](review_results_codex.md), commit `24829014d`): the E1 pass stands, all 8,640 scores, both figures and the summaries reproduce, and no fit is repeated. The coordinator accepted its four must-fix items and its notes. The changes are wording and labels only; no measurement changed.
+
+## The review and what changed
+
+**Must fix**
+1. **CPU time against task wall time.** Resolved in "Cost": the sum of the tasks' seconds (31.10 h) is no longer called CPU hours (30.84 h). Draws 1 to 5 took 39.27% longer than projected; against the actual time the projection was 28.20% low.
+2. **The failure account.** Resolved in "Failures and refusals": 130 of the 524 refusals are in "each frame alone", where a refusal ends the frame's fixed steps; the 394 in the change penalty have no record of an accepted step after each. The fit without a finite misfit is labelled in its grid cell and its row mean.
+3. **Empty sides.** Resolved in "Measurements" and in [tables.md](tables.md): the zero count holds for the nine reported rows; the five grid records with an empty side are named.
+4. **Causes of the errors.** Resolved in "Against the instructions and the toy" and in conclusions 5 and 6: the "less than half" share put down to the body's movement is removed; the far side dominates, and the facing value is near the sampling baseline.
+
+**Notes**
+- **Wording:** "about 0.002" for the gap between fixed and tuned settings; the single-draw ratios (20.14% to 33.60%) beside the 27%; the 0.001 and 0.013 differences are of six-draw row means; the 0.006 reference is one representation, not shown to be the best.
+- **The toy's order:** the five methods keep it; the cosine table and the change penalty swap places (now said in the comparison).
+- **Run time:** each table family needs the same start once, and the selected fit is inside the total over its term counts.
+- **Figures:** redrawn from the same records with two labels moved: the pass labels of the figure are above the curves, clear of the floor's caption, and the animation's error label is below the outlines. The curves are unchanged.
+
 ## Answer
 
-1. **E1 passes.** Six-draw mean boundary error: joint table (Legendre in time) **0.0186**, normal processing **0.0680**. The ratio is 0.27 (limit 0.5) and the table is under 0.025. No draw was flagged.
-2. **The ranking is the toy's.** Table 0.019, change penalty 0.030, frame after frame 0.051, normal processing 0.068, each frame alone 0.203. The table is lower than every other row in 6 of 6 draws.
+1. **E1 passes.** Six-draw mean boundary error: joint table (Legendre in time) **0.0186**, normal processing **0.0680**. The ratio of the two means is 0.27 (limit 0.5) and the table is under 0.025. No draw was flagged. Draw by draw the ratio is 0.20 to 0.34, and every draw passes alone.
+2. **The ranking of the five methods is the toy's.** Table 0.019, change penalty 0.030, frame after frame 0.051, normal processing 0.068, each frame alone 0.203. The table is lower than every other row in 6 of 6 draws.
 3. **Two rows land above the instructions' expected range:** normal processing (0.068 against 0.04 to 0.06) and the change penalty (0.030 against 0.015 to 0.025). The table is inside its range.
-4. **What is left of the table's error is on the far side:** facing side 0.007, which is the score's floor; far side 0.026.
+4. **The far side dominates the table's error:** far side 0.026, facing side 0.007. The facing value is near the sampling baseline (in Codex's check the truth against itself scores 0.0059 facing and 0.0063 far), so some facing error may remain.
 
 ![Setting B: outlines at four times and error against time](figures/case_B.png)
 
@@ -46,9 +62,13 @@ Beside these, methods 2 to 4 at their best setting against the truth, chosen wit
 | Frame after frame | 0.050 | 0.051 | lam 0.1 with 2 steps in 3 draws, 4 steps in 3 |
 | Change penalty | 0.028 | 0.030 | mu 1e4 in 3 draws, 1e5 in 3 |
 
-- The fixed settings, chosen before any fit here, sit within 0.002 of the tuned ones.
-- The score without the sampling floor differs from the E1 score by at most 0.001 in every row ([tables](tables.md)).
-- The toy's one-way sides agree with the two-sided ones to 0.013; no frame had an empty side.
+- The fixed settings, chosen before any fit here, sit within about 0.002 of the tuned ones (the largest gap is 0.00201, for the change penalty).
+- The score without the sampling floor differs from the E1 score by at most 0.001 in every row's six-draw mean ([tables](tables.md)).
+- The toy's one-way sides agree with the two-sided ones to 0.013 in the six-draw row means.
+- **Empty sides:** none in the nine rows reported here. In the tuning grids, five frame records have a side with no point of the fitted curve (frames count from 0):
+  - "each frame alone" at lam 0.1 with 2 steps has no far side at frame 45 in draws 1, 2, 3 and 5;
+  - the change penalty at mu 100 has no facing side at frame 47 in draw 2.
+  - Their side scores are missing there, as recorded. None is a judged row.
 
 ### Each draw
 
@@ -64,6 +84,7 @@ Beside these, methods 2 to 4 at their best setting against the truth, chosen wit
 ### The rules of the plan
 
 - **Rule 1 (pass):** met. Table 0.018563, normal processing 0.068030, ratio 0.2729. Both limits hold with room. Every draw has a usable table and a static result.
+  - The 27% is the ratio of the six-draw means. The six paired draws also pass one by one; their ratios are 20.14% to 33.60%.
 - **Rule 3 (paired draws)** and **rule 4 (fair comparison):** the Legendre table against each row, six-draw means.
 
 | Against | Its mean | Table / it | Table lower in |
@@ -125,13 +146,15 @@ Mean over the six draws and the 12 frames of each pass.
 | Joint table, cosines | | 0.018 | 0.031 |
 | Table / normal processing | at most 0.5 | 0.24 | 0.27 |
 
-- Every row is higher here than in the toy, by a factor of 1.2 to 1.8. The order and the table's share of normal processing's error are the same.
-  - The toy's rows for methods 2 to 4 are tuned against the truth; the rows here are the fixed settings (the tuned ones differ by at most 0.002).
-- **Normal processing is above the expected range.** The instructions say its error "is set by how far the body moves within a pass". A truth-only reference does not support that as the whole reason:
-  - one true shape for each pass, taken at the middle of the pass, scores **0.030** ([script](reference_scores.py), [output](reference_scores_output.txt));
-  - normal processing scores 0.068, with misfit/noise 2.4. So more than half of its error is not the body's movement alone.
+- Every row is higher here than in the toy, by a factor of 1.2 to 1.8. The order of the five methods and the table's share of normal processing's error are the same.
+  - The toy's rows for methods 2 to 4 are tuned against the truth; the rows here are the fixed settings (the tuned ones differ by about 0.002 at most).
+  - The cosine table changes place: in the toy's saved results it is just ahead of the tuned change penalty; here the penalty is ahead (0.028 tuned, 0.030 fixed, against 0.031).
+- **Normal processing is above the expected range.** The instructions say its error "is set by how far the body moves within a pass".
+  - One true shape for each pass, taken at the middle of the pass, scores **0.030** ([script](reference_scores.py), [output](reference_scores_output.txt)). Normal processing scores 0.068, with misfit/noise 2.4.
+  - So a better static curve exists for each pass. The reference cannot split the fitted error between the body's movement, the noise and the inversion.
   - The reference is a guide, not a bound: only true shapes of the body were tried.
-- Other guides from the same script: the start circle 0.237, the best circle of each frame 0.150, the best the 17 coefficients can do 0.006.
+- Other guides from the same script: the start circle 0.237, the best circle of each frame 0.150, the band-8 arclength fit of each truth 0.006.
+  - That fit is one representation with 17 coefficients. It is not shown to be the best they can do.
   - "Each frame alone" at 0.203 is between the start circle and the best circle: it barely leaves the start.
 - The data here are not the toy's (three wavenumbers, full-wave fields with a receiver offset). A different number from the toy's is not by itself a fault.
 
@@ -139,16 +162,21 @@ Mean over the six draws and the 12 frames of each pass.
 
 | | Draw 0 | Draws 1 to 5 | All |
 |---|---|---|---|
-| Elapsed, 16 workers | 1,964 s | 6,959 s | 2.48 h |
-| CPU hours | 3.73 | 27.37 | 31.10 |
+| Elapsed in the two logs, 16 workers | 1,964 s | 6,959 s | 8,923 s (2.48 h) |
+| Sum of the tasks' wall hours | 3.73 | 27.37 | 31.10 |
+| CPU hours | 3.73 | 27.11 | 30.84 |
 | Solves | 56,887 | 260,371 | 317,258 |
-| Seconds per solve | 0.236 | 0.378 | 0.353 |
+| Task wall seconds per solve | 0.236 | 0.378 | 0.353 |
+| CPU seconds per solve | 0.236 | 0.375 | 0.350 |
+| Busy cores on average (CPU time over elapsed time) | 6.84 | 14.03 | |
 
-- **The projection was 39% low:** 4,997 s projected, 6,959 s measured. The solves per draw were as in draw 0 (47,000 to 57,000). The time per solve rose from 0.24 s to 0.33 to 0.41 s.
-  - On average 6.8 workers were busy in draw 0 and 14.2 in draws 1 to 5 (CPU time over elapsed time). The machine was also shared: light check jobs of mine ran alongside. The cause was not tested.
-  - **For activity 02:** a projection from a single draw should be read with this factor of 1.4 in mind.
+- **Draws 1 to 5 took 39.27% longer than projected:** 4,997 s projected, 6,959 s measured. Against the actual time the projection was 28.20% low.
+  - The solves per draw were as in draw 0 (47,000 to 57,000). The task wall time per solve rose from 0.236 s to 0.378 s (0.33 to 0.41 s by draw).
+  - The CPU time per solve rose with it (0.236 to 0.375 s), so a solve cost more computing with 14 cores busy than with 7; the tasks were not waiting. Sixteen workers were available.
+  - The machine was also shared: light check jobs of mine ran alongside. The cause was not tested.
+  - **For activity 02:** a projection from a single draw should be read with this factor of 1.4, and with 0.378 s a solve at 14 busy cores, in mind.
 - **Against the hard limit:** about 53,000 solves per draw, against the plan's limit of 285,000 evaluations.
-- **Run time per method** (seconds on one thread, six-draw mean; [tables](tables.md)):
+- **Run time per method** (task wall seconds, one thread each; six-draw mean; [tables](tables.md)):
 
 | Method | The judged setting alone | With its tuning or its other term counts |
 |---|---|---|
@@ -157,15 +185,21 @@ Mean over the six draws and the 12 frames of each pass.
 | Frame after frame | 142 | 1,499 (grid of 8) |
 | Change penalty | 975 | 6,658 (grid of 4) |
 | Joint table, Legendre | 670, after its start of 975 | 4,055 (four term counts), after the start |
+| Joint table, cosines | 1,133, after the same start | 5,364 (five term counts), after the start |
+
+- Both table families use the same 975 s start, needed once. The selected fit is one of the term counts in the total beside it.
 
 ## Failures and refusals
 
 - **No task failed.** 180 records, all `ok`: no `error`, no `start_refused`, no `no_start`, nothing missing.
   - So no table was left without a start. This is the check of 01's records that Codex's review of plan 02 asked for (must-fix 2).
-- **Refused trial evaluations: 524**, all inside line searches, which then took a shorter step.
-  - By reason: 437 "curve self-intersects", 85 "must be counterclockwise", 2 "Graf expansion requires every source and receiver outside the coefficient bounding circle".
-  - By method: 394 in the change penalty (277 at mu 100, 107 at mu 1e3, 10 at mu 1e4), 130 in "each frame alone" at lam 0.01 and 0.1. None in normal processing, frame after frame or the tables.
-- **One result without a usable misfit:** draw 2, each frame alone, lam 0.01 with 4 steps. One frame's final curve could not be evaluated (frame error up to 0.83). It is left out of that draw's tuning choice. It is not a judged row.
+- **Refused evaluations: 524.** By reason: 437 "curve self-intersects", 85 "must be counterclockwise", 2 "Graf expansion requires every source and receiver outside the coefficient bounding circle".
+  - **130 in "each frame alone"**, at lam 0.01 and 0.1 (39, 43, 25 and 23 over the four grid settings). Its steps are fixed: a refusal ends that frame's steps of the stage, and no shorter step is tried.
+  - **394 in the change penalty** (277 at mu 100, 107 at mu 1e3, 10 at mu 1e4), in the trial steps of its damping and restore loops. A refused trial counts as a rejected step. The records do not say whether an accepted step followed each one.
+  - None in normal processing, frame after frame or the tables.
+- **One result without a finite misfit:** draw 2, each frame alone, lam 0.01 with 4 steps. One frame's final curve could not be evaluated, so its misfit is infinite. Its error is finite: 0.2096 (one frame up to 0.83).
+  - The choice against the truth reads errors only, so it did consider this fit. It lost to 0.2038 (lam 1, 4 steps) either way.
+  - [tables.md](tables.md) shows the cell with a label and leaves it out of the row's mean, which is over five draws. It is not a judged row.
 - **One fit that ran away:** draw 4, frame after frame, lam 0.01 with 4 steps: 0.369. In the tuning grid only.
 
 ## Conclusions
@@ -174,8 +208,8 @@ Mean over the six draws and the 12 frames of each pass.
 2. The table also beats the change penalty at its fixed and at its truth-tuned weight (ratio 0.62 and 0.66, 6 of 6 draws), with 51 stored numbers against 816.
 3. The misfit rule chose 3 Legendre terms every time, and that count was also the best one. No truth was needed to pick it.
 4. Legendre time functions are better than cosines here (0.019 against 0.031). The cosine fit moved away from a better start in 4 of 6 draws.
-5. Normal processing and the change penalty are worse than the instructions expected. The body's movement within a pass explains less than half of normal processing's error.
-6. The far side is the table's remaining error (0.026 against 0.007 facing). That fits a view from one line of antennas above the body; it was not tested further.
+5. Normal processing and the change penalty are worse than the instructions expected. A better static curve exists for each pass (0.030 against 0.068); how the error splits between the body's movement, the noise and the inversion was not measured.
+6. The far side dominates the table's error (0.026 against 0.007 facing, which is near the sampling baseline). That fits a view from one line of antennas above the body; it was not tested further.
 
 ## What this does not show
 
@@ -193,6 +227,7 @@ The plan's [limits](plan.md#what-this-cannot-show) stand. In short:
 - **Truth data:** [`truth_data.json`](../../../../results/bem/space_time_shapes/2026-12-21/setting_B/truth_data.json).
 - **Tables:** [tables.md](tables.md), printed by [`tabulate.py`](../../../../experiments/fit_space_time_shapes/tabulate.py) from the records. It holds every term count tried, the tuning grids, the one-way sides and the time of every task.
 - **Figures:** [case_B.png](figures/case_B.png) and [setting_B.gif](figures/setting_B.gif), drawn by [`figures.py`](../../../../experiments/fit_space_time_shapes/figures.py) from the records. Outlines are noise draw 0; lines are six-draw means; bands are lowest to highest draw.
+- **Review:** Codex's [results review](review_results_codex.md), with its independent scoring of all 180 records.
 - **Reference scores:** [reference_scores.py](reference_scores.py), [output](reference_scores_output.txt). Truth only, no solver.
 - **Checks before the run:** in the [plan](plan.md#checks-before-the-fits), with their scripts and outputs in this folder.
 - **Driver and port:** [`run_setting.py`](../../../../experiments/fit_space_time_shapes/run_setting.py), [`methods.py`](../../../../experiments/fit_space_time_shapes/methods.py), [`project_model.py`](../../../../experiments/fit_space_time_shapes/project_model.py).
