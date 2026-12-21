@@ -176,3 +176,17 @@ nohup bash experiments/comparison/launch_turning_target_c4.sh "$run_dir" --produ
 12. **Base check run again.** The base check passed under the first driver (`c857eea12`): same stages and outcome, area-error difference 0, 20.2 s. It runs once more under the reviewed driver, so the production code is the checked code. The first record is kept in `checks/base_driver_c857eea12/`.
 
 **Go.** The coordinator gave the go for production, clean first and then noisy, once the clean base check matches and the frame, frame-0, noise and truth checks pass.
+
+## Changes during the run · 21 December 2026
+
+No `results.md` exists yet, so the changes are recorded here. The coordinator's words are kept in the run's [`coordinator_decisions.json`](../../../../results/bem/turning_target_c4/2026-12-20/coordinator_decisions.json).
+
+- **The pause.** Production paused at 00:31 UTC, as planned, when the noisy c_shape frame-0 fit failed its base check. Both that fit and the saved one stopped at the 120 s wall, with the same outcome, settings and declared noise. Today's stopped at `full_3_M19` after 120.1 s; the saved one ran 229.6 s to `full_6_M37`. Both miss: 45.5% against 42.4%. Asymmetric and hook matched exactly.
+- **Shared GPU.** From clean hook frame 2 on, another user's jobs shared the GPU. 40 of the first 52 fits did not have it alone. Stages that take about 2 s alone took 20 to 80 s, and five last-answer fits stopped at the wall early.
+- **Decision 1 (coordinator).** The noisy c_shape half goes on, and the mismatch is recorded as a disclosed mismatch: "the mismatch is where the wall fell, not a code change." The driver now reads cleared checks from `coordinator_decisions.json`.
+- **Decision 2 (coordinator).** Eight last-answer fits are run again, with the first tries kept as `record_first_try.json` beside their attempt folders. These are the five that stopped at the wall on a shared GPU, and the three that depend on them:
+  - clean: hook frames 3 to 5 and c_shape frame 5;
+  - noisy: asymmetric frame 5 and hook frames 3 to 5.
+  About 72 attempts in all.
+- **Free GPU.** The noisy c_shape fits and the reruns start only when the GPU lists no compute process: the launcher's `--wait-for-free-gpu`. It waits and never stops another job. A job that starts during a fit is still caught by the after-fit snapshot.
+- **Time to within 5%.** For fits that shared the GPU, this is given in work units from the trace, which the shared load does not change. Seconds are reported only for fits that had the GPU alone.

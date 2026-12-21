@@ -195,6 +195,11 @@ def test_noisy_base_check_passes_a_match_and_fails_each_difference(scene, tmp_pa
     assert D.noisy_half_paused(tmp_path) is None
     D.write(folder/'record.json', dict(noisy_base_check=dict(passed=False)))
     assert D.noisy_half_paused(tmp_path) == folder/'record.json'
+    slot = str(folder.relative_to(tmp_path))
+    D.write(tmp_path/'coordinator_decisions.json', dict(cleared_noisy_base_checks={'d0/sequence/other/0/cold': {}}))
+    assert D.noisy_half_paused(tmp_path) == folder/'record.json'
+    D.write(tmp_path/'coordinator_decisions.json', dict(cleared_noisy_base_checks={slot: dict(words='go on')}))
+    assert D.cleared(tmp_path, slot) and D.noisy_half_paused(tmp_path) is None
 
 
 def test_truth_check_compares_with_activity_03_byte_for_byte(tmp_path):

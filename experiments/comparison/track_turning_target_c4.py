@@ -405,11 +405,21 @@ def noisy_base_check(scene, record, declared):
                 passed=passed)
 
 
+def cleared(root, slot):
+    """True if the coordinator cleared this slot's failed noisy base check, in ``coordinator_decisions.json``."""
+    path = root/'coordinator_decisions.json'
+    return path.is_file() and slot in read(path).get('cleared_noisy_base_checks', {})
+
+
 def noisy_half_paused(root):
-    """The first noisy frame-0 cold record whose base check failed, or None. A failure waits for the coordinator."""
+    """The first noisy frame-0 cold record whose base check failed and is not cleared, or None.
+
+    A failure waits for the coordinator; a cleared one is a disclosed mismatch.
+    """
     for scene in CASES:
         path = sequence_folder(root, 'd0', scene, 0, 'cold')/'record.json'
-        if path.is_file() and not (read(path).get('noisy_base_check') or {}).get('passed'):
+        if path.is_file() and not (read(path).get('noisy_base_check') or {}).get('passed') \
+                and not cleared(root, str(path.parent.relative_to(root))):
             return path
     return None
 
@@ -522,7 +532,7 @@ def main():
         record = execute(root, slot)
         if slot in checks and not record['passed']:
             raise RuntimeError(f'{slot} failed; see its record')
-        if 'noisy_base_check' in record and not record['noisy_base_check']['passed']:
+        if 'noisy_base_check' in record and not record['noisy_base_check']['passed'] and not cleared(root, slot):
             raise RuntimeError(f'Noisy base check failed at {slot}; the noisy half waits for the coordinator')
 
 
