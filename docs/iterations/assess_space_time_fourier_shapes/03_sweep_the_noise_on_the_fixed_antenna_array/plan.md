@@ -231,15 +231,16 @@ One **evaluation** is one frame's forward solve and sensitivity at 3 wavenumbers
 | Task wall seconds per solve | 0.305 | 0.648 |
 | Summed task hours per draw | 4.7 | 9.0 |
 
-  - **The projection from the smoke run was low:** 5,862 s projected for draws 1 to 5, 11,082 s measured, a factor of 1.9. In activity 01 the factor was 1.4.
-  - A timing check without a fit found two causes, not the whole factor: a solve takes 0.095 s alone and 0.226 s with 16 processes at once, and up to twice as long at curves that reach near the antennas.
-  - **If a level of setting A costs what setting D's six draws did** (3.81 h elapsed), the five levels take about 19 hours, not 7. Setting D's joint solves wandered; setting A's may not. Step 4's rule decides from the measured 30% level.
+  - **The projection from the smoke run was low:** 5,862 s projected for draws 1 to 5, 11,082 s measured, 1.9 times. In activity 01 it was 1.4 times.
+  - **Both numbers are scenarios only.** Neither is an upper limit, and neither is tied to a cause (Codex's [results review](../02_test_the_single_fixed_pair_control_on_the_project_solver/review_results_codex.md) of activity 02, `98ec9aeb6`; wording changed here after it).
+  - A timing check without a fit showed that load slows a solve, for the start circle only: 0.095 s alone, 0.226 s with 16 processes at once. It does not explain the 1.9. That curves near the antennas slow a solve is not shown: the timed curves stay about 2.0 radii from the antennas.
+  - **If a level of setting A costs what setting D's six draws did** (3.81 h elapsed), the five levels take about 19 hours, not 7. A scenario: why setting D's solves were slower is not shown, so it may not carry over. Step 4's rule decides from the measured 30% level.
   - A solve of setting A handles 64 traces a frame, not 1. It took 0.20 s in the check before the go (other jobs were running then), against 0.095 s for setting D on an idle machine.
 
 **The run, in steps** (the coordinator's decisions of 21 December):
 
 1. **Smoke run:** draw 0 at 30%, the toy's level. Wait for its records and for the projection: `--project 5` replays its task times for the other five draws of the level.
-2. **The rest of the 30% level:** draws 1 to 5. **The three-hour rule concerns only these five draws:** at most three hours projected, they start without asking; above, I stop and ask. The projection times 1.4 (activity 01's factor) and times 1.9 (activity 02's) are reported beside it.
+2. **The rest of the 30% level:** draws 1 to 5. **The three-hour rule concerns only these five draws:** at most three hours projected, they start without asking; above, I stop and ask. The projection times 1.4 (activity 01's factor) and times 1.9 (activity 02's) are reported beside it, as scenarios. The rule reads the projection as it is.
 3. **Wait for the complete 30% summary.** It is the first complete answer, at the toy's own level.
 4. **The launch decision for the other four levels:** four times the measured elapsed time of the 30% level (its two batches added). **At most 10 hours: the chain starts without asking. Above: I ask before starting it.** It is a decision about a launch; no running fit is cut by a time limit.
 5. **The chain:** 100, 5, 60, 10%, six draws each, one level after another, detached.
@@ -309,6 +310,7 @@ python -m experiments.fit_space_time_shapes.noise_sweep --setting A --run-date 2
   - "No shortening: all methods at all five levels, as the instructions say, 16 workers."
   - "Keep the added reading for A."
   - On Codex's review: "accept all three and all notes; keep the toy's per-level fixed settings".
+  - On Codex's results review of activity 02, after the go: "Use 1.9 times only as a scenario, also in plans 03 and 04 where they call it a cause." Wording in "Budget and run" only; no rule, setting or command changed.
 - **Codex (review):** the two readings per level and the flag; the order for missing and unusable results; tuned winners from candidates with a finite misfit and finite frame errors; the reading of the expectation in ascending noise order; the status kept per level of the chain.
 - **The coordinator, earlier:** E2 as activity 03, "reusing the port"; plan first, Codex's review, then the go; the decisions of activities 01 and 02 that carry over (the scene, nodal Kress data with a doubling check, `modal_muller` for the fits, the toy's methods and slider, one fixed setting per method besides the tuned one, three wavenumbers, 16 CPU workers, no stop on time).
 - **Mine:**

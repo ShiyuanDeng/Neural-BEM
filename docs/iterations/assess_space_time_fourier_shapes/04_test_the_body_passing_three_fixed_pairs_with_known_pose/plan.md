@@ -301,8 +301,11 @@ This is a rough scaling, not a measurement: setting C has three traces a frame a
 - Draws 1 to 5 took **11,082 s (3.08 h)**, against the 5,862 s projected from draw 0: a factor of 1.9.
 - All six draws: 13,710 s (3.81 h) elapsed, 49.5 CPU hours, 304,940 solves.
 - A solve cost 0.305 s in draw 0 (6.4 cores busy) and 0.648 s in draws 1 to 5 (14.6 busy).
-- A timing check without a fit found two causes, not the whole factor: a solve takes 0.095 s alone and 0.226 s
-  with 16 processes at once, and up to twice as long at curves that reach near the antennas.
+- A timing check without a fit showed that load slows a solve, for the start circle only: 0.095 s alone,
+  0.226 s with 16 processes at once. It does not explain the 1.9. That curves near the antennas slow a solve
+  is not shown: the timed curves stay about 2.0 radii from the antennas (Codex's
+  [results review](../02_test_the_single_fixed_pair_control_on_the_project_solver/review_results_codex.md) of
+  activity 02, `98ec9aeb6`; wording changed here after it).
 
 | Step, scaled from the measured run by 40/24 frames | Estimate |
 |---|---|
@@ -310,11 +313,11 @@ This is a rough scaling, not a measurement: setting C has three traces a frame a
 | Draws 1 to 5 of one case | about 5.1 h |
 | Both cases, all six draws | **about 12.7 h** |
 
-- So the run may well pass ten hours, if setting C's joint solves wander as setting D's did. They may not: in
-  the toy this setting works.
-- **A projection from a smoke run can be low by a factor of 1.4 (activity 01) to 1.9 (activity 02).** Each
-  case's projection is reported as it is, times 1.4 and times 1.9. The coordinator's four-hour rule reads the
-  projection as it is.
+- So the run may well pass ten hours, if a solve of setting C costs what setting D's did. It may not: why
+  setting D's solves were slower is not shown, and in the toy this setting works.
+- **A projection from a smoke run was low by a factor of 1.4 in activity 01 and 1.9 in activity 02.** Each
+  case's projection is reported as it is, and times 1.4 and times 1.9 as scenarios. Neither factor is an upper
+  limit, and neither is tied to a cause. The coordinator's four-hour rule reads the projection as it is.
 
 **The run, in steps** (the coordinator's decisions of 21 December), at the pinned commit:
 
@@ -406,6 +409,8 @@ The coordinator's words:
   budget and the wait for 03 check out." And for the launch: "draw 0 in series, turns 0 then 1, each checked; then
   each case's draws 1-5 in the same order, started without asking if that case projects to at most 4 h, else ask;
   16 workers, both cases, every method and count, six draws, no shortening, no clock cutoff."
+- On Codex's results review of activity 02 (21 December): "Use 1.9 times only as a scenario, also in plans 03 and
+  04 where they call it a cause." Wording in "Budget and run" only; no rule, setting or command changed.
 
 ## Open questions
 

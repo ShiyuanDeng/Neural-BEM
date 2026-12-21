@@ -34,7 +34,7 @@ NAME = dict(table='joint table', static='normal processing', penalty='joint, cha
             sweep='frame after frame', alone='each frame alone')
 SCORE_FLOOR = 0.006           # what a perfect fit scores with the toy's point-sampled error (plan of activity 01)
 TITLES = {'B': 'Setting B. One antenna pair scans back and forth while the body grows',
-          'D': 'Setting D, the control. One fixed antenna pair, nothing moves, the body grows'}
+          'D': 'Setting D, the control. Antennas fixed; the body grows, changes shape and drifts'}
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11, 'axes.edgecolor': SPINE, 'axes.labelcolor': INK,
                      'xtick.color': MUTED, 'ytick.color': MUTED, 'axes.spines.top': False, 'axes.spines.right': False,
                      'figure.facecolor': SURFACE, 'axes.facecolor': SURFACE, 'savefig.facecolor': SURFACE,
@@ -182,6 +182,9 @@ def animation(setting_name, noise, run_date, target, shown_draw=0, frames_per_se
     fig.text(0.02, 0.015, f'Saved records of {run_date}, noise draw {shown_draw}; no new solves. Black: true boundary.',
              color=MUTED, fontsize=8.5)
 
+    one_fixed_pair = all(len(fr.sources) == 1 and np.array_equal(fr.sources, setting.frames[0].sources)
+                         and np.array_equal(fr.receivers, setting.frames[0].receivers) for fr in setting.frames)
+
     def draw(f):
         frame = setting.frames[f]
         truth = frame_truth = setting.truth(frame).values(500)
@@ -195,8 +198,9 @@ def animation(setting_name, noise, run_date, target, shown_draw=0, frames_per_se
             fit_line.set_data(np.append(z.real, z.real[0]), np.append(z.imag, z.imag[0]))
             text.set_text(f"boundary error {record['error'][f]:.3f} of the radius")
         title.set_text(TITLES.get(setting_name, f'Setting {setting_name}') + ' (project solver)')
-        detail.set_text(f'Trace {f+1} of {len(setting.frames)}, t = {frame.time:.2f}; the pair is at x = {frame.sources[0, 0]:+.1f} '
-                        f'on the line 3.2 radii above')
+        where = (f'transmitter at x = {frame.sources[0, 0]:g}, receiver at x = {frame.receivers[0, 0]:g}, both fixed'
+                 if one_fixed_pair else f'the pair is at x = {frame.sources[0, 0]:+.1f}')
+        detail.set_text(f'Trace {f+1} of {len(setting.frames)}, t = {frame.time:.2f}; {where} on the line 3.2 radii above')
         return []
 
     FuncAnimation(fig, draw, frames=len(setting.frames), blit=False).save(target, writer=PillowWriter(fps=frames_per_second))

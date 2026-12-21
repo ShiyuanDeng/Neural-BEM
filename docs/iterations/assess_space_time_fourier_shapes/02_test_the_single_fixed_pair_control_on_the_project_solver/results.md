@@ -2,7 +2,23 @@
 
 Run 21 December 2026 by `investigator-fable` (Claude Fable 5.2, Herdr wD:p1), after the coordinator's go at `PINNED_COMMIT=bb518c546`. [Plan](plan.md) · [all tables](tables.md) · [figure](figures/case_D.png) · [animation](figures/setting_D.gif)
 
-**Not yet reviewed.** `investigator-codex` reviews results after they are committed.
+**Reviewed with fixes.** `investigator-codex` checked these results ([review](review_results_codex.md), commit `98ec9aeb6`): the control holds, all 180 records are usable, all 4,320 returned curves score the same again, the tables and both figures reproduce, and no fit is repeated. The coordinator accepted its two must-fix items and its notes. The changes are wording and figure labels only; no measurement changed.
+
+## The review and what changed
+
+**Must fix**
+1. **The slowdown apart from its cause.** Resolved in "Cost" and "Failures and refusals": the measured slowdown is stated on its own. Load slows a solve, shown for the start circle only. "Curves near the antennas" is dropped as a cause: the timing script measured the reach from the origin, and the timed curves stay about 2.0 radii from the antennas. The 319 order-limit refusals and the 65 bounding-circle failures are reported without a physical cause.
+2. **The frame descriptions.** Resolved in "What ran", "By frame", "What the fits found" and both figures: only the antennas are fixed; the body grows, changes shape and drifts. The last-frame means are 0.167 and 0.159. The size error is an RMS of 0.020 and 0.017, no longer "in every frame".
+
+**Notes**
+- **The factor of 1.9:** a scenario for later projections, beside 1.4. Not an upper limit and not tied to a cause. Launch decisions keep the projection as it is. Plans 03 and 04 now say the same.
+- **Where the projection missed:** draws 1 to 5 ran fewer solves than five repeats of draw 0. The miss is in the time per counted solve (now in "Cost").
+- **The timing check's limits:** best of three, with the solver's geometry cache warm on the repeats, and only saved end curves (now in "Cost").
+- **Normal processing:** its fitted size is given (0.909 to 0.928), in place of "keeps the start circle's size".
+- **A rounding:** the lowest Legendre fit is 0.409 (0.4095), not 0.410.
+- **The plan's "nothing moves"** stands in its antenna row; its body row has the growth, the change of shape and the drift. The plan is not edited.
+- **Checked again:** the review's numbers used here were repeated from the saved records and agree ([script](check_review_readings.py), [output](check_review_readings_output.txt)). No solver, no fit.
+- **Figures:** redrawn from the same records with the title and the antenna line corrected. The curves are unchanged; activity 01's two figures redraw byte for byte.
 
 ## Answer
 
@@ -12,7 +28,7 @@ Run 21 December 2026 by `investigator-fable` (Claude Fable 5.2, Herdr wD:p1), af
    - The lowest score among all 180 records, tuning grids and every term count included, is 0.151.
 3. **The table against its start:** it ended worse than its projected start in 3 of 6 draws (draws 1, 2 and 3). Six-draw means: start 0.615, table 0.595. Neither direction holds.
 4. **Both joint methods end worse than not fitting at all.** The unchanged start circle scores 0.237. The change penalty and both tables end above it in 6 of 6 draws, at every setting and term count tried.
-5. **The frame-wise fits find the size of the body and how it grows, not where it is or its shape.** This is a description of the saved curves, not a cause.
+5. **The frame-wise fits follow the size of the body as it grows (RMS size error 0.020 and 0.017), not where it is or its shape.** This is a description of the saved curves, not a cause.
 
 ![Setting D: outlines at four times and error against time](figures/case_D.png)
 
@@ -20,7 +36,7 @@ In the figure, "a perfect fit scores 0.006" is the score of the band-8 arclength
 
 ## What ran
 
-- **Scene:** setting D of the [instructions](../source_experiment_instructions.md): 24 frames, one antenna pair fixed straight above the body (transmitter at 3.2 radii, receiver 0.3 beside it), body 1 grows, nothing moves, 5% noise, wavenumbers k a = 1.5, 3.0, 4.5. An exception to TG-002, as the plan records.
+- **Scene:** setting D of the [instructions](../source_experiment_instructions.md): 24 frames, one antenna pair, fixed above the origin (transmitter at (0, 3.2), receiver at (0.3, 3.2), in body radii), 5% noise, wavenumbers k a = 1.5, 3.0, 4.5. **Only the antennas are fixed:** body 1 grows, changes shape and drifts from (-0.3, -0.1) to (-0.15, 0.15). An exception to TG-002, as the plan records.
 - **Data per frame:** 1 trace at 3 wavenumbers, 3 complex numbers, against 13 normal-move amplitudes.
 - **Model:** `modal_muller` on the CPU for every fit. Truth data from the nodal Kress solver.
 - **Methods:** the five of the plan, 30 tasks per draw, noise draws 0 to 5. One centred start circle. No grid search over starts.
@@ -59,8 +75,10 @@ Beside these, never judged:
 | Joint table, cosines, within the toy's 2 to 4 terms | 0.590 (0.373 to 0.822) | 0.545 | 0.606 | 0.85 | the same choices |
 
 - **Misfits.** Normal processing cannot fit a growing body with one shape: its misfit is 193 times the noise. Every other row's six-draw mean is below the noise level. The change penalty fits five times below it (0.21) and ends far from the truth.
-- **By frame.** Normal processing is best at mid-window (0.147 at frame 12) and worst at the two ends (0.257 and 0.254).
-  - Each frame alone goes from 0.203 at the first frame to 0.165; frame after frame from 0.188 to 0.156; the change penalty from 0.654 to 0.584.
+- **By frame** (six-draw means; frames count from 0). Normal processing is best at mid-window (0.147 at frame 12) and worst at the two ends (0.257 and 0.254).
+  - Each frame alone goes from 0.203 at the first frame to **0.167** at the last; its lowest is 0.165, at frame 18.
+  - Frame after frame goes from 0.188 to **0.159**; its lowest is 0.156, at frame 19.
+  - The change penalty goes from 0.654 to 0.584, its lowest.
 - The score without the sampling floor equals the E1 score to 0.001 in every row's six-draw mean ([tables](tables.md)).
 - **Empty sides:** none in the ten rows reported here. In the tuning grids, one record has no far side in all 24 frames: frame after frame at lam 0.01 with 2 steps, draw 3. See "Failures and refusals".
 
@@ -105,7 +123,7 @@ The first three rows repeat across the noise draws to about 0.01. The joint rows
 - **Legendre:** 2 terms in five draws and 3 terms in draw 1, none by the fallback. Misfit/noise with 2 terms: 0.66 to 1.12; draw 1's 1.12 is above the limit of 1.1, so 3 terms were taken there (0.77).
 - **Cosines:** 3 terms in three draws, 2 in two, 4 in one (draw 1).
 - **The chosen count is the one with the lowest error in 1 of 6 draws,** for each set of time functions (draw 5 in both). The rule sees only the misfit.
-- **No term count works.** Over the six draws the lowest error of any Legendre fit is 0.410 (draw 4, 5 terms), and of any cosine fit 0.373 (draw 5, 2 terms). All 54 table fits end above the start circle's 0.237.
+- **No term count works.** Over the six draws the lowest error of any Legendre fit is 0.409 (draw 4, 5 terms), and of any cosine fit 0.373 (draw 5, 2 terms). All 54 table fits end above the start circle's 0.237.
 - More terms lower the misfit (Legendre with 5 terms: 0.36 to 0.54) without lowering the error.
 
 ### The table against its start
@@ -147,8 +165,9 @@ A description of the saved curves ([script](read_fits_and_cost.py), [output](rea
 | Change penalty, best against the truth | 0.129 | 0.319 | 0.88 | 0.359 |
 | Joint table, cosines | 0.255 | 0.590 | 0.66 | 0.590 |
 
-- **The two frame-wise methods get the size right in every frame** (error 0.02, against 0.11 for the start circle) and follow the growth. Their centre stays as far from the truth's as the start circle's.
-- **Normal processing keeps the start circle's size and place.** One shape cannot follow the growth.
+- **The two frame-wise methods follow the size:** an RMS size error of 0.020 and 0.017 over the frames, against 0.112 for the start circle. The largest error of one frame in any draw is 0.066 and 0.046. Their size grows as the body's does (slopes 1.01 and 1.06).
+  - Their centre stays as far from the truth's as the start circle's.
+- **Normal processing stays near the start circle:** its fitted size is 0.909 to 0.928 over the six draws, against the start's 0.9, and its centre is as far off. One shape cannot follow the growth.
 - **The joint methods move the curve away:** their centre ends 0.6 radii from the truth's, and their size is off by 0.3.
 - The best circle of each frame, with the right size and place, scores 0.150. The frame-wise methods at 0.167 and 0.178 sit between it and the start circle.
 
@@ -186,7 +205,7 @@ From [`information_at_truth.json`](../../../../results/bem/space_time_shapes/202
 - The toy's rows for methods 2 to 4 are tuned against the truth, so the last column is the like-for-like one.
 - **The instructions expect every method above 0.1** and the table worse than its start. The first holds. The second holds in half the draws.
 - **Normal processing and the two frame-wise methods are near the toy's values**, 0.00 to 0.03 above.
-- **The change penalty is far worse here than in the toy** (0.359 tuned against 0.147; the toy rerun on this machine gives 0.150). The data differ (full-wave fields, near antennas, three wavenumbers), so this is not by itself a fault. The cause was not looked for.
+- **The change penalty is far worse here than in the toy** (0.359 tuned against 0.147; the toy rerun on this machine gives 0.150). The data differ (full-wave fields, near-field antennas, three wavenumbers), so this is not by itself a fault. The cause was not looked for.
 - The cosine table is as poor as in the toy (0.59 against 0.53; 0.57 when the toy is rerun on this machine).
 - **Reference scores** from the truth alone ([check](check_setting_d_output.txt), part 5): the start circle 0.237; the best circle of each frame 0.150; one true shape for the whole window 0.112 (the best of 41 tried); the band-8 arclength fit of each truth 0.006.
   - These are guides, not bounds. The band-8 fit is one representation with 17 coefficients, not shown to be the best they can do.
@@ -217,12 +236,22 @@ From [`information_at_truth.json`](../../../../results/bem/space_time_shapes/202
 | Change penalty | 0.237 | 0.537 | 2.26 |
 | Joint tables | 0.334 | 0.737 | 2.21 |
 
-- **A timing check after the run** ([script](time_one_solve.py), [output](time_one_solve_output.txt); no fit, idle machine) shows two things that slow a solve:
-  - **Processes at once.** One solve at the start circle takes 0.095 s alone, 0.144 s with 8 processes, 0.191 s with 13 and 0.226 s with 16.
-  - **Where the curve is.** Alone, a solve takes 0.095 s at the start circle and 0.098 s at the truth, and up to 0.21 s at the curves the joint fits ended on, which reach 0.88 to 0.90 of the distance to the antennas.
-  - Draw 0 had no refusal; draws 1 to 5 had 716, of which 384 from curves that came too near the antennas.
-  - The check does not account for the whole factor. The task time also holds work that is not a solve, and the curves visited on the way were not timed.
-- **For the next plans:** at 16 workers, read a projection from a smoke run as possibly a factor of 1.9 low (here), 1.4 in activity 01.
+- **The measured slowdown, with no cause attached.** A counted solve cost 0.305 s of task wall time in draw 0 and 0.648 s in draws 1 to 5. In the joint tasks a solve cost 2.2 to 2.3 times draw 0's (the table above).
+  - **The miss is not in the number of solves.** Five repeats of draw 0 would be 277,330 solves; draws 1 to 5 ran 249,474.
+  - Replaying the queue of 16 workers ([script](check_review_readings.py), [output](check_review_readings_output.txt)): draw 0's task times give 5,862 s, the launch projection. Each task's own solve count at draw 0's seconds per solve gives 5,402 s. Each task's own time gives 11,081 s (the log: 11,082 s).
+  - The time per counted solve also holds refused evaluations and the task's other work.
+- **A timing check after the run** ([script](time_one_solve.py), [output](time_one_solve_output.txt); no fit, idle machine) shows one thing that slows a solve: **load.**
+  - One solve at the start circle takes 0.095 s alone, 0.144 s with 8 processes at once, 0.191 s with 13 and 0.226 s with 16. Only the start circle was timed under load.
+- **Not shown: that curves near the antennas slow a solve.** The first version of this section said so; it is withdrawn.
+  - The check's "reach" is a curve's largest distance from the origin, over four frames. It is not a distance to an antenna.
+  - The 24 timed curves of joint fits stay 2.00 to 2.57 body radii from the nearest antenna ([output](check_review_readings_output.txt), part 3).
+  - Alone, a solve took 0.095 s at the start circle, 0.098 s at the truth, and 0.09 to 0.21 s at those saved curves.
+  - **What the solver reads is another ratio.** On the default [A1 to A3 path](../../../reference/inverse_information_chain.md#L79), A1 sets a bounding circle from the curve's Fourier coefficients ([`WaveArrays`](../../../../solvers/bem_inverse/a1_geometry.py#L224)). A3 takes its radius over the antenna's distance from its centre to choose the expansion order ([`graf_order`](../../../../solvers/bem_inverse/a3_waves.py#L36)).
+  - Among the 24 timed curves the time rises with that ratio: 0.09 to 0.11 s at 0.60 to 0.77, 0.12 to 0.13 s at 0.88 to 0.91, and 0.18 to 0.21 s at 0.96 to 0.97.
+  - **That is a pattern in saved end curves, not a shown cause.** The check did not change the ratio alone, and it does not say how much of the run's slowdown such curves make up.
+  - The curve timings are the best of three, with the solver's geometry cache warm on the repeats. The curves visited on the way were not timed. So these timings are not the cost of a new curve inside a fit.
+- **The factor of 1.89 is not explained.** Load is shown for one curve. Nothing else is.
+- **For the next plans:** a launch decision keeps the projection as it is. Beside it, times 1.4 (activity 01) and times 1.9 (here) are shown as scenarios for the remaining five draws. Neither is an upper limit.
 - Activity 01's draws 1 to 5 (setting B) cost 0.378 s per solve at 14 busy cores; here 0.648 s at 14.6.
 - **Memory:** the guard never held a task (no such line in either log).
 
@@ -233,11 +262,13 @@ From [`information_at_truth.json`](../../../../results/bem/space_time_shapes/202
 
 | Reason | Count |
 |---|---|
-| Solver: the Graf expansion needs more than 1,024 orders (the curve reaches 0.967 to 1.0 of the antenna distance) | 319 |
+| Solver, order limit: the Graf expansion needs more than 1,024 orders | 319 |
 | Curve check: the curve crosses itself | 250 |
 | Curve check: the curve runs clockwise | 82 |
-| Solver: an antenna is inside the curve's bounding circle | 65 |
+| Solver, bounding circle: an antenna is not outside the curve's coefficient bounding circle | 65 |
 
+- **The two solver reasons are reported without a physical cause.** The records hold no gap between a refused trial curve and the antennas.
+  - The order-limit messages name a ratio of 0.967 to 1.0. It is A3's ratio of "Cost": the bounding circle's radius over the antenna's distance from its centre. It is not how near the curve came to an antenna.
 - **By method:** the tables 444 (cosines 294, Legendre 150), frame after frame 141, the change penalty 131. Each frame alone and normal processing: none.
 - **In the judged rows:** the chosen Legendre table has 17 refusals in draw 1 (3 terms) and none in the other five draws. The other four judged rows have none.
   - The fixed change penalty (mu 1e4), the table's start, has no refusal in any draw.
@@ -256,7 +287,7 @@ From [`information_at_truth.json`](../../../../results/bem/space_time_shapes/202
 3. **The joint methods fail badly here:** 0.59 to 0.62 at their fixed settings, worse than the start circle in every draw, while fitting the data at or below the noise.
 4. **The instructions' "table worse than its start" holds in 3 of 6 draws.** The start itself is the larger problem.
 5. **The added reading agrees with the fits' direction:** near the truth, the data of one fixed pair leave an error of 0.17 or more in a table, against 0.011 to 0.019 for the moving pair of setting B.
-6. **Cost:** 3.81 h elapsed, 49.5 CPU hours, 304,940 solves. The projection from the smoke run was 47% low.
+6. **Cost:** 3.81 h elapsed, 49.5 CPU hours, 304,940 solves. The projection from the smoke run was 47% low. Load slows a solve; the rest of the slowdown has no shown cause.
 
 ## What this does not show
 
@@ -274,6 +305,8 @@ From [`information_at_truth.json`](../../../../results/bem/space_time_shapes/202
 - Records, logs and summary: [`results/bem/space_time_shapes/2026-12-21/setting_D/noise_0.05/`](../../../../results/bem/space_time_shapes/2026-12-21/setting_D/noise_0.05/) (`draw_0` to `draw_5`, 30 records each; `summary.json`; the two logs; `information_at_truth.json`).
 - [tables.md](tables.md): every row, every draw, every term count, the tuning grids, the sides, the cost per task and the verdict, from `tabulate`.
 - [read_fits_and_cost.py](read_fits_and_cost.py) and its [output](read_fits_and_cost_output.txt): cost per batch, refusals, what the fits found. Saved records only.
-- [time_one_solve.py](time_one_solve.py) and its [output](time_one_solve_output.txt): the timing check.
+- [time_one_solve.py](time_one_solve.py) and its [output](time_one_solve_output.txt): the timing check. Its "reach" column is measured from the origin, not from an antenna.
+- [check_review_readings.py](check_review_readings.py) and its [output](check_review_readings_output.txt): the review's readings repeated (error by frame, sizes, gaps to the antennas, the queue replay). Saved records only.
+- Codex's [results review](review_results_codex.md).
 - [check_setting_d_output.txt](check_setting_d_output.txt): the scene check and the reference scores, from before the go.
-- Figures: [case_D.png](figures/case_D.png), [setting_D.gif](figures/setting_D.gif), from `figures` with all five judged rows.
+- Figures: [case_D.png](figures/case_D.png), [setting_D.gif](figures/setting_D.gif), from `figures` with all five judged rows; redrawn after the review with corrected labels.

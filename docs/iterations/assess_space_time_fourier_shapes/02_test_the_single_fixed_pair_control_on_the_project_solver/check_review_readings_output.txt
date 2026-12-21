@@ -1,0 +1,53 @@
+setting D, noise 0.05, draws [0, 1, 2, 3, 4, 5]; frames count from 0
+
+1. error by frame, mean over the six draws
+| Row | Frame 0 | Frame 23 | Lowest frame |
+|---|---|---|---|
+| Normal processing | 0.257 | 0.254 | 0.147 at frame 12 |
+| Each frame alone, fixed | 0.203 | 0.167 | 0.165 at frame 18 |
+| Frame after frame, fixed | 0.188 | 0.159 | 0.156 at frame 19 |
+| Change penalty, fixed | 0.654 | 0.584 | 0.584 at frame 23 |
+
+2. size (radius of the circle of equal area), fitted against true, in body radii
+   the truth: 0.761 to 1.113 over the window
+| Row | Rms over frames, mean over draws | Largest error of one frame, any draw | Fitted size, lowest to highest |
+|---|---|---|---|
+| Normal processing | 0.108 | 0.204 | 0.909 to 0.928 |
+| Each frame alone, fixed | 0.020 | 0.066 | 0.700 to 1.127 |
+| Frame after frame, fixed | 0.017 | 0.046 | 0.724 to 1.149 |
+| Change penalty, fixed | 0.315 | 0.576 | 1.016 to 1.541 |
+
+3. the curves timed by time_one_solve.py (the gap from 4,096 points a curve)
+| Saved curve | Frame | Reach from the origin / 3.2 | Gap to the nearest antenna | Ratio read by the order rule |
+|---|---|---|---|---|
+| draw 0 table_leg_nt2 | 0 | 0.719 | 2.519 | 0.622 |
+| draw 0 table_leg_nt2 | 8 | 0.693 | 2.379 | 0.639 |
+| draw 0 table_leg_nt2 | 16 | 0.647 | 2.252 | 0.692 |
+| draw 0 table_leg_nt2 | 23 | 0.592 | 2.136 | 0.713 |
+| draw 1 table_leg_nt3 | 0 | 0.897 | 2.404 | 0.886 |
+| draw 1 table_leg_nt3 | 8 | 0.877 | 2.287 | 0.888 |
+| draw 1 table_leg_nt3 | 16 | 0.874 | 2.182 | 0.914 |
+| draw 1 table_leg_nt3 | 23 | 0.892 | 2.078 | 0.967 |
+| draw 2 table_leg_nt5 | 0 | 0.581 | 2.510 | 0.630 |
+| draw 2 table_leg_nt5 | 8 | 0.851 | 2.320 | 0.769 |
+| draw 2 table_leg_nt5 | 16 | 0.898 | 2.155 | 0.769 |
+| draw 2 table_leg_nt5 | 23 | 0.814 | 2.004 | 0.911 |
+| draw 1 penalty_mu10000 | 0 | 0.881 | 2.385 | 0.901 |
+| draw 1 penalty_mu10000 | 8 | 0.872 | 2.277 | 0.885 |
+| draw 1 penalty_mu10000 | 16 | 0.864 | 2.179 | 0.881 |
+| draw 1 penalty_mu10000 | 23 | 0.864 | 2.077 | 0.895 |
+| draw 2 penalty_mu100000 | 0 | 0.879 | 2.373 | 0.967 |
+| draw 2 penalty_mu100000 | 8 | 0.867 | 2.281 | 0.957 |
+| draw 2 penalty_mu100000 | 16 | 0.868 | 2.185 | 0.956 |
+| draw 2 penalty_mu100000 | 23 | 0.876 | 2.093 | 0.963 |
+| draw 5 table_leg_nt2 | 0 | 0.783 | 2.568 | 0.596 |
+| draw 5 table_leg_nt2 | 8 | 0.610 | 2.390 | 0.620 |
+| draw 5 table_leg_nt2 | 16 | 0.483 | 2.238 | 0.648 |
+| draw 5 table_leg_nt2 | 23 | 0.522 | 2.098 | 0.756 |
+   over the 24 timed curves: smallest gap 2.004 body radii; ratio 0.596 to 0.967
+
+4. the projection for draws 1 to 5, replayed on the queue of 16 workers
+   solves: draw 0 55466; five times that 277330; draws 1 to 5 ran 249474
+   draw 0's task times for every draw (the launch projection): 5862 s
+   each task's own solve count at draw 0's seconds per solve: 5402 s
+   each task's own time: 11081 s (the log: 11082 s)
