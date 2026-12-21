@@ -168,7 +168,7 @@ def main():
 
     print('\n### Verdict\n')
     print('```json\n' + json.dumps({k: v for k, v in summary['verdict'].items()}, indent=1) + '\n```')
-    print(f"\nnoise levels and heads: {sorted({records[n]['static']['code']['head'][:9] for n in numbers})}; "
+    print(f"\ncode heads in the records: {sorted({records[n]['static']['code']['head'][:9] for n in numbers})}; "
           f"module hashes equal over all records: "
           f"{len({json.dumps(records[n][name]['code']['sha256'], sort_keys=True) for n in numbers for name in names if records[n][name] is not None}) == 1}; "
           f"solvers changed in any record: {any(records[n][name]['code']['solvers_changed'] for n in numbers for name in names if records[n][name] is not None)}")
