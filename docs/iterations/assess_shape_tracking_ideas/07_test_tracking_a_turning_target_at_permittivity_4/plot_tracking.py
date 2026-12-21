@@ -84,6 +84,13 @@ def cell_text(record):
     return f'{percent(record.get("start_area_error"))} → ' + ('–' if end is None else f'{percent(end)}%'), word
 
 
+def first_within_units(root, record):
+    """Work units at the fit's first accepted step within 5%, from its trace; None without a trace or a pass."""
+    if not record.get('trace'):
+        return None
+    return next((r['work_units'] for r in read(root/record['trace'])['rows'] if r['area_error'] <= LINE), None)
+
+
 def axes_style(ax):
     ax.set_facecolor(SURFACE)
     ax.tick_params(colors=MUTED, labelsize=8.5)
@@ -152,7 +159,7 @@ def sequence_figure(root, data_set, case, truths, rows):
     error_axes = fig.add_axes([gx/width, 1-(1.75+2.2)/height, gw/width, 2.2/height])
     seconds_axes = fig.add_axes([gx/width, 1-(4.55+1.55)/height, gw/width, 1.55/height])
     fig.text(*at(gx-.1, 1.65), 'Area error per frame', fontsize=10.5, fontweight='bold', color=INK, va='bottom')
-    fig.text(*at(gx-.1, 4.45), 'Seconds per frame', fontsize=10.5, fontweight='bold', color=INK, va='bottom')
+    fig.text(*at(gx-.1, 4.45), 'Work per frame (work units)', fontsize=10.5, fontweight='bold', color=INK, va='bottom')
     for arm, _, _, colour in ARMS:
         ys = [rows[f][arm].get('area_error') if rows[f][arm] else None for f in range(frames)]
         xs = [f for f in range(frames) if ys[f] is not None]
@@ -163,13 +170,14 @@ def sequence_figure(root, data_set, case, truths, rows):
                 error_axes.plot([f], [FLOOR], marker='o', ms=8, mfc=SURFACE, mec=colour, mew=1.6, zorder=4)
             if record and ys[f] is None and record.get('reading') in ('no usable state', 'unavailable'):
                 error_axes.plot([f], [9.], marker='x', ms=8, mew=2, color=colour, zorder=4, clip_on=False)
-        fits = [(f, rows[f][arm]) for f in range(frames) if rows[f][arm] and rows[f][arm].get('seconds') is not None
+        fits = [(f, rows[f][arm]) for f in range(frames) if rows[f][arm] and rows[f][arm].get('work_units') is not None
                 and not rows[f][arm].get('frame0')]
-        seconds_axes.plot([f for f, _ in fits], [r['seconds'] for _, r in fits], color=colour, lw=1.8, marker='o', ms=4.5)
-        early = [(f, r['first_within_s']) for f, r in fits if r.get('first_within_s') is not None]
-        seconds_axes.plot([f for f, _ in early], [s for _, s in early], color=colour, lw=0, marker='o', ms=6,
+        seconds_axes.plot([f for f, _ in fits], [r['work_units'] for _, r in fits], color=colour, lw=1.8, marker='o', ms=4.5)
+        early = [(f, first_within_units(root, r)) for f, r in fits]
+        early = [(f, u) for f, u in early if u is not None]
+        seconds_axes.plot([f for f, _ in early], [u for _, u in early], color=colour, lw=0, marker='o', ms=6,
                           mfc=SURFACE, mec=colour, mew=1.4)
-        shared = [(f, r['seconds']) for f, r in fits if r.get('gpu_shared')]
+        shared = [(f, r['work_units']) for f, r in fits if r.get('gpu_shared')]
         seconds_axes.plot([f for f, _ in shared], [s for _, s in shared], lw=0, marker='s', ms=9, mfc='none', mec=MUTED)
     error_axes.axhline(LINE, color=INK, lw=1., ls=(0, (2, 2)))
     error_axes.text(-.3, LINE*1.25, '5%', fontsize=8.5, color=INK, va='bottom')
@@ -177,7 +185,7 @@ def sequence_figure(root, data_set, case, truths, rows):
     error_axes.set_yticks([1e-4, 1e-3, 1e-2, 1e-1, 1.])
     error_axes.set_yticklabels(['≤0.01%', '0.1%', '1%', '10%', '100%'])
     seconds_axes.set_ylim(bottom=0)
-    seconds_axes.set_ylabel('s', fontsize=9, color=MUTED)
+    seconds_axes.set_ylabel('units', fontsize=9, color=MUTED)
     for ax in (error_axes, seconds_axes):
         axes_style(ax)
         ax.set_xlim(-.4, frames-.6), ax.set_xticks(range(frames)), ax.set_xticklabels([f'{a}°' for a in ANGLES])
@@ -191,8 +199,8 @@ def sequence_figure(root, data_set, case, truths, rows):
     notes = [READINGS,
              'Each cell: area error of the start → of the fit. The last answer enters the full catalog with its own last '
              'outline and contrast; the cold fit starts from the centred 65 mm circle.',
-             'Seconds: the fit\'s own clock (solid) and its first step within 5% (hollow, from the step trace; exact at '
-             'stage edges, by work units within a stage). Clean fits run their whole schedule.',
+             'Work: the runner\'s work units for the whole fit (solid) and at its first step within 5% (hollow, from the step '
+             'trace). Work units do not change with GPU load; seconds are in results.md for fits that had the GPU alone.',
              f'Activity 07 records ({noise_words(data_set)}). modal_muller + slider, real data only, recovered contrast, '
              'localization none, 120 s wall. Contrast 4 is the ratio to a permittivity-6 background.']
     for i, note in enumerate(notes):
@@ -205,7 +213,7 @@ def trace_figure(root, data_set, case, rows):
     fig, axes = plt.subplots(1, 2, figsize=(width, height), facecolor=SURFACE, sharey=True)
     fig.subplots_adjust(left=.07, right=.98, top=.8, bottom=.2, wspace=.08)
     fig.text(.07, .95, f'{case.replace("_", "-").capitalize()}, contrast 4, {noise_words(data_set)}: area error inside '
-             'each fit, against seconds', fontsize=14, fontweight='bold', color=INK, va='top')
+             'each fit, against work', fontsize=14, fontweight='bold', color=INK, va='top')
     shades = plt.get_cmap('viridis')(np.linspace(0, .9, len(ANGLES)))
     for ax, (arm, name, _, colour) in zip(axes, ARMS):
         axes_style(ax)
@@ -215,18 +223,19 @@ def trace_figure(root, data_set, case, rows):
             if not record or not record.get('trace'):
                 continue
             trace = read(root/record['trace'])['rows']
-            ax.plot([r['seconds'] for r in trace], [max(r['area_error'], FLOOR) for r in trace], color=shades[f], lw=1.5,
+            ax.plot([r['work_units'] for r in trace], [max(r['area_error'], FLOOR) for r in trace], color=shades[f], lw=1.5,
                     label=f'frame {f} · {ANGLES[f]}°')
         ax.axhline(LINE, color=INK, lw=1., ls=(0, (2, 2)))
         ax.set_yscale('log'), ax.set_ylim(FLOOR*.6, 16.), ax.minorticks_off()
         ax.set_xlim(left=0)
-        ax.set_xlabel('seconds into the fit', fontsize=9, color=MUTED)
+        ax.set_xlabel('work units into the fit', fontsize=9, color=MUTED)
         ax.legend(frameon=False, fontsize=8, labelcolor=INK, loc='upper right')
     axes[0].set_yticks([1e-4, 1e-3, 1e-2, 1e-1, 1.])
     axes[0].set_yticklabels(['≤0.01%', '0.1%', '1%', '10%', '100%'])
     axes[0].text(.2, LINE*1.25, '5%', fontsize=8.5, color=INK, va='bottom')
-    fig.text(.07, .08, 'One point per accepted step. Seconds are the runner\'s clock: exact at stage edges, by work units '
-             'within a stage. Archived 19 November frame-0 fits have no trace.\n' + READINGS + '.',
+    fig.text(.07, .08, 'One point per accepted step, against the runner\'s work units, which do not change with GPU load. '
+             'Archived 19 November frame-0 fits have no trace, except asymmetric clean (the base check, the same fit).\n'
+             + READINGS + '.',
              fontsize=7.6, color=MUTED, va='top', linespacing=1.5)
     return fig
 
