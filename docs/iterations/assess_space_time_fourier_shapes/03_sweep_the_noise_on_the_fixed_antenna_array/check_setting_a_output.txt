@@ -1,0 +1,28 @@
+1. scene
+   24 frames at t = (f + 0.5)/24; the same antennas in every frame: True; every transmitter with every receiver: True
+   transmitters x: -5.500 -3.929 -2.357 -0.786 +0.786 +2.357 +3.929 +5.500 at y = 3.2
+   receivers x:    -5.200 -3.629 -2.057 -0.486 +1.086 +2.657 +4.229 +5.800 at y = 3.2
+   every truth is a valid simple curve; highest point y = 0.579 to 1.056
+   data: 64 traces x 3 wavenumbers = 192 complex numbers per frame (384 real), against 13 normal-move amplitudes
+
+2. modal Muller on each truth against the saved truth data (nodal Kress N1024)
+   doubling check of the saved data: 2.86e-15; modal against saved, largest over the 24 frames: 1.76e-14
+
+3. noise levels (per real component, at each wavenumber) and the signal beside them
+     5%: ported Problem 5.2119e-04 5.0182e-04 4.4457e-04 | largest relative difference from 0.05 x rms_field/sqrt(2): 0.0e+00
+    10%: ported Problem 1.0424e-03 1.0036e-03 8.8913e-04 | largest relative difference from 0.1 x rms_field/sqrt(2): 0.0e+00
+    30%: ported Problem 3.1271e-03 3.0109e-03 2.6674e-03 | largest relative difference from 0.3 x rms_field/sqrt(2): 2.2e-16
+    60%: ported Problem 6.2542e-03 6.0218e-03 5.3348e-03 | largest relative difference from 0.6 x rms_field/sqrt(2): 2.2e-16
+   100%: ported Problem 1.0424e-02 1.0036e-02 8.8913e-03 | largest relative difference from 1 x rms_field/sqrt(2): 0.0e+00
+   rms change of the clean data from one frame to the next, as a fraction of the rms field: 0.054 0.108 0.160
+   rms change from the first frame to the last, as a fraction of the rms field: 1.090 1.699 1.866
+
+4. the port's sensitivity to the 34 real coefficients at this array, against centred differences
+   band-8 fit of the truth, frame 12: 1.27e-09
+   start circle: 1.32e-09
+
+5. cost of one frame, one thread, all 3 wavenumbers (other jobs were running on the machine)
+   linearize (data and sensitivity): 0.202 s (lowest 0.191, highest 0.208) over 5 new curves
+   trial evaluation (data only): 0.208 s (lowest 0.191, highest 0.219) over 5 new curves
+
+solves: 148
