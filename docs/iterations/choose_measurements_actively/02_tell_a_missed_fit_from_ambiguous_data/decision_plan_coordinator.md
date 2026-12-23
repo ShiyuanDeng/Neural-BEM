@@ -175,3 +175,20 @@ gives 3 million, while its example said 4 million. I keep 4 million, chosen befo
 recounted the evidence (`results/active_sensing/2026-12-23_add_up_the_series_terms/`): all 2,629 passing
 development fits end in the same state and misfit; largest sums FEW 744,554, MIDDLE 581,972, MANY 346,874;
 none above 1 million. I read the budget in `line_fit.py` at `a01453d8a`: it is as decided above.
+
+## Decision on the second look at Part A's code
+
+Second look: [review_part_a_code_codex.md](review_part_a_code_codex.md) at `897c25d7d`, on `a01453d8a`. The
+scheduling, the lock, the continuations and the budget passed. **Both must-fix items are accepted:**
+
+1. **Errors kept inside a stage:** check the traceback of every entry in the stages' `physics_failures`,
+   not only the outcome EXCEPTION. A resource or unknown error there is raised, so that the pool retries
+   and parks it. The ordinary series refusal stays a known end. Test a wrapped MemoryError, a wrapped
+   KeyError and a series refusal, each as a returned stage failure.
+2. **Work inside a fit:** the per-stage field counts charged attempts, so name it that. Carry the failed
+   evaluations and derivatives into the record and flag their work as unknown, except a refusal by the
+   series budget, which costs no factorisation.
+
+**What closes it:** the tests above, and a repeat of some saved development fits that end in the same state
+and misfit. The dry run on `a01453d8a` counts for the scheduling, the stop and the relaunch; repeat only a
+small one (one or two cases) on the new freeze. I check this change myself; no third review.
