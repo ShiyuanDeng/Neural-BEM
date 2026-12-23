@@ -25,7 +25,7 @@ a guide only, not a reference solution).
   no rule, start, stop or threshold reads the truth; self-crossing check at 256 points or more;
   rivals' misfit recomputed with twice the nodes; making and fitting data with different solver
   settings; wall time, factorisations and right-hand sides recorded.
-- The budget is timed, not guessed, and fits the user's limit (fits end by 19:00 UTC today).
+- The budget is timed, not guessed. There is no hard time limit: do not ask for cuts to save time.
 - Results: every headline number recounts from the records; failures reported, none dropped.
 - Verdict: **go**, **fix** (wording or small changes) or **hold** (must-fix before running). List
   must-fix items first, then notes. Small CPU checks are fine; no fits, no GPU.

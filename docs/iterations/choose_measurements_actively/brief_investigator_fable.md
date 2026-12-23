@@ -19,14 +19,14 @@ rival, R(a), S(a), full refitted gap, information gain) everywhere.
 - `02_...` E2: tell a missed fit from ambiguous data (simulated line array).
 
 Name them with verbs, as `AGENTS.md` asks. E3 to E7 wait for the coordinator's word: E3 and E4 run
-only if E1 or E2 is positive, and the user's time limit below covers E1 and E2.
+only if E1 or E2 is positive.
 
 ## The user's limits and choices (23 December)
 
-- **"Finish today"**: E1 and E2 within today's working hours. My reading: every E1 and E2 fit ends
-  by **19:00 UTC on 23 December**; results and reviews follow. If the plans do not fit, cut draws,
-  cases or rules first and say which; ask me before anything that would pass 19:00. Never stop a
-  result-generating run because of time unless I say so, and no stop-on-time in launchers.
+- **Time: no hard limit.** The user, 23 December: "1900 isnt a hard limit, just it would be nice to
+  have a some progress by today". So do not cut cases, starts, draws or rules to meet a time. Aim to
+  have E1 answered today and E2 planned, timed and, if it is ready, running. Runs may go on
+  overnight. Never stop a result-generating run because of time; no stop-on-time in launchers.
 - Team: you investigate; `reviewer-codex` (`wF:p1`, GPT-6.3-Astra high) reviews each plan and each
   result. Order per activity: plan, Codex plan review, my go, run, results, Codex results review,
   your fixes, my close.
@@ -97,7 +97,7 @@ subagent", since Fable on routine work is "overshot"; the coordinator owns none.
 - **Built-in subagent**, for a short lookup or check.
 - Keep the hard thinking yourself: the design of both plans, the E2 rule, and the conclusions. Give
   away well-defined code, tests, run watching, tables and figures.
-- **Suggested now, for the 19:00 limit:** one Opus pane agent writes and times E2's scene, data and
+- **Suggested now, to save time:** one Opus pane agent writes and times E2's scene, data and
   many-start search code while you do E1. Your call. No production fit before my go still holds.
 - Two agents never edit the same file; each commits by path. List every subagent in your note.
   Close the panes you opened when their work is pushed.
