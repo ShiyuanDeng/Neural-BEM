@@ -47,12 +47,16 @@ def refit(candidate, start, scores, left_out=None):
 def test_gaps_from_scores():
     refits = [refit(0, 'rival', score(12., 20., 0.)), refit(0, 'circle', score(9., 5., 9.)),
               refit(1, 'rival', score(8., 50., 1.)), refit(1, 'left', None, "not on the rival's side")]
-    g = G.candidate_gaps(score(10., 30., 2.), refits, 0, 'fit')
+    known = [dict(index=7, scores=score(5., 6., 50.)), dict(index=9, scores=score(10., 30., 2.))]
+    g = G.candidate_gaps(score(10., 30., 2.), refits, known, 0, 'fit')
     assert (g['gap'], g['from_state'], g['single_start_gap'], g['floor'], g['raw_gap']) == (14., 'a0_circle', 32., 8., 30.)
     assert g['excess'] == 6. and g['single_start_excess'] == 24. and g['overstated'] == dict(gap=False, excess=True)
+    # A label end lower than every refit: 32 against 11, and against 11 - 5 above its own floor.
+    assert (g['lowest_known'], g['lowest_known_end'], g['floor_with_known']) == (11., 7, 5.)
+    assert g['overstated_against_known'] == dict(gap=False, excess=True)
     # The end of another candidate can be the best here, and the unchanged rival is always feasible.
-    assert G.candidate_gaps(score(10., 30., 2.), refits, 1, 'fit')['from_state'] == 'a1_rival'
-    assert G.candidate_gaps(score(10., 1., 2.), [refit(0, 'rival', score(12., 20., 0.))], 0, 'fit')['single_start_gap'] == 11.
+    assert G.candidate_gaps(score(10., 30., 2.), refits, known, 1, 'fit')['from_state'] == 'a1_rival'
+    assert G.candidate_gaps(score(10., 1., 2.), [refit(0, 'rival', score(12., 20., 0.))], known, 0, 'fit')['single_start_gap'] == 11.
     assert G.overstated(30., 10., 9.) == dict(gap=True, excess=True)
     assert G.overstated(9.5, 9., 9.) == dict(gap=False, excess=False)      # two excesses near zero do not count
 
@@ -75,6 +79,8 @@ def test_a_refit_of_a_real_pair_scores_what_it_minimised(tmp_path):
     assert (pair['object_1'], pair['rival']) == (0, 1)
     for name in G.RESOLUTIONS:
         assert pair['rival_scores'][name]['old'] == pytest.approx(X.misfit(rival, kept['traces'], kept['data'], kept['eta']))
+    known = G.score_known((str(tmp_path), case, 2))
+    assert [k['index'] for k in known] == [1] and known[0]['scores'] == pair['rival_scores']
     record = G.refit((str(tmp_path), case, 8, 'rival', pair['rival_state']))      # the first FEW trace again
     assert record['state']['permittivity'] == rival.permittivity and [s['stage'] for s in record['stages']] == ['full_real']
     assert record['steps'] > 0 and record['misfit'] < G.total(pair['rival_scores'], 8)

@@ -13,6 +13,10 @@ Its data are object 1's prediction, without noise, at the case's eta.
 - G0 is the lowest M on the old traces among the retained states and the rival; the excess is G(a) - G0, with the
   same G0 for both searches. R(a) is the raw gap ||(F_a(rival) - F_a(object 1))/eta||^2.
 
+- Beside G(a), without a refit: the lowest known M(a) over the label's passing ends on the rival's side, whose
+  permittivities are their own. The comparison is made again against the lower of the two, with G0 over those
+  ends too. The instructions' record stays single-start against many-start.
+
 Every gap is an upper bound. Each state carries its scores at the fit's resolution and at twice it, and every
 gap is computed from both, the choice of the lowest state included.
 
@@ -158,6 +162,19 @@ def refit(task):
     return record
 
 
+def score_known(task):
+    """Scores of the label's passing ends that lie on the rival's side: forward solves only."""
+    out, case, starts = task
+    kept, folder = L.prepare(L.case_folder(out, case), case), gap_folder(out, case)
+    pair = json.loads((folder/'pair.json').read_text())
+    predictions = {k: np.array(p['real'])+1j*np.array(p['imag']) for k, p in pair['predictions'].items()}
+    ends = [r for r in L.read_records(L.case_folder(out, case), starts)
+            if C.passes(r) and on_rivals_side(r['area'], pair['area_1'], pair['area_rival'])]
+    record = [dict(index=r['index'], scores=scores(S.State.from_record(r['state']), kept, predictions)) for r in ends]
+    write_json(folder/'known.json', record)
+    return record
+
+
 def total(score, candidate, resolution='fit'):
     """M on the old traces plus a."""
     return score[resolution]['old']+score[resolution]['added'][candidate]
@@ -179,12 +196,14 @@ class Gaps:
 
     def __init__(self, out, cases, starts):
         self.out, self.starts, self.issued = Path(out), starts, set()
-        self.pairs, self.refits = dict.fromkeys(cases), {case: {} for case in cases}
+        self.pairs, self.refits, self.known = dict.fromkeys(cases), {case: {} for case in cases}, {}
         for case in cases:
             folder = gap_folder(out, case)
             if (folder/'pair.json').exists():
                 self.pairs[case] = json.loads((folder/'pair.json').read_text())
                 self.refits[case] = {p.stem: json.loads(p.read_text()) for p in sorted(folder.glob('a*.json'))}
+            if (folder/'known.json').exists():
+                self.known[case] = json.loads((folder/'known.json').read_text())
 
     def own(self, case):
         """The refits from the six starts, or None while one is missing."""
@@ -200,6 +219,7 @@ class Gaps:
             return {}
         every = range(len(candidate_traces()))
         tasks = {f'a{a}_{name}': ('refit', (out, case, a, name, state)) for a in every for name, state in pair['starts']}
+        tasks['known'] = ('score_known', (out, case, self.starts))
         own = self.own(case)
         if own is not None:
             tasks.update({f'a{a}_shared_{i}': ('refit', (out, case, a, f'shared_{i}', r['state']))
@@ -208,9 +228,11 @@ class Gaps:
 
     def react(self, name, record):
         if name is None:
-            self.issued = {(case, key) for case in self.pairs for key in self.refits[case]}
+            self.issued = {(case, key) for case in self.pairs for key in self.refits[case]} | {(case, 'known') for case in self.known}
         elif name[1] == 'pair':
             self.pairs[name[0]] = record
+        elif name[1] == 'known':
+            self.known[name[0]] = record
         else:
             self.refits[name[0]][name[1]] = record
         new = {(case, key): task for case in (self.pairs if name is None else [name[0]])
@@ -220,7 +242,7 @@ class Gaps:
 
 
 def work(task):
-    return dict(prepare=prepare, refit=refit)[task[0]](task[1])
+    return dict(prepare=prepare, refit=refit, score_known=score_known)[task[0]](task[1])
 
 
 def line_cases(out):
@@ -240,13 +262,16 @@ def overstated(single, many, floor):
                 excess=single-floor >= OVERSTATED*(many-floor) and single-many >= SMALLEST_DIFFERENCE)
 
 
-def candidate_gaps(rival_scores, refits, candidate, resolution):
-    """G, the single-start gap, G0, both excesses and R(a) of one candidate at one resolution."""
+def candidate_gaps(rival_scores, refits, known, candidate, resolution):
+    """G, the single-start gap, the lowest known M(a), G0, the excesses and R(a) of one candidate at one resolution."""
     kept = [('unchanged rival', rival_scores)]+[(f"a{r['candidate']}_{r['start']}", r['scores']) for r in refits if r['left_out'] is None]
     source, many = min(((name, total(s, candidate, resolution)) for name, s in kept), key=lambda x: x[1])
     single = min(total(s, candidate, resolution) for name, s in kept if name in ('unchanged rival', f'a{candidate}_rival'))
     floor = min(s[resolution]['old'] for _, s in kept)
-    return dict(gap=many, from_state=source, single_start_gap=single, floor=floor, excess=many-floor,
+    lowest, end = min((total(k['scores'], candidate, resolution), k['index']) for k in known)
+    floor_known = min(floor, min(k['scores'][resolution]['old'] for k in known))
+    return dict(lowest_known=lowest, lowest_known_end=end, floor_with_known=floor_known,
+                overstated_against_known=overstated(single, min(many, lowest), floor_known), gap=many, from_state=source, single_start_gap=single, floor=floor, excess=many-floor,
                 single_start_excess=single-floor, raw_gap=rival_scores[resolution]['added'][candidate],
                 overstated=overstated(single, many, floor))
 
@@ -261,8 +286,8 @@ def collect(out):
         row = {k: pair.get(k) for k in ('seed', 'layout', 'object_1', 'area_1', 'rival', 'area_rival', 'permittivity', 'left_out')}
         if pair['rival'] is not None:
             row.update(
-                starts=[name for name, _ in pair['starts']], complete=len(pair['starts']) == STARTS, cost=L.cost(refits),
-                candidates=[dict(trace=list(trace), **{name: candidate_gaps(pair['rival_scores'], refits, a, name) for name in RESOLUTIONS})
+                starts=[name for name, _ in pair['starts']], complete=len(pair['starts']) == STARTS, cost=L.cost(refits), known_ends=len(gaps.known[case]),
+                candidates=[dict(trace=list(trace), **{name: candidate_gaps(pair['rival_scores'], refits, gaps.known[case], a, name) for name in RESOLUTIONS})
                             for a, trace in enumerate(candidate_traces())],
                 refits=[dict(candidate=r['candidate'], start=r['start'], left_out=r['left_out'], stop=r.get('stop'), steps=r.get('steps'),
                              ended_at_cap=r.get('ended_at_cap'), misfit=r.get('misfit'), area=r.get('area'),
@@ -270,11 +295,14 @@ def collect(out):
                              factorisations=r['work']['factorisations'] if 'work' in r else None) for r in refits])
         rows.append(row)
     full = [r for r in rows if r.get('complete')]
-    count = lambda resolution, kind: sum(c[resolution]['overstated'][kind] for r in full for c in r['candidates'])
+    count = lambda resolution, kind, key='overstated': sum(c[resolution][key][kind] for r in full for c in r['candidates'])
     every = [f for r in rows for f in r.get('refits', [])]
     summary = dict(cases=len(rows), without_rival=sum(r['rival'] is None for r in rows), incomplete=len(rows)-len(full)-sum(r['rival'] is None for r in rows),
                    candidates=sum(len(r['candidates']) for r in full),
                    overstated={name: {kind: count(name, kind) for kind in ('gap', 'excess')} for name in RESOLUTIONS},
+                   overstated_against_known={name: {kind: count(name, kind, 'overstated_against_known') for kind in ('gap', 'excess')}
+                                             for name in RESOLUTIONS},
+                   lowest_known_below_the_gap=sum(c['fit']['lowest_known'] < c['fit']['gap'] for r in full for c in r['candidates']),
                    refits=len(every), left_out={why: sum(f['left_out'] == why for f in every) for why in sorted({f['left_out'] for f in every if f['left_out']})},
                    stops={stop: sum(f['stop'] == stop for f in every) for stop in sorted({str(f['stop']) for f in every})},
                    ended_at_cap=sum(bool(f['ended_at_cap']) for f in every), without_a_step=sum(f['steps'] == 0 for f in every),

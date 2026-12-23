@@ -6,7 +6,7 @@ needs: "compute more", "measure more" or "stop". It never reads the 199 label st
 
 ``run`` does the fits, for every case that Part A searched, in one pool; it needs the case names in
 ``labels.json`` and nothing else of it. ``answers`` applies the decision tables, which are pure functions of
-records, and compares them with the labels. The changed state is chosen at each budget; a state chosen at
+records, compares them with the labels and writes ``answers.json`` and ``rule_fits.csv.gz``. The changed state is chosen at each budget; a state chosen at
 two budgets is refitted once.
 
 Cost is counted in factorisations. Start 0 has ended before any policy acts, so no policy pays for it.
@@ -240,6 +240,9 @@ def answers(out):
     result = dict(budgets=budgets, prices=PRICES, mean_full_search_factorisations=labels['mean_full_search_factorisations'],
                   summary=summary, cases=rows)
     write_json(out/'answers.json', result, indent=1)
+    L.write_table(out/'rule_fits.csv.gz', ('name',)+L.FIELDS, [
+        dict(L.row(case[1], r), name=name) for case, records in rule.records.items() for name, r in sorted(records.items())
+        if name != 'start_0000'])
     return result
 
 

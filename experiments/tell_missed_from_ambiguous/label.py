@@ -253,6 +253,14 @@ def row(layout, r):
     return line
 
 
+def write_table(path, fields, lines):
+    text = io.StringIO()
+    writer = csv.DictWriter(text, fields, lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(lines)
+    path.write_bytes(gzip.compress(text.getvalue().encode(), mtime=0))
+
+
 def cost(records):
     """Work of these fits, as the fit counts it: a solve is one factorisation."""
     work = [r['work'] for r in records if 'work' in r]
@@ -286,11 +294,7 @@ def collect(out):
                   mean_full_search_factorisations=float(np.mean(on_line)) if on_line else None, cases=cases,
                   counts={name: sum(c.get('label') == name for c in cases) for name in sorted({c['label'] for c in cases if 'label' in c})})
     write_json(out/'labels.json', result, indent=1)
-    text = io.StringIO()
-    writer = csv.DictWriter(text, FIELDS, lineterminator='\n')
-    writer.writeheader()
-    writer.writerows(lines)
-    (out/'fits.csv.gz').write_bytes(gzip.compress(text.getvalue().encode(), mtime=0))
+    write_table(out/'fits.csv.gz', FIELDS, lines)
     return result
 
 
