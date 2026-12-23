@@ -2,6 +2,7 @@
 
 **Written on 23 December 2026 by `investigator-fable`, on the coordinator's [brief](../brief_investigator_fable.md).**
 **Revised the same day** after [the review](review_plan_codex.md) (hold) and [the coordinator's decision](decision_plan_coordinator.md), which accepted its four must-fix items. The first version is `dafe33985`. **No fit on a test seed has run.**
+**Revised again the same day** after [the check of Part A's code](review_part_a_code_codex.md) and the coordinator's decisions on it and on a bound for one fit. The version before is `2c84e2c3b`.
 It runs E2 of the user's [instructions](../source_experiment_instructions.md) with their names: q, F(q), eta, M(q), rival, R(a), full refitted gap.
 **Not TG-002**: a simulated line array with many starts, by the user's written instructions (the coordinator's decision).
 The code is `builder-opus`'s [`experiments/tell_missed_from_ambiguous/`](../../../../experiments/tell_missed_from_ambiguous/). Its changes after the review follow [this brief](../brief_builder_opus_after_review.md).
@@ -23,6 +24,8 @@ The code is `builder-opus`'s [`experiments/tell_missed_from_ambiguous/`](../../.
 | "do not cut cases, starts, draws or rules to meet a time" | The user through the coordinator, 23 December 2026 |
 | The strict meaning of Missed and its rate check; Part C as the permittivity question; the cost counts; the launcher stops after Part A; the middle group kept, with its reading; the data check kept | The coordinator, [decision](decision_plan_coordinator.md) on the review, 23 December 2026 |
 | After the rate check: the pass line reads the strict group; the seed limit is 1,200 for every group; the stuck share is a main read-out; the launch runs at `nice -n 10` and leaves the other user their threads | The coordinator, the same decision, last section, 23 December 2026, 14:30 UTC |
+| After the check of Part A's code: which errors are an end, MIDDLE's order, the fixed samples, what completes the pass line, the work counts, the lock | The coordinator, the same decision, "Decision on the check of Part A's code", 23 December 2026 |
+| A bound on one fit: a budget on its summed series terms, counted in the fit's own forward solve, and the rule for its number | The coordinator, the same decision, "The bound", 23 December 2026 |
 | Everything under "My choices" that the decision did not replace | `investigator-fable` |
 
 ## What the development seeds showed
@@ -86,6 +89,40 @@ Record: [`rate.json`](../../../../results/active_sensing/2026-12-23_check_strict
 - **Stuck is the common failure of a valid default**: 24% of seeds, median M/N 2.6. So the stuck share is a main read-out of Part A.
 - **These fits are slow**: 16 s and 323 factorisations in the mean, because no stage stops early.
 
+### The fits that do not end, and the bound on one fit
+
+Asked by the coordinator's decision ("A bound on one fit"). [`series_cap.py`](../../../../experiments/tell_missed_from_ambiguous/series_cap.py) runs development fits again from the same starts and records the log series of every outline on the way. No truth is read.
+Summary: [`series_cap.json`](../../../../results/active_sensing/2026-12-23_add_up_the_series_terms/series_cap.json), from a replay of all 4,015 development fits with every series counted and no cap on one. One line a fit is in `fits.csv.gz` beside it (`83842c16f`). A first replay, under a cap of 131,072 on one series, is in `2026-12-23_measure_the_longest_series/`.
+
+- **A few fits do not end.** The outline creeps towards touching itself. The log series of an outline then needs more terms, without an upper length, and its time grows with them.
+  Seed 1 MANY start 1: 20,700 to 113,500 terms over 22 outlines, 3 to 13 s each, a step accepted at nearly every one while the loss stays flat (0.01595 to 0.0157). It ran over 30 minutes without an end. Seed 2 MANY start 173 and seed 6 FEW start 0 are of the same kind.
+- **A cap on one series changes good fits.** All 2,629 passing fits of the development searches, with the longest series on the whole path:
+
+| Passing fits whose path needs more than | 16,384 terms | 32,768 | 65,536 | 131,072 | Fits |
+|---|---|---|---|---|---|
+| FEW | 33 | 7 | 1 | 1 | 1,111 |
+| MIDDLE | 11 | 4 | 2 | 1 | 691 |
+| MANY | 1 | 1 | 0 | 0 | 827 |
+
+- **Two good fits have one very long trial.** Seed 3 FEW start 45 tries one outline of 176,120 terms and seed 11 MIDDLE start 43 one of 242,045. The search steps back from it, and both end passing (M 17.4 and 48.8, after 120 s and 51 s).
+  A cap ends a fit at the first trial above it, so both would fail the check under any cap up to 131,072. The other 2,627 fits end in the same state bit for bit below their longest series.
+- **A cap on one series does not bound the time either.** Seed 2 MANY start 173 ran 19 minutes under a cap of 131,072 without an end: many outlines, each below the cap.
+- **The sum of a fit's series tells the two kinds apart.** A good fit has at most one long trial; a fit that does not end has many in a row.
+  The largest sum of a passing fit is 744,554 terms on FEW (seed 3 start 45), 581,972 on MIDDLE and 346,874 on MANY. No other passing fit is above 500,000, and all 2,629 end in the same state bit for bit when every series is counted.
+  The three fits that had not ended, under the budget as built: seed 1 MANY start 1 stops at 3,069,902 terms after 711 s and seed 2 MANY start 173 at 3,998,684 after 876 s, both valid and failing the check. Seed 6 FEW start 0 ends by itself at 1,731,811 terms after 316 s.
+  Without a budget seed 2 MANY start 173 does end, after 809 outlines and 7.6 million terms. None of the other 1,383 development fits that do not pass has a sum above 4 million; the largest is 2,596,823.
+  **So the budget ends 2 of the 4,015 development fits, both on MANY, and no passing one.**
+- **So the bound is a budget on that sum**, under "The scene, the data and the fit". Its number follows the coordinator's rule: the smallest whole million at least four times the largest sum of a passing development fit, and 4,000,000 while that sum stays at or below 1 million. Four times 744,554 is 2,978,216; the budget is 5.4 times the largest sum.
+
+### The dry run of Part A's final code
+
+`builder-opus`, development seeds only, in throwaway folders that are not committed. It tests the code path, not the question.
+- **On `a01453d8a`** (the budget built; seeds 0 to 12, 40 starts, 2 cases a group, 496 fits), with one stop and one relaunch in it: a second launch on the running folder was refused, the stop and a relaunch over the stop file ended with their codes, the relaunch ended the run, and no fit was parked.
+  **391 of 391 fits with an earlier record end in the same state and misfit bit for bit**; one fit met the budget (seed 1 MANY start 1, 677 s, fails the check).
+- Every fixed group filled: 2 FEW cases (both ambiguous), 2 control (both found), 2 not valid (one default invalid, one stuck), 2 MIDDLE (both unique). **The Missed group stayed short:** its four cases are stuck on all 40 starts, so the pass line was correctly reported as not complete.
+- **On the freeze `789c5e96c`** (the two items of the second check): 24 saved fits, 8 a layout and 12 of them numerical failures, repeat bit for bit and none is parked. The five fits above repeat with the same ends and sums. A small dry run on seed 0 ended with 80 of 80 fits the same (FEW ambiguous, MANY stuck).
+- **Seed 93 gives the Missed label end to end** (40 starts, on the freeze): start 0 on MANY ends valid and fails the check (M 64,733 for N = 80) at an area of 2.31 cm². 3 of 40 starts pass, their areas within 0.3%, at 34.18 cm²: 14.8 times start 0's. FEW is ambiguous (12 of 40 pass). The pass line of that run is complete at one case each.
+
 ## The scene, the data and the fit
 
 - **Scene:** free space, background permittivity 4, one body with one permittivity. Antennas on the line y = 0: 21 transmitters from −0.30 to 0.30 m, 20 receivers at the midpoints. A trace is one transmitter and one receiver at 0.4, 0.6, 0.8, 1.0 and 1.2 GHz: 10 real numbers.
@@ -96,7 +133,11 @@ Record: [`rate.json`](../../../../results/active_sensing/2026-12-23_check_strict
 - **eta is known simulator metadata**: 5% of the root mean square of the case's clean real numbers, set when the data are made and frozen in the case file. Nothing here estimates the noise from the observations. The fit's weighting, its discrepancy stop and the data check all use this declared eta.
 - **"Not the same solver settings for making and fitting data":** nodal data, modal fit.
 - **One fit** is the project's default method: `modal_muller` + `slider`, real data only, recovered contrast, band-1 warm-up on the lowest frequency, localization `none`. Then a ladder over the frequencies and one stage on all five, at band 3.
-  The project's damping, step limits and iteration caps are unchanged. The discrepancy stop is on: a stage ends at M ≤ 1.21 N on its own data. No log-series cap.
+  The project's damping, step limits and iteration caps are unchanged. The discrepancy stop is on: a stage ends at M ≤ 1.21 N on its own data. No cap on one log series.
+- **A budget on the series work of one fit: 4,000,000 terms.** The terms of the log series of a fit's outlines are added up, each new outline once. The fit ends at the first trial outline whose series would take the sum past the budget.
+  It keeps its last accepted state, which is checked like any other end: it may pass, fail or be invalid. The fit is flagged, and every fit's sum is in its record.
+  The sum is counted in the fit's own forward solve, which hands the solver what is left as its cap for that outline. Nothing under `solvers/` changes. Misfits, predictions and checks never count.
+  It is deterministic: no end depends on the machine's load. The same budget holds for the label starts, the rule's starts, the finite changes and Part C.
 - **The project's 1,800 s limit on one fit is switched off** (a policy field, set from `experiments/`; `a5d92cfbb`), so that no end state depends on the machine's load. The work limit of 13,412 units stays.
 - **Starts:** start 0 is the default start, the project's centred 65 mm circle at (0, 0.12) m with the weak-scatterer permittivity. Every other start is a circle with centre, radius and permittivity drawn over the truth's ranges. No start reads the truth.
 
@@ -126,12 +167,15 @@ Every end of a fit is exactly one of these. One function names it, and the label
 | fails the check | valid, M computed at both resolutions, above the limit at one | no |
 | invalid end state | a state came back and is not valid | no |
 | check not computed | a valid state whose M could not be computed at one resolution | no |
-| no end | the fit raised a numerical error and returned no state | no |
+| no end | the fit raised a known numerical failure and returned no state | no |
 
 - **An end that is valid and passes at both resolutions is eligible, whatever the fit's stop reason.**
 - The last three kinds are counted apart, per case and per part.
-- **An infrastructure error is run again, never labelled.** Out of memory, a file error or a killed worker writes no record. The pool tries the fit again, twice; then the run ends with an error and a relaunch continues it.
-  In 3,758 development fits no fit raised, one check at twice the resolution raised, and 93 ends were invalid.
+- **A fit that met the series budget** is one of these kinds by its last accepted state. It is flagged, and its numbers are reported per group.
+- **Only a known numerical failure is an end.** The list is by name (`failures.py`): what the solver itself treats as one. Every other error writes no record and the fit is run again, twice: a resource failure (memory, files, threads), also when another error wraps it, and any unknown error.
+- **A fit that raised three times is parked**: its error goes to `<run>/errors/`, all other fits go on, and the part ends with an error that names the parked fits. The same command runs them again.
+  The labels are not collected while a searched case has a fit without a record. A killed worker ends the part at once; the launcher goes on by itself (see "Commands").
+- In 6,477 development records no fit raised an unknown error and none was without an end; one check at twice the resolution raised, and 387 fits ended by a numerical failure with a state.
 
 ## Part A: the labels, from 200 starts
 
@@ -161,10 +205,14 @@ The outcome is the same rule in every layout: **ambiguous** (two states of P dif
 **How seeds are taken, fixed here.** Blocks of 120 seeds. In a block, start 0 is fitted on FEW and MANY of every seed: 240 fits. Then, in seed order:
 - FEW cases are searched until 20 are Ambiguous.
 - MANY cases whose start 0 **fails the check** are searched until 20 are Missed. A case can only count when its 200 starts have ended.
-- The first 20 MANY cases whose start 0 passes are searched: the control.
-- The first 20 MANY cases whose start 0 is an invalid end state, has no end or has no check are searched: they fill the rows "default invalid" and "default without a check". The number 20 is mine.
-- The searches go in rounds of 10 cases a group, so a few cases beyond the twentieth may be searched; they are reported too.
+- The first 20 MANY cases whose start 0 passes are searched: the control. **Exactly 20, across blocks.**
+- The first 20 MANY cases whose start 0 is an invalid end state, has no end or has no check are searched: they fill the rows "default invalid" and "default without a check". The number 20 is mine. Exactly 20 too.
+- FEW cases and failing MANY cases are searched in rounds of 10, so a few cases beyond the twentieth Ambiguous or Missed may be searched; they are reported too.
+  A round opens when the earlier rounds can no longer hold enough cases, whatever their unfinished fits give. The cases searched are the same as if every round had waited for its last fit.
+- In every case start 0 is fitted first; the other 199 starts are queued when its record exists, also after a relaunch.
 - A new block opens while a group is short, **up to 1,200 seeds** (the coordinator, after the rate check; fixed before any test seed). A group still short then is reported as short, and the pass line is not read as passed.
+- **What completes the pass line:** 20 Missed and 20 Ambiguous, nothing else. The state and size of every group, MIDDLE included, are reported beside it. A short control or "not valid" group is reported as short and does not void the user's line.
+- **A case whose start 0 is parked is passed over**, so that the search goes on. After the relaunch the cases are those the records alone give. A case searched only because of the parked one keeps its fits and is listed, without a label.
 
 This order uses the kind of start 0's own end, which is part of the label, and nothing else. The membership test of the selection and of the scheduling is the same. Every case searched is reported, with its label.
 - **Labels come from these searches only.** If a later step finds a passing state that differs from a "unique" case's states, the label stays and the case is counted under "label doubts".
@@ -173,7 +221,7 @@ This order uses the kind of start 0's own end, which is part of the label, and n
 ### The middle group (mine; kept by the coordinator's decision)
 
 In the user's two layouts the trace count gives the answer away: on the development seeds two traces were always ambiguous, eight never. With four traces both outcomes occurred. So one more group is labelled and scored, **without selection**:
-- **The MIDDLE case of the first 40 test seeds (100 to 139)**, each with 200 starts. No case is chosen by start 0's end or by anything else.
+- **The MIDDLE case of the first 40 test seeds (100 to 139)**, each with 200 starts. No case is chosen by start 0's end or by anything else. Its fits fill the pool while no other fit waits.
 - Its outcome and its right answer follow the rule above.
 - It has its own reading under "Pass or fail". It cannot replace the user's line, in either direction.
 
@@ -217,7 +265,8 @@ So once the rule sees no differing pair, the default check alone separates "comp
 - **A wrong answer also pays for the right one.** The rule's own starts are not taken off the price of the continued search.
   So a wrong "stop" costs the right answer and nothing more: this price rule has no penalty for it. The share correct is what guards against a wrong "stop".
 - **Three prices of a trace:** 8 traces cost a tenth of, the same as, and ten times the mean continued search of the 40 pass-line cases. The mean is taken from Part A with the counts above, before the rule runs.
-- **Work that is unknown after an error is flagged, not counted as zero.** If it could decide the cost test, the results say so.
+- **Work that is unknown after an error is flagged, not counted as zero.** The calls that ended are counted; a call that raised, in the fit, its final misfit or its check, is unknown work, and such fits are counted beside every total. A trial refused by the series budget costs no solve and is not unknown work.
+  About 6% of the fits of the development dry run had a failed solve inside the fit. If the unknown work could decide the cost test, the results say so.
 - **On lines of their own:** data generation (10 nodal solves a case), Part C's scoring solves, and the report's truth scoring.
 
 ## Part C: single-start against many-start refitted permittivity gaps
@@ -284,7 +333,7 @@ The no-search comparison stands beside the line. The cost test cannot show a sav
 | # | Choice | Why | After the review |
 |---|---|---|---|
 | 1 | The data check is the 95% chi-square point of N, at both resolutions | The brief's point 2; the same coverage in every layout; clear of the solver's stop | Kept, as a declared tolerance |
-| 2 | Band 3, discrepancy stop on, no log-series cap | The model check; a cap at 1,024 removed fits that passed, and 7 of 355 passing FEW ends of the development searches need more than 4,096 terms | Accepted |
+| 2 | Band 3, discrepancy stop on, no cap on one log series; a budget of 4,000,000 on a fit's summed series terms | The model check; a cap on one series changes good fits at every length measured, and two passing fits have one trial above 131,072 terms; a fit that does not end is many long series in a row | Accepted; the budget and its rule are the coordinator's decision on the bound |
 | 3 | "Missed" needs start 0's end outside P; it need not differ in area | A failed check is a failed fit | **Replaced**: Missed is strict; the old group is "default failed, search passed" |
 | 4 | The answer names the reason for the default fit's state | The instructions' two groups; the practical state is read out beside it | Accepted, with three more read-outs |
 | 5 | The rule's starts are a second stream | A short search must not be a part of the search that made the label | Accepted |
@@ -308,9 +357,12 @@ The no-search comparison stands beside the line. The cost test cannot show a sav
 ## Run budget
 
 Timed on development seeds on 23 December, with about 22 of the machine's 24 threads busy:
-- **One fit with its check:** FEW 8 s in the mean (median 3 s) and MANY 7.5 s (median 2 s) on seeds 0 to 3, in the first dry run. The review counted 11.5 s FEW, 7.7 s MIDDLE and 9.6 s MANY on the earlier searches.
-- **Cases whose default fails the check are slow:** 16 s a fit in the rate check. Most of them are stuck.
-- **A slow tail:** about one fit in 200 runs for minutes (the longest so far 440 s) on outlines that nearly touch themselves. All fits of all cases go through one pool, so a slow fit holds nothing back. A fit peaks near 0.9 GB.
+- **One fit with its check**, in the complete first dry run (seeds 0 to 3, 200 starts, 2,398 fits in 39 minutes at 10 workers): FEW 8.3 s in the mean (median 2.9 s), MANY 9.5 s (2.0 s), MIDDLE 7.2 s (1.6 s). The review counted 11.5 s FEW, 7.7 s MIDDLE and 9.6 s MANY on the earlier searches.
+- **Cases whose default fails the check are slow:** 16 s a fit in the rate check, 8 s in the dry run of the final code (4 cases, 40 starts). Most of them are stuck.
+- **A slow tail:** 54 of those 2,398 fits ran over 60 s, with 14% (FEW), 47% (MANY) and 31% (MIDDLE) of the time, on outlines that nearly touch themselves; the longest that ended took 400 s, and two did not end.
+  **The series budget ends such a fit** after about 15 minutes on the shared machine (711 s and 876 s for the two that had not ended). A stop waits for the running fits, so it can take that long.
+- **What the fits at the budget add** (asked by the coordinator): 2 of the 4,015 development fits meet it, 0.05%; both are MANY, 2 of 1,894 or 0.11%, and none of 1,201 FEW or 920 MIDDLE fits. Three quarters or more of Part A's fits are MANY, so I use the MANY rate.
+  At 13 minutes a fit (636 to 876 s measured) that is about 40 fits and 9 core-hours at 54,000 fits, and about 90 fits and 19 core-hours at 99,000: 5% more. At the upper 95% limit of the rate (0.33%) it is 29 and 60 core-hours. All fits of all cases go through one pool, so a slow fit holds nothing back. A fit peaks near 0.6 GB.
 - **A block** is 240 default fits and about 37 searches of failing MANY defaults (31% of seeds). The other groups are fixed: about 30 FEW searches, 20 control, 20 not valid, 40 MIDDLE.
 
 | Part A, by how soon 20 Missed cases are found | Seeds | Searches | Fits | Core-hours | At 14 workers |
@@ -325,7 +377,7 @@ Timed on development seeds on 23 December, with about 22 of the machine's 24 thr
 
 ## Commands and outputs
 
-Code: `experiments/tell_missed_from_ambiguous/`, with tests: the label search over one pool (`label.py`, `pool.py`), the checks and labels (`checks.py`), the finite changes (`finite_changes.py`), the rule, the baselines and the cost (`rule.py`), the refitted gaps (`gaps.py`), the report (`report.py`), the launcher (`launch.sh`) and the rate check (`rate_check.py`).
+Code: `experiments/tell_missed_from_ambiguous/`, with tests: the fit and its series budget (`line_fit.py`), the label search over one pool (`label.py`, `pool.py`), which errors are an end (`failures.py`), the checks and labels (`checks.py`), the finite changes (`finite_changes.py`), the rule, the baselines and the cost (`rule.py`), the refitted gaps (`gaps.py`), the report (`report.py`), the launcher (`launch.sh`), the rate check (`rate_check.py`) and the series measurement (`series_cap.py`).
 Run folder: `results/active_sensing/<launch date>_tell_missed_from_ambiguous/`, called `<run>` below.
 
 **Two goes, two commands.** The launcher stops after Part A.
@@ -345,9 +397,12 @@ PYTHONPATH=solvers:. /home/drdeng/miniconda3/envs/EMNerf/bin/python -m experimen
 ```
 
 - `<workers>` is set at the launch as "Run budget" says, and written in the log. The sizes are the code's defaults: blocks of 120 seeds, up to 10 blocks, 200 starts, 40 MIDDLE seeds.
-- State: `<run>/launch.state` and `<run>/part_*.state.json`. Log: `<run>/launch.log`. To stop: `touch <run>/stop`; the running fits end first. The same command continues a stopped run: a fit with a record is not run again. **There is no stop on time.**
-- On a test-seed run every part refuses uncommitted code, and Parts B and C refuse to start before the labels are committed. A second launch on a running folder is refused.
+- State: `<run>/launch.state` and `<run>/part_*.state.json`. Log: `<run>/launch.log`. To stop: `touch <run>/stop`; the running fits end first. To continue: `rm <run>/stop`, then the same command: a fit with a record is not run again. **There is no stop on time.**
+- On a test-seed run every part refuses uncommitted code, and Parts B and C refuse to start before the labels are committed.
+- **One launcher a run folder:** the launcher and every process it starts hold a lock on `<run>/launch.lock`, so a second launch is refused while any of them lives.
+- **After a killed worker** the launcher waits a minute and goes on by itself, at most twice in one launch; then it ends with an error. **With parked fits** the part ends with exit 8 when all others have ended; the same command runs the parked ones again.
 - Only `report.py` reads the truth, and only to describe the cases. No label, start, rule or threshold reads it.
+- **Part A's code is frozen at `789c5e96c`**: accepted by the coordinator after two checks by `reviewer-codex`. A change to it before the launch is told to the coordinator first.
 - **This plan fixes the rule and every number in it before Part A starts on the test seeds.** The labels never read the rule. The code of Parts B and C is tested on development seeds only and pushed before their go; each part records its commit in the log.
 - Committed: one compact line per fit, the labels, the rule's answers, the gaps and the summary, about 5 MB at most. Step-by-step records stay local with checksums.
 - Report: `results.md` here, with one figure: per group and budget, the share correct of each policy.
@@ -361,4 +416,5 @@ PYTHONPATH=solvers:. /home/drdeng/miniconda3/envs/EMNerf/bin/python -m experimen
 - **The check is a declared tolerance and does not count fitted numbers.** With N = 20 it lets through fits well above the best one. eta is the simulator's, not an estimate.
 - **Part C answers the permittivity question**, not the area question of Parts A and B.
 - **A wrong "stop" has no penalty in the price rule.** The share correct is what guards against it.
+- **A fit that meets the series budget ends early**, at a state the fit without a budget might have left. On the development seeds no passing fit comes within a factor of four of the budget. Such fits are flagged and counted per group.
 - **The fit can stall at a state no start of the search left** (stuck everywhere). That is a limit of the default method on this scene, found on the development seeds; the damping and the caps are not tuned here.
