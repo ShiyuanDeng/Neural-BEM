@@ -192,3 +192,7 @@ scheduling, the lock, the continuations and the budget passed. **Both must-fix i
 **What closes it:** the tests above, and a repeat of some saved development fits that end in the same state
 and misfit. The dry run on `a01453d8a` counts for the scheduling, the stop and the relaunch; repeat only a
 small one (one or two cases) on the new freeze. I check this change myself; no third review.
+
+**Checked at `789c5e96c`:** both items are done as decided. I read the whole change (three code files and
+their test) and ran the tests of the checks, the labels and the fit: 101 pass. The go for Part A now waits
+for the repeated development fits, the two small dry runs on this commit, and the plan's commit.
