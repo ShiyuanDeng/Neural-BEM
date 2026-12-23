@@ -147,3 +147,25 @@ touches itself). **Part A needs a bound on one fit**, chosen on development seed
 - Nothing under `solvers/` changes without my approval.
 
 `investigator-fable` proposes the number with its evidence; I confirm it. Choice 2 of the plan changes then.
+
+## The bound: a budget on the series terms of one fit
+
+Evidence so far: `results/active_sensing/2026-12-23_measure_the_longest_series/` and
+`experiments/tell_missed_from_ambiguous/series_cap.py` (`b666745f9`), as `investigator-fable` reported it.
+A cap on one series ends two good fits, because a single trial outline of 176,120 or 242,045 terms is
+stepped back from. A runaway fit is many long outlines in a row. **So option B is approved:** a budget on
+the terms of all series of one fit, added up.
+
+- **No solver function is replaced at run time.** `fit_line` already gives the solver its own
+  `forward_solve`, and each prediction reports `diagnostics['log_degree']`. Count there, once per new
+  outline. Before a solve on a new outline, set `context.settings` to a copy whose `max_log_degree` is what
+  is left of the budget; put the old settings back after the solve, also when it raises.
+- I tried this on five development fits (seeds 0, 1 and 3, all three layouts): the sum equals that of a
+  hook on the series routine in all five, over 5 to 188 outlines, and a small budget ended its fit by the
+  solver's own cap error. Test it against the hook in the suite too.
+- **The number:** the smallest whole million that is at least four times the largest sum of any passing
+  development fit, on all layouts. That is 4 million if the largest stays at or below 1 million. By this
+  rule it needs no second yes; send me the largest sum and the number.
+- A fit that meets the budget is a known end, not an unknown exception: last accepted state, checked like
+  any other, flagged. Keep every fit's sum in its record. Misfits, predictions and checks never count.
+- The same budget holds in Parts A, B and C. Choice 2 of the plan changes accordingly.
