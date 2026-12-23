@@ -21,8 +21,12 @@ What differs from the TG-002 schedule, and why:
 Damping, step limits, iteration caps, work quotas and stops are the project's defaults. eta is declared,
 so the loss is M(q) up to a constant factor, and the default discrepancy stop (``noise_factor`` 1.1)
 ends a stage at M <= 1.21 N on its own data. ``noise_factor=0`` runs on towards the minimum of M.
+
+Two options, off by default: ``wall_limit=False`` removes the time limit on one fit, so an end state does
+not depend on the machine's load; ``stages='full_only'`` runs the whole-catalog stage alone. With
+``noise_factor=0`` and a held permittivity the second one is the refit behind a refitted gap (Part C).
 """
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from time import perf_counter
 
 import numpy as np
@@ -49,6 +53,19 @@ class FitSettings:
     trace_cutoff: int = 24              # K_trace
     workspace: int = 48
     log_degree_cap: object = None       # a fit whose trial outline needs a longer log series stops there
+    wall_limit: bool = True             # False: the project's 1800 s limit on one fit is off; the work limit stays
+    stages: str = 'default'             # 'full_only': one whole-catalog stage, no warm-up and no ladder
+    full_only_iterations: int = 44      # iteration cap of that single stage
+
+    def __post_init__(self):
+        if self.stages not in ('default', 'full_only'):
+            raise ValueError("stages must be 'default' or 'full_only'.")
+
+    def described(self):
+        """The settings as a record. Options added after the first searches appear only when they are used,
+        so a folder written before them still continues."""
+        later = ('wall_limit', 'stages', 'full_only_iterations')
+        return {k: v for k, v in asdict(self).items() if k not in later or v != getattr(DEFAULT, k)}
 
 
 DEFAULT = FitSettings()
@@ -72,6 +89,9 @@ class LinePolicy(RealOnlyPolicy):
         def band(observations):
             return line.update_modes or self._ladder_band(observations)
 
+        if line.stages == 'full_only':
+            stage('full_real', real, band(real), 1500, line.full_only_iterations, 'Whole catalog only')
+            return tuple(operations)
         stage('warmup_real', real[:1], 1, 600, 44, 'Warm up the prescribed circle on the lowest frequency')
         if line.ladder:
             for number, quota in zip(range(1, len(real)), self.prefix_quotas):
@@ -82,8 +102,9 @@ class LinePolicy(RealOnlyPolicy):
 
 
 def policy(settings):
-    # The project's caps on one whole fit (13412 work units, 1800 s) are kept.
-    return LinePolicy(line=settings, noise_factor=settings.noise_factor)
+    # The project's cap of 13412 work units on one whole fit is always kept, its 1800 s limit unless switched off.
+    limit = {} if settings.wall_limit else dict(fit_seconds=float('inf'))
+    return LinePolicy(line=settings, noise_factor=settings.noise_factor, **limit)
 
 
 def package_curve(state):

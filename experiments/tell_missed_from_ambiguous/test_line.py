@@ -111,3 +111,36 @@ def test_log_series_cap_ends_the_fit_with_a_usable_state_and_is_counted():
     assert result.misfit == pytest.approx(X.misfit(result.state, case.traces, case.data, case.eta))
     assert X.fit_line(case.traces, case.data, case.eta, begin,
                       settings=X.FitSettings(ladder=False, final_iterations=1)).cap_hits == 0
+
+
+def test_later_options_are_off_by_default_and_keep_old_folders():
+    assert X.policy(X.DEFAULT).fit_seconds == 1800. and X.policy(X.FitSettings(wall_limit=False)).fit_seconds == np.inf
+    # The settings record of the first searches (commit 7c7ca4478), so their folders still continue.
+    assert X.DEFAULT.described() == dict(update_modes=3, noise_factor=1.1, step_control='coefficient', ladder=True,
+                                         final_iterations=22, trace_cutoff=24, workspace=48, log_degree_cap=None)
+    changed = X.FitSettings(wall_limit=False, stages='full_only')
+    assert X.FitSettings(**json.loads(json.dumps(changed.described()))) == changed
+    with pytest.raises(ValueError):
+        X.FitSettings(stages='ladder')
+
+
+def test_no_wall_limit_gives_the_same_fit():
+    case = D.make_case(1, S.LAYOUTS['few'])
+    begin = MS.start(1, 2, case.traces, case.data)
+    limited, free = (X.fit_line(case.traces, case.data, case.eta, begin, settings=X.FitSettings(wall_limit=w))
+                     for w in (True, False))
+    assert np.array_equal(limited.state.coefficients, free.state.coefficients) and limited.outcome == free.outcome
+    assert limited.state.permittivity == free.state.permittivity and limited.misfit == free.misfit
+
+
+def test_full_only_is_one_stage_at_the_band_with_its_own_cap():
+    case = D.make_case(1, S.LAYOUTS['few'])
+    begin = S.State.circle(-.02+.11j, .025, 8.)
+    settings = X.FitSettings(noise_factor=0., stages='full_only', wall_limit=False)
+    result = X.fit_line(case.traces, case.data, case.eta, begin, permittivity=11., settings=settings)
+    assert [(s['stage'], s['M']) for s in result.stages] == [('full_real', 3)] and result.state.permittivity == 11.
+    held = S.State(begin.coefficients, 11.)
+    assert result.misfit < X.misfit(held, case.traces, case.data, case.eta)
+    short = X.fit_line(case.traces, case.data, case.eta, begin, permittivity=11.,
+                       settings=X.FitSettings(noise_factor=0., stages='full_only', full_only_iterations=2))
+    assert short.stages[0]['stop'] == 'maximum_iterations' and short.stages[0]['accepted'] <= 2

@@ -78,7 +78,7 @@ def fit_start(task):
 
 def case_settings(case, settings):
     return dict(seed=case.seed, traces=[list(t) for t in case.traces], eta=case.eta, data_real=case.data.real.tolist(),
-                data_imag=case.data.imag.tolist(), settings=asdict(settings))
+                data_imag=case.data.imag.tolist(), settings=settings.described())
 
 
 def search(case, n, workers, folder, settings=X.DEFAULT, log=print):
