@@ -130,3 +130,20 @@ worker the launcher waits a minute and goes on by itself, at most twice; then it
 
 **Before the go:** a test for each item; the Part A dry run repeated on the fixed code, with one stop and
 relaunch in it; then a short second look by `reviewer-codex` at the fixes only.
+
+## A bound on one fit
+
+The dry runs found a fit that does not end (seed 1, MANY, start 1: over 20 minutes; its outline nearly
+touches itself). **Part A needs a bound on one fit**, chosen on development seeds before the go:
+
+- **It must be deterministic**: a cap on the log series or on counted work, not a time limit, so that no
+  end depends on the machine's load. The 1,800 s limit stays off.
+- **It must not change good fits**: high enough that no passing end of the development searches is lost
+  or altered. Show the count, on all layouts. A cap at 1,024 fails this, and 7 of 355 passing FEW ends
+  need more than 4,096 terms.
+- **A fit that meets it keeps its last accepted state**, which is checked like any other end: it may pass,
+  fail or be invalid. It is flagged, and its numbers are reported per group.
+- The same bound holds for the label starts, the rule's starts, the finite changes and Part C.
+- Nothing under `solvers/` changes without my approval.
+
+`investigator-fable` proposes the number with its evidence; I confirm it. Choice 2 of the plan changes then.
