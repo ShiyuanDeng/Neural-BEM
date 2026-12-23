@@ -39,6 +39,8 @@ This is the region path (`fit_regions`), not the default TG-002 fit. In the term
 Done on 23 December, before this plan: `host_2views` from views 1 and 7 run again with the current code.
 Both repeat the saved records exactly: scene, stop reason, work units, stage losses and map hash. They took 12.5 s and 5.0 s under today's load; no fitted module has changed since.
 **The run starts with all 32 saved fits of activity 04's Part A. If any differs, nothing else runs.**
+Compared per fit: the scene, the fitted scene, the stop reason, the work units, the accepted states, the kept state, the misfit of each view, every stage (without wall time), the rows, the start scene, and the map.
+**The map is compared as an array** (same shape, type and every value), not by file hash: see "Changes after the first launch".
 
 ## The fits
 
@@ -180,7 +182,7 @@ By chance alone a rule passes the rank part with probability about 0.07 on the f
 
 ## Commands and outputs
 
-Code and tests, pushed before any fit: [`experiments/choose_measured_views/`](../../../../experiments/choose_measured_views/): `tree.py` (the fits), `scores.py` (pool, data check, cheap scores), `rules.py` (the picks), `full_gap.py` (the held refits), `picks.py` (the masking test and the lock), `report.py` (the only file that reads the truth), `launch.sh` and 29 tests.
+Code and tests, pushed before any fit: [`experiments/choose_measured_views/`](../../../../experiments/choose_measured_views/): `tree.py` (the fits), `scores.py` (pool, data check, cheap scores), `rules.py` (the picks), `full_gap.py` (the held refits), `picks.py` (the masking test and the lock), `report.py` (the only file that reads the truth), `launch.sh` and 29 tests (31 since the first launch).
 The tests ran no fit of the plan. On throwaway folders: the scores, the masking test and the lock ran on activity 04's 32 saved fits, and the held-refit search ran once under a loosened check, to test the code only. The report's scoring repeats the image errors of activity 04's 24 saved hosted maps exactly.
 
 Run folder: `results/active_sensing/2026-12-23_choose_measured_views/`. Launched once, detached:
@@ -242,3 +244,16 @@ python -m experiments.choose_measured_views.report   --run-date 2026-12-23
 | Note, measured data | Said in the header: a replay, and the prediction at a is the noise-free look-ahead |
 | Note, ranks | Strict comparison with the middle, mean ranks for ties; 3.5 of 6 is the middle. The random path average is given apart from the same-rows mean |
 | Note, commands and the link | The exact commands are above; the link to `candidates.py` is fixed |
+
+## Changes after the first launch
+
+**First launch, 23 December, 13:10:41 UTC** (process 2248928, 8 workers, commit `161e3def5`): the base check ended at 13:11:38 with exit 1, "0 of 32 repeat the saved records exactly". Nothing else ran. Its lines stay in `launch.log`.
+- **What differed:** in all 32 fits every compared field was the same except the map's file hash.
+- **Why:** `map.npz` also stores `case_id`, the fit's name. This tree names a fit `hosted` where activity 04 wrote `host_1view`, so the files differ and the images do not.
+  The coordinator found it and I confirmed it: in all 32 pairs `case_id` is the only entry that differs, and the permittivity image is identical (64 by 64, same type, every value).
+- **My base check before the plan** ran activity 04's own arms under their own names, so it could not meet this.
+- **The change (the coordinator's decision, 23 December):** the base check compares the map's permittivity array in place of the file hash. Every other field and the stop rule are as strict as before.
+  As coded, every entry of the map file but the name must be the same: the image, the schema and the method.
+- **Two tests added** (31 in all): a saved map under another fit name passes; one map value changed by the smallest step fails, as do another type, another shape, another method and a missing file.
+- **The 32 fits of the first launch are valid and kept.** With the new comparison they pass, 32 of 32, without a new fit. No fit setting, row, state or rule changed.
+- **Relaunched once** with the same command, on the coordinator's go. The relaunch reads the 32 records, checks them and goes on to the tree.

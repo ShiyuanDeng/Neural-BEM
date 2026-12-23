@@ -50,12 +50,49 @@ def test_saved_fits_are_slots_of_the_tree_with_the_saved_rows():
 
 def test_a_changed_field_fails_the_base_check():
     item, path = T.saved_fits()[9]
-    record = json.loads(path.read_text())
-    assert all(T.same_as_saved(record, record).values())
-    assert not T.same_as_saved(dict(record, work_units=record["work_units"]+1), record)["work_units"]
+    record, saved_map = json.loads(path.read_text()), path.with_name("map.npz")
+    assert all(T.same_as_saved(record, record, saved_map, saved_map).values())
+    changed = T.same_as_saved(dict(record, work_units=record["work_units"]+1), record, saved_map, saved_map)
+    assert not changed["work_units"] and changed["map"]
     slower = json.loads(path.read_text())
     slower["stages"][-1]["work"]["seconds"] += 1.
-    assert all(T.same_as_saved(slower, record).values())
+    assert all(T.same_as_saved(slower, record, saved_map, saved_map).values())
+
+
+def saved_map_with(tmp_path, name, **changes):
+    """A copy of one of activity 04's saved maps, with entries replaced. Returns (the saved path, the copy's path)."""
+    saved = T.saved_fits()[9][1].with_name("map.npz")
+    with np.load(saved, allow_pickle=False) as file:
+        entries = {key: file[key] for key in file.files}
+    np.savez_compressed(tmp_path/name, **{**entries, **changes})
+    return saved, tmp_path/name
+
+
+def test_a_map_under_another_fit_name_passes_the_base_check(tmp_path):
+    saved, renamed = saved_map_with(tmp_path, "renamed.npz", case_id="FoamDielInt_hosted_tx02")
+    with np.load(saved, allow_pickle=False) as a, np.load(renamed, allow_pickle=False) as b:
+        assert str(a["case_id"]) != str(b["case_id"])
+    assert T.J.sha256(saved) != T.J.sha256(renamed)               # what the file hash saw: a different file
+    assert T.same_map(renamed, saved)
+    record = json.loads(saved.with_name("record.json").read_text())
+    assert all(T.same_as_saved(record, record, renamed, saved).values())
+
+
+def test_one_changed_map_value_fails_the_base_check(tmp_path):
+    saved = T.saved_fits()[9][1].with_name("map.npz")
+    with np.load(saved, allow_pickle=False) as file:
+        image = file["relative_permittivity"].copy()
+    image[17, 40] = np.nextafter(image[17, 40], np.inf)           # the smallest change one value can have
+    _, changed = saved_map_with(tmp_path, "changed.npz", relative_permittivity=image)
+    assert not T.same_map(changed, saved)
+    record = json.loads(saved.with_name("record.json").read_text())
+    same = T.same_as_saved(record, record, changed, saved)
+    assert not same["map"] and not all(same.values()) and all(value for key, value in same.items() if key != "map")
+    for name, changes in (("type.npz", dict(relative_permittivity=image.astype(np.float32))),
+                          ("shape.npz", dict(relative_permittivity=image[:-1])),
+                          ("method.npz", dict(method="another"))):
+        assert not T.same_map(saved_map_with(tmp_path, name, **changes)[1], saved)
+    assert not T.same_map(tmp_path/"missing.npz", saved)
 
 
 # The rules

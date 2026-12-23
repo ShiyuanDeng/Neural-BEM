@@ -7,7 +7,8 @@ others going up in view number from j, so ``host_2views`` is (hosted, j, {j, j+2
 
 The tree: hosted starts on every set of one to four views, lone starts on every set of one to three,
 from every view of the set. 32 of the 744 fits are activity 04's saved Part A fits; they run first and
-must repeat the saved records exactly (the base check), or nothing else runs.
+must repeat the saved records exactly (the base check), or nothing else runs. The maps are compared
+as arrays, not by file hash: map.npz also stores the fit's name, and this tree names its fits its own way.
 
 It reads row files and saved scenes and nothing else: no truth, no scoring code.
 Plan: docs/iterations/choose_measurements_actively/01_choose_views_on_the_measured_nested_target/plan.md.
@@ -27,6 +28,8 @@ from experiments.fit_space_time_shapes.parallel import one_thread, run_tasks
 
 one_thread()
 
+import numpy as np  # noqa: E402
+
 from experiments.join_measured_views import candidates as C  # noqa: E402
 from experiments.join_measured_views import run as J  # noqa: E402
 
@@ -38,8 +41,8 @@ SAVED = J.OUT/"2026-12-20_test_start_topologies/part_a"/TARGET       # activity 
 # Activity 04's arm -> (start kind, offsets of its rows from the first view).
 ARMS = dict(host_1view=("hosted", (0,)), host_2views=("hosted", (0, 2)), host_4views=("hosted", (0, 2, 4, 6)),
             lone_2views=("lone", (0, 2)))
-SAME = ("scene", "fit_scene", "stop_reason", "work_units", "accepted_states", "kept", "relative_misfit_by_view",
-        "map_sha256")
+SAME = ("scene", "fit_scene", "stop_reason", "work_units", "accepted_states", "kept", "relative_misfit_by_view")
+MAP_IMAGE, MAP_FIT_NAME = "relative_permittivity", "case_id"        # entries of map.npz
 MODULE = "experiments/choose_measured_views/tree.py"
 
 
@@ -97,9 +100,27 @@ def without_seconds(stages):
              for key, value in stage.items()} for stage in stages]
 
 
-def same_as_saved(new, old):
-    """Field by field: does a fit of this run repeat a saved record? Wall time is left out."""
+def same_map(new, old):
+    """Do two map files hold the same image? Every entry but the fit's name: same shape, type and every value.
+
+    The file hash cannot say: ``case_id`` holds the fit's name (``hosted`` here, ``host_1view`` in activity 04),
+    so two files with the same image hash differently. A missing file or a missing image is not the same.
+    """
+    new, old = Path(new), Path(old)
+    if not (new.is_file() and old.is_file()):
+        return False
+    with np.load(new, allow_pickle=False) as a, np.load(old, allow_pickle=False) as b:
+        entries = set(a.files)-{MAP_FIT_NAME}
+        if entries != set(b.files)-{MAP_FIT_NAME} or MAP_IMAGE not in entries:
+            return False
+        return all(a[key].shape == b[key].shape and a[key].dtype == b[key].dtype and np.array_equal(a[key], b[key])
+                   for key in entries)
+
+
+def same_as_saved(new, old, new_map, old_map):
+    """Field by field: does a fit of this run repeat a saved record, and its map the saved map? Wall time is left out."""
     same = {key: new.get(key) == old.get(key) for key in SAME}
+    same["map"] = same_map(new_map, old_map)
     same["stages"] = without_seconds(new.get("stages") or []) == without_seconds(old.get("stages") or [])
     same["views"] = new.get("views") == old.get("views")
     same["start"] = (new.get("start") or {}).get("scene") == (old.get("start") or {}).get("scene")
@@ -130,7 +151,8 @@ def base_check(folder):
         if not mine.is_file():
             rows.append(dict(label=item["label"], saved=str(saved.relative_to(ROOT)), exact=None))
             continue
-        same = same_as_saved(json.loads(mine.read_text()), json.loads(saved.read_text()))
+        same = same_as_saved(json.loads(mine.read_text()), json.loads(saved.read_text()),
+                             mine.with_name("map.npz"), saved.with_name("map.npz"))
         rows.append(dict(label=item["label"], saved=str(saved.relative_to(ROOT)), exact=all(same.values()), same=same))
     return rows
 
