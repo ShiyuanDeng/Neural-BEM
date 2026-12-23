@@ -155,6 +155,11 @@ def markdown(summary):
         if part['costs']:
             table(f'Cost at {budget} starts over the pass-line cases, in factorisations', ('Price of 8 traces', *SEARCHING, *FIXED), [
                 (name, *(f'{costs[p]:,.0f}' for p in SEARCHING+FIXED)) for name, costs in part['costs'].items()])
+        if part['middle']:
+            middle = part['middle']
+            table(f'The middle group at {budget} starts', ('Right answer', 'Cases', *SEARCHING, *FIXED), [
+                (answer, row['cases'], *(row['correct'][p] for p in SEARCHING+FIXED)) for answer, row in middle['by_right_answer'].items()]+[
+                (f'reading: {side}', row['cases'], *(row['reading'][p] for p in SEARCHING+FIXED)) for side, row in middle['sides'].items()])
         if 'verdict' in part:
             table('The pass line', ('Part', 'Holds'), [(k.replace('_', ' '), 'yes' if v else 'no') for k, v in part['verdict'].items()])
     gaps = summary['gaps']

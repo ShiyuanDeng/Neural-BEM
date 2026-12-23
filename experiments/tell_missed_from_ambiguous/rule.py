@@ -35,6 +35,7 @@ from .pool import run_part, write_json  # noqa: E402
 BUDGETS = (10, 20, 40)
 LINE_BUDGET, LINE_CORRECT = 20, 16           # the user's pass line: 16 of 20 in both groups, at 20 starts
 PRICES = dict(cheap=.1, equal=1., dear=10.)  # price of 8 traces over the mean full search of the pass-line cases
+MIDDLE_SHARE, MIDDLE_FEWEST = 0.8, 8         # the middle group: the share that holds, and the fewest cases a side is read on
 UNSEEN = 0.5                                 # the unseen-minima baseline computes more from this many missing classes
 
 
@@ -211,6 +212,30 @@ def shares(rows):
                                 for policy in rows[0]['policies']}) for name in names}
 
 
+def middle_reading(rows):
+    """The middle group: correct answers by right answer, and each policy's reading on the two sides.
+
+    The sides are the cases whose right answer is "measure more" and all the others. None without a middle case.
+    """
+    rows = [r for r in rows if r['layout'] == 'middle']
+    if not rows:
+        return None
+    policies = list(rows[0]['policies'])
+    correct = lambda some, policy: sum(r['policies'][policy]['correct'] for r in some)
+
+    def read(some, policy):
+        if len(some) < MIDDLE_FEWEST:
+            return 'too few to read'
+        return 'holds' if correct(some, policy)/len(some) >= MIDDLE_SHARE else 'fails'
+
+    group = lambda keep: [r for r in rows if keep(r['right_answer'])]
+    sides = {C.MEASURE: group(lambda a: a == C.MEASURE), 'all others': group(lambda a: a != C.MEASURE)}
+    return dict(
+        by_right_answer={answer: dict(cases=len(some), correct={p: correct(some, p) for p in policies})
+                         for answer in (C.MEASURE, C.STOP, C.COMPUTE) for some in [group(lambda a: a == answer)]},
+        sides={side: dict(cases=len(some), reading={p: read(some, p) for p in policies}) for side, some in sides.items()})
+
+
 def verdict(missed, ambiguous, costs, complete):
     """The user's pass line at 20 starts, from the correct answers of the two groups and the costs at the equal price."""
     parts = dict(groups_complete=bool(complete), missed=missed >= LINE_CORRECT, ambiguous=ambiguous >= LINE_CORRECT,
@@ -234,7 +259,8 @@ def answers(out):
         on_line = [r for r in here if (r['seed'], r['layout']) in line]
         correct = lambda group: sum(r['policies']['rule']['correct'] for r in on_line if r['label'] == group)
         costs = total_costs(on_line, search, labels['mean_full_search_factorisations']) if on_line else None
-        summary[budget] = dict(all_cases=shares(here), pass_line=shares(on_line) if on_line else None, costs=costs)
+        summary[budget] = dict(all_cases=shares(here), pass_line=shares(on_line) if on_line else None, costs=costs,
+                               middle=middle_reading(here))
         if budget == LINE_BUDGET and on_line:
             summary[budget]['verdict'] = verdict(correct('missed'), correct('ambiguous'), costs['equal'], labels['complete'])
     result = dict(budgets=budgets, prices=PRICES, mean_full_search_factorisations=labels['mean_full_search_factorisations'],

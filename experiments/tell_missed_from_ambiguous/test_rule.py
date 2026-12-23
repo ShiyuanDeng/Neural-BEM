@@ -70,3 +70,27 @@ def test_totals_and_shares():
     assert costs['equal'] == {'rule': 5+100+5+200, 'always compute': 100+300+200}
     assert costs['cheap']['rule'] == 5+100+5+20
     assert R.shares(rows)['ambiguous'] == dict(cases=1, correct={'rule': 0, 'always compute': 0})
+
+
+def middle(right, correct, count, layout='middle'):
+    """``count`` made-up cases with one right answer, of which the rule names ``correct``."""
+    return [dict(layout=layout, right_answer=right, policies={'rule': dict(correct=i < correct), 'always measure': dict(correct=right == C.MEASURE)})
+            for i in range(count)]
+
+
+def test_the_middle_group_is_read_on_two_sides():
+    rows = middle(C.MEASURE, 8, 10)+middle(C.STOP, 20, 25)+middle(C.COMPUTE, 3, 5)+middle(C.STOP, 0, 9, 'many')
+    result = R.middle_reading(rows)
+    assert {a: (r['cases'], r['correct']['rule']) for a, r in result['by_right_answer'].items()} == {
+        C.MEASURE: (10, 8), C.STOP: (25, 20), C.COMPUTE: (5, 3)}
+    assert result['sides'][C.MEASURE] == dict(cases=10, reading={'rule': 'holds', 'always measure': 'holds'})       # 8 of 10 is 0.8
+    assert result['sides']['all others'] == dict(cases=30, reading={'rule': 'fails', 'always measure': 'fails'})    # 23 of 30
+    # Stop and compute more make one side together, at the line exactly.
+    assert R.middle_reading(middle(C.STOP, 10, 10)+middle(C.COMPUTE, 2, 5))['sides']['all others']['reading']['rule'] == 'holds'
+
+
+def test_a_middle_side_of_fewer_than_eight_cases_is_not_read():
+    result = R.middle_reading(middle(C.MEASURE, 7, 7)+middle(C.STOP, 8, 8))
+    assert result['sides'][C.MEASURE]['reading']['rule'] == 'too few to read' and result['sides']['all others']['reading']['rule'] == 'holds'
+    assert result['by_right_answer'][C.COMPUTE] == dict(cases=0, correct={'rule': 0, 'always measure': 0})
+    assert R.middle_reading(middle(C.STOP, 8, 8, 'many')) is None and R.middle_reading([]) is None
