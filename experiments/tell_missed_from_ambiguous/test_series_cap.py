@@ -57,13 +57,13 @@ def test_a_bound_changes_a_replay_only_if_it_is_met(tmp_path, monkeypatch):
 
 def test_the_order_and_the_counts(tmp_path):
     first = lambda passes, seconds: dict(passes=passes, seconds=seconds, state='s', misfit=1., misfit_fine=1.)
-    found = {(1, 'few', 0): first(False, 9.), (1, 'few', 1): first(True, 2.), (1, 'many', 2): None, (1, 'few', 3): first(True, 5.)}
+    found = {(1, 'few', 0): first(False, 9.), (1, 'few', 1): dict(first(True, 2.), misfit_fine=float('nan')), (1, 'many', 2): None, (1, 'few', 3): first(True, 5.)}
     assert SC.in_order(found) == [(1, 'few', 3), (1, 'few', 1), (1, 'many', 2), (1, 'few', 0)]
     (tmp_path/'fits').mkdir()
     L.write_json(tmp_path/'fits.json', dict(cap=None, budget=8, fits=[[*k, found[k]] for k in SC.in_order(found)]))
     for (seed, layout, index), terms in zip(SC.in_order(found), (5, 3_000_000)):
         L.write_json(tmp_path/'fits'/f'seed0001_few_{index:04d}.json', dict(
-            seed=1, layout=layout, index=index, kind='passes', passes=True, state='s', misfit=1., misfit_fine=1., degree=terms, terms=terms, outlines=1,
+            seed=1, layout=layout, index=index, kind='passes', passes=True, state='s', misfit=1., misfit_fine=float('nan') if index == 1 else 1., degree=terms, terms=terms, outlines=1,
             met_the_bound=False, terms_passed={str(n): [0., 1] for n in SC.SUMS if terms > n}, seconds=1., stages=[]))
     result = SC.collect(tmp_path)
     few = result['layouts']['few']['passing']

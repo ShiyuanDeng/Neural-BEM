@@ -168,7 +168,7 @@ def run(out, found, cap, budget, workers):
 def side(pairs):
     """What the bounds would touch among some fits, given as (first record, replay)."""
     again = [b for _, b in pairs]
-    same = lambda a, b: all(a[k] == b[k] for k in ('state', 'misfit', 'misfit_fine'))
+    same = lambda a, b: all(json.dumps(a[k]) == json.dumps(b[k]) for k in ('state', 'misfit', 'misfit_fine'))         # as text, so nan equals nan
     top = lambda key: [int(v) for v in np.percentile([b[key] for b in again], (50, 90, 99, 100))] if again else None
     return dict(fits=len(pairs), longest_series_50_90_99_100=top('degree'), terms_50_90_99_100=top('terms'),
                 series_above={n: sum(b['degree'] > n for b in again) for n in CAPS}, terms_above={n: sum(str(n) in b['terms_passed'] for b in again) for n in SUMS},
