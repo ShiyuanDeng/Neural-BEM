@@ -112,6 +112,14 @@ def other_limits(labels):
     return result
 
 
+def stuck_share(labels):
+    """How often no start of a search passes, on the MANY cases searched, by how they were chosen: (chosen by, cases, stuck)."""
+    chosen = dict(missed='start 0 fails the check', not_valid='start 0 is not valid', control='start 0 passes (cannot be stuck)')
+    rows = [c for c in labels['cases'] if 'label' in c and c['layout'] == 'many']
+    return {name: dict(cases=len(some), stuck=sum(c['outcome'] == 'stuck' for c in some))
+            for group, name in chosen.items() for some in [[c for c in rows if c['group'] == group]]}
+
+
 def ends_apart(kinds, outcomes):
     """The ends of some fits, each failure counted apart: the kinds of end, and the runner's numerical stops and exceptions.
 
@@ -201,6 +209,9 @@ def markdown(summary):
     rows += [('start 0 passes', labels['default_passes'], *(other['default_passes'] for other in others)),
              ('cases whose right answer changes', *changes('right_answer_changes')), ("cases whose start 0 changes between passing (True) and not", *changes('default_pass_changes'))]
     table('Labels of the searched cases, and the same cases at two other limits (no verdict)', ('Label', 'Cases', '1.21 N', '99% point'), rows)
+    percent = lambda r: f"{100*r['stuck']/r['cases']:.0f}%" if r['cases'] else ''
+    table('The stuck share: how often no start passes, on the MANY cases searched', ('How the cases were chosen', 'Cases', 'Stuck', 'Share'), [
+        (name, r['cases'], r['stuck'], percent(r)) for name, r in labels['stuck_share'].items()])
     for budget, part in summary['rule'].items():
         for key, title in (('pass_line', 'pass-line groups'), ('all_cases', 'all searched cases')):
             if part[key]:
@@ -321,7 +332,7 @@ def report(out, figures):
         work[part]['wall_hours'] = wall.get(part, 0)/3600
     rule = answers['summary']
     summary = dict(labels=dict(counts=labels['counts'], groups=labels['groups'], blocks=labels['blocks'], complete=labels['complete'],
-                               default_passes=sum(c['default_passes'] for c in searched), other_limits=other_limits(labels)),
+                               default_passes=sum(c['default_passes'] for c in searched), stuck_share=stuck_share(labels), other_limits=other_limits(labels)),
                    rule=rule, readouts=readouts(labels, answers), gaps=gaps['summary'], work=work, wall_seconds=wall,
                    truth=dict(reads_truth=True, by_label=truth_summary(truths), cases=truths))
     L.write_json(out/'summary.json', summary, indent=1)

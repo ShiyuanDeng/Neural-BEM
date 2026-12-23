@@ -28,6 +28,14 @@ def test_work_of_a_table_counts_fits_without_an_end(tmp_path):
     assert work['ends'] == {C.NO_END: 1, C.INVALID: 0, C.UNCHECKED: 0, C.FAILS: 0, C.PASSES: 1, 'numerical_stops': 0, 'runner_exceptions': 0}
 
 
+def test_the_stuck_share_goes_by_how_the_cases_were_chosen():
+    entry = lambda group, outcome, layout='many': dict(layout=layout, group=group, outcome=outcome, label='x')
+    share = R.stuck_share(dict(cases=[entry('missed', 'stuck'), entry('missed', 'stuck'), entry('missed', 'unique'), entry('not_valid', 'unique'),
+                                      entry('few', 'stuck', 'few'), entry('middle', 'stuck', 'middle'), dict(layout='many', default_kind=C.FAILS)]))
+    assert share == {'start 0 fails the check': dict(cases=3, stuck=2), 'start 0 is not valid': dict(cases=1, stuck=0),
+                     'start 0 passes (cannot be stuck)': dict(cases=0, stuck=0)}
+
+
 def test_failures_are_counted_apart():
     ends = R.ends_apart([C.NO_END, C.INVALID, C.UNCHECKED, C.PASSES], ['', 'NUMERICAL_FAILURE', 'EXCEPTION', 'NUMERICAL_FAILURE'])
     assert ends == {C.NO_END: 1, C.INVALID: 1, C.UNCHECKED: 1, C.FAILS: 0, C.PASSES: 1, 'numerical_stops': 2, 'runner_exceptions': 1}
