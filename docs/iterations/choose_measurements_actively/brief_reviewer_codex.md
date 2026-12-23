@@ -34,4 +34,4 @@ a guide only, not a reference solution).
 
 - Read `AGENTS.md` and `handoffs/README.md`. Create your note now in `handoffs/reviewer-codex/`
   ("Continues from: first session") and reply to me with its path. Wait for my first request.
-- Hand off at 30% context left (`/status`).
+- Hand off when your context is over 80% (`/status`: less than 20% left).

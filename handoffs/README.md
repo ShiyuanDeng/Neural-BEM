@@ -27,12 +27,16 @@ them and does not copy them. Older `handoff.md` files under
 
 Hand off at a finished step, when one of these holds:
 
-- Codex shows 30% context left or less.
-- Claude shows a low-context notice, or its chat has been summarized once.
+- Context use is over 80%: Codex `/status` shows less than 20% left; for
+  Claude, the coordinator checks `/context` or the session file. A
+  low-context notice or one summary also counts.
 - The coordinator or the user asks.
 
-The coordinator keeps its own note current after every decision, so it can
-be restarted at any time.
+The coordinator checks every agent's context, its own included, at each
+finished step, and starts the handoff without being asked. It keeps its own
+note current after every decision, so it can be restarted at any time.
+
+A new task may get a new investigator: the coordinator can open one itself.
 
 ## Steps for the agent handing off
 

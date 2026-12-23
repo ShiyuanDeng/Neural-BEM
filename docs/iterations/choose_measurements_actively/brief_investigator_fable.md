@@ -82,7 +82,8 @@ only if E1 or E2 is positive.
   running, do not relaunch".
 - Tell me when a plan or a result is committed; I send it to `reviewer-codex` and pass on my
   decision on its review.
-- Hand off on your own at the low-context notice or after one summary (handoffs/README.md).
+- Hand off on your own when your context is over 80%, or after one summary (handoffs/README.md).
+  The same holds for your subagents: you start their handoffs.
 
 ## Your subagents
 
