@@ -48,6 +48,7 @@ class FitSettings:
     final_iterations: int = 22
     trace_cutoff: int = 24              # K_trace
     workspace: int = 48
+    log_degree_cap: object = None       # a fit whose trial outline needs a longer log series stops there
 
 
 DEFAULT = FitSettings()
@@ -107,10 +108,12 @@ def acquisition(traces):
     return PointSourceAcquisition((sources-shift)/LENGTH, (receivers-shift)/LENGTH)
 
 
-def physics(settings=DEFAULT, *, fine=False):
+def physics(settings=DEFAULT, *, fine=False, capped=False):
+    """The solver context. Only a fit applies the log-series cap; predictions and misfits never do."""
     factor = 2 if fine else 1
     return modal_muller.ModalMuller(EXECUTION, modal_muller.ModalSettings(
-        trace_cutoff=factor*settings.trace_cutoff, coefficient_workspace=factor*settings.workspace))
+        trace_cutoff=factor*settings.trace_cutoff, coefficient_workspace=factor*settings.workspace,
+        max_log_degree=settings.log_degree_cap if capped else None))
 
 
 def predict(state, traces, settings=DEFAULT, *, fine=False):
@@ -138,12 +141,14 @@ class FitResult:
     stop: object                 # why the last stage stopped
     stages: tuple
     seconds: float               # wall time of the fit and its final misfit
+    cap_hits: int                # trial outlines refused by the log-series cap; the first one ends the fit
     work: dict                   # factorisations, right-hand sides, reciprocal solves
 
     def record(self):
         return dict(state=self.state.record(), misfit=self.misfit, count=self.count, valid=self.problem is None,
                     problem=self.problem, area=self.state.area, outcome=self.outcome, stop=self.stop,
-                    stages=list(self.stages), seconds=self.seconds, work=self.work)
+                    stages=list(self.stages), seconds=self.seconds, cap_hits=self.cap_hits,
+                    work=self.work)
 
 
 def fit_line(traces, data, eta, start, *, permittivity=None, settings=DEFAULT, output=None):
@@ -159,7 +164,7 @@ def fit_line(traces, data, eta, start, *, permittivity=None, settings=DEFAULT, o
     contrast = (permittivity if held else start.permittivity)/S.BACKGROUND_PERMITTIVITY
     real = tuple(Observation(package_wavenumber(f), antennas, row, f, sigma_real_imag=eta)
                  for f, row in zip(S.FREQUENCIES_HZ, data))
-    context = physics(settings)
+    context = physics(settings, capped=True)
     result = fit(Problem(package_curve(start), real, None, contrast, length_unit_m=LENGTH, origin_m=ORIGIN,
                          bounds_m=BOUNDS),
                  solver='modal_muller', execution=EXECUTION, physics=context,
@@ -180,9 +185,10 @@ def fit_line(traces, data, eta, start, *, permittivity=None, settings=DEFAULT, o
                         rejected=s['geometry_proposals']-s['accepted_steps'],
                         factorisations=sum(n for key, n in solves.items() if key.startswith(s['stage']+':')),
                         loss=s['final_loss'], seconds=s['seconds']) for s in result['stages'])
+    cap_hits = sum('Chebyshev terms' in f['message'] for s in result['stages'] for f in s['physics_failures'])
     final_solves = len(S.FREQUENCIES_HZ)
     return FitResult(state, final, 2*data.size, S.state_problem(state), result['outcome'],
-                     stages[-1]['stop'] if stages else result['detail'], stages, perf_counter()-started,
+                     stages[-1]['stop'] if stages else result['detail'], stages, perf_counter()-started, cap_hits,
                      dict(factorisations=evaluations+final_solves, forward_right_hand_sides=(evaluations+final_solves)*len(traces),
                           reciprocal_solves=derivatives, reciprocal_right_hand_sides=derivatives*len(traces),
                           final_misfit_solves=final_solves,

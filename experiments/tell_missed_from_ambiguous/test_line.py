@@ -101,3 +101,13 @@ def test_held_permittivity_stays_and_misfit_is_that_of_the_returned_state():
     # The solver's own loss of the last stage is M up to one constant.
     scale = np.sum(np.abs(case.data)**2)/case.eta**2
     assert 2*scale*result.stages[-1]['loss'] == pytest.approx(result.misfit, rel=1e-6)
+
+
+def test_log_series_cap_ends_the_fit_with_a_usable_state_and_is_counted():
+    case = D.make_case(1, S.LAYOUTS['few'])
+    begin = MS.start(1, 11, case.traces, case.data)         # this start passes through a nearly self-touching outline
+    result = X.fit_line(case.traces, case.data, case.eta, begin, settings=X.FitSettings(log_degree_cap=256))
+    assert result.cap_hits == 1 and result.outcome == 'NUMERICAL_FAILURE' and result.problem is None
+    assert result.misfit == pytest.approx(X.misfit(result.state, case.traces, case.data, case.eta))
+    assert X.fit_line(case.traces, case.data, case.eta, begin,
+                      settings=X.FitSettings(ladder=False, final_iterations=1)).cap_hits == 0

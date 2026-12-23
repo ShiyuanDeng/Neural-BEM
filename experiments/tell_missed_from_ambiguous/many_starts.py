@@ -17,7 +17,7 @@ import json
 import os
 import resource
 import traceback
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from time import perf_counter
 
@@ -103,7 +103,7 @@ def summary(records):
     spread = lambda values: [float(v) for v in np.percentile(values, (0, 10, 50, 90, 100))] if len(values) else None
     pick = lambda r: {k: r.get(k) for k in ('index', 'misfit', 'misfit_fine', 'area', 'valid', 'problem')} | dict(
         permittivity=r['state']['permittivity']) if 'state' in r else {k: r.get(k) for k in ('index', 'problem')}
-    return dict(starts=len(records), valid=len(ends), problems=sorted({r['problem'] for r in records if r['problem']}),
+    return dict(starts=len(records), valid=len(ends), stopped_by_log_cap=sum(r.get('cap_hits', 0) > 0 for r in records), problems=sorted({r['problem'] for r in records if r['problem']}),
                 misfit_percentiles=spread([r['misfit'] for r in ends]),
                 area_cm2_percentiles=spread([1e4*r['area'] for r in ends]),
                 seconds_percentiles=spread([r['seconds'] for r in records if 'seconds' in r]),
@@ -118,9 +118,11 @@ def main():
     parser.add_argument('--starts', type=int, required=True)
     parser.add_argument('--workers', type=int, required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--log-degree-cap', type=int, default=X.DEFAULT.log_degree_cap)
     a = parser.parse_args()
     started = perf_counter()
-    records = search(make_case(a.seed, S.LAYOUTS[a.layout]), a.starts, a.workers, a.out)
+    records = search(make_case(a.seed, S.LAYOUTS[a.layout]), a.starts, a.workers, a.out,
+                     replace(X.DEFAULT, log_degree_cap=a.log_degree_cap))
     result = dict(summary(records), wall_seconds=perf_counter()-started, workers=a.workers)
     (a.out/'summary.json').write_text(json.dumps(result, indent=1))
     print(json.dumps(result, indent=1))
