@@ -24,7 +24,7 @@ ends a stage at M <= 1.21 N on its own data. ``noise_factor=0`` runs on towards 
 
 Two options, off by default: ``wall_limit=False`` removes the time limit on one fit, so an end state does
 not depend on the machine's load; ``stages='full_only'`` runs the whole-catalog stage alone. With
-``noise_factor=0`` and a held permittivity the second one is the refit behind a refitted gap (Part C).
+``noise_factor=0`` and a held permittivity the second one is the refit behind a permittivity gap (Part C).
 """
 import builtins
 import re

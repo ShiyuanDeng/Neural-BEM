@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E2 of choose_measurements_actively: Part A (labels), Part B (the rule) and Part C (refitted gaps).
+# E2 of choose_measurements_actively: Part A (labels), Part B (the rule) and Part C (permittivity gaps).
 # The parts start by their own commands. Part A stops after the labels; Parts B and C wait for their own go.
 #
 #   setsid nohup experiments/tell_missed_from_ambiguous/launch.sh 2026-12-24 14 a --test-seeds >/dev/null 2>&1 &

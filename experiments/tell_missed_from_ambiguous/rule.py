@@ -6,10 +6,12 @@ needs: "compute more", "measure more" or "stop". It never reads the 199 label st
 
 ``run`` does the fits, for every case that Part A searched, in one pool; it needs the case names in
 ``labels.json`` and nothing else of it. ``answers`` applies the decision tables, which are pure functions of
-records, compares them with the labels and writes ``answers.json`` and ``rule_fits.csv.gz``. The changed state is chosen at each budget; a state chosen at
-two budgets is refitted once.
+records, compares them with the labels and writes ``answers.json`` and ``rule_fits.csv.gz``. The changed state is
+chosen at each budget; a state chosen at two budgets is refitted once.
 
-Cost is counted in factorisations. Start 0 has ended before any policy acts, so no policy pays for it.
+Cost is counted in factorisations, the fine check of every fit included. Start 0 has ended before any policy
+acts, so no policy pays for it, and "compute more" costs the case's continued search, starts 1 to 199. A fit
+whose work is unknown because it raised is counted beside every cost that would include it.
 
     PYTHONPATH=solvers:. python -m experiments.tell_missed_from_ambiguous.rule run --out <run> --workers 14
     PYTHONPATH=solvers:. python -m experiments.tell_missed_from_ambiguous.rule answers --out <run>
@@ -35,7 +37,7 @@ from .pool import run_part, write_json  # noqa: E402
 BUDGETS = (10, 20, 40)
 LINE_BUDGET, LINE_CORRECT = 20, 16           # the user's pass line: 16 of 20 in both groups, at 20 starts
 PRICES = dict(cheap=.1, equal=1., dear=10.)  # price of 8 traces over the mean continued search of the pass-line cases
-MIDDLE_SHARE, MIDDLE_FEWEST = 0.8, 8         # the middle group: the share that holds, and the fewest cases a side is read on
+MIDDLE_FEWEST = 8                            # the middle group is read when both sides have this many cases
 UNSEEN = 0.5                                 # the unseen-minima baseline computes more from this many missing classes
 
 
@@ -56,7 +58,10 @@ def area_classes(areas):
 
 
 def unseen_answer(records):
-    """Stop searching when few area classes of valid ends are expected to be unseen: w (n-1)/(n-w-2)."""
+    """Unseen minima, a heuristic on area classes: w (n-1)/(n-w-2) classes of valid ends are expected in all.
+
+    Stopped ends need not be minima, so this is no estimate of the number of local minima.
+    """
     ends = [r['area'] for r in records if C.has_valid_end(r)]
     n, w = len(ends), area_classes(ends)
     if n <= w+2 or w*(n-1)/(n-w-2)-w >= UNSEEN:
@@ -73,6 +78,13 @@ def state_to_change(records):
     usable = [i for i, r in enumerate(records) if C.has_valid_end(r) and np.isfinite(r['misfit'])]
     good = [i for i in usable if C.passes(records[i])]
     return min(good or usable, key=lambda i: records[i]['misfit'], default=None)
+
+
+def differs_from_start_0(records):
+    """Whether a passing state of the budget differs in area from start 0's end; None if start 0 has no valid end."""
+    if not C.has_valid_end(records[0]):
+        return None
+    return any(C.passes(r) and C.differs(r['area'], records[0]['area']) for r in records)
 
 
 def price(answer, right, own, search, traces):
@@ -175,26 +187,29 @@ def case_answers(rule, entry, budget):
     """Every policy's answer and own work on one case, and the read-outs of the plan."""
     case = (entry['seed'], entry['layout'])
     starts, changed, base, changes = rule.ends(case, budget)
-    both, work = starts+changed, lambda records: L.cost(records)['all_factorisations']
+    both = starts+changed
+    ruled, unruled = L.cost(starts[1:]+changed), L.cost(starts[1:])
+    nothing = dict(all_factorisations=0, fits_with_unknown_work=0)
     policies = {
-        'rule': (rule_answer(both), work(starts[1:])+work(changed)),
-        'rule without finite changes': (rule_answer(starts), work(starts[1:])),
-        'unseen minima': (unseen_answer(starts), work(starts[1:])),
-        'trace count': (trace_count_answer(case[1], starts[0]), 0),
-        'always compute': (C.COMPUTE, 0),
-        'always measure': (C.MEASURE, 0),
+        'rule': (rule_answer(both), ruled),
+        'rule without finite changes': (rule_answer(starts), unruled),
+        'unseen minima': (unseen_answer(starts), unruled),
+        'trace count': (trace_count_answer(case[1], starts[0]), nothing),
+        'always compute': (C.COMPUTE, nothing),
+        'always measure': (C.MEASURE, nothing),
     }
     good = [r for r in both if C.passes(r)]
     new = [r['area'] for r in good]+(entry['area_range'] or [])
     found = 'starts' if C.outcome_of(starts) == 'ambiguous' else 'finite change' if C.outcome_of(both) == 'ambiguous' else None
     return dict(
-        seed=case[0], layout=case[1], label=entry['label'], budget=budget, right_answer=entry['right_answer'],
-        policies={name: dict(answer=answer, own=own, correct=answer == entry['right_answer'])
-                  for name, (answer, own) in policies.items()},
+        seed=case[0], layout=case[1], label=entry['label'], outcome=entry['outcome'], budget=budget, right_answer=entry['right_answer'],
+        policies={name: dict(answer=answer, own=own['all_factorisations'], own_unknown=own['fits_with_unknown_work'],
+                             correct=answer == entry['right_answer']) for name, (answer, own) in policies.items()},
+        differs_from_start_0=differs_from_start_0(both), changes_alter_the_answer=policies['rule'][0] != policies['rule without finite changes'][0],
         passing_starts=sum(map(C.passes, starts)), passing_changes=sum(map(C.passes, changed)), differing_states_from=found,
         label_doubt=entry['outcome'] == 'unique' and C.differs(min(new), max(new)), changed_state=base,
         changes=[dict(change=change_name(base, c), skipped=c.skipped, moved=c.moved, area_ratio=c.area_ratio) for c in changes],
-        failed_fits=sum(C.end_kind(r) == C.NO_END for r in both), work=L.cost(starts[1:]+changed))
+        ends={kind: sum(C.end_kind(r) == kind for r in starts[1:]+changed) for kind in C.KINDS}, work=ruled)
 
 
 def total_costs(rows, search, mean_search):
@@ -204,36 +219,67 @@ def total_costs(rows, search, mean_search):
                    for policy in rows[0]['policies']} for name, ratio in PRICES.items()}
 
 
-def shares(rows):
-    """Cases and correct answers of each policy, by label."""
-    names = sorted({r['label'] for r in rows})
-    return {name: dict(cases=sum(r['label'] == name for r in rows),
-                       correct={policy: sum(r['policies'][policy]['correct'] for r in rows if r['label'] == name)
-                                for policy in rows[0]['policies']}) for name in names}
+def unknown_work(rows, search_unknown):
+    """Fits with unknown work behind each policy's cost over these cases: its own, and those of the searches it pays for."""
+    return {policy: sum(r['policies'][policy]['own_unknown'] + (search_unknown[r['seed'], r['layout']]
+                        if C.COMPUTE in (r['policies'][policy]['answer'], r['right_answer']) else 0) for r in rows)
+            for policy in rows[0]['policies']}
+
+
+def readings(rows):
+    """Per label: how often the budget holds a passing state, how often one that differs from start 0's end, and how
+    often the finite changes alter the answer. ``start_0_has_a_valid_end`` is the denominator of the second."""
+    result = {}
+    for name in sorted({r['label'] for r in rows}):
+        some = [r for r in rows if r['label'] == name]
+        result[name] = dict(
+            cases=len(some), holds_a_passing_state=sum(r['passing_starts']+r['passing_changes'] > 0 for r in some),
+            a_passing_state_differs_from_start_0=sum(r['differs_from_start_0'] is True for r in some),
+            start_0_has_a_valid_end=sum(r['differs_from_start_0'] is not None for r in some),
+            finite_changes_alter_the_answer=sum(r['changes_alter_the_answer'] for r in some))
+    return result
+
+
+def shares(rows, group=lambda row: row['label']):
+    """Cases and correct answers of each policy, by label or by another grouping of the cases."""
+    result = {}
+    for name in sorted({group(r) for r in rows}):
+        some = [r for r in rows if group(r) == name]
+        result[name] = dict(cases=len(some), correct={policy: sum(r['policies'][policy]['correct'] for r in some)
+                                                      for policy in some[0]['policies']})
+    return result
+
+
+def needed(cases):
+    """The ceiling of 80% of these cases, in whole numbers."""
+    return -(-4*cases//5)
+
+
+def two_sides(rows):
+    """The cases whose right answer is "measure more" against all the others, and each policy's overall reading.
+
+    A side holds when at least the ceiling of 80% of its cases are answered exactly right. Both sides must hold.
+    With fewer than 8 cases on either side there are counts only.
+    """
+    policies = list(rows[0]['policies']) if rows else []
+    groups = {C.MEASURE: [r for r in rows if r['right_answer'] == C.MEASURE], 'all others': [r for r in rows if r['right_answer'] != C.MEASURE]}
+    sides = {name: dict(cases=len(some), needed=needed(len(some)),
+                        correct={p: sum(r['policies'][p]['correct'] for r in some) for p in policies}) for name, some in groups.items()}
+    few = min(side['cases'] for side in sides.values()) < MIDDLE_FEWEST
+    return dict(sides=sides, reading={p: 'too few to read' if few else 'holds' if all(
+        side['correct'][p] >= side['needed'] for side in sides.values()) else 'fails' for p in policies})
 
 
 def middle_reading(rows):
-    """The middle group: correct answers by right answer, and each policy's reading on the two sides.
-
-    The sides are the cases whose right answer is "measure more" and all the others. None without a middle case.
-    """
-    rows = [r for r in rows if r['layout'] == 'middle']
+    """The middle group: the reading, the same without its stuck cases, and the answers given for each right answer."""
+    rows, answers_ = [r for r in rows if r['layout'] == 'middle'], (C.MEASURE, C.STOP, C.COMPUTE)
     if not rows:
         return None
-    policies = list(rows[0]['policies'])
-    correct = lambda some, policy: sum(r['policies'][policy]['correct'] for r in some)
-
-    def read(some, policy):
-        if len(some) < MIDDLE_FEWEST:
-            return 'too few to read'
-        return 'holds' if correct(some, policy)/len(some) >= MIDDLE_SHARE else 'fails'
-
-    group = lambda keep: [r for r in rows if keep(r['right_answer'])]
-    sides = {C.MEASURE: group(lambda a: a == C.MEASURE), 'all others': group(lambda a: a != C.MEASURE)}
     return dict(
-        by_right_answer={answer: dict(cases=len(some), correct={p: correct(some, p) for p in policies})
-                         for answer in (C.MEASURE, C.STOP, C.COMPUTE) for some in [group(lambda a: a == answer)]},
-        sides={side: dict(cases=len(some), reading={p: read(some, p) for p in policies}) for side, some in sides.items()})
+        two_sides(rows), cases=len(rows), stuck=sum(r['outcome'] == 'stuck' for r in rows),
+        without_stuck=two_sides([r for r in rows if r['outcome'] != 'stuck']),
+        table={p: {right: {given: sum((r['right_answer'], r['policies'][p]['answer']) == (right, given) for r in rows)
+                           for given in answers_} for right in answers_} for p in rows[0]['policies']})
 
 
 def verdict(missed, ambiguous, costs, complete):
@@ -251,16 +297,19 @@ def answers(out):
     rule = Rule(out, searched_cases(labels), budgets)
     if rule.react(None, None):
         raise ValueError('The fits of the rule are not complete.')
-    line = {tuple(c) for group in labels['pass_line'].values() for c in group}
+    line = {tuple(c): group for group, some in labels['pass_line'].items() for c in some}     # case -> its group of the line
     search = {(e['seed'], e['layout']): e['continued_search']['all_factorisations'] for e in entries}
+    search_unknown = {(e['seed'], e['layout']): e['continued_search']['fits_with_unknown_work'] for e in entries}
     rows, summary = [case_answers(rule, e, b) for b in budgets for e in entries], {}
     for budget in budgets:
         here = [r for r in rows if r['budget'] == budget]
         on_line = [r for r in here if (r['seed'], r['layout']) in line]
-        correct = lambda group: sum(r['policies']['rule']['correct'] for r in on_line if r['label'] == group)
+        groups = shares(on_line, lambda r: line[r['seed'], r['layout']])
+        correct = lambda group: groups[group]['correct']['rule'] if group in groups else 0
         costs = total_costs(on_line, search, labels['mean_continued_search_factorisations']) if on_line else None
-        summary[budget] = dict(all_cases=shares(here), pass_line=shares(on_line) if on_line else None, costs=costs,
-                               middle=middle_reading(here))
+        summary[budget] = dict(all_cases=shares(here), pass_line=groups or None, costs=costs,
+                               fits_with_unknown_work=unknown_work(on_line, search_unknown) if on_line else None,
+                               readings=readings(here), middle=middle_reading(here))
         if budget == LINE_BUDGET and on_line:
             summary[budget]['verdict'] = verdict(correct('missed'), correct('ambiguous'), costs['equal'], labels['complete'])
     result = dict(budgets=budgets, prices=PRICES, mean_continued_search_factorisations=labels['mean_continued_search_factorisations'],

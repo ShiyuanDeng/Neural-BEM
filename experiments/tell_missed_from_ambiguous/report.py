@@ -27,14 +27,15 @@ from . import label as L  # noqa: E402
 from . import line_fit as X  # noqa: E402
 from . import line_scene as S  # noqa: E402
 
-GROUP_NAMES = dict(missed='Missed', failed_with_agreeing_area='Default failed, area agrees',
-                   default_invalid='Default not valid', default_exception='Default raised or unchecked', ambiguous='Ambiguous', found='Found (control)', stuck_everywhere='Stuck everywhere',
+GROUP_NAMES = dict(missed='Missed', failed_with_agreeing_area='Default failed, area agrees', default_invalid='Default not valid',
+                   default_exception='Default raised or unchecked', ambiguous='Ambiguous', found='Found (control)', stuck_everywhere='Stuck everywhere',
                    many_and_ambiguous='Many and ambiguous', few_and_unique='Few and unique', few_and_stuck='Few and stuck',
                    middle_and_ambiguous='Middle and ambiguous', middle_and_unique='Middle and unique', middle_and_stuck='Middle and stuck')
-SEARCHING = ('rule', 'rule without finite changes', 'unseen minima')
+SEARCHING = ('rule', 'rule without finite changes', 'unseen minima')          # the last is a heuristic on area classes
 FIXED = ('always compute', 'always measure', 'trace count')
 LOCAL = ('cases', 'rule', 'gaps')
 WORK = ('factorisations', 'forward_right_hand_sides', 'reciprocal_right_hand_sides')
+TRUTH_SOLVES = 2*len(S.FREQUENCIES_HZ)         # factorisations that score the truth on one case, at both resolutions
 
 
 def median(values):
@@ -53,7 +54,7 @@ def describe(out, entry, default):
     low, high = entry['area_range'] or (None, None)
     return dict(seed=case[0], layout=case[1], label=entry['label'], true_area_cm2=1e4*truth.area, true_permittivity=truth.permittivity,
                 true_misfit_over_count=fit/count, truth_passes=C.passes(dict(valid=True, misfit=fit, misfit_fine=fine, count=count)),
-                default_area_ratio=ratio(default.get('area')), default_problem=default['problem'], lowest_area_ratio=ratio(low), highest_area_ratio=ratio(high),
+                default_area_ratio=ratio(default.get('area')), default_kind=entry['default_kind'], lowest_area_ratio=ratio(low), highest_area_ratio=ratio(high),
                 contains_truth=None if low is None else low <= truth.area <= high,
                 within_one_class=None if low is None else not (C.differs(low, truth.area) or C.differs(high, truth.area)))
 
@@ -68,14 +69,17 @@ def truth_summary(cases):
                             passing_areas_all_within_1_3_of_the_truth=sum(c['within_one_class'] for c in known),
                             median_lowest_area_ratio=median([c['lowest_area_ratio'] for c in known]),
                             median_highest_area_ratio=median([c['highest_area_ratio'] for c in known]),
-                            default_not_valid=sum(c['default_problem'] is not None for c in rows))
+                            default_ends=dict(Counter(c['default_kind'] for c in rows)))
     return result
 
 
 # --- the plan's read-outs: pure functions of the committed tables ------------------------------------------
 
 def readouts(labels, answers):
-    """Per budget: what the short search already holds, what the finite changes add, where rivals came from, doubts."""
+    """Per budget: what the short search already holds, what the finite changes add, where rivals came from, doubts.
+
+    ``rule.readings`` has the counts per label; these are the plan's further ones.
+    """
     outcome, result = {(c['seed'], c['layout']): c['outcome'] for c in labels['cases'] if 'label' in c}, {}
     for budget in answers['budgets']:
         rows = [r for r in answers['cases'] if r['budget'] == budget]
@@ -93,28 +97,65 @@ def readouts(labels, answers):
             label_doubts=[[r['seed'], r['layout'], r['label']] for r in rows if r['label_doubt']],
             finite_changes=dict(cases_without_a_valid_state=sum(r['changed_state'] is None for r in rows), refitted=sum(c['skipped'] is None for c in changes),
                                 skipped=dict(Counter(c['skipped'] for c in changes if c['skipped']))),
-            fits_without_an_end=sum(r['failed_fits'] for r in rows))
+            ends={kind: sum(r['ends'][kind] for r in rows) for kind in C.KINDS})
     return result
 
 
 def other_limits(labels):
-    """The labels again at the other two limits: how many cases move, and where to."""
-    rows = [c for c in labels['cases'] if 'label' in c]
-    return {limit: dict(counts=dict(Counter(c['without_verdict'][limit]['label'] for c in rows)),
-                        moved=dict(Counter(f"{c['label']} -> {c['without_verdict'][limit]['label']}" for c in rows if c['without_verdict'][limit]['label'] != c['label'])))
-            for limit in ('discrepancy', 'p99')}
+    """The same cases at the other two limits: their labels, and how many change label, start 0's pass or right answer."""
+    rows, result = [c for c in labels['cases'] if 'label' in c], {}
+    for limit in ('discrepancy', 'p99'):
+        pairs = [(c, c['without_verdict'][limit]) for c in rows]
+        moves = lambda key: dict(Counter(f'{c[key]} -> {other[key]}' for c, other in pairs if c[key] != other[key]))
+        result[limit] = dict(counts=dict(Counter(other['label'] for _, other in pairs)), default_passes=sum(other['default_passes'] for _, other in pairs),
+                             moved=moves('label'), default_pass_changes=moves('default_passes'), right_answer_changes=moves('right_answer'))
+    return result
+
+
+def ends_apart(kinds, outcomes):
+    """The ends of some fits, each failure counted apart: the kinds of end, and the runner's numerical stops and exceptions.
+
+    A numerical stop still returns a state, which has a kind of its own, so the last two counts overlap the first ones.
+    """
+    return dict({kind: kinds.count(kind) for kind in C.KINDS}, numerical_stops=outcomes.count('NUMERICAL_FAILURE'),
+                runner_exceptions=outcomes.count('EXCEPTION'))
 
 
 def table_work(path):
-    """Work, fit time and problems of one table of fits."""
+    """Work, fit time and ends of one table of fits. The fine checks and start 0's own solves are in the totals."""
     with gzip.open(path, 'rt') as lines:
         rows = list(csv.DictReader(lines))
     number = lambda key: sum(float(r[key]) for r in rows if r[key])
     seconds = np.array([float(r['seconds']) for r in rows if r['seconds']])
-    return dict(fits=len(rows), factorisations=int(number('factorisations')), forward_right_hand_sides=int(number('forward_right_hand_sides')),
-                reciprocal_right_hand_sides=int(number('reciprocal_right_hand_sides')), fit_hours=float(seconds.sum()/3600),
+    total = lambda *parts, of: int(sum(number(part+of) for part in parts))
+    return dict(fits=len(rows), factorisations=total('', 'fine_', 'start_', of='factorisations'), reciprocal_right_hand_sides=int(number('reciprocal_right_hand_sides')),
+                forward_right_hand_sides=total('forward_', 'fine_', 'start_', of='right_hand_sides'),
+                fine_check_factorisations=int(number('fine_factorisations')), unknown_work=sum('' in [r[k] for k in (*WORK, 'fine_factorisations')] for r in rows),
+                ends=ends_apart([r['kind'] for r in rows], [r['outcome'] for r in rows]), hours=float((seconds.sum()+number('fine_seconds'))/3600),
                 longest_fit_seconds=float(seconds.max()) if len(seconds) else None, fits_over_60_s=int((seconds > 60).sum()),
                 problems=dict(Counter(r['problem'] for r in rows if r['problem'])))
+
+
+def gap_work(gaps):
+    """Part C: its refits, and the solves that score states, apart."""
+    refits, scoring = ([r[key] for r in gaps['cases'] if key in r] for key in ('cost', 'scoring'))
+    lines = [f for r in gaps['cases'] for f in r.get('refits', [])]
+    add = lambda rows, key: sum(r[key] for r in rows)
+    return dict(
+        part_c=dict({k: add(refits, k) for k in WORK}, fits=add(refits, 'fits'), hours=add(refits, 'fit_seconds')/3600, unknown_work=add(refits, 'fits_with_unknown_work'),
+                    raised=sum(not f['ended'] for f in lines), left_out=dict(Counter(f['left_out'] for f in lines if f['left_out'])),
+                    numerical_stops=sum(f['outcome'] == 'NUMERICAL_FAILURE' for f in lines)),
+        part_c_scoring=dict(factorisations=add(scoring, 'factorisations'), forward_right_hand_sides=add(scoring, 'forward_right_hand_sides'), states=add(scoring, 'states'),
+                            unknown_work=add(scoring, 'states_with_unknown_work')+gaps['summary']['pairs_that_could_not_be_scored']))
+
+
+def other_work(labels, truths):
+    """The nodal solves that made the data, and the solves of this module that score the truth."""
+    made = labels['data_generation']
+    return dict(data_generation=dict(factorisations=made['factorisations'], forward_right_hand_sides=made['forward_right_hand_sides'], hours=made['seconds']/3600,
+                                     cases=made['cases'], cases_without_seconds=made['cases_without_seconds'], unknown_work=0),
+                truth_scoring=dict(factorisations=TRUTH_SOLVES*len(truths), cases=len(truths), unknown_work=0,
+                                   forward_right_hand_sides=TRUTH_SOLVES*sum(len(S.LAYOUTS[c['layout']]) for c in truths)))
 
 
 def wall_seconds(log):
@@ -139,42 +180,70 @@ def checksums(out):
 
 # --- tables and figure -------------------------------------------------------------------------------------
 
+WORK_NAMES = dict(data_generation='Data generation (nodal)', part_a='Part A: labels', part_b='Part B: the rule', part_c='Part C: refits',
+                  part_c_scoring='Part C: scoring of states', truth_scoring='Truth scoring (this report)')
+
+
 def markdown(summary):
-    lines = ['# E2: labels, rule and refitted gaps', '', 'Written by `experiments/tell_missed_from_ambiguous/report.py`.', '']
+    lines, policies = ['# E2: labels, rule and permittivity gaps', '', 'Written by `experiments/tell_missed_from_ambiguous/report.py`.', ''], SEARCHING+FIXED
 
     def table(title, head, rows):
         lines.extend([f'## {title}', '', '| '+' | '.join(head)+' |', '|'+'---|'*len(head)]+['| '+' | '.join(map(str, r))+' |' for r in rows]+[''])
 
-    order = [g for g in GROUP_NAMES if g in summary['labels']['counts']]
-    table('Labels', ('Label', 'Cases', '1.21 N', '99% point'), [
-        (GROUP_NAMES[g], summary['labels']['counts'][g], *(summary['labels']['other_limits'][k]['counts'].get(g, 0) for k in ('discrepancy', 'p99'))) for g in order])
+    labels = summary['labels']
+    at = [labels['counts']]+[labels['other_limits'][k]['counts'] for k in ('discrepancy', 'p99')]         # a label may appear at one limit only
+    order = [g for g in GROUP_NAMES if any(g in counts for counts in at)]
+    count = lambda some: [sum(counts.get(g, 0) for g in some) for counts in at]
+    rows = [('Default failed, search passed', *count(C.DEFAULT_FAILED))]+[('of these: '+GROUP_NAMES[g], *count([g])) for g in C.DEFAULT_FAILED]
+    rows += [(GROUP_NAMES[g], *count([g])) for g in order if g not in C.DEFAULT_FAILED]
+    others = [labels['other_limits'][k] for k in ('discrepancy', 'p99')]
+    changes = lambda key: ['0']+[', '.join(f'{n} ({move})' for move, n in other[key].items()) or '0' for other in others]
+    rows += [('start 0 passes', labels['default_passes'], *(other['default_passes'] for other in others)),
+             ('cases whose right answer changes', *changes('right_answer_changes')), ("cases whose start 0 changes between passing (True) and not", *changes('default_pass_changes'))]
+    table('Labels of the searched cases, and the same cases at two other limits (no verdict)', ('Label', 'Cases', '1.21 N', '99% point'), rows)
     for budget, part in summary['rule'].items():
-        for key, title in (('pass_line', 'pass-line cases'), ('all_cases', 'all searched cases')):
+        for key, title in (('pass_line', 'pass-line groups'), ('all_cases', 'all searched cases')):
             if part[key]:
-                table(f'Correct answers at {budget} starts, {title}', ('Label', 'Cases', *SEARCHING, *FIXED), [
-                    (GROUP_NAMES[g], part[key][g]['cases'], *(part[key][g]['correct'][p] for p in SEARCHING+FIXED)) for g in order if g in part[key]])
+                table(f'Right answers at {budget} starts, {title}', ('Label', 'Cases', *policies), [
+                    (GROUP_NAMES[g], part[key][g]['cases'], *(part[key][g]['correct'][p] for p in policies)) for g in GROUP_NAMES if g in part[key]])
+        table(f'What the budget of {budget} starts finds, all searched cases', (
+            'Label', 'Cases', 'Holds a passing state', "A passing state differs from start 0's end", 'Finite changes alter the answer'), [
+            (GROUP_NAMES[g], r['cases'], r['holds_a_passing_state'], f"{r['a_passing_state_differs_from_start_0']} of {r['start_0_has_a_valid_end']}",
+             r['finite_changes_alter_the_answer']) for g in GROUP_NAMES if g in part['readings'] for r in [part['readings'][g]]])
         if part['costs']:
-            table(f'Cost at {budget} starts over the pass-line cases, in factorisations', ('Price of 8 traces', *SEARCHING, *FIXED), [
-                (name, *(f'{costs[p]:,.0f}' for p in SEARCHING+FIXED)) for name, costs in part['costs'].items()])
+            table(f'Cost at {budget} starts over the pass-line cases, in factorisations', ('Price of 8 traces', *policies), [
+                (name, *(f'{costs[p]:,.0f}' for p in policies)) for name, costs in part['costs'].items()]+[
+                ('fits with unknown work behind it', *(part['fits_with_unknown_work'][p] for p in policies))])
         if part['middle']:
             middle = part['middle']
-            table(f'The middle group at {budget} starts', ('Right answer', 'Cases', *SEARCHING, *FIXED), [
-                (answer, row['cases'], *(row['correct'][p] for p in SEARCHING+FIXED)) for answer, row in middle['by_right_answer'].items()]+[
-                (f'reading: {side}', row['cases'], *(row['reading'][p] for p in SEARCHING+FIXED)) for side, row in middle['sides'].items()])
+            for key, title in ((None, f"{middle['cases']} cases, {middle['stuck']} stuck"), ('without_stuck', 'without the stuck cases')):
+                reading = middle[key] if key else middle
+                if reading['reading']:
+                    table(f'The middle group at {budget} starts, {title}', ('Right answer', 'Cases', 'Needed', *policies), [
+                        (side, r['cases'], r['needed'], *(r['correct'][p] for p in policies)) for side, r in reading['sides'].items()]+[
+                        ('reading', '', '', *(reading['reading'][p] for p in policies))])
+            answers = (C.MEASURE, C.STOP, C.COMPUTE)
+            table(f'The middle group at {budget} starts: the right answer against the answer given', ('Policy', 'Right answer', *(f'gave "{a}"' for a in answers)), [
+                (p, right, *(middle['table'][p][right][given] for given in answers)) for p in policies for right in answers])
         if 'verdict' in part:
-            table('The pass line', ('Part', 'Holds'), [(k.replace('_', ' '), 'yes' if v else 'no') for k, v in part['verdict'].items()])
-    gaps = summary['gaps']
-    table('Refitted gaps', ('Read-out', 'Value'), [
-        ('cases, without a rival, incomplete', f"{gaps['cases']}, {gaps['without_rival']}, {gaps['incomplete']}"),
-        ('candidates of complete cases', gaps['candidates']),
-        ('single-start G at least 3 times many-start G', f"{gaps['overstated']['fit']['gap']} (twice the resolution: {gaps['overstated']['fine']['gap']})"),
-        ('the same for the excess', f"{gaps['overstated']['fit']['excess']} (twice the resolution: {gaps['overstated']['fine']['excess']})"),
-        ('against the lowest known label end too: G, excess', ', '.join(str(gaps['overstated_against_known']['fit'][k]) for k in ('gap', 'excess'))
-         +' (twice the resolution: '+', '.join(str(gaps['overstated_against_known']['fine'][k]) for k in ('gap', 'excess'))+')'),
-        ('candidates where a label end is below G', gaps['lowest_known_below_the_gap']),
-        ('refits, at the cap, without a step', f"{gaps['refits']}, {gaps['ended_at_cap']}, {gaps['without_a_step']}")])
-    table('Work', ('Part', 'Fits', 'Factorisations', 'Right-hand sides', 'Reciprocal', 'Fit hours', 'Wall hours'), [
-        (part, w['fits'], *(f'{w[k]:,}' for k in WORK), f"{w['fit_hours']:.1f}", f"{w['wall_hours']:.1f}") for part, w in summary['work'].items()])
+            table('The pass line', ('Part', 'Holds'), [(k.replace('_', ' '), 'yes' if v else 'no') for k, v in part['verdict'].items()]+[
+                (f'fits with unknown work: {p}', part['fits_with_unknown_work'][p]) for p in ('rule', 'always compute', 'always measure')])
+    gaps, listed = summary['gaps'], lambda counts: ', '.join(f'{n} {name}' for name, n in counts.items()) or 'none'
+    three = lambda kind: f"{gaps['overstated']['fit'][kind]} of {gaps['complete_candidates']} (twice the resolution: {gaps['overstated']['fine'][kind]})"
+    table('The permittivity gap', ('Read-out', 'Value'), [
+        ('single-start G at least 3 times many-start G', three('gap')), ('the same for the excess', three('excess')),
+        ('cases: all, eligible, without a rival, not scored', f"{gaps['cases']}, {gaps['eligible_cases']}, {gaps['without_rival']}, {gaps['pairs_that_could_not_be_scored']}"),
+        ('candidates: all, complete', f"{gaps['candidates']}, {gaps['complete_candidates']}"), ('incomplete candidates', listed(gaps['incomplete'])),
+        ('refits: all, raised, without an accepted step, at the cap', f"{gaps['refits']}, {gaps['refits_raised']}, {gaps['without_a_step']}, {gaps['ended_at_cap']}"),
+        ('refits whose end is left out', listed(gaps['left_out'])), ('shared starts', listed(gaps['shared']))])
+    show = lambda work, key, form='{:,}': form.format(work[key]) if key in work else ''
+    table('Work', ('Part', 'Fits', 'Factorisations', 'Right-hand sides', 'Reciprocal', 'With unknown work', 'Core hours', 'Wall hours'), [
+        (name, show(w, 'fits'), *(show(w, k) for k in WORK), w['unknown_work'], show(w, 'hours', '{:.1f}'), show(w, 'wall_hours', '{:.1f}'))
+        for part, name in WORK_NAMES.items() for w in [summary['work'][part]]])
+    ends = {name: summary['work'][part]['ends'] for part, name in (('part_a', 'Part A'), ('part_b', 'Part B'))}
+    table('Ends of the fits', ('Part', *C.KINDS, 'numerical stops', 'runner exceptions'), [(name, *e.values()) for name, e in ends.items()])
+    lines.append("A numerical stop returns a state, which is counted by its kind too. Part C's refits: "
+                 f"{summary['work']['part_c']['numerical_stops']} numerical stops, {gaps['refits_raised']} raised.\n")
     return '\n'.join(lines)
 
 
@@ -245,14 +314,12 @@ def report(out, figures):
     truths = [describe(out, c, json.loads((L.case_folder(out, (c['seed'], c['layout']))/'start_0000.json').read_text())) for c in searched]
     log = out/'launch.log'
     wall = wall_seconds(log.read_text()) if log.exists() else {}
-    refits = [r['cost'] for r in gaps['cases'] if 'cost' in r]
-    work = dict(part_a=table_work(out/'fits.csv.gz'), part_b=table_work(out/'rule_fits.csv.gz'), part_c=dict(
-        {k: sum(r[k] for r in refits) for k in WORK}, fits=sum(r['fits'] for r in refits), fit_hours=sum(r['fit_seconds'] for r in refits)/3600))
-    for part in work:
+    work = dict(part_a=table_work(out/'fits.csv.gz'), part_b=table_work(out/'rule_fits.csv.gz'), **gap_work(gaps), **other_work(labels, truths))
+    for part in ('part_a', 'part_b', 'part_c'):
         work[part]['wall_hours'] = wall.get(part, 0)/3600
     rule = answers['summary']
     summary = dict(labels=dict(counts=labels['counts'], groups=labels['groups'], blocks=labels['blocks'], complete=labels['complete'],
-                               other_limits=other_limits(labels)),
+                               default_passes=sum(c['default_passes'] for c in searched), other_limits=other_limits(labels)),
                    rule=rule, readouts=readouts(labels, answers), gaps=gaps['summary'], work=work, wall_seconds=wall,
                    truth=dict(reads_truth=True, by_label=truth_summary(truths), cases=truths))
     L.write_json(out/'summary.json', summary, indent=1)

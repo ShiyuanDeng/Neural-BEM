@@ -7,7 +7,7 @@ from experiments.tell_missed_from_ambiguous import checks as C
 
 def end(passes=True, area=1., misfit=None, valid=True):
     misfit = misfit if misfit is not None else 70. if passes else 1e4
-    return dict(misfit=misfit, misfit_fine=misfit, count=80, area=area, valid=valid)
+    return dict(misfit=misfit, misfit_fine=misfit, count=80, area=area, valid=valid, problem=None if valid else 'crosses itself')
 
 
 FAIL = end(False)
@@ -72,25 +72,53 @@ def test_totals_and_shares():
     assert R.shares(rows)['ambiguous'] == dict(cases=1, correct={'rule': 0, 'always compute': 0})
 
 
-def middle(right, correct, count, layout='middle'):
-    """``count`` made-up cases with one right answer, of which the rule names ``correct``."""
-    return [dict(layout=layout, right_answer=right, policies={'rule': dict(correct=i < correct), 'always measure': dict(correct=right == C.MEASURE)})
-            for i in range(count)]
+def middle(right, given, count, layout='middle', outcome='unique'):
+    """``count`` made-up cases with one right answer and one answer given by the rule."""
+    answer = lambda a: dict(answer=a, correct=a == right)
+    return [dict(layout=layout, outcome=outcome, right_answer=right, policies={'rule': answer(given), 'always measure': answer(C.MEASURE)})
+            for _ in range(count)]
 
 
-def test_the_middle_group_is_read_on_two_sides():
-    rows = middle(C.MEASURE, 8, 10)+middle(C.STOP, 20, 25)+middle(C.COMPUTE, 3, 5)+middle(C.STOP, 0, 9, 'many')
-    result = R.middle_reading(rows)
-    assert {a: (r['cases'], r['correct']['rule']) for a, r in result['by_right_answer'].items()} == {
-        C.MEASURE: (10, 8), C.STOP: (25, 20), C.COMPUTE: (5, 3)}
-    assert result['sides'][C.MEASURE] == dict(cases=10, reading={'rule': 'holds', 'always measure': 'holds'})       # 8 of 10 is 0.8
-    assert result['sides']['all others'] == dict(cases=30, reading={'rule': 'fails', 'always measure': 'fails'})    # 23 of 30
-    # Stop and compute more make one side together, at the line exactly.
-    assert R.middle_reading(middle(C.STOP, 10, 10)+middle(C.COMPUTE, 2, 5))['sides']['all others']['reading']['rule'] == 'holds'
+def test_needed_is_the_ceiling_of_80_percent_in_whole_numbers():
+    assert [R.needed(n) for n in (0, 1, 8, 9, 10, 11, 15, 35, 40)] == [0, 1, 7, 8, 8, 9, 12, 28, 32]
 
 
-def test_a_middle_side_of_fewer_than_eight_cases_is_not_read():
-    result = R.middle_reading(middle(C.MEASURE, 7, 7)+middle(C.STOP, 8, 8))
-    assert result['sides'][C.MEASURE]['reading']['rule'] == 'too few to read' and result['sides']['all others']['reading']['rule'] == 'holds'
-    assert result['by_right_answer'][C.COMPUTE] == dict(cases=0, correct={'rule': 0, 'always measure': 0})
-    assert R.middle_reading(middle(C.STOP, 8, 8, 'many')) is None and R.middle_reading([]) is None
+def test_the_middle_group_holds_when_both_sides_do():
+    measure = middle(C.MEASURE, C.MEASURE, 8, outcome='ambiguous')+middle(C.MEASURE, C.STOP, 2, outcome='ambiguous')     # 8 of 10: 8 needed
+    others = middle(C.STOP, C.STOP, 9)+middle(C.COMPUTE, C.COMPUTE, 3)+middle(C.STOP, C.COMPUTE, 3)                      # 12 of 15: 12 needed
+    result = R.middle_reading(measure+others+middle(C.STOP, C.MEASURE, 9, 'many'))
+    assert result['cases'] == 25 and result['reading'] == {'rule': 'holds', 'always measure': 'fails'}
+    assert result['sides']['all others'] == dict(cases=15, needed=12, correct={'rule': 12, 'always measure': 0})
+    assert result['table']['rule'] == {C.MEASURE: {C.MEASURE: 8, C.STOP: 2, C.COMPUTE: 0}, C.STOP: {C.MEASURE: 0, C.STOP: 9, C.COMPUTE: 3},
+                                       C.COMPUTE: {C.MEASURE: 0, C.STOP: 0, C.COMPUTE: 3}}
+    # One more wrong answer on either side and it fails; "compute more" for "stop" is wrong although neither measures.
+    assert R.middle_reading(measure+others+middle(C.STOP, C.COMPUTE, 1))['reading']['rule'] == 'fails'
+
+
+def test_the_middle_group_with_a_short_side_has_counts_only_and_is_read_without_stuck_cases():
+    measure, unique = middle(C.MEASURE, C.MEASURE, 8, outcome='ambiguous'), middle(C.STOP, C.STOP, 7)
+    result = R.middle_reading(measure+unique+middle(C.COMPUTE, C.COMPUTE, 1, outcome='stuck'))
+    assert result['stuck'] == 1 and result['reading']['rule'] == 'holds'
+    assert result['without_stuck']['reading']['rule'] == 'too few to read' and result['without_stuck']['sides']['all others']['cases'] == 7
+    assert R.middle_reading(middle(C.STOP, C.STOP, 8, 'many')) is None and R.middle_reading([]) is None
+    assert R.middle_reading(middle(C.COMPUTE, C.COMPUTE, 2, outcome='stuck'))['without_stuck']['reading'] == {}
+
+
+def test_a_passing_state_that_differs_from_start_0():
+    assert R.differs_from_start_0([FAIL, end(area=1.3)]) is True and R.differs_from_start_0([FAIL, end(area=1.2), end(False, 3.)]) is False
+    assert R.differs_from_start_0([end(valid=False), end(area=1.3)]) is None
+
+
+def test_readings_and_unknown_work():
+    def row(seed, differs, altered, passing, answer):
+        policies = {'rule': dict(answer=answer, own_unknown=1), 'always compute': dict(answer=C.COMPUTE, own_unknown=0)}
+        return dict(seed=seed, layout='many', label='missed', right_answer=C.MEASURE, differs_from_start_0=differs, changes_alter_the_answer=altered,
+                    passing_starts=passing, passing_changes=0, policies=policies)
+    rows = [row(1, True, True, 1, C.MEASURE), row(2, None, False, 0, C.COMPUTE)]
+    assert R.readings(rows) == {'missed': dict(cases=2, holds_a_passing_state=1, a_passing_state_differs_from_start_0=1,
+                                               start_0_has_a_valid_end=1, finite_changes_alter_the_answer=1)}
+    assert R.unknown_work(rows, {(1, 'many'): 4, (2, 'many'): 5}) == {'rule': 1+1+5, 'always compute': 9}
+    # The pass line counts by its own groups, whatever the labels in them are called.
+    for r in rows:
+        r['policies']['rule']['correct'] = r['policies']['always compute']['correct'] = r['seed'] == 1
+    assert R.shares(rows, lambda r: 'first' if r['seed'] == 1 else 'second')['second'] == dict(cases=1, correct={'rule': 0, 'always compute': 0})
