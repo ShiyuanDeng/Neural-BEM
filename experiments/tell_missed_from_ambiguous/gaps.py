@@ -42,7 +42,7 @@ from . import label as L  # noqa: E402
 from . import line_fit as X  # noqa: E402
 from . import line_scene as S  # noqa: E402
 from .finite_changes import SMALLEST_MOVE, polygon  # noqa: E402
-from .pool import run_part, write_json  # noqa: E402
+from .pool import INFRASTRUCTURE, run_part, write_json  # noqa: E402
 
 SETTINGS = X.FitSettings(noise_factor=0., stages='full_only', wall_limit=False)
 SHIFT = S.LIGHT_SPEED/(max(S.FREQUENCIES_HZ)*np.sqrt(S.BACKGROUND_PERMITTIVITY))/10   # a tenth of the shortest wavelength
@@ -156,6 +156,8 @@ def refit(task):
                                  "not on the rival's side")
         record.update(steps=sum(s['accepted'] for s in result.stages), ended_at_cap=any(s['stop'] in CAPS for s in result.stages),
                       left_out=why, scores=scores(result.state, kept, predictions) if why is None else None)
+    except INFRASTRUCTURE:
+        raise
     except Exception:
         record.update(left_out='exception', traceback=traceback.format_exc())
     write_json(folder/f'a{candidate}_{name}.json', record)

@@ -1,10 +1,13 @@
 """Checks of the open pool and of which cases Part A searches, on made-up fits."""
+import json
 import random
 import time
+from pathlib import Path
 
 import pytest
 
 from experiments.tell_missed_from_ambiguous import label as L     # first: limits the threads
+from experiments.tell_missed_from_ambiguous import checks as C
 from experiments.tell_missed_from_ambiguous import pool as P
 
 SIZES = L.Sizes(first_seed=0, block=12, blocks=3, cases=4, round=3, starts=6, middle=5)
@@ -15,9 +18,10 @@ def made_up(seed, layout, index, world):
     case, fit = random.Random(f'{world} {seed} {layout}'), random.Random(f'{world} {seed} {layout} {index}')
     chance, spread = case.choice((0., .3, .9)), case.choice((1., 1.6))
     good, count = fit.random() < chance, 20 if layout == 'few' else 80
-    misfit = .5*count if good else 1e4
-    return dict(seed=seed, index=index, valid=True, problem=None, misfit=misfit, misfit_fine=misfit, count=count,
-                area=fit.choice((1., spread)))
+    misfit = (.5+.1*fit.random())*count if good else 1e4
+    valid = index > 0 or case.random() < .7
+    return dict(seed=seed, index=index, valid=valid, problem=None if valid else 'crosses itself', misfit=misfit, misfit_fine=misfit,
+                count=count, area=fit.choice((1., spread)) if index else case.choice((1., 1.6)))
 
 
 def play(world, order, tmp_path):
@@ -54,6 +58,11 @@ def test_rounds_follow_the_plan(tmp_path):
             assert all(hit < SIZES.cases for hit in hits[:-1])
             assert status[group] == ('full' if hits[-1] >= SIZES.cases else 'short')
             assert status[group] == 'full' or blocks == SIZES.blocks
+            for case in cases:
+                records = [made_up(*case, i, world) for i in range(SIZES.starts)]
+                assert C.end_kind(records[0]) in L.GROUP_KINDS[group]
+                if group == 'missed':            # the scheduler counts what the label says
+                    assert L.counted(group, case, tallies, SIZES)[0] == (C.label('many', records, starts=SIZES.starts)['label'] == 'missed')
         defaults = {case for case, index in issued if index == 0}
         assert defaults == {(seed, layout) for seed in range(blocks*SIZES.block) for layout in ('few', 'many')} | {
             (seed, 'middle') for seed in range(5)}
@@ -74,10 +83,13 @@ def test_a_slow_fit_does_not_hold_back_a_round_that_is_needed_anyway(tmp_path):
 def test_test_seeds_need_the_flag():
     import argparse
     parser = argparse.ArgumentParser()
+    parser.add_argument('--out', type=Path, default=Path('run'))
     L.add_sizes(parser)
     with pytest.raises(SystemExit):
         L.read_sizes(parser, parser.parse_args([]))
     assert L.read_sizes(parser, parser.parse_args(['--test-seeds'])) == L.Sizes()
+    with pytest.raises(SystemExit):
+        L.read_sizes(parser, parser.parse_args(['--test-seeds', '--out', 'x_throwaway/run']))
     assert L.read_sizes(parser, parser.parse_args(['--first-seed', '0', '--block', '20', '--blocks', '5'])).block == 20
 
 
@@ -108,3 +120,52 @@ def test_the_pool_adds_tasks_as_results_arrive_and_stops_on_request(tmp_path):
     stop = tmp_path/'stop'
     stop.touch()
     assert not P.run_open(work, react, 2, free=lambda: 99., stopped=stop.exists) and seen == []
+
+
+def no_memory(path):
+    """Fails with a memory error until the file holds enough marks."""
+    marks = Path(path).read_text() if Path(path).exists() else ''
+    Path(path).write_text(marks+'x')
+    if len(marks) < 2:
+        raise MemoryError('made up')
+    return len(marks)
+
+
+def always_fails(argument):
+    raise OSError('no space left')
+
+
+def test_an_infrastructure_error_is_run_again_twice_and_then_ends_the_run(tmp_path):
+    results = []
+
+    def react(name, result):
+        if name is None:
+            return {'a': str(tmp_path/'marks')}
+        results.append(result)
+        return {}
+
+    assert P.run_open(no_memory, react, 2, free=lambda: 99.) and results == [2]
+    with pytest.raises(P.InfrastructureError, match='fit a failed 3 times, last with OSError: no space left'):
+        P.run_part(always_fails, lambda name, result: {'a': 0} if name is None else {}, 1, tmp_path, 'part', lambda n: f'fit {n}')
+    assert 'a relaunch runs the fit again' in json.loads((tmp_path/'part.state.json').read_text())['ended']
+
+
+def finished(index, kind=C.PASSES, **changes):
+    record = dict(seed=1, index=index, valid=True, problem=None, misfit=70., misfit_fine=70., count=80, area=1e-3, outcome='x', stop='y', stages=[],
+                  seconds=2., fine_seconds=.5, cap_hits=0, state=dict(permittivity=8.), given_start=False, peak_memory_mb=500.,
+                  work=dict(factorisations=100, forward_right_hand_sides=800, reciprocal_right_hand_sides=300))
+    return dict(record, **changes)
+
+
+def test_work_counts_the_fine_check_and_the_default_start_and_flags_the_unknown():
+    invalid = finished(1, valid=False, problem='crosses itself')
+    unchecked = finished(2, fine_problem='exception')
+    del invalid['misfit_fine'], unchecked['misfit_fine']
+    raised = dict(seed=1, index=3, valid=False, problem='exception')
+    total = L.cost([finished(0), invalid, unchecked, raised])
+    assert (total['factorisations'], total['fine_factorisations'], total['start_factorisations']) == (300, 5, 1)
+    assert total['all_factorisations'] == 306 and total['all_forward_right_hand_sides'] == 2400+5*8+8
+    assert (total['fits'], total['fits_with_unknown_work']) == (4, 2)
+    assert L.cost([finished(0, given_start=True)])['start_factorisations'] == 0          # a finite change of start 0
+    assert L.row('many', raised)['factorisations'] is None and L.row('many', raised)['kind'] == C.NO_END
+    assert L.row('many', unchecked)['fine_factorisations'] is None and L.row('many', unchecked)['problem'] == 'exception'

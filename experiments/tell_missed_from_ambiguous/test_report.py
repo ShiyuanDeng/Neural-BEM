@@ -17,7 +17,7 @@ def test_wall_time_adds_relaunches():
 
 
 def test_work_of_a_table_counts_fits_without_an_end(tmp_path):
-    good = dict(seed=1, index=0, valid=True, problem=None, misfit=9., misfit_fine=9., count=20, area=1e-3, outcome='x', stop='y', stages=[],
+    good = dict(seed=1, index=0, valid=True, problem=None, misfit=9., misfit_fine=9., count=20, area=1e-3, outcome='x', stop='y', stages=[], peak_memory_mb=1.,
                 seconds=61., cap_hits=0, state=dict(permittivity=8.), work=dict(factorisations=7, forward_right_hand_sides=14, reciprocal_right_hand_sides=4))
     L.write_table(tmp_path/'t.csv.gz', L.FIELDS, [L.row('few', good), L.row('few', dict(seed=1, index=1, valid=False, problem='exception'))])
     work = R.table_work(tmp_path/'t.csv.gz')

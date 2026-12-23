@@ -144,3 +144,37 @@ def test_full_only_is_one_stage_at_the_band_with_its_own_cap():
     short = X.fit_line(case.traces, case.data, case.eta, begin, permittivity=11.,
                        settings=X.FitSettings(noise_factor=0., stages='full_only', full_only_iterations=2))
     assert short.stages[0]['stop'] == 'maximum_iterations' and short.stages[0]['accepted'] <= 2
+
+
+def test_a_failed_fine_check_keeps_the_end_and_an_infrastructure_error_writes_nothing(tmp_path, monkeypatch):
+    case = D.make_case(0, S.LAYOUTS['few'])
+    task = dict(folder=str(tmp_path), index=1, seed=0, traces=case.traces, data=case.data, eta=case.eta,
+                settings=dict(ladder=False, final_iterations=1))
+    real = X.misfit
+
+    def failing(error):
+        def misfit(*args, fine=False, **options):
+            if fine:
+                raise error
+            return real(*args, **options)
+        return misfit
+
+    monkeypatch.setattr(X, 'misfit', failing(ValueError('made up')))
+    record = MS.fit_start(task)
+    assert record['valid'] and record['problem'] is None and record['fine_problem'] == 'exception'
+    assert 'misfit_fine' not in record and 'made up' in record['fine_traceback'] and record['state']
+    (tmp_path/'start_0001.json').unlink()
+    monkeypatch.setattr(X, 'misfit', failing(MemoryError('made up')))
+    with pytest.raises(MemoryError):
+        MS.fit_start(task)
+    assert not list(tmp_path.iterdir())
+
+
+def test_an_infrastructure_error_inside_the_runner_is_raised_again():
+    trace = 'Traceback (most recent call last):\n  File "x", line 1, in y\n    z\n'
+    with pytest.raises(MemoryError):
+        X.raise_infrastructure(dict(outcome='EXCEPTION', detail=trace+'numpy.core._exceptions._ArrayMemoryError: Unable to allocate 8 GiB\n'))
+    with pytest.raises(OSError):
+        X.raise_infrastructure(dict(outcome='EXCEPTION', detail=trace+'FileNotFoundError: [Errno 2] gone\n'))
+    X.raise_infrastructure(dict(outcome='EXCEPTION', detail=trace+'ValueError: a number\n'))
+    X.raise_infrastructure(dict(outcome='COMPLETED_SCHEDULE', detail=None))

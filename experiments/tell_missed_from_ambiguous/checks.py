@@ -22,12 +22,34 @@ LIMITS = {
 }
 
 
+NO_END, INVALID, UNCHECKED, FAILS, PASSES = KINDS = (
+    'no end', 'invalid end state', 'check not computed', 'fails the check', 'passes')
+
+
+def end_kind(record, limit='p95'):
+    """What the end of a fit is: one of ``KINDS``. The stop reason plays no part.
+
+    No end: the fit raised. Check not computed: a valid state whose M is not finite at the fit's resolution or at
+    twice it. Records written before ``fine_problem`` existed marked a failed fine check as an invalid state with
+    the problem 'exception'; the check only runs on a valid state, so they are read as that.
+    """
+    if 'misfit' not in record:
+        return NO_END
+    if not record['valid'] and record.get('problem') != 'exception':
+        return INVALID
+    values = record['misfit'], record.get('misfit_fine', np.nan)
+    if not np.isfinite(values).all():
+        return UNCHECKED
+    return PASSES if max(values) <= LIMITS[limit](record['count']) else FAILS
+
+
 def passes(record, limit='p95'):
     """The data check. A fit that failed or ended at a state that is not valid never passes."""
-    if not record.get('valid'):
-        return False
-    bound = LIMITS[limit](record['count'])
-    return bool(all(np.isfinite(m) and m <= bound for m in (record['misfit'], record.get('misfit_fine', np.nan))))
+    return end_kind(record, limit) == PASSES
+
+
+def has_valid_end(record):
+    return end_kind(record) not in (NO_END, INVALID)
 
 
 def differs(first, second):
@@ -44,13 +66,15 @@ def any_differ(records):
     return len(areas) > 1 and differs(min(areas), max(areas))
 
 
-# The plan's names: the outcome within a layout, split by start 0 where the plan does so.
+# The plan's names: the outcome within a layout. A unique MANY case is named by start 0's end (``unique_many``).
 NAMES = {
     ('few', 'ambiguous'): 'ambiguous', ('few', 'unique'): 'few_and_unique', ('few', 'stuck'): 'few_and_stuck',
     ('middle', 'ambiguous'): 'middle_and_ambiguous', ('middle', 'unique'): 'middle_and_unique',
     ('middle', 'stuck'): 'middle_and_stuck', ('many', 'ambiguous'): 'many_and_ambiguous',
-    ('many', 'unique'): dict([(True, 'found'), (False, 'missed')]), ('many', 'stuck'): 'stuck_everywhere',
+    ('many', 'stuck'): 'stuck_everywhere',
 }
+# MANY and unique: the rows of "default failed, search passed", beside ``found``. ``missed`` is the strict one.
+DEFAULT_FAILED = ('missed', 'failed_with_agreeing_area', 'default_invalid', 'default_exception')
 
 
 def outcome_of(records, limit='p95'):
@@ -63,18 +87,31 @@ def right_answer(outcome, default_passes):
     return MEASURE if outcome == 'ambiguous' else STOP if default_passes else COMPUTE
 
 
+def unique_many(kind, area_differs):
+    """The label of a MANY case whose passing ends agree, from the kind of start 0's end and its area."""
+    if kind == FAILS:
+        return 'missed' if area_differs else 'failed_with_agreeing_area'
+    return {PASSES: 'found', INVALID: 'default_invalid', NO_END: 'default_exception', UNCHECKED: 'default_exception'}[kind]
+
+
 def label(layout, records, limit='p95', starts=STARTS):
-    """The label of one case from its complete search. The outcome and the right answer never read the layout."""
+    """The label of one case from its complete search. The outcome and the right answer never read the layout.
+
+    ``default_area_differs`` compares start 0's end with the passing end of the lowest M; it is None without a
+    passing end, and when start 0 has no end or its outline encloses no positive area.
+    """
     records = sorted(records, key=lambda r: r['index'])
     if [r['index'] for r in records] != list(range(starts)):
         raise ValueError(f'A label needs the records of starts 0 to {starts-1}, each once.')
     if len({r['count'] for r in records if 'count' in r}) > 1:
         raise ValueError('A label is for one case.')
-    good, default = [r for r in records if passes(r, limit)], passes(records[0], limit)
-    outcome = outcome_of(good, limit)
-    name, areas = NAMES[layout, outcome], [r['area'] for r in good]
-    return dict(label=name if isinstance(name, str) else name[default], outcome=outcome,
-                right_answer=right_answer(outcome, default), limit=limit, default_passes=default, passing=len(good),
-                valid=sum(bool(r.get('valid')) for r in records), failed=sum('misfit' not in r for r in records),
-                area_range=[min(areas), max(areas)] if good else None,
-                lowest_misfit=min(good, key=lambda r: r['misfit'])['index'] if good else None)
+    kinds = [end_kind(r, limit) for r in records]
+    good, default = [r for r, kind in zip(records, kinds) if kind == PASSES], kinds[0]
+    best, outcome = min(good, key=lambda r: r['misfit'], default=None), outcome_of(good, limit)
+    differ = differs(records[0]['area'], best['area']) if best and records[0].get('area', 0) > 0 else None
+    name = unique_many(default, differ) if (layout, outcome) == ('many', 'unique') else NAMES[layout, outcome]
+    areas = [r['area'] for r in good]
+    return dict(label=name, outcome=outcome, right_answer=right_answer(outcome, default == PASSES), limit=limit,
+                default_kind=default, default_passes=default == PASSES, default_area_differs=differ, passing=len(good),
+                ends={kind: kinds.count(kind) for kind in KINDS}, area_range=[min(areas), max(areas)] if good else None,
+                lowest_misfit=best['index'] if best else None)

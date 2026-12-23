@@ -27,7 +27,8 @@ from . import label as L  # noqa: E402
 from . import line_fit as X  # noqa: E402
 from . import line_scene as S  # noqa: E402
 
-GROUP_NAMES = dict(missed='Missed', ambiguous='Ambiguous', found='Found (control)', stuck_everywhere='Stuck everywhere',
+GROUP_NAMES = dict(missed='Missed', failed_with_agreeing_area='Default failed, area agrees',
+                   default_invalid='Default not valid', default_exception='Default raised or unchecked', ambiguous='Ambiguous', found='Found (control)', stuck_everywhere='Stuck everywhere',
                    many_and_ambiguous='Many and ambiguous', few_and_unique='Few and unique', few_and_stuck='Few and stuck',
                    middle_and_ambiguous='Middle and ambiguous', middle_and_unique='Middle and unique', middle_and_stuck='Middle and stuck')
 SEARCHING = ('rule', 'rule without finite changes', 'unseen minima')
@@ -99,8 +100,8 @@ def readouts(labels, answers):
 def other_limits(labels):
     """The labels again at the other two limits: how many cases move, and where to."""
     rows = [c for c in labels['cases'] if 'label' in c]
-    return {limit: dict(counts=dict(Counter(c['without_verdict'][limit] for c in rows)),
-                        moved=dict(Counter(f"{c['label']} -> {c['without_verdict'][limit]}" for c in rows if c['without_verdict'][limit] != c['label'])))
+    return {limit: dict(counts=dict(Counter(c['without_verdict'][limit]['label'] for c in rows)),
+                        moved=dict(Counter(f"{c['label']} -> {c['without_verdict'][limit]['label']}" for c in rows if c['without_verdict'][limit]['label'] != c['label'])))
             for limit in ('discrepancy', 'p99')}
 
 
@@ -110,7 +111,7 @@ def table_work(path):
         rows = list(csv.DictReader(lines))
     number = lambda key: sum(float(r[key]) for r in rows if r[key])
     seconds = np.array([float(r['seconds']) for r in rows if r['seconds']])
-    return dict(fits=len(rows), factorisations=int(number('factorisations')), forward_right_hand_sides=int(number('right_hand_sides')),
+    return dict(fits=len(rows), factorisations=int(number('factorisations')), forward_right_hand_sides=int(number('forward_right_hand_sides')),
                 reciprocal_right_hand_sides=int(number('reciprocal_right_hand_sides')), fit_hours=float(seconds.sum()/3600),
                 longest_fit_seconds=float(seconds.max()) if len(seconds) else None, fits_over_60_s=int((seconds > 60).sum()),
                 problems=dict(Counter(r['problem'] for r in rows if r['problem'])))

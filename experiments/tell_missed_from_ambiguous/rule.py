@@ -34,7 +34,7 @@ from .pool import run_part, write_json  # noqa: E402
 
 BUDGETS = (10, 20, 40)
 LINE_BUDGET, LINE_CORRECT = 20, 16           # the user's pass line: 16 of 20 in both groups, at 20 starts
-PRICES = dict(cheap=.1, equal=1., dear=10.)  # price of 8 traces over the mean full search of the pass-line cases
+PRICES = dict(cheap=.1, equal=1., dear=10.)  # price of 8 traces over the mean continued search of the pass-line cases
 MIDDLE_SHARE, MIDDLE_FEWEST = 0.8, 8         # the middle group: the share that holds, and the fewest cases a side is read on
 UNSEEN = 0.5                                 # the unseen-minima baseline computes more from this many missing classes
 
@@ -57,7 +57,7 @@ def area_classes(areas):
 
 def unseen_answer(records):
     """Stop searching when few area classes of valid ends are expected to be unseen: w (n-1)/(n-w-2)."""
-    ends = [r['area'] for r in records if r['valid']]
+    ends = [r['area'] for r in records if C.has_valid_end(r)]
     n, w = len(ends), area_classes(ends)
     if n <= w+2 or w*(n-1)/(n-w-2)-w >= UNSEEN:
         return C.COMPUTE
@@ -70,7 +70,7 @@ def trace_count_answer(layout, default):
 
 def state_to_change(records):
     """Position of the passing end with the lowest M, or of the valid end with the lowest M; None if none is valid."""
-    usable = [i for i, r in enumerate(records) if r['valid'] and np.isfinite(r['misfit'])]
+    usable = [i for i, r in enumerate(records) if C.has_valid_end(r) and np.isfinite(r['misfit'])]
     good = [i for i in usable if C.passes(records[i])]
     return min(good or usable, key=lambda i: records[i]['misfit'], default=None)
 
@@ -175,7 +175,7 @@ def case_answers(rule, entry, budget):
     """Every policy's answer and own work on one case, and the read-outs of the plan."""
     case = (entry['seed'], entry['layout'])
     starts, changed, base, changes = rule.ends(case, budget)
-    both, work = starts+changed, lambda records: L.cost(records)['factorisations']
+    both, work = starts+changed, lambda records: L.cost(records)['all_factorisations']
     policies = {
         'rule': (rule_answer(both), work(starts[1:])+work(changed)),
         'rule without finite changes': (rule_answer(starts), work(starts[1:])),
@@ -194,7 +194,7 @@ def case_answers(rule, entry, budget):
         passing_starts=sum(map(C.passes, starts)), passing_changes=sum(map(C.passes, changed)), differing_states_from=found,
         label_doubt=entry['outcome'] == 'unique' and C.differs(min(new), max(new)), changed_state=base,
         changes=[dict(change=change_name(base, c), skipped=c.skipped, moved=c.moved, area_ratio=c.area_ratio) for c in changes],
-        failed_fits=sum('misfit' not in r for r in both), work=L.cost(starts[1:]+changed))
+        failed_fits=sum(C.end_kind(r) == C.NO_END for r in both), work=L.cost(starts[1:]+changed))
 
 
 def total_costs(rows, search, mean_search):
@@ -252,18 +252,18 @@ def answers(out):
     if rule.react(None, None):
         raise ValueError('The fits of the rule are not complete.')
     line = {tuple(c) for group in labels['pass_line'].values() for c in group}
-    search = {(e['seed'], e['layout']): e['cost']['factorisations'] for e in entries}
+    search = {(e['seed'], e['layout']): e['continued_search']['all_factorisations'] for e in entries}
     rows, summary = [case_answers(rule, e, b) for b in budgets for e in entries], {}
     for budget in budgets:
         here = [r for r in rows if r['budget'] == budget]
         on_line = [r for r in here if (r['seed'], r['layout']) in line]
         correct = lambda group: sum(r['policies']['rule']['correct'] for r in on_line if r['label'] == group)
-        costs = total_costs(on_line, search, labels['mean_full_search_factorisations']) if on_line else None
+        costs = total_costs(on_line, search, labels['mean_continued_search_factorisations']) if on_line else None
         summary[budget] = dict(all_cases=shares(here), pass_line=shares(on_line) if on_line else None, costs=costs,
                                middle=middle_reading(here))
         if budget == LINE_BUDGET and on_line:
             summary[budget]['verdict'] = verdict(correct('missed'), correct('ambiguous'), costs['equal'], labels['complete'])
-    result = dict(budgets=budgets, prices=PRICES, mean_full_search_factorisations=labels['mean_full_search_factorisations'],
+    result = dict(budgets=budgets, prices=PRICES, mean_continued_search_factorisations=labels['mean_continued_search_factorisations'],
                   summary=summary, cases=rows)
     write_json(out/'answers.json', result, indent=1)
     L.write_table(out/'rule_fits.csv.gz', ('name',)+L.FIELDS, [

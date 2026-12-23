@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
-# E2 of choose_measurements_actively: Part A (labels), Part B (the rule) and Part C (refitted gaps), in order.
-# It stops before the report, which reads the truth and is run by hand after the results are committed.
+# E2 of choose_measurements_actively: Part A (labels), Part B (the rule) and Part C (refitted gaps).
+# The parts start by their own commands. Part A stops after the labels; Parts B and C wait for their own go.
 #
-#   setsid nohup experiments/tell_missed_from_ambiguous/launch.sh 2026-12-24 14 --test-seeds >/dev/null 2>&1 &
+#   setsid nohup experiments/tell_missed_from_ambiguous/launch.sh 2026-12-24 14 a --test-seeds >/dev/null 2>&1 &
+#   setsid nohup experiments/tell_missed_from_ambiguous/launch.sh 2026-12-24 14 bc >/dev/null 2>&1 &
 #
-# Everything after the workers goes to the label search. The test seeds need --test-seeds, which waits for
-# investigator-fable's go. A development run names its folder: RUN=<throwaway folder> launch.sh ... --first-seed 0 ...
+# The third word is a, b, c or bc. Everything after it goes to the label search (part a only). The test seeds need
+# --test-seeds, which waits for investigator-fable's go. The report reads the truth and is run by hand at the end.
+#
+# A development run names a throwaway folder, which Git ignores: RUN=<folder> launch.sh ... a --first-seed 0 ...
+# In any other folder every part refuses uncommitted code, and b, c and bc refuse to start until labels.json and
+# fits.csv.gz of the run are committed. label.py refuses test seeds in a throwaway folder.
 #
 # State: <run>/launch.state and <run>/part_*.state.json. Log: <run>/launch.log. To stop: touch <run>/stop (no new fit
 # or step starts; the running fits end first). A relaunch continues: fits with a record are not run again.
@@ -13,7 +18,9 @@
 set -u
 DATE=${1:?the run date, for example 2026-12-24}
 WORKERS=${2:?the number of workers}
-shift 2
+PARTS=${3:?the parts to run: a, b, c or bc}
+shift 3
+case $PARTS in a|b|c|bc) ;; *) echo "the parts are a, b, c or bc, not '$PARTS'" >&2; exit 5 ;; esac
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT" || exit 1
 CODE=experiments/tell_missed_from_ambiguous
@@ -24,12 +31,21 @@ if [ -e "$RUN/launch.pid" ] && kill -0 "$(cat "$RUN/launch.pid")" 2>/dev/null; t
   echo "already running as process $(cat "$RUN/launch.pid"): do not relaunch" >&2
   exit 2
 fi
-case " $* " in *" --test-seeds "*)
-  if [ -n "$(git status --porcelain -- $CODE/*.py $CODE/launch.sh solvers/bem_inverse)" ]; then
-    echo "uncommitted changes in $CODE or solvers/bem_inverse: commit and push them before the test seeds" >&2
-    exit 4
-  fi ;;
-esac
+DEVELOPMENT=no
+git check-ignore -q "$RUN/labels.json" && DEVELOPMENT=yes
+case " $* " in *" --test-seeds "*) DEVELOPMENT=no ;; esac
+if [ $DEVELOPMENT = no ] && [ -n "$(git status --porcelain -- $CODE/*.py $CODE/launch.sh solvers/bem_inverse)" ]; then
+  echo "uncommitted changes in $CODE or solvers/bem_inverse: commit and push them first" >&2
+  exit 4
+fi
+if [ $DEVELOPMENT = no ] && [ "$PARTS" != a ]; then
+  for file in "$RUN/labels.json" "$RUN/fits.csv.gz"; do
+    if ! git ls-files --error-unmatch "$file" >/dev/null 2>&1 || ! git diff --quiet HEAD -- "$file"; then
+      echo "$file is not committed: commit and push the labels before Parts B and C" >&2
+      exit 6
+    fi
+  done
+fi
 mkdir -p "$RUN"
 echo $$ > "$RUN/launch.pid"
 cp "$0" "$RUN/launch.sh"
@@ -60,11 +76,19 @@ step() {
   fi
 }
 
-echo "=== launch $(date -u +%FT%TZ), commit $(git rev-parse HEAD), $WORKERS workers, load $(cut -d' ' -f1-3 /proc/loadavg)" >> "$LOG"
-step part_a  $PY -m $M.label run     --out "$RUN" --workers "$WORKERS" "$@"
-step labels  $PY -m $M.label collect --out "$RUN"
-step part_b  $PY -m $M.rule  run     --out "$RUN" --workers "$WORKERS"
-step answers $PY -m $M.rule  answers --out "$RUN"
-step part_c  $PY -m $M.gaps  run     --out "$RUN" --workers "$WORKERS"
-step gaps    $PY -m $M.gaps  collect --out "$RUN"
-echo "done $(date -u +%FT%TZ): commit labels.json, answers.json and gaps.json, then run the report by hand." > "$STATE"
+echo "=== launch $(date -u +%FT%TZ), commit $(git rev-parse HEAD), parts $PARTS, $WORKERS workers, load $(cut -d' ' -f1-3 /proc/loadavg)" >> "$LOG"
+if [ "$PARTS" = a ]; then
+  step part_a $PY -m $M.label run     --out "$RUN" --workers "$WORKERS" "$@"
+  step labels $PY -m $M.label collect --out "$RUN"
+  echo "Part A done $(date -u +%FT%TZ): commit labels.json and fits.csv.gz; Parts B and C wait for their own go" > "$STATE"
+  exit 0
+fi
+case $PARTS in *b*)
+  step part_b  $PY -m $M.rule run     --out "$RUN" --workers "$WORKERS"
+  step answers $PY -m $M.rule answers --out "$RUN" ;;
+esac
+case $PARTS in *c*)
+  step part_c $PY -m $M.gaps run     --out "$RUN" --workers "$WORKERS"
+  step gaps   $PY -m $M.gaps collect --out "$RUN" ;;
+esac
+echo "done with parts $PARTS $(date -u +%FT%TZ): commit their results; the report is run by hand after both" > "$STATE"

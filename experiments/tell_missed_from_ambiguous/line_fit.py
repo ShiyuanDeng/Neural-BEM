@@ -26,6 +26,8 @@ Two options, off by default: ``wall_limit=False`` removes the time limit on one 
 not depend on the machine's load; ``stages='full_only'`` runs the whole-catalog stage alone. With
 ``noise_factor=0`` and a held permittivity the second one is the refit behind a refitted gap (Part C).
 """
+import builtins
+import re
 from dataclasses import asdict, dataclass, replace
 from time import perf_counter
 
@@ -172,6 +174,17 @@ class FitResult:
                     work=self.work)
 
 
+def raise_infrastructure(result):
+    """The runner returns any exception as the outcome EXCEPTION with its traceback. An infrastructure error is raised again."""
+    if result['outcome'] == 'EXCEPTION':
+        names = re.findall(r'^([A-Za-z_][\w.]*)(?::.*)?$', result['detail'], re.M)
+        kind = getattr(builtins, names[-1].split('.')[-1], None) if names else None
+        if names and names[-1].endswith('MemoryError'):
+            raise MemoryError(result['detail'])
+        if isinstance(kind, type) and issubclass(kind, OSError):
+            raise OSError(result['detail'])
+
+
 def fit_line(traces, data, eta, start, *, permittivity=None, settings=DEFAULT, output=None):
     """Fit q to ``data`` (frequency, trace) from ``start``. ``permittivity`` holds it at that value, shape free.
 
@@ -192,6 +205,7 @@ def fit_line(traces, data, eta, start, *, permittivity=None, settings=DEFAULT, o
                  forward_solve=lambda *a: modal_muller.forward_solve(*a, context=context),
                  geometry_update='slider', policy=policy(settings), material=None if held else MaterialUnknown(),
                  output=output)
+    raise_infrastructure(result)
     coefficients = np.array(result['final_curve']['real'])+1j*np.array(result['final_curve']['imag'])
     state = state_from(FourierCurve(coefficients), S.BACKGROUND_PERMITTIVITY*(contrast if held else
                                                                               result['final_contrast']))
