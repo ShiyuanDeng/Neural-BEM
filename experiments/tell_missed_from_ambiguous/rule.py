@@ -12,7 +12,8 @@ chosen at each budget; a state chosen at two budgets is refitted once.
 Cost is counted in factorisations, the fine check of every fit included. Start 0 has ended before any policy
 acts, so no policy pays for it, and "compute more" costs the case's continued search, starts 1 to 199. A fit
 whose work is unknown because it raised is counted beside every cost that would include it. The totals are also given with every failed call at one
-factorisation, the most it can cost, and ``cost_test_changes`` says whether that decides the cost test.
+factorisation, the most it can cost: ``cost_test_changes`` compares the two totals, and ``cost_test_decided`` says of
+each comparison whether any mixture of the two could turn it.
 
     PYTHONPATH=solvers:. python -m experiments.tell_missed_from_ambiguous.rule run --out <run> --workers 14
     PYTHONPATH=solvers:. python -m experiments.tell_missed_from_ambiguous.rule answers --out <run>
@@ -240,15 +241,17 @@ def failed_at_one(rows, search, mean_search, search_failed):
 
     The price of a trace stays as Part A set it. ``fits_without_counts`` are behind each policy's cost and have no
     bound: they returned no state. ``search_failed`` is ``add_failed`` of each case's continued search.
+    ``cost_test_decided`` is the mixed case, see ``decided``.
     """
     case = lambda r: (r['seed'], r['layout'])
     dearer = [dict(r, policies={p: dict(v, own=v['own']+v['own_failed'][0]) for p, v in r['policies'].items()}) for r in rows]
     behind = lambda i: {p: sum(r['policies'][p]['own_failed'][i]+(search_failed[case(r)][i] if pays_for_the_search(r, p) else 0)
                                for r in rows) for p in rows[0]['policies']}
     costs = total_costs(dearer, {c: n+search_failed[c][0] for c, n in search.items() if c in search_failed}, mean_search)
-    tests = dict(at_zero=cost_test(total_costs(rows, search, mean_search)['equal']), at_one=cost_test(costs['equal']))
+    at_zero = total_costs(rows, search, mean_search)['equal']
+    tests = dict(at_zero=cost_test(at_zero), at_one=cost_test(costs['equal']))
     return dict(costs=costs, failed_calls=behind(0), fits_without_counts=behind(1), cost_test=tests,
-                cost_test_changes=tests['at_zero'] != tests['at_one'])
+                cost_test_changes=tests['at_zero'] != tests['at_one'], cost_test_decided=decided(at_zero, costs['equal']))
 
 
 def pays_for_the_search(row, policy):
@@ -322,6 +325,18 @@ def cost_test(costs):
     """The cost half of the pass line, from the total costs at the equal price."""
     return dict(cheaper_than_always_compute=costs['rule'] < costs['always compute'],
                 cheaper_than_always_measure=costs['rule'] < costs['always measure'])
+
+
+def decided(at_zero, at_one):
+    """Whether each comparison of the cost test is the same with the rule's failed calls at one factorisation and the
+    other policy's at zero, and the other way round. If so, no mixture of the two can turn it.
+
+    A failed call that both policies pay for, in a search, then counts against both in turn, although it cannot differ
+    between them. That is on the safe side: a comparison can be called undecided that is not, never the reverse.
+    Fits without counts have no bound and are not in this.
+    """
+    dear_rule, cheap_rule = cost_test(dict(at_zero, rule=at_one['rule'])), cost_test(dict(at_one, rule=at_zero['rule']))
+    return {name: dear_rule[name] == cheap_rule[name] for name in dear_rule}
 
 
 def verdict(missed, ambiguous, costs, complete):

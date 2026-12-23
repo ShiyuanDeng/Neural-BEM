@@ -95,6 +95,15 @@ def test_failed_calls_at_one_factorisation_can_change_the_cost_test():
     assert many['cost_test']['at_zero']['cheaper_than_always_compute'] and not many['cost_test']['at_one']['cheaper_than_always_compute']
 
 
+def test_a_comparison_is_decided_when_no_mixture_of_the_failed_calls_can_turn_it():
+    costs = lambda rule, compute, measure: {'rule': rule, 'always compute': compute, 'always measure': measure}
+    # Both ends agree on compute (100 < 105, 110 < 115), and yet 110 > 105. Measure is dearer, then cheaper, throughout.
+    assert R.decided(costs(100, 105, 111), costs(110, 115, 120)) == dict(cheaper_than_always_compute=False, cheaper_than_always_measure=True)
+    assert R.decided(costs(100, 105, 90), costs(110, 115, 99)) == dict(cheaper_than_always_compute=False, cheaper_than_always_measure=True)
+    # A tie is not cheaper: at 110 against 110 the rule is not, at 100 against 120 it is.
+    assert not R.decided(costs(100, 200, 110), costs(110, 200, 120))['cheaper_than_always_measure']
+
+
 def middle(right, given, count, layout='middle', outcome='unique'):
     """``count`` made-up cases with one right answer and one answer given by the rule."""
     answer = lambda a: dict(answer=a, correct=a == right)

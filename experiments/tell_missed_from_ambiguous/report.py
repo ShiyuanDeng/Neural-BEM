@@ -243,6 +243,8 @@ def markdown(summary):
         if 'verdict' in part:
             table('The pass line', ('Part', 'Holds'), [(k.replace('_', ' '), 'yes' if v else 'no') for k, v in part['verdict'].items()]+[
                 ('the cost test changes with each failed call at one factorisation', 'yes' if part['failed_calls_at_one']['cost_test_changes'] else 'no')]+[
+                (f"{k.replace('_', ' ')}: whatever the failed calls cost", 'decided' if v else 'UNDECIDED')
+                for k, v in part['failed_calls_at_one']['cost_test_decided'].items()]+[
                 (f'fits with unknown work: {p}', part['fits_with_unknown_work'][p]) for p in ('rule', 'always compute', 'always measure')])
     gaps, listed = summary['gaps'], lambda counts: ', '.join(f'{n} {name}' for name, n in counts.items()) or 'none'
     three = lambda kind: f"{gaps['overstated']['fit'][kind]} of {gaps['complete_candidates']} (twice the resolution: {gaps['overstated']['fine'][kind]})"
