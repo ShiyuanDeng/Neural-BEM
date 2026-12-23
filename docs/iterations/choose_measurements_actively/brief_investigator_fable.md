@@ -30,10 +30,11 @@ only if E1 or E2 is positive, and the user's time limit below covers E1 and E2.
 - Team: you investigate; `reviewer-codex` (`wF:p1`, GPT-6.3-Astra high) reviews each plan and each
   result. Order per activity: plan, Codex plan review, my go, run, results, Codex results review,
   your fixes, my close.
-- The `checks/` reference folder (`toybie.py`, `fast.py`, `toy_d.py` to `toy_i.py`) is not on this
-  machine yet; the user will put it in `~/Downloads`. It is a guide only: the instructions say it
-  "must not be used as a reference solution for Neural-BEM". Do not wait for it for E1. Port nothing
-  from it without my word.
+- **The `checks/` reference folder arrived at 12:28 UTC**: extracted to `source_checks/checks/` here
+  (`README.md` first), from `~/Downloads/active-em-sensing-checks.zip`. The report's full text with
+  its equations (1) to (9) is `source_report_active_em_sensing.md`. Both are local only, like
+  `source_experiment_instructions.md`: never stage them. How to use the scripts is under "My
+  decisions".
 
 ## My decisions
 
@@ -52,6 +53,16 @@ only if E1 or E2 is positive, and the user's time limit below covers E1 and E2.
   a finer node count (the instructions' "not the same solver settings"). Methods go in
   `experiments/`, nothing under `solvers/`. A general opt-in change to `solvers/` needs my approval
   first. Time one case under today's load before you quote a budget.
+- **Using `source_checks/` for E2.** Take from it the scene family (antenna line, five frequencies,
+  background 4, 5% noise size) and the ideas for starts and for sharing solutions between
+  candidates. Do not import or port its solver or its fitter; the project solver is the physics.
+  Four points of the toy to handle on purpose in plan 02:
+  1. Its fits minimise the misfit plus a weak prior on `q`, but it reports the misfit alone. State
+     which one the fits, the data check and the labels use.
+  2. Its data carry no added noise. State whether E2 adds noise, and set the data check to match.
+  3. A single-start refit left up to 235 where many starts left at most 17. Step 5 of E2 measures
+     this, so keep the single-start and many-start gaps as separate records.
+  4. Its refitted gaps are upper bounds, found by search. Say the same of ours.
 - **The instructions' rules apply to every run**: plan and pass/fail line before running;
   self-crossing check at 256 points or more; recompute the misfit of every kept rival with twice
   the nodes; record wall time, factorisations and right-hand sides.

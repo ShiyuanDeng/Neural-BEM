@@ -15,6 +15,10 @@ with its commit. Write the review as `review_plan_codex.md` or `review_results_c
 activity folder, commit it by path (`git commit -m "..." -- <path>`), push, and reply to me:
 `herdr agent prompt coordinator "reviewer-codex: <verdict> at <commit>, <path>"`.
 
+Local copies in this folder, never to be staged: the report's full text with equations
+(`source_report_active_em_sensing.md`) and the user's reference scripts (`source_checks/checks/`,
+a guide only, not a reference solution).
+
 ## What a review checks
 
 - The plan follows the instructions and my decisions: the pass/fail line written before running;
