@@ -351,17 +351,24 @@ def scoring_cost(pair, refits, known, old):
                 states_with_unknown_work=sum(s is None for s in states))
 
 
+def spread(values):
+    """Smallest, median and largest; None without a value."""
+    return [float(f(values)) for f in (np.min, np.median, np.max)] if values else None
+
+
 def count_all(rows):
     """The counts of Part C over its cases. The denominator of the threefold counts is the complete candidates."""
     every = [f for r in rows for f in r.get('refits', [])]
     candidates = [c for r in rows for c in r.get('candidates', [])]
     complete = [c for c in candidates if c['incomplete'] is None]
     tally = lambda values: {str(v): n for v, n in sorted(Counter(values).items(), key=lambda item: str(item[0]))}
+    areas = lambda name: spread([c['fit'][name] for c in complete])
     return dict(
         cases=len(rows), eligible_cases=sum('candidates' in r for r in rows), without_rival=sum(r['rival'] is None for r in rows),
         pairs_that_could_not_be_scored=sum(bool(r['problem']) for r in rows), candidates=len(candidates), complete_candidates=len(complete),
         incomplete=tally(c['incomplete'] for c in candidates if c['incomplete']),
         overstated={name: {kind: sum(c[name]['overstated'][kind] for c in complete) for kind in ('gap', 'excess')} for name in RESOLUTIONS},
+        area_behind_the_gap=dict(over_rival=areas('area_over_rival'), over_object_1=areas('area_over_object_1')),
         refits=len(every), refits_raised=sum(not f['ended'] for f in every), left_out=tally(f['left_out'] for f in every if f['left_out']),
         outcomes=tally(f['outcome'] for f in every),
         without_a_step=sum(f['steps'] == 0 for f in every), ended_at_cap=sum(bool(f['ended_at_cap']) for f in every), stops=tally(f['stop'] for f in every),

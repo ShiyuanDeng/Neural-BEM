@@ -101,7 +101,7 @@ def test_scoring_solves_are_counted_apart():
 
 def test_the_count_reads_complete_candidates_only():
     line = lambda ended, steps, left_out=None: dict(ended=ended, steps=steps, left_out=left_out, outcome='x' if ended else None, stop='y', ended_at_cap=False)
-    gap = lambda single, many: dict(gap=many, single_start_gap=single, overstated=G.overstated(single, many, 0.))
+    gap = lambda single, many: dict(gap=many, single_start_gap=single, area_over_rival=single/10, area_over_object_1=1., overstated=G.overstated(single, many, 0.))
     candidate = lambda incomplete, single: dict(incomplete=incomplete, shared=['ended', 'missing'], fit=gap(single, 10.), fine=gap(single, 11.))
     rows = [dict(rival=None, problem=None), dict(rival=3, problem='object 1 or the rival could not be scored'),
             dict(rival=3, problem=None, refits=[line(True, 0), line(False, None, 'raised'), line(True, 2)],
@@ -110,6 +110,7 @@ def test_the_count_reads_complete_candidates_only():
     assert (c['cases'], c['eligible_cases'], c['without_rival'], c['pairs_that_could_not_be_scored']) == (3, 1, 1, 1)
     assert (c['candidates'], c['complete_candidates'], c['incomplete']) == (3, 2, {'the refit from the rival raised': 1})
     assert c['overstated'] == dict(fit=dict(gap=1, excess=1), fine=dict(gap=0, excess=0))
+    assert c['area_behind_the_gap'] == dict(over_rival=[1., 2., 3.], over_object_1=[1., 1., 1.]) and G.spread([]) is None
     assert (c['refits'], c['refits_raised'], c['without_a_step'], c['shared']) == (3, 1, 1, {'ended': 3, 'missing': 3})
 
 

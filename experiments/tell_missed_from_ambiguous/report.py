@@ -232,6 +232,8 @@ def markdown(summary):
     three = lambda kind: f"{gaps['overstated']['fit'][kind]} of {gaps['complete_candidates']} (twice the resolution: {gaps['overstated']['fine'][kind]})"
     table('The permittivity gap', ('Read-out', 'Value'), [
         ('single-start G at least 3 times many-start G', three('gap')), ('the same for the excess', three('excess')),
+        *((f"area of the state behind G over {name}'s: smallest, median, largest", ', '.join(f'{v:.2f}' for v in gaps['area_behind_the_gap'][key] or []) or 'none')
+          for key, name in (('over_rival', 'the rival'), ('over_object_1', 'object 1'))),
         ('cases: all, eligible, without a rival, not scored', f"{gaps['cases']}, {gaps['eligible_cases']}, {gaps['without_rival']}, {gaps['pairs_that_could_not_be_scored']}"),
         ('candidates: all, complete', f"{gaps['candidates']}, {gaps['complete_candidates']}"), ('incomplete candidates', listed(gaps['incomplete'])),
         ('refits: all, raised, without an accepted step, at the cap', f"{gaps['refits']}, {gaps['refits_raised']}, {gaps['without_a_step']}, {gaps['ended_at_cap']}"),
