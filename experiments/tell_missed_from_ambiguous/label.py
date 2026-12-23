@@ -10,7 +10,7 @@ Which cases are searched, in seed order and fixed by the records alone:
 - A group's next round opens when its earlier rounds cannot hold enough cases any more, whatever their
   unfinished fits give. So a slow fit rarely holds a round back, and the cases searched are the same as if
   every round had waited for its last fit.
-- A new block opens when a group is short and has no case left, up to 600 seeds.
+- A new block opens when a group is short and has no case left, up to 1,200 seeds.
 - ``middle`` is a fifth group: the four-trace layout of the first 40 seeds, all searched, with no selection by
   start 0. Its fits fill the pool while no other fit waits. ``--middle 0`` leaves it out.
 
@@ -64,7 +64,7 @@ class Sizes:
     """The plan's numbers. Only development runs change them."""
     first_seed: int = FIRST_TEST_SEED
     block: int = 120
-    blocks: int = 5
+    blocks: int = 10                             # at most 1,200 seeds, for every group
     cases: int = 20                              # wanted in each group
     round: int = 10
     starts: int = C.STARTS

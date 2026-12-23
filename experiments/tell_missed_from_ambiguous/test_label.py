@@ -80,6 +80,18 @@ def test_a_slow_fit_does_not_hold_back_a_round_that_is_needed_anyway(tmp_path):
     assert never in waiting and len(L.schedule(search.tallies, SIZES)[1]['few']) == 12
 
 
+def test_a_rare_group_opens_blocks_up_to_the_seed_limit():
+    def tally(seed, layout, every):
+        ended = L.Tally(done=200, default_kind=C.PASSES, default_area=1., best=(1., 1, 1.), passing=5, low=1., high=2. if layout == 'few' else 1.)
+        if layout == 'many' and seed%5 < 2:
+            ended.default_kind = C.INVALID if seed%5 else C.FAILS
+            ended.default_area = 2. if seed%every == 0 else 1.
+        return ended
+    for every, blocks, status in ((50, 8, 'full'), (100, 10, 'short')):                   # 20 strictly missed cases need 1,000 or 2,000 seeds
+        tallies = {(seed, layout): tally(seed, layout, every) for seed in range(100, 1300) for layout in L.BLOCK_LAYOUTS}
+        assert L.schedule(tallies, L.Sizes())[::2] == (blocks, dict(few='full', missed=status, not_valid='full', control='full'))
+
+
 def test_test_seeds_need_the_flag():
     import argparse
     parser = argparse.ArgumentParser()
@@ -87,7 +99,7 @@ def test_test_seeds_need_the_flag():
     L.add_sizes(parser)
     with pytest.raises(SystemExit):
         L.read_sizes(parser, parser.parse_args([]))
-    assert L.read_sizes(parser, parser.parse_args(['--test-seeds'])) == L.Sizes()
+    assert L.read_sizes(parser, parser.parse_args(['--test-seeds'])) == L.Sizes() and L.Sizes().block*L.Sizes().blocks == 1200
     with pytest.raises(SystemExit):
         L.read_sizes(parser, parser.parse_args(['--test-seeds', '--out', 'x_throwaway/run']))
     assert L.read_sizes(parser, parser.parse_args(['--first-seed', '0', '--block', '20', '--blocks', '5'])).block == 20

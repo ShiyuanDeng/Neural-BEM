@@ -2,8 +2,8 @@
 # E2 of choose_measurements_actively: Part A (labels), Part B (the rule) and Part C (permittivity gaps).
 # The parts start by their own commands. Part A stops after the labels; Parts B and C wait for their own go.
 #
-#   setsid nohup experiments/tell_missed_from_ambiguous/launch.sh 2026-12-24 14 a --test-seeds >/dev/null 2>&1 &
-#   setsid nohup experiments/tell_missed_from_ambiguous/launch.sh 2026-12-24 14 bc >/dev/null 2>&1 &
+#   setsid nohup nice -n 10 experiments/tell_missed_from_ambiguous/launch.sh 2026-12-24 14 a --test-seeds >/dev/null 2>&1 &
+#   setsid nohup nice -n 10 experiments/tell_missed_from_ambiguous/launch.sh 2026-12-24 14 bc >/dev/null 2>&1 &
 #
 # The third word is a, b, c or bc. Everything after it goes to the label search (part a only). The test seeds need
 # --test-seeds, which waits for investigator-fable's go. The report reads the truth and is run by hand at the end.
