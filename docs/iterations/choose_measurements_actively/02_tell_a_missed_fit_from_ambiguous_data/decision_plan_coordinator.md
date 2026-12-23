@@ -93,3 +93,15 @@ invalid, 51 pass. It used 20 drawn starts a case, not 200, so it is an estimate.
   the number of cases and how they were chosen.
 - **Machine:** another user is running jobs again. Launch at `nice -n 10`, with a worker count that leaves
   them their cores, under the memory guard. No stop on time.
+
+## The revised plan, checked
+
+The revised plan `2c84e2c3b` was read against this decision: every item is in it. I also read
+`checks.py`, `label.py` and `launch.sh`: the strict label, the scheduling and the stop after Part A are
+as the plan says. **The plan is accepted**, choice 13 included (20 cases whose default is invalid or has
+no check), and so are the rules for infrastructure errors, for refits that raised, and for workers.
+
+**The go for Part A follows when three things are done:**
+1. The default of 10 blocks (1,200 seeds) is pushed; `label.py` still says 5 blocks and "600 seeds".
+2. The short dry run of the new Part A on development seeds has ended, labels collected.
+3. `reviewer-codex` has checked Part A's code only (labels, scheduling, pool, launcher) with no must-fix.
