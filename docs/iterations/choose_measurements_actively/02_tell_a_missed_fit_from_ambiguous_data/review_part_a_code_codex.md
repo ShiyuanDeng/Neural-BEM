@@ -113,3 +113,77 @@ first 20 Missed and Ambiguous selections agree with the plan.
   fit counters. Solver internals were outside scope.
 
 Small CPU checks only. No fits, GPU, test seeds or review of Parts B and C.
+
+## Second look
+
+23 December 2026 · **Fix before launch.** Checked the changes at
+`a01453d8a` against the [updated decision](decision_plan_coordinator.md#decision-on-the-check-of-part-as-code).
+Items 2 and 3 pass. Two gaps remain in items 1 and 4.
+
+### Must fix
+
+1. **A wrapped resource error can still make a Missed label.**
+   [The guard](../../../../experiments/tell_missed_from_ambiguous/failures.py#L61-L64)
+   checks only an EXCEPTION result. On the default modal path,
+   [A1–A4 dispatch](../../../../solvers/bem_inverse/forward_batch.py#L23-L46)
+   catches a ValueError and saves its traceback in `physics_failures`.
+   [C11](../../../../solvers/bem_inverse/fit_stage.py#L395-L401) then ends
+   the stage with NUMERICAL_FAILURE. The guard skips this result.
+
+   I passed a ValueError wrapping MemoryError through that dispatch with a
+   fake forward call and stubbed the runner's return. The classifier read
+   “resource” in the stage traceback. The wrapper still wrote start 0 as
+   “fails the check”. Adding 199 agreeing passing records at half its area
+   gave “missed”. A wrapped KeyError also bypassed the guard.
+
+   Check each stage failure's traceback before accepting the returned
+   state. Raise on resource or unknown errors so the pool retries and
+   parks them. Keep the ordinary series refusal eligible. Add both cases
+   to the test with a returned stage failure.
+
+2. **Separate attempted and completed work inside the fit.**
+   [Stage factorisations](../../../../experiments/tell_missed_from_ambiguous/line_fit.py#L256-L266)
+   use [ledger charges](../../../../solvers/bem_inverse/work.py#L41-L50)
+   made before the call. A budget refusal at A1 showed one stage
+   factorisation with zero A4 solves. The overall completed total was
+   correct. Rename the stage field to charged attempts or count successful
+   calls there.
+
+   For an ordinary failed forward call, [work_of](../../../../experiments/tell_missed_from_ambiguous/label.py#L299-L311)
+   reported `unknown_work=0` despite a failed evaluation. A failure after
+   factorisation can leave work uncounted. Carry the failed evaluation
+   and derivative counts into the record and flag uncertain work. A known
+   A1 budget refusal costs zero factorisations and needs no such flag.
+
+### What passed
+
+- **Errors and recovery.** Direct and returned EXCEPTION examples were
+  classified correctly. After three attempts an unknown error was parked,
+  other work continued and missing required records blocked collection.
+  The [launcher](../../../../experiments/tell_missed_from_ambiguous/launch.sh#L50-L98)
+  refused a second launch while a child held the lock. Exit 7 allowed
+  two continuations and stopped on the third failure. Tests shortened
+  the 60-second wait. Exit 8 stopped before collection.
+- **Scheduling.** The earlier synthetic example now gives 20 controls
+  and 20 invalid or unchecked defaults. Five completion orders and three
+  restarts gave the same 788 tasks and first 20 in each pass group.
+  MIDDLE waits for start 0, including on restart. Short fixed groups
+  leave the pass line complete when both required groups are full.
+  MIDDLE and the other group sizes are reported separately.
+- **Checks and start 0.** Failure at frequency three of either check
+  counted two calls and 16 forward right-hand sides on eight traces,
+  and flagged unknown work. A later failure preserved the weak solve,
+  eight right-hand sides and its time.
+- **Series budget.** [SeriesBudget](../../../../experiments/tell_missed_from_ambiguous/line_fit.py#L147-L174)
+  is specific to this experiment. On its single CPU thread it counts
+  the reported degree once per successful new A1 geometry build.
+  Two fake builds of 1.5 and 2.5 million terms plus cache hits used
+  exactly four million. The next refusal set the flag. Original settings
+  returned after success, refusal and an unrelated exception.
+  [C12](../../../../solvers/bem_inverse/fit_stage.py#L477-L495) retains
+  the accepted curve and contrast. The wrapper checks that state at both
+  resolutions outside the budget. No new hang found.
+
+23 selected tests passed, plus the synthetic checks above. No fits,
+test seeds or GPU. The new decision supersedes the first review's
+recommendation on short control and invalid groups.
