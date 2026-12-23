@@ -28,9 +28,7 @@ import csv
 import gzip
 import io
 import json
-import os
 import sys
-import time
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -46,7 +44,7 @@ from . import line_fit as X  # noqa: E402
 from . import line_scene as S  # noqa: E402
 from . import many_starts as MS  # noqa: E402
 from .line_data import make_case  # noqa: E402
-from .pool import run_open  # noqa: E402
+from .pool import run_part, write_json  # noqa: E402
 
 SETTINGS = X.FitSettings(wall_limit=False)       # the default fit without the time limit on one fit
 FIRST_TEST_SEED = 100
@@ -154,12 +152,6 @@ def case_folder(out, case):
     return Path(out)/'cases'/f'seed{case[0]:04d}_{case[1]}'
 
 
-def write_json(path, value, **options):
-    partial = path.with_name(path.name+'.partial')
-    partial.write_text(json.dumps(value, **options))
-    os.replace(partial, path)
-
-
 @lru_cache(maxsize=8)
 def load_case(path):
     """Seed, traces, data and eta of a case, from the file a search may read. No truth is in it."""
@@ -231,21 +223,11 @@ def run(out, sizes, workers, log=print):
         write_json(manifest, described)
     elif json.loads(manifest.read_text()) != json.loads(json.dumps(described)):
         raise ValueError(f'{out} holds a run with other sizes or settings.')
-    search, last = Search(out, sizes), [0.]
-
-    def progress(running, waiting):
-        if time.time()-last[0] >= 15:
-            last[0] = time.time()
-            write_json(out/'part_a.state.json', dict(
-                process=os.getpid(), time=time.strftime('%FT%TZ', time.gmtime()), workers=workers, groups=search.status,
-                fits_done=sum(t.done for t in search.tallies.values()), waiting=waiting,
-                running=[f'seed {case[0]} {case[1]} start {i}' for case, i in running]), indent=1)
-
-    finished = run_open(fit_task, search.react, workers, stopped=(out/'stop').exists, progress=progress,
+    search = Search(out, sizes)
+    finished = run_part(fit_task, search.react, workers, out, 'part_a',
+                        lambda name: f'seed {name[0][0]} {name[0][1]} start {name[1]}',
+                        status=lambda: dict(groups=search.status, fits_done=sum(t.done for t in search.tallies.values())),
                         filler=lambda name: name[0][1] == 'middle')
-    write_json(out/'part_a.state.json', dict(ended='all fits ended' if finished else 'stopped by the stop file',
-        time=time.strftime('%FT%TZ', time.gmtime()), groups=search.status,
-        fits_done=sum(t.done for t in search.tallies.values())), indent=1)
     log(f"{'all fits ended' if finished else 'stopped by the stop file'}: {search.status}")
     return finished
 

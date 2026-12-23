@@ -3,11 +3,40 @@
 The guard is that of ``fit_space_time_shapes.parallel``: nothing starts while less than 8 GB is free. There
 is no limit on time. Once the stop file exists nothing new starts, and the running tasks finish first.
 """
+import json
+import os
 import time
 from collections import deque
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 
 from experiments.fit_space_time_shapes.parallel import MINIMUM_FREE_GB, free_gb
+
+
+def write_json(path, value, **options):
+    partial = path.with_name(path.name+'.partial')
+    partial.write_text(json.dumps(value, **options))
+    os.replace(partial, path)
+
+
+def run_part(function, react, workers, out, part, describe, *, status=dict, filler=lambda name: False):
+    """``run_open`` with the run folder's stop file and a state file ``<part>.state.json``, renewed every 15 s."""
+    last, done, state = [0.], [0], out/f'{part}.state.json'
+
+    def counted(name, result):
+        done[0] += name is not None
+        return react(name, result)
+
+    def progress(running, waiting):
+        if time.time()-last[0] >= 15:
+            last[0] = time.time()
+            write_json(state, dict(process=os.getpid(), time=time.strftime('%FT%TZ', time.gmtime()), workers=workers,
+                                   ended_since_launch=done[0], waiting=waiting, running=[describe(n) for n in running], **status()),
+                       indent=1)
+
+    finished = run_open(function, counted, workers, stopped=(out/'stop').exists, progress=progress, filler=filler)
+    write_json(state, dict(ended='all fits ended' if finished else 'stopped by the stop file', ended_since_launch=done[0],
+                           time=time.strftime('%FT%TZ', time.gmtime()), **status()), indent=1)
+    return finished
 
 
 def run_open(function, react, workers, *, stopped=lambda: False, progress=None, filler=lambda name: False, minimum_free_gb=MINIMUM_FREE_GB,

@@ -53,6 +53,12 @@ NAMES = {
 }
 
 
+def outcome_of(records, limit='p95'):
+    """ambiguous, unique or stuck: what the states that pass the check say."""
+    good = [r for r in records if passes(r, limit)]
+    return 'ambiguous' if any_differ(good) else 'unique' if good else 'stuck'
+
+
 def right_answer(outcome, default_passes):
     return MEASURE if outcome == 'ambiguous' else STOP if default_passes else COMPUTE
 
@@ -65,7 +71,7 @@ def label(layout, records, limit='p95', starts=STARTS):
     if len({r['count'] for r in records if 'count' in r}) > 1:
         raise ValueError('A label is for one case.')
     good, default = [r for r in records if passes(r, limit)], passes(records[0], limit)
-    outcome = 'ambiguous' if any_differ(good) else 'unique' if good else 'stuck'
+    outcome = outcome_of(good, limit)
     name, areas = NAMES[layout, outcome], [r['area'] for r in good]
     return dict(label=name if isinstance(name, str) else name[default], outcome=outcome,
                 right_answer=right_answer(outcome, default), limit=limit, default_passes=default, passing=len(good),

@@ -48,19 +48,23 @@ def default_start(traces, data, settings=X.DEFAULT):
     return S.State.circle(DEFAULT_CENTRE, DEFAULT_RADIUS, contrast*S.BACKGROUND_PERMITTIVITY)
 
 
-def start(seed, index, traces, data, settings=X.DEFAULT):
+LABEL_STREAM, RULE_STREAM = 3, 4         # the drawn starts of the labels, and those of the rule (rule.py)
+
+
+def start(seed, index, traces, data, settings=X.DEFAULT, stream=LABEL_STREAM):
     if index == 0:
         return default_start(traces, data, settings)
-    return S.State.circle(*S.draw_circle(np.random.default_rng([20261223, 3, seed, index])))
+    return S.State.circle(*S.draw_circle(np.random.default_rng([20261223, stream, seed, index])))
 
 
 def fit_start(task):
-    """Fit one start and write its record. The task holds no truth."""
-    target = Path(task['folder'])/f"start_{task['index']:04d}.json"
+    """Fit one start and write its record. The task holds no truth. ``begin`` is a given state in place of a drawn one."""
+    target = Path(task['folder'])/f"{task.get('name', 'start_%04d' % task['index'])}.json"
     record = dict(seed=task['seed'], index=task['index'])
     try:
         settings, data = X.FitSettings(**task['settings']), task['data']
-        begin = start(task['seed'], task['index'], task['traces'], data, settings)
+        begin = S.State.from_record(task['begin']) if 'begin' in task else start(
+            task['seed'], task['index'], task['traces'], data, settings, task.get('stream', LABEL_STREAM))
         result = X.fit_line(task['traces'], data, task['eta'], begin, settings=settings)
         record.update(start=begin.record(), **result.record())
         if result.problem is None:
