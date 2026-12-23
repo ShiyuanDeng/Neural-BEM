@@ -17,3 +17,10 @@ fix; the reading stands (stop table, row three). **Both must-fix items are accep
 4. In the header: "Reviewed with fixes", with one line per item at the end.
 
 The coordinator checks the commit and closes activity 01. Plan 02 comes first if they compete.
+
+## Closed
+
+23 December 2026. Checked at `e58a30a93`: all four items are done. The corrected costs equal the
+review's table, and the files locked at `eecfd0333` are unchanged. **Activity 01 is closed**: information
+gain failed the first-view test, and the full refitted gap was not tested on this target. Whether the
+"active" line stops is still with the user.
