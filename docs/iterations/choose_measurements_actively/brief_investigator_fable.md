@@ -84,6 +84,24 @@ only if E1 or E2 is positive, and the user's time limit below covers E1 and E2.
   decision on its review.
 - Hand off on your own at the low-context notice or after one summary (handoffs/README.md).
 
+## Your subagents
+
+The user's usual structure (their words, 30 November and 1 December): investigators "can open
+subagents either using their built in subagents or split panes here in herdr"; "use opus as
+subagent", since Fable on routine work is "overshot"; the coordinator owns none.
+
+- You own yours: you brief them, check their work and report it to me. They do not report to me.
+- **Pane agent**, for a piece of work that lasts: split your own pane (`herdr pane split --pane
+  wE:p1 --direction right --cwd "$PWD" --no-focus`), start `claude --model opus --permission-mode
+  auto` in it under a clear name, and have it keep a note in `handoffs/<its name>/`.
+- **Built-in subagent**, for a short lookup or check.
+- Keep the hard thinking yourself: the design of both plans, the E2 rule, and the conclusions. Give
+  away well-defined code, tests, run watching, tables and figures.
+- **Suggested now, for the 19:00 limit:** one Opus pane agent writes and times E2's scene, data and
+  many-start search code while you do E1. Your call. No production fit before my go still holds.
+- Two agents never edit the same file; each commits by path. List every subagent in your note.
+  Close the panes you opened when their work is pushed.
+
 ## First step
 
 Write plan 01 (E1) with its pass/fail line, run budget and timed base check. Start plan 02 (E2)
