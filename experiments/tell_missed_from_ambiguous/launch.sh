@@ -15,6 +15,11 @@
 # State: <run>/launch.state and <run>/part_*.state.json. Log: <run>/launch.log. To stop: touch <run>/stop (no new fit
 # or step starts; the running fits end first). A relaunch continues: fits with a record are not run again.
 # There is no stop on time.
+#
+# One launcher per run folder: a lock on <run>/launch.lock is held by the launcher and by every process it starts, so a
+# second launch is refused (exit 2) while any of them lives. If a worker process is killed (exit 7 of a part), the
+# launcher waits a minute and goes on by itself, at most twice in one launch. Exit 8: some fits raised in every try and
+# are parked in <run>/errors/, and all others have ended; a relaunch runs the parked ones again.
 set -u
 DATE=${1:?the run date, for example 2026-12-24}
 WORKERS=${2:?the number of workers}
@@ -27,10 +32,6 @@ CODE=experiments/tell_missed_from_ambiguous
 RUN=${RUN:-results/active_sensing/${DATE}_tell_missed_from_ambiguous}
 STATE=$RUN/launch.state
 LOG=$RUN/launch.log
-if [ -e "$RUN/launch.pid" ] && kill -0 "$(cat "$RUN/launch.pid")" 2>/dev/null; then
-  echo "already running as process $(cat "$RUN/launch.pid"): do not relaunch" >&2
-  exit 2
-fi
 DEVELOPMENT=no
 git check-ignore -q "$RUN/labels.json" && DEVELOPMENT=yes
 case " $* " in *" --test-seeds "*) DEVELOPMENT=no ;; esac
@@ -47,13 +48,19 @@ if [ $DEVELOPMENT = no ] && [ "$PARTS" != a ]; then
   done
 fi
 mkdir -p "$RUN"
+exec 9>>"$RUN/launch.lock"
+if ! flock -n 9; then
+  echo "already running, do not relaunch: launcher $(cat "$RUN/launch.pid" 2>/dev/null) or a process it started holds launch.lock (fuser -v $RUN/launch.lock)" >&2
+  exit 2
+fi
 echo $$ > "$RUN/launch.pid"
 cp "$0" "$RUN/launch.sh"
-printf '%s\n' 'cases/' 'rule/' 'gaps/' '*.partial' '*.state.json' 'launch.pid' '.gitignore' > "$RUN/.gitignore"
+printf '%s\n' 'cases/' 'rule/' 'gaps/' '*.partial' '*.state.json' 'launch.pid' 'launch.lock' '.gitignore' > "$RUN/.gitignore"
 export PYTHONPATH=solvers:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-PY=/home/drdeng/miniconda3/envs/EMNerf/bin/python
+PY=${E2_PYTHON:-/home/drdeng/miniconda3/envs/EMNerf/bin/python}       # the tests put a stand-in here
 M=experiments.tell_missed_from_ambiguous
 
+RELAUNCHES=0
 step() {
   name=$1
   shift
@@ -70,6 +77,14 @@ step() {
   if [ $code -eq 3 ]; then
     echo "stopped in $name $(date -u +%FT%TZ) by the stop file: a relaunch continues" > "$STATE"
     exit 3
+  elif [ $code -eq 7 ] && [ $RELAUNCHES -lt 2 ]; then
+    RELAUNCHES=$((RELAUNCHES + 1))
+    echo "a worker was killed in $name $(date -u +%FT%TZ): going on in a minute, time $RELAUNCHES of 2" > "$STATE"
+    sleep "${RELAUNCH_WAIT:-60}"
+    step "$name" "$@"
+  elif [ $code -eq 8 ]; then
+    echo "fits are parked in $name $(date -u +%FT%TZ), all others ended: $(ls "$RUN/errors" | grep "^${name}_" | grep -v resolved | tr '\n' ' ')" > "$STATE"
+    exit 8
   elif [ $code -ne 0 ]; then
     echo "failed at $name with exit $code, $(date -u +%FT%TZ): see launch.log" > "$STATE"
     exit $code

@@ -8,6 +8,9 @@ import numpy as np
 import pytest
 
 from experiments.tell_missed_from_ambiguous import many_starts as MS     # first: limits the threads
+from experiments.tell_missed_from_ambiguous import checks as C
+from experiments.tell_missed_from_ambiguous import failures as F
+from experiments.tell_missed_from_ambiguous import label as L
 from experiments.tell_missed_from_ambiguous import line_data as D
 from experiments.tell_missed_from_ambiguous import line_fit as X
 from experiments.tell_missed_from_ambiguous import line_scene as S
@@ -146,35 +149,122 @@ def test_full_only_is_one_stage_at_the_band_with_its_own_cap():
     assert short.stages[0]['stop'] == 'maximum_iterations' and short.stages[0]['accepted'] <= 2
 
 
-def test_a_failed_fine_check_keeps_the_end_and_an_infrastructure_error_writes_nothing(tmp_path, monkeypatch):
+TRACE = 'Traceback (most recent call last):\n  File "x", line 1, in y\n    z\n'
+CHAIN = '\nThe above exception was the direct cause of the following exception:\n\n'
+
+
+@pytest.mark.parametrize('text, kind', [
+    (TRACE+'ValueError: Graf expansion needs more than 1024 orders', 'numerical'),          # the one failed check of 6,477 development fits
+    (TRACE+'numpy.linalg.LinAlgError: Singular matrix', 'numerical'),
+    (TRACE+'torch._C._LinAlgError: linalg.solve: singular', 'numerical'),
+    (TRACE+'ValueError: a'+CHAIN+TRACE+'bem_inverse.errors.UpdateRefused: b: c', 'numerical'),
+    (TRACE+"RuntimeError: DefaultCPUAllocator: can't allocate memory: you tried to allocate 8 bytes", 'resource'),
+    (TRACE+'numpy.core._exceptions._ArrayMemoryError: Unable to allocate 8 GiB', 'resource'),
+    (TRACE+'MemoryError: foo\ninfo', 'resource'),
+    (TRACE+'MemoryError', 'resource'),
+    (TRACE+'FileNotFoundError: [Errno 2] gone', 'resource'),
+    (TRACE+'MemoryError'+CHAIN+TRACE+'ValueError: wrapped', 'resource'),
+    (TRACE+"RuntimeError: can't start new thread", 'resource'),
+    (TRACE+'KeyError: 3', 'unknown'),
+    (TRACE+'KeyError: 3'+CHAIN+TRACE+'ValueError: wrapped', 'unknown'),
+    (TRACE+'json.decoder.JSONDecodeError: Expecting value', 'unknown'),
+    ('no traceback at all', 'unknown'),
+])
+def test_an_error_is_read_from_its_traceback(text, kind):
+    assert F.kind_of(text) == kind
+
+
+def allocator():
+    raise RuntimeError("DefaultCPUAllocator: can't allocate memory: you tried to allocate 8 bytes")
+
+
+def wrapped():
+    try:
+        raise MemoryError('made up')
+    except MemoryError as exc:
+        raise ValueError('wrapped') from exc
+
+
+def unknown():
+    raise KeyError('made up')
+
+
+def numerical():
+    raise ValueError('made up')
+
+
+def one_fit(tmp_path, index=1):
     case = D.make_case(0, S.LAYOUTS['few'])
-    task = dict(folder=str(tmp_path), index=1, seed=0, traces=case.traces, data=case.data, eta=case.eta,
+    return dict(folder=str(tmp_path), index=index, seed=0, traces=case.traces, data=case.data, eta=case.eta,
                 settings=dict(ladder=False, final_iterations=1))
-    real = X.misfit
 
-    def failing(error):
-        def misfit(*args, fine=False, **options):
-            if fine:
-                raise error
-            return real(*args, **options)
-        return misfit
 
-    monkeypatch.setattr(X, 'misfit', failing(ValueError('made up')))
-    record = MS.fit_start(task)
-    assert record['valid'] and record['problem'] is None and record['fine_problem'] == 'exception'
-    assert 'misfit_fine' not in record and 'made up' in record['fine_traceback'] and record['state']
-    (tmp_path/'start_0001.json').unlink()
-    monkeypatch.setattr(X, 'misfit', failing(MemoryError('made up')))
-    with pytest.raises(MemoryError):
-        MS.fit_start(task)
+def fails_in(monkeypatch, place, fail):
+    """Let one of the four places of a fit fail: its start, the fit, the final misfit or the fine check."""
+    if place in ('start', 'fit'):
+        monkeypatch.setattr(*((MS, 'default_start') if place == 'start' else (X, 'fit')), lambda *a, **k: fail())
+        return
+    real = X.modal_muller.forward_solve
+    seen, misfit = [], X.misfit
+
+    def counted_misfit(*args, fine=False, **options):
+        def solve(*a, **k):                             # the third frequency fails
+            seen.append(1)
+            return fail() if len(seen) == 3 else real(*a, **k)
+        if fine == (place == 'check'):
+            monkeypatch.setattr(X.modal_muller, 'forward_solve', solve)
+        try:
+            return misfit(*args, fine=fine, **options)
+        finally:
+            monkeypatch.setattr(X.modal_muller, 'forward_solve', real)
+
+    monkeypatch.setattr(X, 'misfit', counted_misfit)
+
+
+@pytest.mark.parametrize('fail', (allocator, wrapped, unknown))
+@pytest.mark.parametrize('place', ('start', 'fit', 'final', 'check'))
+def test_an_error_that_is_not_numerical_writes_no_record_wherever_it_happens(place, fail, tmp_path, monkeypatch):
+    fails_in(monkeypatch, place, fail)
+    with pytest.raises((RuntimeError, ValueError, KeyError)):
+        MS.fit_start(one_fit(tmp_path, index=0))
     assert not list(tmp_path.iterdir())
 
 
-def test_an_infrastructure_error_inside_the_runner_is_raised_again():
-    trace = 'Traceback (most recent call last):\n  File "x", line 1, in y\n    z\n'
-    with pytest.raises(MemoryError):
-        X.raise_infrastructure(dict(outcome='EXCEPTION', detail=trace+'numpy.core._exceptions._ArrayMemoryError: Unable to allocate 8 GiB\n'))
-    with pytest.raises(OSError):
-        X.raise_infrastructure(dict(outcome='EXCEPTION', detail=trace+'FileNotFoundError: [Errno 2] gone\n'))
-    X.raise_infrastructure(dict(outcome='EXCEPTION', detail=trace+'ValueError: a number\n'))
-    X.raise_infrastructure(dict(outcome='COMPLETED_SCHEDULE', detail=None))
+def test_a_numerical_failure_is_recorded_with_the_work_that_ended(tmp_path, monkeypatch):
+    places = {}
+    for place in ('start', 'fit', 'final', 'check'):
+        with monkeypatch.context() as patch:
+            fails_in(patch, place, numerical)
+            record = MS.fit_start(one_fit(tmp_path, index=0))
+        places[place] = record, L.work_of(record)
+    for place in ('start', 'fit'):
+        record, work = places[place]
+        assert record['problem'] == 'exception' and 'made up' in record['traceback'] and work['factorisations'] is None
+    # The default start's own solve is kept once the start is made, with its time.
+    assert [places[p][1]['start_factorisations'] for p in places] == [0, 1, 1, 1]
+    assert places['fit'][1]['start_right_hand_sides'] == 2 and places['fit'][0]['start_seconds'] > 0
+    record, work = places['final']
+    assert record['valid'] and np.isnan(record['misfit']) and 'made up' in record['final_traceback'] and C.end_kind(record) == C.UNCHECKED
+    whole = places['check'][0]
+    assert whole['work']['final_misfit_solves'] == 5 and record['work']['final_misfit_solves'] == 2
+    assert whole['work']['factorisations']-record['work']['factorisations'] == 3
+    assert whole['work']['forward_right_hand_sides']-record['work']['forward_right_hand_sides'] == 3*2
+    record, work = places['check']
+    assert record['valid'] and record['fine_problem'] == 'exception' and 'made up' in record['fine_traceback'] and record['state']
+    assert 'misfit_fine' not in record and (work['fine_factorisations'], work['fine_right_hand_sides']) == (2, 4)
+    assert all(work['unknown_work'] == 1 for _, work in places.values())
+    whole = MS.fit_start(one_fit(tmp_path, index=0))
+    assert L.work_of(whole)['unknown_work'] == 0 and L.work_of(whole)['fine_factorisations'] == 5
+
+
+def test_an_error_the_runner_returns_is_raised_unless_it_is_numerical(tmp_path, monkeypatch):
+    real = X.fit
+    for error, recorded in ((TRACE+'MemoryError: foo\ninfo', False), (TRACE+"RuntimeError: DefaultCPUAllocator: can't allocate memory", False),
+                            (TRACE+'KeyError: 3', False), (TRACE+'ValueError: a number', True)):
+        monkeypatch.setattr(X, 'fit', lambda *a, **k: dict(real(*a, **k), outcome='EXCEPTION', detail=error))
+        if recorded:
+            assert MS.fit_start(one_fit(tmp_path))['outcome'] == 'EXCEPTION'
+        else:
+            with pytest.raises(F.NotNumerical):
+                MS.fit_start(one_fit(tmp_path))
+            assert not list(tmp_path.iterdir())

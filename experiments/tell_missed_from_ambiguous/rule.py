@@ -18,7 +18,6 @@ whose work is unknown because it raised is counted beside every cost that would 
 """
 import argparse
 import json
-import sys
 from pathlib import Path
 
 from experiments.fit_space_time_shapes.parallel import one_thread
@@ -32,7 +31,7 @@ from . import label as L  # noqa: E402
 from . import many_starts as MS  # noqa: E402
 from .finite_changes import finite_changes  # noqa: E402
 from .line_scene import State  # noqa: E402
-from .pool import run_part, write_json  # noqa: E402
+from .pool import finish, run_part, write_json  # noqa: E402
 
 BUDGETS = (10, 20, 40)
 LINE_BUDGET, LINE_CORRECT = 20, 16           # the user's pass line: 16 of 20 in both groups, at 20 starts
@@ -329,7 +328,7 @@ def main():
     parser.add_argument('--budgets', type=int, nargs='+', default=BUDGETS, help='development runs only')
     a = parser.parse_args()
     if a.action == 'run':
-        sys.exit(0 if run(a.out, a.workers, tuple(a.budgets)) else 3)
+        finish(lambda: run(a.out, a.workers, tuple(a.budgets)))
     print(json.dumps(answers(a.out)['summary'], indent=1))
 
 

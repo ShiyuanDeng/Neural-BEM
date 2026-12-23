@@ -138,8 +138,8 @@ def table_work(path):
     total = lambda *parts, of: int(sum(number(part+of) for part in parts))
     return dict(fits=len(rows), factorisations=total('', 'fine_', 'start_', of='factorisations'), reciprocal_right_hand_sides=int(number('reciprocal_right_hand_sides')),
                 forward_right_hand_sides=total('forward_', 'fine_', 'start_', of='right_hand_sides'),
-                fine_check_factorisations=int(number('fine_factorisations')), unknown_work=sum('' in [r[k] for k in (*WORK, 'fine_factorisations')] for r in rows),
-                ends=ends_apart([r['kind'] for r in rows], [r['outcome'] for r in rows]), hours=float((seconds.sum()+number('fine_seconds'))/3600),
+                fine_check_factorisations=int(number('fine_factorisations')), unknown_work=int(number('unknown_work')),
+                ends=ends_apart([r['kind'] for r in rows], [r['outcome'] for r in rows]), hours=float((seconds.sum()+number('fine_seconds')+number('start_seconds'))/3600),
                 longest_fit_seconds=float(seconds.max()) if len(seconds) else None, fits_over_60_s=int((seconds > 60).sum()),
                 problems=dict(Counter(r['problem'] for r in rows if r['problem'])))
 

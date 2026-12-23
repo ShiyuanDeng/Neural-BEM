@@ -29,8 +29,6 @@ gap is computed from both, the choice of the lowest state included.
 """
 import argparse
 import json
-import sys
-import traceback
 from collections import Counter
 from pathlib import Path
 
@@ -47,7 +45,8 @@ from . import label as L  # noqa: E402
 from . import line_fit as X  # noqa: E402
 from . import line_scene as S  # noqa: E402
 from .finite_changes import SMALLEST_MOVE, polygon  # noqa: E402
-from .pool import INFRASTRUCTURE, run_part, write_json  # noqa: E402
+from .failures import numerical_traceback  # noqa: E402
+from .pool import finish, run_part, write_json  # noqa: E402
 
 SETTINGS = X.FitSettings(noise_factor=0., stages='full_only', wall_limit=False)
 SHIFT = S.LIGHT_SPEED/(max(S.FREQUENCIES_HZ)*np.sqrt(S.BACKGROUND_PERMITTIVITY))/10   # a tenth of the shortest wavelength
@@ -161,10 +160,8 @@ def prepare(task):
             predictions = {name: X.predict(one, candidate_traces(), SETTINGS, fine=name == 'fine') for name in RESOLUTIONS}
             record.update(rival_scores=scores(two, kept, predictions),
                           predictions={k: dict(real=p.real.tolist(), imag=p.imag.tolist()) for k, p in predictions.items()})
-        except INFRASTRUCTURE:
-            raise
         except Exception:
-            record.update(problem='object 1 or the rival could not be scored', traceback=traceback.format_exc())
+            record.update(problem='object 1 or the rival could not be scored', traceback=numerical_traceback())
     folder = gap_folder(out, case)
     folder.mkdir(parents=True, exist_ok=True)
     write_json(folder/'pair.json', record)
@@ -186,10 +183,8 @@ def refit(task):
         if result.problem is None:
             record.update(left_out='scoring raised')
             record.update(scores=scores(result.state, kept, predictions), left_out=None)
-    except INFRASTRUCTURE:
-        raise
     except Exception:
-        record.update(traceback=traceback.format_exc())
+        record.update(traceback=numerical_traceback())
     write_json(gap_folder(out, case)/f'a{candidate}_{name}.json', record)
     return record
 
@@ -205,10 +200,8 @@ def score_known(task):
             line = dict(index=r['index'], permittivity=r['state']['permittivity'], area=r['area'], scores=None)
             try:
                 line.update(scores=scores(S.State.from_record(r['state']), kept, predictions))
-            except INFRASTRUCTURE:
-                raise
             except Exception:
-                line.update(traceback=traceback.format_exc())
+                line.update(traceback=numerical_traceback())
             record.append(line)
     write_json(gap_folder(out, case)/'known.json', record)
     return record
@@ -408,7 +401,7 @@ def main():
     parser.add_argument('--workers', type=int, default=1)
     a = parser.parse_args()
     if a.action == 'run':
-        sys.exit(0 if run(a.out, a.workers) else 3)
+        finish(lambda: run(a.out, a.workers))
     print(json.dumps(collect(a.out)['summary'], indent=1))
 
 

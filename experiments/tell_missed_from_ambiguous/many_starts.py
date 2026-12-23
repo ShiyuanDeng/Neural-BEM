@@ -16,7 +16,6 @@ import argparse
 import json
 import os
 import resource
-import traceback
 from dataclasses import asdict, replace
 from pathlib import Path
 from time import perf_counter
@@ -32,8 +31,8 @@ from bem_inverse.forward_solvers import modal_muller  # noqa: E402
 
 from . import line_fit as X  # noqa: E402
 from . import line_scene as S  # noqa: E402
+from .failures import numerical_traceback  # noqa: E402
 from .line_data import make_case  # noqa: E402
-from .pool import INFRASTRUCTURE  # noqa: E402
 
 DEFAULT_CENTRE, DEFAULT_RADIUS = 0.12j, 0.065
 WEAK_STEP, WEAK_FLOOR = 1e-3, 0.05
@@ -61,32 +60,32 @@ def start(seed, index, traces, data, settings=X.DEFAULT, stream=LABEL_STREAM):
 def fit_start(task):
     """Fit one start and write its record. The task holds no truth. ``begin`` is a given state in place of a drawn one.
 
-    A numerical error is recorded: in the fit as ``problem='exception'`` without a state, in the check at twice the
-    resolution as ``fine_problem='exception'`` beside the end state's own validity. An infrastructure error is raised
-    and writes no record.
+    A known numerical failure is recorded: in the fit as ``problem='exception'`` without a state, in the check at twice
+    the resolution as ``fine_problem='exception'`` beside the end state's own validity. Any other error is raised and
+    writes no record (``failures.py``). The work holds the solves that ended: ``start_solves`` and ``start_seconds``
+    are those of the default start, kept also when the fit then fails; ``fine_solves`` are those of the check.
     """
     target = Path(task['folder'])/f"{task.get('name', 'start_%04d' % task['index'])}.json"
-    record = dict(seed=task['seed'], index=task['index'], given_start='begin' in task)
+    record = dict(seed=task['seed'], index=task['index'], given_start='begin' in task, count=2*np.size(task['data']))
     try:
+        clock = perf_counter()
         settings, data = X.FitSettings(**task['settings']), task['data']
         begin = S.State.from_record(task['begin']) if 'begin' in task else start(
             task['seed'], task['index'], task['traces'], data, settings, task.get('stream', LABEL_STREAM))
+        record.update(start=begin.record(), start_seconds=perf_counter()-clock,
+                      start_solves=int(task['index'] == 0 and 'begin' not in task))
         result = X.fit_line(task['traces'], data, task['eta'], begin, settings=settings)
-        record.update(start=begin.record(), **result.record())
-    except INFRASTRUCTURE:
-        raise
+        record.update(result.record())
     except Exception:
-        record.update(valid=False, problem='exception', traceback=traceback.format_exc())
+        record.update(valid=False, problem='exception', traceback=numerical_traceback())
     else:
         if result.problem is None:
-            clock = perf_counter()
+            clock, solved = perf_counter(), []
             try:
-                record.update(misfit_fine=X.misfit(result.state, task['traces'], data, task['eta'], settings, fine=True))
-            except INFRASTRUCTURE:
-                raise
+                record.update(misfit_fine=X.misfit(result.state, task['traces'], data, task['eta'], settings, fine=True, solved=solved))
             except Exception:
-                record.update(fine_problem='exception', fine_traceback=traceback.format_exc())
-            record['fine_seconds'] = perf_counter()-clock
+                record.update(fine_problem='exception', fine_traceback=numerical_traceback())
+            record.update(fine_seconds=perf_counter()-clock, fine_solves=len(solved))
     record['peak_memory_mb'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024
     partial = target.with_suffix('.partial')
     partial.write_text(json.dumps(record))

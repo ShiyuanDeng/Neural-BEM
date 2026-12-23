@@ -26,8 +26,6 @@ Two options, off by default: ``wall_limit=False`` removes the time limit on one 
 not depend on the machine's load; ``stages='full_only'`` runs the whole-catalog stage alone. With
 ``noise_factor=0`` and a held permittivity the second one is the refit behind a permittivity gap (Part C).
 """
-import builtins
-import re
 from dataclasses import asdict, dataclass, replace
 from time import perf_counter
 
@@ -39,6 +37,7 @@ from bem_inverse.material import MaterialUnknown
 from bem_inverse.real_only_policy import RealOnlyPolicy
 
 from . import line_scene as S
+from .failures import numerical_traceback, raise_unless_numerical
 
 LENGTH, ORIGIN = 0.05, 0.12j                     # package length unit (m) and origin, as TG-002's 0.05 m
 BOUNDS = ((-0.40, S.MINIMUM_DEPTH), (0.40, 0.50))  # the fit's box in metres: y >= 0.02 and generous elsewhere
@@ -139,19 +138,26 @@ def physics(settings=DEFAULT, *, fine=False, capped=False):
         max_log_degree=settings.log_degree_cap if capped else None))
 
 
-def predict(state, traces, settings=DEFAULT, *, fine=False):
-    """F(q) for any traces, axes (frequency, trace), at the fit's settings or at twice the resolution."""
+def predict(state, traces, settings=DEFAULT, *, fine=False, solved=None):
+    """F(q) for any traces, axes (frequency, trace), at the fit's settings or at twice the resolution.
+
+    ``solved`` is a list that receives each frequency once its solve has ended, for the work counts.
+    """
     context, curve, antennas = physics(settings, fine=fine), package_curve(state), acquisition(traces)
     token = context.resolution_profile(curve.band)['production']
     blank = np.ones(antennas.data_shape)          # the solver reads the antennas and the wavenumber only
-    return np.array([modal_muller.forward_solve(curve, Observation(package_wavenumber(f), antennas, blank, f),
-                                                state.permittivity/S.BACKGROUND_PERMITTIVITY, token,
-                                                context=context).prediction for f in S.FREQUENCIES_HZ])
+    rows = []
+    for f in S.FREQUENCIES_HZ:
+        rows.append(modal_muller.forward_solve(curve, Observation(package_wavenumber(f), antennas, blank, f),
+                                               state.permittivity/S.BACKGROUND_PERMITTIVITY, token, context=context).prediction)
+        if solved is not None:
+            solved.append(f)
+    return np.array(rows)
 
 
-def misfit(state, traces, data, eta, settings=DEFAULT, *, fine=False):
+def misfit(state, traces, data, eta, settings=DEFAULT, *, fine=False, solved=None):
     """M(q) = ||(F(q) - y)/eta||^2 over the real and imaginary parts."""
-    return float(np.sum(np.abs(predict(state, traces, settings, fine=fine)-data)**2)/eta**2)
+    return float(np.sum(np.abs(predict(state, traces, settings, fine=fine, solved=solved)-data)**2)/eta**2)
 
 
 @dataclass(frozen=True, eq=False)
@@ -165,24 +171,15 @@ class FitResult:
     stages: tuple
     seconds: float               # wall time of the fit and its final misfit
     cap_hits: int                # trial outlines refused by the log-series cap; the first one ends the fit
-    work: dict                   # factorisations, right-hand sides, reciprocal solves
+    work: dict                   # factorisations, right-hand sides, reciprocal solves; only calls that ended
+    final_traceback: object = None   # why the final misfit could not be computed; the call that failed is not in ``work``
 
     def record(self):
-        return dict(state=self.state.record(), misfit=self.misfit, count=self.count, valid=self.problem is None,
+        failed = {} if self.final_traceback is None else dict(final_traceback=self.final_traceback)
+        return dict(failed, state=self.state.record(), misfit=self.misfit, count=self.count, valid=self.problem is None,
                     problem=self.problem, area=self.state.area, outcome=self.outcome, stop=self.stop,
                     stages=list(self.stages), seconds=self.seconds, cap_hits=self.cap_hits,
                     work=self.work)
-
-
-def raise_infrastructure(result):
-    """The runner returns any exception as the outcome EXCEPTION with its traceback. An infrastructure error is raised again."""
-    if result['outcome'] == 'EXCEPTION':
-        names = re.findall(r'^([A-Za-z_][\w.]*)(?::.*)?$', result['detail'], re.M)
-        kind = getattr(builtins, names[-1].split('.')[-1], None) if names else None
-        if names and names[-1].endswith('MemoryError'):
-            raise MemoryError(result['detail'])
-        if isinstance(kind, type) and issubclass(kind, OSError):
-            raise OSError(result['detail'])
 
 
 def fit_line(traces, data, eta, start, *, permittivity=None, settings=DEFAULT, output=None):
@@ -205,27 +202,28 @@ def fit_line(traces, data, eta, start, *, permittivity=None, settings=DEFAULT, o
                  forward_solve=lambda *a: modal_muller.forward_solve(*a, context=context),
                  geometry_update='slider', policy=policy(settings), material=None if held else MaterialUnknown(),
                  output=output)
-    raise_infrastructure(result)
+    raise_unless_numerical(result)
     coefficients = np.array(result['final_curve']['real'])+1j*np.array(result['final_curve']['imag'])
     state = state_from(FourierCurve(coefficients), S.BACKGROUND_PERMITTIVITY*(contrast if held else
                                                                               result['final_contrast']))
     counts = result['physics']['counts']
     evaluations, derivatives = counts['evaluations'], counts['derivatives']
+    solved, failed = [], None
     try:
-        final = misfit(state, traces, data, eta, settings)
-    except (ValueError, ArithmeticError, np.linalg.LinAlgError):
-        final = float('nan')
+        final = misfit(state, traces, data, eta, settings, solved=solved)
+    except Exception:
+        final, failed = float('nan'), numerical_traceback()
     solves = result['fit_work']['solves']
     stages = tuple(dict(stage=s['stage'], M=s['M'], stop=s['stop'] or s['outcome'], accepted=s['accepted_steps'],
                         rejected=s['geometry_proposals']-s['accepted_steps'],
                         factorisations=sum(n for key, n in solves.items() if key.startswith(s['stage']+':')),
                         loss=s['final_loss'], seconds=s['seconds']) for s in result['stages'])
     cap_hits = sum('Chebyshev terms' in f['message'] for s in result['stages'] for f in s['physics_failures'])
-    final_solves = len(S.FREQUENCIES_HZ)
+    final_solves = len(solved)
     return FitResult(state, final, 2*data.size, S.state_problem(state), result['outcome'],
                      stages[-1]['stop'] if stages else result['detail'], stages, perf_counter()-started, cap_hits,
                      dict(factorisations=evaluations+final_solves, forward_right_hand_sides=(evaluations+final_solves)*len(traces),
                           reciprocal_solves=derivatives, reciprocal_right_hand_sides=derivatives*len(traces),
                           final_misfit_solves=final_solves,
                           stage_seconds=result['physics']['stage_seconds'],
-                          geometry_seconds={k: v for k, v in result['geometry_work'].items() if k.endswith('_seconds')}))
+                          geometry_seconds={k: v for k, v in result['geometry_work'].items() if k.endswith('_seconds')}), failed)
