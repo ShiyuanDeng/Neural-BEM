@@ -1,0 +1,300 @@
+"""Part C: single-start against many-start refitted gaps on the Ambiguous cases of the pass line (plan 02).
+
+Object 1 is the passing label end with the lowest M; the rival is the passing end with the lowest M among
+those that differ from it. A candidate a is one more trace: the eight of MANY, and the first FEW trace again.
+Its data are object 1's prediction, without noise, at the case's eta.
+
+- Full refitted gap G(a): the lowest M on the old traces plus a, over valid states that still differ from
+  object 1 on the rival's side. A refit holds the rival's permittivity and minimises M in one stage on all
+  frequencies, discrepancy stop off. The area is checked afterwards, not held.
+- Six different starts per candidate, then two more from the best end states of the other candidates. Every
+  retained end state is scored on every candidate, and the unchanged rival is a feasible point.
+- The single-start gap uses the refit from the rival alone, and the unchanged rival.
+- G0 is the lowest M on the old traces among the retained states and the rival; the excess is G(a) - G0, with the
+  same G0 for both searches. R(a) is the raw gap ||(F_a(rival) - F_a(object 1))/eta||^2.
+
+Every gap is an upper bound. Each state carries its scores at the fit's resolution and at twice it, and every
+gap is computed from both, the choice of the lowest state included.
+
+    PYTHONPATH=solvers:. python -m experiments.tell_missed_from_ambiguous.gaps run --out <run> --workers 14
+    PYTHONPATH=solvers:. python -m experiments.tell_missed_from_ambiguous.gaps collect --out <run>
+"""
+import argparse
+import json
+import sys
+import traceback
+from pathlib import Path
+
+from experiments.fit_space_time_shapes.parallel import one_thread
+
+one_thread()
+
+import numpy as np  # noqa: E402
+
+from bem_inverse.errors import STAGE_QUOTA  # noqa: E402
+
+from . import checks as C  # noqa: E402
+from . import label as L  # noqa: E402
+from . import line_fit as X  # noqa: E402
+from . import line_scene as S  # noqa: E402
+from .finite_changes import SMALLEST_MOVE, polygon  # noqa: E402
+from .pool import run_part, write_json  # noqa: E402
+
+SETTINGS = X.FitSettings(noise_factor=0., stages='full_only', wall_limit=False)
+SHIFT = S.LIGHT_SPEED/(max(S.FREQUENCIES_HZ)*np.sqrt(S.BACKGROUND_PERMITTIVITY))/10   # a tenth of the shortest wavelength
+STARTS, SHARED = 6, 2
+OVERSTATED, SMALLEST_DIFFERENCE = 3., 1.     # single over many; the least difference that counts for the excess
+RESOLUTIONS = ('fit', 'fine')
+CAPS = ('maximum_iterations', STAGE_QUOTA)     # a refit that ends so had not finished
+
+
+# --- the pair and the starts -------------------------------------------------------------------------
+
+def choose_pair(records):
+    """(object 1, rival) from the label records, the rival None if no passing end differs from object 1."""
+    good = sorted((r for r in records if C.passes(r)), key=lambda r: r['misfit'])
+    if not good:
+        raise ValueError('No state passes the data check.')
+    return good[0], next((r for r in good if C.differs(r['area'], good[0]['area'])), None)
+
+
+def on_rivals_side(area, first, rival):
+    """Whether a state differs from object 1 and is larger or smaller than it as the rival is (all are areas)."""
+    return area > 0 and C.differs(area, first) and (area > first) == (rival > first)
+
+
+def same_state(a, b):
+    """Two starts are the same when their outlines differ by less than 1% of the area and the permittivities agree."""
+    first, second = polygon(a), polygon(b)
+    return a.permittivity == b.permittivity and first.symmetric_difference(second).area < SMALLEST_MOVE*min(first.area, second.area)
+
+
+def moved(state, by):
+    c = state.coefficients.copy()
+    c[len(c)//2] += by
+    return S.State(c, state.permittivity)
+
+
+def make_starts(rival):
+    """The first six valid and different starts, [(name, state)], and why the others were not used."""
+    centre, radius = polygon(rival).centroid, np.sqrt(rival.area/np.pi)
+    circle = lambda factor: S.State.circle(complex(centre.x, centre.y), factor*radius, rival.permittivity)
+    listed = [('rival', rival), ('circle', circle(1.)), ('circle_0.80', circle(.8)), ('circle_1.25', circle(1.25)),
+              ('left', moved(rival, -SHIFT)), ('right', moved(rival, SHIFT)), ('deeper', moved(rival, 1j*SHIFT)),
+              ('nearer', moved(rival, -1j*SHIFT)), ('circle_0.64', circle(.64)), ('circle_1.56', circle(1.56))]
+    used, left_out = [], {}
+    for name, state in listed:
+        if len(used) == STARTS:
+            break
+        twin = None if S.state_problem(state) else next((n for n, other in used if same_state(state, other)), None)
+        reason = S.state_problem(state) or (f'same as {twin}' if twin else None)
+        if reason:
+            left_out[name] = reason
+        else:
+            used.append((name, state))
+    return used, left_out
+
+
+# --- one case: its scores ----------------------------------------------------------------------------
+
+def candidate_traces():
+    return S.LAYOUTS['many']+S.LAYOUTS['few'][:1]
+
+
+def scores(state, case, predictions):
+    """M on the old traces and what each candidate adds to it, at both resolutions, from one prediction each."""
+    old, result = len(case['traces']), {}
+    for name in RESOLUTIONS:
+        predicted = X.predict(state, case['traces']+candidate_traces(), SETTINGS, fine=name == 'fine')
+        square = lambda difference: np.sum(np.abs(difference)**2, axis=0)/case['eta']**2
+        result[name] = dict(old=float(square(predicted[:, :old]-case['data']).sum()),
+                            added=square(predicted[:, old:]-predictions[name]).tolist())
+    return result
+
+
+def gap_folder(out, case):
+    return Path(out)/'gaps'/L.case_folder(out, case).name
+
+
+def prepare(task):
+    """The pair, the candidates' data, the starts and the rival's own scores of one case."""
+    out, case, starts = task
+    kept = L.prepare(L.case_folder(out, case), case)
+    first, rival = choose_pair(L.read_records(L.case_folder(out, case), starts))
+    record = dict(seed=case[0], layout=case[1], object_1=first['index'], area_1=first['area'],
+                  rival=None if rival is None else rival['index'])
+    if rival is not None:
+        one, two = S.State.from_record(first['state']), S.State.from_record(rival['state'])
+        predictions = {name: X.predict(one, candidate_traces(), SETTINGS, fine=name == 'fine') for name in RESOLUTIONS}
+        used, left_out = make_starts(two)
+        record.update(area_rival=rival['area'], permittivity=two.permittivity, starts=[[n, s.record()] for n, s in used],
+                      left_out=left_out, rival_state=two.record(), rival_scores=scores(two, kept, predictions),
+                      predictions={k: dict(real=p.real.tolist(), imag=p.imag.tolist()) for k, p in predictions.items()})
+    folder = gap_folder(out, case)
+    folder.mkdir(parents=True, exist_ok=True)
+    write_json(folder/'pair.json', record)
+    return record
+
+
+def refit(task):
+    """One refit for one candidate, with its scores on every candidate."""
+    out, case, candidate, name, begin = task
+    kept, folder = L.prepare(L.case_folder(out, case), case), gap_folder(out, case)
+    pair = json.loads((folder/'pair.json').read_text())
+    predictions = {k: np.array(p['real'])+1j*np.array(p['imag']) for k, p in pair['predictions'].items()}
+    record = dict(candidate=candidate, start=name)
+    try:
+        result = X.fit_line(kept['traces']+(candidate_traces()[candidate],),
+                            np.column_stack((kept['data'], predictions['fit'][:, candidate])), kept['eta'],
+                            S.State.from_record(begin), permittivity=pair['permittivity'], settings=SETTINGS)
+        record.update(result.record())
+        why = result.problem or (None if on_rivals_side(result.state.area, pair['area_1'], pair['area_rival']) else
+                                 "not on the rival's side")
+        record.update(steps=sum(s['accepted'] for s in result.stages), ended_at_cap=any(s['stop'] in CAPS for s in result.stages),
+                      left_out=why, scores=scores(result.state, kept, predictions) if why is None else None)
+    except Exception:
+        record.update(left_out='exception', traceback=traceback.format_exc())
+    write_json(folder/f'a{candidate}_{name}.json', record)
+    return record
+
+
+def total(score, candidate, resolution='fit'):
+    """M on the old traces plus a."""
+    return score[resolution]['old']+score[resolution]['added'][candidate]
+
+
+def best_of_others(refits, candidate):
+    """The two best different retained ends of the other candidates' own six starts, scored on this one."""
+    ends, chosen = [r for r in refits if r['candidate'] != candidate and r['left_out'] is None], []
+    for r in sorted(ends, key=lambda r: total(r['scores'], candidate)):
+        if all(r['state'] != other['state'] for other in chosen):
+            chosen.append(r)
+        if len(chosen) == SHARED:
+            break
+    return chosen
+
+
+class Gaps:
+    """The pair of each case, then its six refits a candidate, then the two shared ones."""
+
+    def __init__(self, out, cases, starts):
+        self.out, self.starts, self.issued = Path(out), starts, set()
+        self.pairs, self.refits = dict.fromkeys(cases), {case: {} for case in cases}
+        for case in cases:
+            folder = gap_folder(out, case)
+            if (folder/'pair.json').exists():
+                self.pairs[case] = json.loads((folder/'pair.json').read_text())
+                self.refits[case] = {p.stem: json.loads(p.read_text()) for p in sorted(folder.glob('a*.json'))}
+
+    def own(self, case):
+        """The refits from the six starts, or None while one is missing."""
+        names = [f'a{a}_{name}' for a in range(len(candidate_traces())) for name, _ in self.pairs[case]['starts']]
+        found = [self.refits[case].get(name) for name in names]
+        return None if None in found else found
+
+    def wanted(self, case):
+        pair, out = self.pairs[case], str(self.out)
+        if pair is None:
+            return {'pair': ('prepare', (out, case, self.starts))}
+        if pair['rival'] is None:
+            return {}
+        every = range(len(candidate_traces()))
+        tasks = {f'a{a}_{name}': ('refit', (out, case, a, name, state)) for a in every for name, state in pair['starts']}
+        own = self.own(case)
+        if own is not None:
+            tasks.update({f'a{a}_shared_{i}': ('refit', (out, case, a, f'shared_{i}', r['state']))
+                          for a in every for i, r in enumerate(best_of_others(own, a), 1)})
+        return tasks
+
+    def react(self, name, record):
+        if name is None:
+            self.issued = {(case, key) for case in self.pairs for key in self.refits[case]}
+        elif name[1] == 'pair':
+            self.pairs[name[0]] = record
+        else:
+            self.refits[name[0]][name[1]] = record
+        new = {(case, key): task for case in (self.pairs if name is None else [name[0]])
+               for key, task in self.wanted(case).items() if (case, key) not in self.issued}
+        self.issued.update(new)
+        return new
+
+
+def work(task):
+    return dict(prepare=prepare, refit=refit)[task[0]](task[1])
+
+
+def line_cases(out):
+    labels = json.loads((out/'labels.json').read_text())
+    return [tuple(c) for c in labels['pass_line']['ambiguous']], labels['sizes']['starts']
+
+
+def run(out, workers):
+    return run_part(work, Gaps(out, *line_cases(out)).react, workers, out, 'part_c', lambda name: f'seed {name[0][0]} {name[1]}')
+
+
+# --- the gaps: pure functions of the scores ------------------------------------------------------------
+
+def overstated(single, many, floor):
+    """Whether the single-start gap is 3 times the many-start gap or more: for G, and for the excess over G0."""
+    return dict(gap=single >= OVERSTATED*many,
+                excess=single-floor >= OVERSTATED*(many-floor) and single-many >= SMALLEST_DIFFERENCE)
+
+
+def candidate_gaps(rival_scores, refits, candidate, resolution):
+    """G, the single-start gap, G0, both excesses and R(a) of one candidate at one resolution."""
+    kept = [('unchanged rival', rival_scores)]+[(f"a{r['candidate']}_{r['start']}", r['scores']) for r in refits if r['left_out'] is None]
+    source, many = min(((name, total(s, candidate, resolution)) for name, s in kept), key=lambda x: x[1])
+    single = min(total(s, candidate, resolution) for name, s in kept if name in ('unchanged rival', f'a{candidate}_rival'))
+    floor = min(s[resolution]['old'] for _, s in kept)
+    return dict(gap=many, from_state=source, single_start_gap=single, floor=floor, excess=many-floor,
+                single_start_excess=single-floor, raw_gap=rival_scores[resolution]['added'][candidate],
+                overstated=overstated(single, many, floor))
+
+
+def collect(out):
+    cases, starts = line_cases(out)
+    gaps, rows = Gaps(out, cases, starts), []
+    if gaps.react(None, None):
+        raise ValueError('The refits are not complete.')
+    for case in cases:
+        pair, refits = gaps.pairs[case], list(gaps.refits[case].values())
+        row = {k: pair.get(k) for k in ('seed', 'layout', 'object_1', 'area_1', 'rival', 'area_rival', 'permittivity', 'left_out')}
+        if pair['rival'] is not None:
+            row.update(
+                starts=[name for name, _ in pair['starts']], complete=len(pair['starts']) == STARTS, cost=L.cost(refits),
+                candidates=[dict(trace=list(trace), **{name: candidate_gaps(pair['rival_scores'], refits, a, name) for name in RESOLUTIONS})
+                            for a, trace in enumerate(candidate_traces())],
+                refits=[dict(candidate=r['candidate'], start=r['start'], left_out=r['left_out'], stop=r.get('stop'), steps=r.get('steps'),
+                             ended_at_cap=r.get('ended_at_cap'), misfit=r.get('misfit'), area=r.get('area'),
+                             old=r['scores']['fit']['old'] if r.get('scores') else None,
+                             factorisations=r['work']['factorisations'] if 'work' in r else None) for r in refits])
+        rows.append(row)
+    full = [r for r in rows if r.get('complete')]
+    count = lambda resolution, kind: sum(c[resolution]['overstated'][kind] for r in full for c in r['candidates'])
+    every = [f for r in rows for f in r.get('refits', [])]
+    summary = dict(cases=len(rows), without_rival=sum(r['rival'] is None for r in rows), incomplete=len(rows)-len(full)-sum(r['rival'] is None for r in rows),
+                   candidates=sum(len(r['candidates']) for r in full),
+                   overstated={name: {kind: count(name, kind) for kind in ('gap', 'excess')} for name in RESOLUTIONS},
+                   refits=len(every), left_out={why: sum(f['left_out'] == why for f in every) for why in sorted({f['left_out'] for f in every if f['left_out']})},
+                   stops={stop: sum(f['stop'] == stop for f in every) for stop in sorted({str(f['stop']) for f in every})},
+                   ended_at_cap=sum(bool(f['ended_at_cap']) for f in every), without_a_step=sum(f['steps'] == 0 for f in every),
+                   largest_change_at_twice_the_resolution=max((abs(c['fine'][k]-c['fit'][k]) for r in full for c in r['candidates']
+                                                               for k in ('gap', 'single_start_gap')), default=None))
+    result = dict(settings=SETTINGS.described(), summary=summary, cases=rows)
+    write_json(out/'gaps.json', result, indent=1)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('action', choices=('run', 'collect'))
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--workers', type=int, default=1)
+    a = parser.parse_args()
+    if a.action == 'run':
+        sys.exit(0 if run(a.out, a.workers) else 3)
+    print(json.dumps(collect(a.out)['summary'], indent=1))
+
+
+if __name__ == '__main__':
+    main()
