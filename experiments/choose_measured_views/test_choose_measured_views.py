@@ -95,6 +95,28 @@ def test_one_changed_map_value_fails_the_base_check(tmp_path):
     assert not T.same_map(tmp_path/"missing.npz", saved)
 
 
+def test_a_fit_stopped_by_its_work_limit_is_collected_with_its_final_work(tmp_path):
+    item = next(item for item in T.slots() if item["label"] == "hosted_tx01_rows12")       # not one of activity 04's fits
+    where = tmp_path/T.folder_of(item)
+    (where/"receipts").mkdir(parents=True)
+    # Made up: the warm-up completed at 65 units; the work limit of 320 then cut the second stage short at 319.
+    warmup = dict(work_units=65, solves={"warmup_real:trial": 49}, reciprocal_batches={"warmup_real:shape_derivative": 16})
+    final = dict(work_units=319, solves={"warmup_real:trial": 49, "full_real:trial": 222},
+                 reciprocal_batches={"warmup_real:shape_derivative": 16, "full_real:shape_derivative": 32})
+    stages = [dict(stage="warmup_real", reason="maximum_iterations", work=warmup)]
+    record = dict(status="ok", stop_reason="TRIAL_SOLVE_CAP", stages=stages, work_units=319, kept="endpoint",
+                  kept_reason="work limit", wall_seconds=1., peak_memory_gib=1., scene=dict(a=1), start=dict(scene=dict(a=0)),
+                  relative_misfit_by_view=dict(start=[.4]*8, offered=[.1]*8), bodies=[], map_sha256="x")
+    (where/"record.json").write_text(json.dumps(record))
+    (where/"receipts/result.json").write_text(json.dumps(dict(stages=stages, work=final, stop_reason="TRIAL_SOLVE_CAP")))
+    collected = T.collect(tmp_path)
+    assert len(collected["fits"]) == 1 and len(collected["missing"]) == 743
+    fit = collected["fits"][0]
+    assert (fit["solves"], fit["reciprocal_batches"]) == (271, 48)                         # not the warm-up's 49 and 16
+    assert fit["solves"]+fit["reciprocal_batches"] == fit["work_units"] == 319
+    assert fit["stop_reason"] == "TRIAL_SOLVE_CAP" and fit["last_stage"] == "maximum_iterations"
+
+
 # The rules
 
 def test_farthest_is_the_opposite_view_then_cyclic_order_from_the_start():

@@ -157,17 +157,20 @@ def base_check(folder):
     return rows
 
 
-def compact(record, item):
-    """What the scores and the report need of one fit, without receipts or maps."""
+def final_work(folder, item):
+    """The work of a whole fit, from its receipt. A stage that the work limit cut short is in no stage record."""
+    return json.loads((folder/folder_of(item)/"receipts/result.json").read_text())["work"]
+
+
+def compact(record, item, work):
+    """What the scores and the report need of one fit, without receipts or maps. ``work``: its ``final_work``."""
     out = dict(label=item["label"], kind=item["name"], first=item["view"], rows=item["views"], status=record["status"])
     if record["status"] != "ok":
         return dict(out, reason=record.get("reason") or (record.get("error") or "")[-400:])
     misfit = record["relative_misfit_by_view"]
-    solves = record["stages"][-1]["work"]["solves"] if record["stages"] else {}
-    batches = record["stages"][-1]["work"]["reciprocal_batches"] if record["stages"] else {}
     return dict(out, stop_reason=record["stop_reason"], last_stage=record["stages"][-1]["reason"] if record["stages"] else None,
                 kept=record["kept"], kept_reason=record["kept_reason"], work_units=record["work_units"],
-                solves=sum(solves.values()), reciprocal_batches=sum(batches.values()),
+                solves=sum(work["solves"].values()), reciprocal_batches=sum(work["reciprocal_batches"].values()),
                 wall_seconds=record["wall_seconds"], peak_memory_gib=record["peak_memory_gib"],
                 scene=record["scene"], start_scene=record["start"]["scene"],
                 misfit_by_view=misfit["start"] if record["kept"] == "start" else misfit["offered"],
@@ -189,7 +192,8 @@ def collect(folder):
         if not path.is_file():
             missing.append(item["label"])
             continue
-        row = compact(json.loads(path.read_text()), item)
+        record = json.loads(path.read_text())
+        row = compact(record, item, final_work(folder, item) if record["status"] == "ok" else None)
         if item["name"] == "hosted" and len(item["views"]) == 1 and row["status"] == "ok":
             row["warmup_scene"] = warmup_scene(folder, item)
         fits.append(row)

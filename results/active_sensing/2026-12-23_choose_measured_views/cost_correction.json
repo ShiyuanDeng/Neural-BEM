@@ -1,0 +1,714 @@
+{
+ "run": "2026-12-23_choose_measured_views",
+ "module_sha256": "a3f9c09cda770838c7783f65161efacd748f4e4c88c281122bf51ae6d5b84f81",
+ "inputs_sha256": {
+  "tree_fits.json": "49835a3a0f55262a2d1b6c51e62276c616a45b615c1dcb09c108d7e6fcf99d09",
+  "scores.json": "d9b4b51e2aa4777c06ef98a2bb1136335ddce4e725eb3d9bb341037cee6ee833",
+  "scores_masked.json": "bcaf310a6d9b6178831bfdef886e7e553b56c5f7a2f07698ab714e0a68ba0775",
+  "full_gap_summary.json": "b368c1f8241e12d979bb5490d249af7a961d5a5f4de2877c9b4c35376ad92fd2",
+  "full_gap_masked_summary.json": "e822d2b846d536b1cf8ccb13aef48a6576b7e65eff21a97547ed055ab15f8fbf",
+  "launch.log": "4996af500d5691988202089f0394f2fbaccb5326e88304bb6b277a4b086b806c"
+ },
+ "local_files": {
+  "files": 1489,
+  "same_as_local_files_sha256": 1489
+ },
+ "receivers_per_reciprocal_batch": 241,
+ "counting": "A solve is one forward solve of one row: the matrix is built and factorised, and one right-hand side, the row's transmitter, is solved (region_forward.predict_regions). A material derivative is such a solve of the shifted scene. So factorisations = solves. A reciprocal batch solves one right-hand side per receiver on the factors its forward solve kept (region_forward._reciprocal_dirichlet). So right-hand sides = solves + 241 x reciprocal batches. This is the counting of report.costs.",
+ "table": [
+  {
+   "work": "fit receipts alone",
+   "factorisations": 187337,
+   "right_hand_sides": 11413358,
+   "worker_seconds": null,
+   "wall_seconds": null,
+   "where": {
+    "factorisations": "the final work record of every tree/*/*/receipts/result.json: solves",
+    "right_hand_sides": "the final work record of every tree/*/*/receipts/result.json: solves + 241 x reciprocal batches",
+    "worker_seconds": "not separated: a fit's wall time includes its endpoint checks",
+    "wall_seconds": "not separated, as the worker seconds"
+   }
+  },
+  {
+   "work": "tree including endpoint checks",
+   "factorisations": 199241,
+   "right_hand_sides": 11425262,
+   "worker_seconds": 9500.764,
+   "wall_seconds": 1204,
+   "where": {
+    "factorisations": "fit receipts alone + the 11904 endpoint-check solves",
+    "right_hand_sides": "fit receipts alone + the 11904 endpoint-check solves",
+    "worker_seconds": "tree_fits.json: wall_seconds of every fit, which runs from its start to its record",
+    "wall_seconds": "launch.log, step end lines: base_check 57 s + base_check 0 s + tree 1147 s"
+   }
+  },
+  {
+   "work": "scores",
+   "factorisations": 4744,
+   "right_hand_sides": 182120,
+   "worker_seconds": 536.46,
+   "wall_seconds": 71,
+   "where": {
+    "factorisations": "scores.json: forward_solves + material_solves of every row set",
+    "right_hand_sides": "those solves + 241 x the reciprocal_batches of every row set",
+    "worker_seconds": "scores.json: seconds of every row set",
+    "wall_seconds": "launch.log, step end lines: scores 71 s"
+   }
+  },
+  {
+   "work": "masked repeat",
+   "factorisations": 4744,
+   "right_hand_sides": 182120,
+   "worker_seconds": 416.15,
+   "wall_seconds": 54,
+   "where": {
+    "factorisations": "scores_masked.json: forward_solves + material_solves of every row set",
+    "right_hand_sides": "those solves + 241 x the reciprocal_batches of every row set",
+    "worker_seconds": "scores_masked.json: seconds of every row set",
+    "wall_seconds": "launch.log, step end lines: scores_masked 54 s"
+   }
+  },
+  {
+   "work": "full gap",
+   "factorisations": 0,
+   "right_hand_sides": 0,
+   "worker_seconds": 0,
+   "wall_seconds": 0,
+   "where": {
+    "factorisations": "full_gap_summary.json and full_gap_masked_summary.json: 0 searches recorded",
+    "right_hand_sides": "full_gap_summary.json and full_gap_masked_summary.json: 0 searches recorded",
+    "worker_seconds": "full_gap_summary.json and full_gap_masked_summary.json: 0 searches recorded",
+    "wall_seconds": "launch.log, step end lines: full_gap 0 s + full_gap_masked 0 s"
+   }
+  },
+  {
+   "work": "total including masked repeat",
+   "factorisations": 208729,
+   "right_hand_sides": 11789502,
+   "worker_seconds": 10453.374,
+   "wall_seconds": 1329,
+   "where": {
+    "factorisations": "the sum of the four lines above",
+    "right_hand_sides": "the sum of the four lines above",
+    "worker_seconds": "the sum of the four lines above",
+    "wall_seconds": "the sum of the four lines above"
+   }
+  }
+ ],
+ "wall_note": "Wall seconds are step times of the launch log. The pause between the two launches is not in them.",
+ "compact_totals_that_were_wrong": {
+  "solves": 176788,
+  "reciprocal_batches": 45328,
+  "units": 222116,
+  "factorisations": 176788,
+  "right_hand_sides": 11100836,
+  "work_units": 233918
+ },
+ "receipt_totals": {
+  "solves": 187337,
+  "reciprocal_batches": 46581,
+  "units": 233918,
+  "factorisations": 187337,
+  "right_hand_sides": 11413358,
+  "work_units": 233918,
+  "receipts": 744
+ },
+ "missing_from_the_compact_totals": {
+  "solves": 10549,
+  "reciprocal_batches": 1253,
+  "units": 11802,
+  "factorisations": 10549,
+  "right_hand_sides": 312522
+ },
+ "units_check": {
+  "fits": 744,
+  "receipt_solves_plus_batches_equal_work_units": 744,
+  "not_equal": []
+ },
+ "endpoint_checks": {
+  "solves": 11904,
+  "rows": 8,
+  "fits_by_solves": {
+   "16": 744
+  },
+  "note": "candidates.run reads every row of the target, eight here, and calls run.residuals on them for the start and, when an accepted state passes the geometry limits, for the offered scene. residuals makes one forward solve per row and stores one misfit per row. They run after the fit has returned, so its work record does not count them. So a fit adds 8 solves for its start and 8 for its offered scene: 16, or 8 where no scene is offered. Counted per fit as the misfits stored in its record's relative_misfit_by_view, start plus offered."
+ },
+ "launch_steps": [
+  {
+   "step": "base_check",
+   "exit": 1,
+   "wall_seconds": 57,
+   "fits_made": 32,
+   "fits_kept": 0
+  },
+  {
+   "step": "base_check",
+   "exit": 0,
+   "wall_seconds": 0,
+   "fits_made": 0,
+   "fits_kept": 32
+  },
+  {
+   "step": "tree",
+   "exit": 0,
+   "wall_seconds": 1147,
+   "fits_made": 712,
+   "fits_kept": 32
+  },
+  {
+   "step": "collect",
+   "exit": 0,
+   "wall_seconds": 0,
+   "fits_made": 0,
+   "fits_kept": 0
+  },
+  {
+   "step": "scores",
+   "exit": 0,
+   "wall_seconds": 71,
+   "fits_made": 0,
+   "fits_kept": 0
+  },
+  {
+   "step": "full_gap",
+   "exit": 0,
+   "wall_seconds": 0,
+   "fits_made": 0,
+   "fits_kept": 0
+  },
+  {
+   "step": "scores_masked",
+   "exit": 0,
+   "wall_seconds": 54,
+   "fits_made": 0,
+   "fits_kept": 0
+  },
+  {
+   "step": "full_gap_masked",
+   "exit": 0,
+   "wall_seconds": 0,
+   "fits_made": 0,
+   "fits_kept": 0
+  },
+  {
+   "step": "picks",
+   "exit": 0,
+   "wall_seconds": 0,
+   "fits_made": 0,
+   "fits_kept": 0
+  }
+ ],
+ "stop_reasons": {
+  "TRIAL_SOLVE_CAP": 39,
+  "completed": 705
+ },
+ "fits_that_differ": [
+  {
+   "label": "hosted_tx01_rows1",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 133,
+    "reciprocal_batches": 26
+   },
+   "work_units": 159
+  },
+  {
+   "label": "hosted_tx02_rows2",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 128,
+    "reciprocal_batches": 31
+   },
+   "work_units": 159
+  },
+  {
+   "label": "hosted_tx05_rows5",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 129,
+    "reciprocal_batches": 31
+   },
+   "work_units": 160
+  },
+  {
+   "label": "hosted_tx06_rows6",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 50,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 131,
+    "reciprocal_batches": 28
+   },
+   "work_units": 159
+  },
+  {
+   "label": "hosted_tx08_rows8",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 137,
+    "reciprocal_batches": 23
+   },
+   "work_units": 160
+  },
+  {
+   "label": "lone_tx04_rows4",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 148,
+    "reciprocal_batches": 5
+   },
+   "receipt": {
+    "solves": 154,
+    "reciprocal_batches": 6
+   },
+   "work_units": 160
+  },
+  {
+   "label": "lone_tx05_rows5",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 33,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 130,
+    "reciprocal_batches": 29
+   },
+   "work_units": 159
+  },
+  {
+   "label": "hosted_tx04_rows41",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 12,
+    "reciprocal_batches": 4
+   },
+   "receipt": {
+    "solves": 288,
+    "reciprocal_batches": 32
+   },
+   "work_units": 320
+  },
+  {
+   "label": "hosted_tx05_rows51",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 281,
+    "reciprocal_batches": 36
+   },
+   "work_units": 317
+  },
+  {
+   "label": "hosted_tx06_rows61",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 50,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 274,
+    "reciprocal_batches": 44
+   },
+   "work_units": 318
+  },
+  {
+   "label": "hosted_tx03_rows32",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 281,
+    "reciprocal_batches": 38
+   },
+   "work_units": 319
+  },
+  {
+   "label": "hosted_tx02_rows24",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 271,
+    "reciprocal_batches": 48
+   },
+   "work_units": 319
+  },
+  {
+   "label": "hosted_tx08_rows82",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 271,
+    "reciprocal_batches": 48
+   },
+   "work_units": 319
+  },
+  {
+   "label": "hosted_tx03_rows35",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 275,
+    "reciprocal_batches": 42
+   },
+   "work_units": 317
+  },
+  {
+   "label": "hosted_tx06_rows67",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 50,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 278,
+    "reciprocal_batches": 42
+   },
+   "work_units": 320
+  },
+  {
+   "label": "hosted_tx06_rows68",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 50,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 274,
+    "reciprocal_batches": 42
+   },
+   "work_units": 316
+  },
+  {
+   "label": "hosted_tx08_rows87",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 271,
+    "reciprocal_batches": 48
+   },
+   "work_units": 319
+  },
+  {
+   "label": "lone_tx02_rows21",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 36,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 272,
+    "reciprocal_batches": 48
+   },
+   "work_units": 320
+  },
+  {
+   "label": "lone_tx01_rows18",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 79,
+    "reciprocal_batches": 14
+   },
+   "receipt": {
+    "solves": 277,
+    "reciprocal_batches": 42
+   },
+   "work_units": 319
+  },
+  {
+   "label": "lone_tx04_rows45",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 148,
+    "reciprocal_batches": 5
+   },
+   "receipt": {
+    "solves": 284,
+    "reciprocal_batches": 35
+   },
+   "work_units": 319
+  },
+  {
+   "label": "lone_tx04_rows46",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 148,
+    "reciprocal_batches": 5
+   },
+   "receipt": {
+    "solves": 282,
+    "reciprocal_batches": 37
+   },
+   "work_units": 319
+  },
+  {
+   "label": "lone_tx04_rows47",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 148,
+    "reciprocal_batches": 5
+   },
+   "receipt": {
+    "solves": 296,
+    "reciprocal_batches": 23
+   },
+   "work_units": 319
+  },
+  {
+   "label": "lone_tx04_rows48",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 148,
+    "reciprocal_batches": 5
+   },
+   "receipt": {
+    "solves": 294,
+    "reciprocal_batches": 25
+   },
+   "work_units": 319
+  },
+  {
+   "label": "hosted_tx03_rows351",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 415,
+    "reciprocal_batches": 61
+   },
+   "work_units": 476
+  },
+  {
+   "label": "hosted_tx07_rows714",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 427,
+    "reciprocal_batches": 52
+   },
+   "work_units": 479
+  },
+  {
+   "label": "hosted_tx03_rows342",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 430,
+    "reciprocal_batches": 49
+   },
+   "work_units": 479
+  },
+  {
+   "label": "hosted_tx06_rows623",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 50,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 419,
+    "reciprocal_batches": 55
+   },
+   "work_units": 474
+  },
+  {
+   "label": "hosted_tx06_rows682",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 50,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 425,
+    "reciprocal_batches": 55
+   },
+   "work_units": 480
+  },
+  {
+   "label": "hosted_tx03_rows345",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 415,
+    "reciprocal_batches": 64
+   },
+   "work_units": 479
+  },
+  {
+   "label": "hosted_tx08_rows834",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 415,
+    "reciprocal_batches": 64
+   },
+   "work_units": 479
+  },
+  {
+   "label": "hosted_tx06_rows673",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 50,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 425,
+    "reciprocal_batches": 55
+   },
+   "work_units": 480
+  },
+  {
+   "label": "hosted_tx04_rows467",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 12,
+    "reciprocal_batches": 4
+   },
+   "receipt": {
+    "solves": 426,
+    "reciprocal_batches": 46
+   },
+   "work_units": 472
+  },
+  {
+   "label": "lone_tx02_rows251",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 36,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 417,
+    "reciprocal_batches": 61
+   },
+   "work_units": 478
+  },
+  {
+   "label": "lone_tx04_rows482",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 148,
+    "reciprocal_batches": 5
+   },
+   "receipt": {
+    "solves": 433,
+    "reciprocal_batches": 47
+   },
+   "work_units": 480
+  },
+  {
+   "label": "hosted_tx04_rows4712",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 12,
+    "reciprocal_batches": 4
+   },
+   "receipt": {
+    "solves": 576,
+    "reciprocal_batches": 64
+   },
+   "work_units": 640
+  },
+  {
+   "label": "hosted_tx03_rows3471",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 569,
+    "reciprocal_batches": 68
+   },
+   "work_units": 637
+  },
+  {
+   "label": "hosted_tx06_rows6715",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 50,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 558,
+    "reciprocal_batches": 80
+   },
+   "work_units": 638
+  },
+  {
+   "label": "hosted_tx03_rows3478",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 49,
+    "reciprocal_batches": 16
+   },
+   "receipt": {
+    "solves": 569,
+    "reciprocal_batches": 68
+   },
+   "work_units": 637
+  },
+  {
+   "label": "hosted_tx04_rows4678",
+   "stop_reason": "TRIAL_SOLVE_CAP",
+   "compact": {
+    "solves": 12,
+    "reciprocal_batches": 4
+   },
+   "receipt": {
+    "solves": 572,
+    "reciprocal_batches": 68
+   },
+   "work_units": 640
+  }
+ ]
+}
