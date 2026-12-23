@@ -1,0 +1,79 @@
+# Coordinator's decision on the plan review of activity 02 (E2)
+
+23 December 2026. Review: [review_plan_codex.md](review_plan_codex.md) at `f1f8cd615`, verdict hold, on
+[plan](plan.md) `dafe33985`. **All four must-fix items are accepted**, as below. No test-seed fit yet.
+
+## 1. Missed: the strict meaning first, after a rate check
+
+- **Strict Missed:** MANY; no two of the 200 starts' passing ends differ; start 0's end is returned and
+  valid, fails the check, and its area differs by 1.3 or more from the passing end with the lowest M.
+- **"Default failed, search passed"** is the broader group of the present plan. It gets that name and
+  its own rows: strict, valid with an agreeing area, invalid end state, exception.
+- **What the development records show** (my count, seeds 1, 2, 3, 11, 16 on MANY): 19 to 53 of about 200
+  starts end valid, failing, at another area. So such misses exist. But start 0 is none of them: it
+  passes in three seeds and leaves the material range in two.
+- **Rate check now, on development seeds only (20 to 99):** start 0 on MANY; where it ends valid and
+  fails, the first 20 drawn starts too. Report how many cases look strictly missed, stuck, or agreeing
+  in area. Add the six valid, failing defaults of seeds 0 to 19 the same way.
+- **Then:** if the rate gives 20 strict cases within 600 seeds, the pass line reads the strict group,
+  and the scheduling and the selection both use it. If not, send me the rate before changing the plan:
+  which group the line reads is then a change to the user's test, and I take it to them.
+
+## 2. Births: the user's word is pending
+
+- Do not build them yet. The plan says plainly that the rule has no births and that E2 answers the
+  question for one body.
+- **Part A does not depend on the answer.** If the user wants a scored one-against-two decision,
+  independent two-body attempts are added to the label searches of the same cases, and the labels are
+  made again, before Part B. State this in the plan now.
+- So **the launcher must stop after Part A**; Parts B and C start by their own command. My go for Part A
+  can come before the user's answer; my go for Parts B and C cannot.
+
+## 3. Part C becomes the permittivity question
+
+- Hold the rival's permittivity and let the area move freely. This is the question of the user's report
+  ("Hold the rival's permittivity at its wrong value and let everything else adapt") and of the toy.
+- **Rival for Part C:** the passing end with the lowest M whose contrast (permittivity minus 4) differs
+  from object 1's by a factor of 1.3 or more. Drop the filter on the area side; report the area change.
+- Call it the permittivity gap, never the area gap. Delete "can only give a smaller gap". Parts A and B
+  stay about area.
+- Single and shared searches use the same hold, the unchanged rival included. "Lowest known" stays as a
+  separate, descriptive number: those ends have other permittivities.
+- The threefold count reads G; the excess is second. Report the eligible cases, no rival, incomplete
+  searches, exceptions, zero-step refits and the denominator. A refit that raised does not count as one
+  of the six starts.
+
+## 4. Costs
+
+- Count the check at twice the resolution (factorisations, right-hand sides, time) and the solve for the
+  weak-scatterer start. Set the three prices after that.
+- Start 0 is sunk for every policy, so "the full search" costs its other 199 starts. Keep start 0 in the
+  work actually done.
+- Report data generation, Part C's scoring solves and the truth scoring on their own lines. Work that is
+  unknown after an exception is flagged, not counted as zero.
+- Count numerical failures, invalid end states and failed fine checks apart. An end that is valid and
+  passes at both resolutions is eligible, whatever its stop reason. An infrastructure error is run
+  again, never labelled.
+
+## The other points
+
+- **Middle group: accepted for good**, seeds 100 to 139, without selection. Split by the right answer:
+  "measure more" on one side; on the other the exact three-way answer. Pass a side at the ceiling of 80%.
+  Fewer than 8 cases on a side: counts only, no overall middle pass. Show the three-way table, the stuck
+  count and the reading without stuck cases. Add the calculation to `report.py`, with a test.
+- **Data check: keep** the 95% point of N as a declared tolerance; no parameter count. Say that eta comes
+  from the clean simulated signal. In the table without verdict, use identical cases and also show how
+  start 0's pass and the right answer change.
+- **If the user's line passes**, use the review's wording: layout and the default check alone answered
+  every selected case at lower cost. Say that a wrong "stop" adds no penalty in this price rule. Also
+  report how often the budget holds a passing fit, how often it finds a differing one, and how often the
+  finite changes alter the answer.
+- Delete "No restart can". Call the unseen-minima estimate a heuristic on area classes.
+- **Your 12 choices:** 1, 2, 4 to 7 and 10 to 12 accepted. Choice 3 is replaced by item 1, choice 8 is
+  accepted with item 4's counts, choice 9 is replaced by item 3.
+- Correct the run budget with the review's timings and the dry run. Add the exact commands.
+
+## Order
+
+1. Rate check (development seeds) and the code changes, at the same time.
+2. The revised plan, pushed. I check it against this list, then give the go for Part A.
