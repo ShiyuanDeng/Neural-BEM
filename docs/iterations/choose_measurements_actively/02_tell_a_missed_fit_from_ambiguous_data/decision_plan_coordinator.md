@@ -169,3 +169,9 @@ the terms of all series of one fit, added up.
 - A fit that meets the budget is a known end, not an unknown exception: last accepted state, checked like
   any other, flagged. Keep every fit's sum in its record. Misfits, predictions and checks never count.
 - The same budget holds in Parts A, B and C. Choice 2 of the plan changes accordingly.
+
+**The number is 4,000,000, confirmed.** My rule above contradicted itself: four times the largest sum
+gives 3 million, while its example said 4 million. I keep 4 million, chosen before any test seed. I
+recounted the evidence (`results/active_sensing/2026-12-23_add_up_the_series_terms/`): all 2,629 passing
+development fits end in the same state and misfit; largest sums FEW 744,554, MIDDLE 581,972, MANY 346,874;
+none above 1 million. I read the budget in `line_fit.py` at `a01453d8a`: it is as decided above.
