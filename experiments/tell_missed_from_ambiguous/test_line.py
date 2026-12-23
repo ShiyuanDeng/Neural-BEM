@@ -314,3 +314,46 @@ def test_a_fit_at_the_budget_is_recorded_and_checked_like_any_other(tmp_path):
     assert line['met_budget'] == 1 and line['series_terms'] == record['series_terms'] and set(line) <= set(L.FIELDS)
     assert L.SETTINGS.series_budget == G.SETTINGS.series_budget == X.SERIES_BUDGET
     assert X.FitSettings(**json.loads(json.dumps(L.SETTINGS.described()))) == L.SETTINGS
+
+
+def solves_fail(monkeypatch, fail, at):
+    """Let the solver's own factorisation fail at one call, so that the stage catches a ValueError as it does in a real fit."""
+    real, seen = X.modal_muller.a4_fields.factorize, []
+
+    def factorize(*arguments):
+        seen.append(1)
+        return fail() if len(seen) == at else real(*arguments)
+    monkeypatch.setattr(X.modal_muller.a4_fields, 'factorize', factorize)
+
+
+def wrapped_key_error():
+    try:
+        raise KeyError('made up')
+    except KeyError as exc:
+        raise ValueError('wrapped') from exc
+
+
+@pytest.mark.parametrize('fail, inner', ((wrapped, 'MemoryError'), (wrapped_key_error, 'KeyError')))
+def test_an_error_kept_inside_a_stage_is_raised_unless_it_is_numerical(fail, inner, tmp_path, monkeypatch):
+    returned, real = [], X.fit
+    monkeypatch.setattr(X, 'fit', lambda *a, **k: returned.append(real(*a, **k)) or returned[-1])
+    solves_fail(monkeypatch, fail, at=7)
+    with pytest.raises(F.NotNumerical, match=inner):
+        MS.fit_start(one_fit(tmp_path))
+    assert returned[0]['outcome'] == 'NUMERICAL_FAILURE' and returned[0]['stages'][-1]['physics_failures']       # not an EXCEPTION
+    assert not list(tmp_path.iterdir())
+
+
+def test_a_failed_solve_inside_a_fit_is_unknown_work_and_a_refusal_by_the_budget_is_not(tmp_path, monkeypatch):
+    with monkeypatch.context() as patch:
+        solves_fail(patch, numerical, at=7)
+        failed = MS.fit_start(one_fit(tmp_path))
+    assert failed['outcome'] == 'NUMERICAL_FAILURE' and failed['valid'] and np.isfinite(failed['misfit_fine'])
+    assert failed['work']['failed_solves'] == 1 and L.work_of(failed)['unknown_work'] == 1
+    assert sum(s['charged_attempts'] for s in failed['stages']) == failed['work']['factorisations']-5+1
+    task = one_fit(tmp_path)
+    task['settings'] = dict(ladder=False, final_iterations=3, series_budget=200)
+    refused = MS.fit_start(task)
+    assert refused['met_budget'] and refused['outcome'] == 'NUMERICAL_FAILURE'
+    assert refused['work']['failed_solves'] == 0 and L.work_of(refused)['unknown_work'] == 0
+    assert L.work_of(dict(refused, work=dict(refused['work'], failed_reciprocal_solves=1)))['unknown_work'] == 1

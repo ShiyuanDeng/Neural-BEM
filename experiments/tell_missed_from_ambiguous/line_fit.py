@@ -148,12 +148,13 @@ class SeriesBudget:
     """The solver's ``forward_solve`` for one fit. It adds up the log-series terms and ends the fit when they pass the budget.
 
     Each outline counts once, when its geometry is built. During a solve the context allows a series no more terms than
-    are left, so the solver refuses the outline by its own cap error and the fit ends with its last accepted state
-    (``met``). The refused series is not in ``terms``. Without a budget it only counts.
+    are left, so the solver refuses the outline by its own cap error and the fit ends with its last accepted state.
+    The refused series is not in ``terms``; ``refused`` counts the refusals, which cost no factorisation. Without a
+    budget it only counts.
     """
 
     def __init__(self, context, budget):
-        self.context, self.budget, self.terms, self.met = context, budget, 0, False
+        self.context, self.budget, self.terms, self.refused = context, budget, 0, 0
 
     def __call__(self, *arguments):
         context, settings = self.context, self.context.settings
@@ -165,7 +166,7 @@ class SeriesBudget:
         try:
             result = modal_muller.forward_solve(*arguments, context=context)
         except ValueError as exc:
-            self.met = self.met or tight and 'Chebyshev terms' in str(exc)
+            self.refused += int(tight and 'Chebyshev terms' in str(exc))
             raise
         finally:
             context.settings = settings
@@ -209,7 +210,9 @@ class FitResult:
     cap_hits: int                # trial outlines refused by the log-series cap or the budget; the first one ends the fit
     series_terms: int            # log-series terms of all outlines of the fit; the final misfit is not in them
     met_budget: bool             # the fit ended at ``series_budget``
-    work: dict                   # factorisations, right-hand sides, reciprocal solves; only calls that ended
+    work: dict                   # factorisations, right-hand sides, reciprocal solves; only calls that ended. The failed
+                                 # ones are counted apart, without the refusals by the budget; the stages hold
+                                 # ``charged_attempts``, which are charged before a solve and hold the failed ones too
     final_traceback: object = None   # why the final misfit could not be computed; the call that failed is not in ``work``
 
     def record(self):
@@ -256,14 +259,15 @@ def fit_line(traces, data, eta, start, *, permittivity=None, settings=DEFAULT, o
     solves = result['fit_work']['solves']
     stages = tuple(dict(stage=s['stage'], M=s['M'], stop=s['stop'] or s['outcome'], accepted=s['accepted_steps'],
                         rejected=s['geometry_proposals']-s['accepted_steps'],
-                        factorisations=sum(n for key, n in solves.items() if key.startswith(s['stage']+':')),
+                        charged_attempts=sum(n for key, n in solves.items() if key.startswith(s['stage']+':')),
                         loss=s['final_loss'], seconds=s['seconds']) for s in result['stages'])
     cap_hits = sum('Chebyshev terms' in f['message'] for s in result['stages'] for f in s['physics_failures'])
     final_solves = len(solved)
     return FitResult(state, final, 2*data.size, S.state_problem(state), result['outcome'],
-                     stages[-1]['stop'] if stages else result['detail'], stages, perf_counter()-started, cap_hits, solve.terms, solve.met,
+                     stages[-1]['stop'] if stages else result['detail'], stages, perf_counter()-started, cap_hits, solve.terms, solve.refused > 0,
                      dict(factorisations=evaluations+final_solves, forward_right_hand_sides=(evaluations+final_solves)*len(traces),
                           reciprocal_solves=derivatives, reciprocal_right_hand_sides=derivatives*len(traces),
                           final_misfit_solves=final_solves,
+                          failed_solves=counts['failed_evaluations']-solve.refused, failed_reciprocal_solves=counts['failed_derivatives'],
                           stage_seconds=result['physics']['stage_seconds'],
                           geometry_seconds={k: v for k, v in result['geometry_work'].items() if k.endswith('_seconds')}), failed)

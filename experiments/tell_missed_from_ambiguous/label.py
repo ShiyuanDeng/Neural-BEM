@@ -38,7 +38,7 @@ fits that ended at the budget on their log series, by the kind of their end: suc
 Work: a fit's own factorisations and right-hand sides include its final misfit. The check at twice the resolution
 and the weak-scatterer solve of start 0 are kept beside them, and ``all_`` totals hold the three. They count the calls
 that ended. A call that raised, in the fit, its final misfit or its check, is unknown work: such fits are counted
-beside every total. Start 0 is
+beside every total. An outline refused by the budget on series terms is not: it costs no factorisation. Start 0 is
 sunk for every policy, so a case has two costs: the work done, and the continued search (starts 1 to 199).
 """
 import argparse
@@ -299,14 +299,16 @@ DATA_SOLVES = FREQUENCIES*len(NODES)             # nodal factorisations behind t
 def work_of(record):
     """The work of one fit, its fine check and start 0's own solve: the calls that ended.
 
-    ``unknown_work`` is 1 if a call raised: the fit (its own work is then None), its final misfit or its fine check.
+    ``unknown_work`` is 1 if a call raised: the fit (its own work is then None), a solve inside it, its final misfit or
+    its fine check. An outline refused by the budget is no such call.
     Records written before ``fine_solves`` and ``start_solves`` existed are read by their ends.
     """
     no_end, traces = C.end_kind(record) == C.NO_END, record.get('count', 0)//(2*FREQUENCIES)
     line = dict.fromkeys(WORK) if no_end else {k: record['work'][k] for k in WORK}
     checks = record.get('fine_solves', FREQUENCIES*('misfit_fine' in record))
     first = record.get('start_solves', int(not no_end and record.get('index') == 0 and not record.get('given_start')))
-    raised = no_end or 'final_traceback' in record or 'exception' in (record.get('fine_problem'), record['problem'])
+    inside = not no_end and record['work'].get('failed_solves', 0)+record['work'].get('failed_reciprocal_solves', 0) > 0
+    raised = no_end or inside or 'final_traceback' in record or 'exception' in (record.get('fine_problem'), record['problem'])
     return dict(line, fine_factorisations=checks, fine_right_hand_sides=checks*traces,
                 start_factorisations=first, start_right_hand_sides=first*traces, unknown_work=int(raised))
 

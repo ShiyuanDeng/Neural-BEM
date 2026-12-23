@@ -59,6 +59,14 @@ def numerical_traceback():
 
 
 def raise_unless_numerical(result):
-    """The runner returns any error as the outcome EXCEPTION with its traceback. All but the numerical ones are raised."""
-    if result['outcome'] == 'EXCEPTION' and kind_of(result['detail']) != 'numerical':
-        raise NotNumerical(result['detail'])
+    """Raise any error that the runner returned and that is not numerical.
+
+    It returns errors in two places: as the outcome EXCEPTION, and, for a solve that raised a ValueError, among the
+    ``physics_failures`` of the stage, which then ends as a numerical failure. Such a ValueError can wrap another error.
+    """
+    returned = [failure.get('traceback', '') for stage in result['stages'] for failure in stage['physics_failures']]
+    if result['outcome'] == 'EXCEPTION':
+        returned.append(result['detail'])
+    for text in returned:
+        if kind_of(text) != 'numerical':
+            raise NotNumerical(text)
