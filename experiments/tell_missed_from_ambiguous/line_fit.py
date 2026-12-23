@@ -1,0 +1,190 @@
+"""One fit of one case with the project's default method, from a given start.
+
+Default method: ``modal_muller`` + ``slider``, real data only, recovered contrast, band-1 warm-up on
+the lowest frequency, localization none (``runner.fit`` with a real-only policy). In the terms of
+docs/reference/inverse_information_chain.md the whole A1-C12 chain is the project's; this module
+only sets it up for the line array and reads the end state back in metres.
+
+What differs from the TG-002 schedule, and why:
+
+- Frequencies. The TG-002 ladder is 0.5, +0.75, +1.0, +1.25 GHz after a 0.25 GHz warm-up; the scene has
+  0.4 to 1.2 GHz. Here: warm-up on 0.4; ladder 0.6, +0.8, +1.0, +1.2; then the whole catalog.
+- Shape bands. TG-002 uses M = floor(3 k) in the ladder and then releases M = 11 to 37. The bodies here are
+  band-2 curves, so M stays at one small value after the warm-up (``update_modes``; None gives the
+  project's ladder rule) and there is one whole-catalog stage, with no later release and no frontier.
+- Storage is the project's ladder rule, 2M+2. The slider needs it: a normal move of harmonic M that
+  keeps the speed even uses modes 1-M and 1+M. Stored at band 2 it can hardly bend a circle, and
+  one fit then took about 4000 factorisations. So an end curve has 2M+2 modes, not 2.
+- Resolution. K_trace 24 and workspace 48 instead of 64 and 128: same fields to about 1e-14 here,
+  about six times faster. ``fine`` doubles both, for the misfit check at twice the resolution.
+
+Damping, step limits, iteration caps, work quotas and stops are the project's defaults. eta is declared,
+so the loss is M(q) up to a constant factor, and the default discrepancy stop (``noise_factor`` 1.1)
+ends a stage at M <= 1.21 N on its own data. ``noise_factor=0`` runs on towards the minimum of M.
+"""
+from dataclasses import dataclass, replace
+from time import perf_counter
+
+import numpy as np
+
+from bem_inverse import Execution, FourierCurve, Observation, PointSourceAcquisition, Problem, fit
+from bem_inverse.forward_solvers import modal_muller
+from bem_inverse.material import MaterialUnknown
+from bem_inverse.real_only_policy import RealOnlyPolicy
+
+from . import line_scene as S
+
+LENGTH, ORIGIN = 0.05, 0.12j                     # package length unit (m) and origin, as TG-002's 0.05 m
+BOUNDS = ((-0.40, S.MINIMUM_DEPTH), (0.40, 0.50))  # the fit's box in metres: y >= 0.02 and generous elsewhere
+EXECUTION = Execution(device='cpu', frequency_threads=1)
+
+
+@dataclass(frozen=True)
+class FitSettings:
+    update_modes: object = 3            # M after the warm-up; None: the project's ladder rule floor(3 k)
+    noise_factor: float = 1.1           # discrepancy stop at M <= noise_factor^2 N; 0 turns it off
+    step_control: str = 'coefficient'   # how a proposal is limited (BackendConfig.step_control)
+    ladder: bool = True
+    final_iterations: int = 22
+    trace_cutoff: int = 24              # K_trace
+    workspace: int = 48
+
+
+DEFAULT = FitSettings()
+
+
+@dataclass(frozen=True)
+class LinePolicy(RealOnlyPolicy):
+    """Warm-up, frequency ladder and one whole-catalog stage at a fixed small band."""
+    name: str = 'line_array_real_only'
+    line: FitSettings = DEFAULT
+
+    def operations(self, problem, physics):
+        if problem.damped is not None:
+            raise ValueError('Real data only.')
+        line, real, operations = self.line, problem.real, []
+
+        def stage(label, observations, band, quota, iterations, purpose):
+            operation = self._fit(problem, physics, label, observations, band, 2*band+2, quota, iterations, purpose)
+            operations.append(replace(operation, optimizer=replace(operation.optimizer, step_control=line.step_control)))
+
+        def band(observations):
+            return line.update_modes or self._ladder_band(observations)
+
+        stage('warmup_real', real[:1], 1, 600, 44, 'Warm up the prescribed circle on the lowest frequency')
+        if line.ladder:
+            for number, quota in zip(range(1, len(real)), self.prefix_quotas):
+                prefix = real[1:number+1]
+                stage(f'ladder_{number}_real', prefix, band(prefix), quota, 22, 'Real frequency prefix')
+        stage('full_real', real, band(real), 1500, line.final_iterations, 'Whole catalog')
+        return tuple(operations)
+
+
+def policy(settings):
+    # The project's caps on one whole fit (13412 work units, 1800 s) are kept.
+    return LinePolicy(line=settings, noise_factor=settings.noise_factor)
+
+
+def package_curve(state):
+    c = state.coefficients.copy()
+    c[len(c)//2] -= ORIGIN
+    return FourierCurve(c/LENGTH)
+
+
+def state_from(curve, permittivity):
+    c = curve.coefficients*LENGTH
+    c[curve.band] += ORIGIN
+    return S.State(c, permittivity)
+
+
+def package_wavenumber(frequency_hz):
+    return S.wavenumber(frequency_hz)*LENGTH
+
+
+def acquisition(traces):
+    shift = np.array([ORIGIN.real, ORIGIN.imag])
+    sources, receivers = S.antennas(traces)
+    return PointSourceAcquisition((sources-shift)/LENGTH, (receivers-shift)/LENGTH)
+
+
+def physics(settings=DEFAULT, *, fine=False):
+    factor = 2 if fine else 1
+    return modal_muller.ModalMuller(EXECUTION, modal_muller.ModalSettings(
+        trace_cutoff=factor*settings.trace_cutoff, coefficient_workspace=factor*settings.workspace))
+
+
+def predict(state, traces, settings=DEFAULT, *, fine=False):
+    """F(q) for any traces, axes (frequency, trace), at the fit's settings or at twice the resolution."""
+    context, curve, antennas = physics(settings, fine=fine), package_curve(state), acquisition(traces)
+    token = context.resolution_profile(curve.band)['production']
+    blank = np.ones(antennas.data_shape)          # the solver reads the antennas and the wavenumber only
+    return np.array([modal_muller.forward_solve(curve, Observation(package_wavenumber(f), antennas, blank, f),
+                                                state.permittivity/S.BACKGROUND_PERMITTIVITY, token,
+                                                context=context).prediction for f in S.FREQUENCIES_HZ])
+
+
+def misfit(state, traces, data, eta, settings=DEFAULT, *, fine=False):
+    """M(q) = ||(F(q) - y)/eta||^2 over the real and imaginary parts."""
+    return float(np.sum(np.abs(predict(state, traces, settings, fine=fine)-data)**2)/eta**2)
+
+
+@dataclass(frozen=True, eq=False)
+class FitResult:
+    state: S.State
+    misfit: float                # M at the fit's resolution (nan if the end state cannot be solved)
+    count: int                   # N, the number of real data
+    problem: object              # None, or why the end state is not valid
+    outcome: str                 # the runner's outcome; COMPLETED_SCHEDULE is the normal one
+    stop: object                 # why the last stage stopped
+    stages: tuple
+    seconds: float               # wall time of the fit and its final misfit
+    work: dict                   # factorisations, right-hand sides, reciprocal solves
+
+    def record(self):
+        return dict(state=self.state.record(), misfit=self.misfit, count=self.count, valid=self.problem is None,
+                    problem=self.problem, area=self.state.area, outcome=self.outcome, stop=self.stop,
+                    stages=list(self.stages), seconds=self.seconds, work=self.work)
+
+
+def fit_line(traces, data, eta, start, *, permittivity=None, settings=DEFAULT, output=None):
+    """Fit q to ``data`` (frequency, trace) from ``start``. ``permittivity`` holds it at that value, shape free.
+
+    ``output`` is a folder for the runner's own step-by-step records, for debugging only.
+    """
+    started = perf_counter()
+    antennas, data = acquisition(traces), np.asarray(data, complex)
+    if data.shape != (len(S.FREQUENCIES_HZ), len(traces)):
+        raise ValueError('Data axes are (frequency, trace).')
+    held = permittivity is not None
+    contrast = (permittivity if held else start.permittivity)/S.BACKGROUND_PERMITTIVITY
+    real = tuple(Observation(package_wavenumber(f), antennas, row, f, sigma_real_imag=eta)
+                 for f, row in zip(S.FREQUENCIES_HZ, data))
+    context = physics(settings)
+    result = fit(Problem(package_curve(start), real, None, contrast, length_unit_m=LENGTH, origin_m=ORIGIN,
+                         bounds_m=BOUNDS),
+                 solver='modal_muller', execution=EXECUTION, physics=context,
+                 forward_solve=lambda *a: modal_muller.forward_solve(*a, context=context),
+                 geometry_update='slider', policy=policy(settings), material=None if held else MaterialUnknown(),
+                 output=output)
+    coefficients = np.array(result['final_curve']['real'])+1j*np.array(result['final_curve']['imag'])
+    state = state_from(FourierCurve(coefficients), S.BACKGROUND_PERMITTIVITY*(contrast if held else
+                                                                              result['final_contrast']))
+    counts = result['physics']['counts']
+    evaluations, derivatives = counts['evaluations'], counts['derivatives']
+    try:
+        final = misfit(state, traces, data, eta, settings)
+    except (ValueError, ArithmeticError, np.linalg.LinAlgError):
+        final = float('nan')
+    solves = result['fit_work']['solves']
+    stages = tuple(dict(stage=s['stage'], M=s['M'], stop=s['stop'] or s['outcome'], accepted=s['accepted_steps'],
+                        rejected=s['geometry_proposals']-s['accepted_steps'],
+                        factorisations=sum(n for key, n in solves.items() if key.startswith(s['stage']+':')),
+                        loss=s['final_loss'], seconds=s['seconds']) for s in result['stages'])
+    final_solves = len(S.FREQUENCIES_HZ)
+    return FitResult(state, final, 2*data.size, S.state_problem(state), result['outcome'],
+                     stages[-1]['stop'] if stages else result['detail'], stages, perf_counter()-started,
+                     dict(factorisations=evaluations+final_solves, forward_right_hand_sides=(evaluations+final_solves)*len(traces),
+                          reciprocal_solves=derivatives, reciprocal_right_hand_sides=derivatives*len(traces),
+                          final_misfit_solves=final_solves,
+                          stage_seconds=result['physics']['stage_seconds'],
+                          geometry_seconds={k: v for k, v in result['geometry_work'].items() if k.endswith('_seconds')}))
