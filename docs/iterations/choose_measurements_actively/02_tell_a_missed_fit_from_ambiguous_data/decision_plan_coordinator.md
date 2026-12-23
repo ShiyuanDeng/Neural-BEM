@@ -77,3 +77,19 @@
 
 1. Rate check (development seeds) and the code changes, at the same time.
 2. The revised plan, pushed. I check it against this list, then give the go for Part A.
+
+## After the rate check (23 December, 14:30 UTC)
+
+Rate check: `results/active_sensing/2026-12-23_check_strict_missed_rate/rate.json` (`e631c0bce`). On MANY,
+development seeds 0 to 99, 4 look strictly missed; 24 look stuck, 3 agree in area, 18 defaults end
+invalid, 51 pass. It used 20 drawn starts a case, not 200, so it is an estimate.
+
+- **The pass line reads the strict group**, as item 1 says.
+- **The seed limit is 1,200**, up from 600, for every group, fixed before any test seed. I recounted the
+  chance of 20 strict cases: at a 4% rate 0.83 with 600 seeds and above 0.99 with 1,200; at 2%, 0.02 and
+  0.82. The other rules stay: seed order, blocks open only while a group is short, 200 starts a case.
+- A group still short at 1,200 is reported as short, and the line is not read as passed.
+- The stuck share is a main read-out: how often no start of 200 passes, on all MANY cases searched, with
+  the number of cases and how they were chosen.
+- **Machine:** another user is running jobs again. Launch at `nice -n 10`, with a worker count that leaves
+  them their cores, under the memory guard. No stop on time.
