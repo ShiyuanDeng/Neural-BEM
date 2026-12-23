@@ -222,9 +222,13 @@ def markdown(summary):
             (GROUP_NAMES[g], r['cases'], r['holds_a_passing_state'], f"{r['a_passing_state_differs_from_start_0']} of {r['start_0_has_a_valid_end']}",
              r['finite_changes_alter_the_answer']) for g in GROUP_NAMES if g in part['readings'] for r in [part['readings'][g]]])
         if part['costs']:
+            at_one = part['failed_calls_at_one']
             table(f'Cost at {budget} starts over the pass-line cases, in factorisations', ('Price of 8 traces', *policies), [
                 (name, *(f'{costs[p]:,.0f}' for p in policies)) for name, costs in part['costs'].items()]+[
-                ('fits with unknown work behind it', *(part['fits_with_unknown_work'][p] for p in policies))])
+                (f'{name}, each failed call at one factorisation', *(f'{costs[p]:,.0f}' for p in policies)) for name, costs in at_one['costs'].items()]+[
+                ('failed calls behind it', *(at_one['failed_calls'][p] for p in policies)),
+                ('fits with unknown work behind it', *(part['fits_with_unknown_work'][p] for p in policies)),
+                ('of these, without any counts (no bound)', *(at_one['fits_without_counts'][p] for p in policies))])
         if part['middle']:
             middle = part['middle']
             for key, title in ((None, f"{middle['cases']} cases, {middle['stuck']} stuck"), ('without_stuck', 'without the stuck cases')):
@@ -238,6 +242,7 @@ def markdown(summary):
                 (p, right, *(middle['table'][p][right][given] for given in answers)) for p in policies for right in answers])
         if 'verdict' in part:
             table('The pass line', ('Part', 'Holds'), [(k.replace('_', ' '), 'yes' if v else 'no') for k, v in part['verdict'].items()]+[
+                ('the cost test changes with each failed call at one factorisation', 'yes' if part['failed_calls_at_one']['cost_test_changes'] else 'no')]+[
                 (f'fits with unknown work: {p}', part['fits_with_unknown_work'][p]) for p in ('rule', 'always compute', 'always measure')])
     gaps, listed = summary['gaps'], lambda counts: ', '.join(f'{n} {name}' for name, n in counts.items()) or 'none'
     three = lambda kind: f"{gaps['overstated']['fit'][kind]} of {gaps['complete_candidates']} (twice the resolution: {gaps['overstated']['fine'][kind]})"

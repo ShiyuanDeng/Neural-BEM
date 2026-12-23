@@ -72,6 +72,29 @@ def test_totals_and_shares():
     assert R.shares(rows)['ambiguous'] == dict(cases=1, correct={'rule': 0, 'always compute': 0})
 
 
+def test_failed_calls_of_a_fit():
+    fit = lambda **more: dict(end(), work=dict(failed_solves=2, failed_reciprocal_solves=1), **more)
+    assert R.failed_calls(end() | dict(work={})) == 0 and R.failed_calls(fit()) == 3
+    assert R.failed_calls(fit(final_traceback='')) == 4 and R.failed_calls(fit(fine_problem='exception')) == 4
+    raised = dict(valid=False, problem='exception')
+    assert R.failed_calls(raised) is None and R.add_failed([raised, fit(), fit()]) == (6, 1)
+
+
+def test_failed_calls_at_one_factorisation_can_change_the_cost_test():
+    def row(own_failed):
+        policy = lambda answer, own=0, failed=(0, 0): dict(answer=answer, own=own, own_failed=failed)
+        return dict(seed=1, layout='few', right_answer=C.MEASURE, policies={
+            'rule': policy(C.MEASURE, 95, own_failed), 'always compute': policy(C.COMPUTE), 'always measure': policy(C.MEASURE)})
+    search, lost = {(1, 'few'): 100, (2, 'few'): 7}, {(1, 'few'): (3, 1)}
+    # The rule: 95 + 200. Always compute pays for the search and its 3 failed calls, then the right answer.
+    few, many = (R.failed_at_one([row((n, 0))], search, 200, lost) for n in (4, 9))
+    assert few['costs']['equal'] == {'rule': 299, 'always compute': 303, 'always measure': 200}
+    assert few['failed_calls'] == {'rule': 4, 'always compute': 3, 'always measure': 0}
+    assert few['fits_without_counts'] == {'rule': 0, 'always compute': 1, 'always measure': 0}
+    assert not few['cost_test_changes'] and many['cost_test_changes']
+    assert many['cost_test']['at_zero']['cheaper_than_always_compute'] and not many['cost_test']['at_one']['cheaper_than_always_compute']
+
+
 def middle(right, given, count, layout='middle', outcome='unique'):
     """``count`` made-up cases with one right answer and one answer given by the rule."""
     answer = lambda a: dict(answer=a, correct=a == right)

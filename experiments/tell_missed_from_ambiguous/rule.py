@@ -11,7 +11,8 @@ chosen at each budget; a state chosen at two budgets is refitted once.
 
 Cost is counted in factorisations, the fine check of every fit included. Start 0 has ended before any policy
 acts, so no policy pays for it, and "compute more" costs the case's continued search, starts 1 to 199. A fit
-whose work is unknown because it raised is counted beside every cost that would include it.
+whose work is unknown because it raised is counted beside every cost that would include it. The totals are also given with every failed call at one
+factorisation, the most it can cost, and ``cost_test_changes`` says whether that decides the cost test.
 
     PYTHONPATH=solvers:. python -m experiments.tell_missed_from_ambiguous.rule run --out <run> --workers 14
     PYTHONPATH=solvers:. python -m experiments.tell_missed_from_ambiguous.rule answers --out <run>
@@ -90,6 +91,21 @@ def price(answer, right, own, search, traces):
     """Factorisations of a policy on one case: its own fits, its answer, and the right one if it was wrong."""
     of = {C.COMPUTE: search, C.MEASURE: traces, C.STOP: 0.}
     return own+of[answer]+(of[right] if answer != right else 0.)
+
+
+def failed_calls(record):
+    """Calls of a fit that raised, each at most one factorisation: the solves and reciprocal solves inside it, its final
+    misfit and its fine check. None if the fit raised and returned no state: its counts are lost and have no such bound."""
+    if C.end_kind(record) == C.NO_END:
+        return None
+    inside = record['work'].get('failed_solves', 0)+record['work'].get('failed_reciprocal_solves', 0)
+    return inside+('final_traceback' in record)+('exception' in (record.get('fine_problem'), record['problem']))
+
+
+def add_failed(records):
+    """(failed calls of these fits, fits whose counts are lost)."""
+    calls = [failed_calls(r) for r in records]
+    return sum(n for n in calls if n is not None), calls.count(None)
 
 
 # --- the fits ---------------------------------------------------------------------------------------
@@ -190,12 +206,12 @@ def case_answers(rule, entry, budget):
     ruled, unruled = L.cost(starts[1:]+changed), L.cost(starts[1:])
     nothing = dict(all_factorisations=0, fits_with_unknown_work=0)
     policies = {
-        'rule': (rule_answer(both), ruled),
-        'rule without finite changes': (rule_answer(starts), unruled),
-        'unseen minima': (unseen_answer(starts), unruled),
-        'trace count': (trace_count_answer(case[1], starts[0]), nothing),
-        'always compute': (C.COMPUTE, nothing),
-        'always measure': (C.MEASURE, nothing),
+        'rule': (rule_answer(both), ruled, starts[1:]+changed),
+        'rule without finite changes': (rule_answer(starts), unruled, starts[1:]),
+        'unseen minima': (unseen_answer(starts), unruled, starts[1:]),
+        'trace count': (trace_count_answer(case[1], starts[0]), nothing, []),
+        'always compute': (C.COMPUTE, nothing, []),
+        'always measure': (C.MEASURE, nothing, []),
     }
     good = [r for r in both if C.passes(r)]
     new = [r['area'] for r in good]+(entry['area_range'] or [])
@@ -203,7 +219,8 @@ def case_answers(rule, entry, budget):
     return dict(
         seed=case[0], layout=case[1], label=entry['label'], outcome=entry['outcome'], budget=budget, right_answer=entry['right_answer'],
         policies={name: dict(answer=answer, own=own['all_factorisations'], own_unknown=own['fits_with_unknown_work'],
-                             correct=answer == entry['right_answer']) for name, (answer, own) in policies.items()},
+                             own_failed=add_failed(fits), correct=answer == entry['right_answer'])
+                  for name, (answer, own, fits) in policies.items()},
         differs_from_start_0=differs_from_start_0(both), changes_alter_the_answer=policies['rule'][0] != policies['rule without finite changes'][0],
         passing_starts=sum(map(C.passes, starts)), passing_changes=sum(map(C.passes, changed)), differing_states_from=found,
         label_doubt=entry['outcome'] == 'unique' and C.differs(min(new), max(new)), changed_state=base,
@@ -218,10 +235,30 @@ def total_costs(rows, search, mean_search):
                    for policy in rows[0]['policies']} for name, ratio in PRICES.items()}
 
 
+def failed_at_one(rows, search, mean_search, search_failed):
+    """The total costs with every failed call at one factorisation, and what that does to the cost test.
+
+    The price of a trace stays as Part A set it. ``fits_without_counts`` are behind each policy's cost and have no
+    bound: they returned no state. ``search_failed`` is ``add_failed`` of each case's continued search.
+    """
+    case = lambda r: (r['seed'], r['layout'])
+    dearer = [dict(r, policies={p: dict(v, own=v['own']+v['own_failed'][0]) for p, v in r['policies'].items()}) for r in rows]
+    behind = lambda i: {p: sum(r['policies'][p]['own_failed'][i]+(search_failed[case(r)][i] if pays_for_the_search(r, p) else 0)
+                               for r in rows) for p in rows[0]['policies']}
+    costs = total_costs(dearer, {c: n+search_failed[c][0] for c, n in search.items() if c in search_failed}, mean_search)
+    tests = dict(at_zero=cost_test(total_costs(rows, search, mean_search)['equal']), at_one=cost_test(costs['equal']))
+    return dict(costs=costs, failed_calls=behind(0), fits_without_counts=behind(1), cost_test=tests,
+                cost_test_changes=tests['at_zero'] != tests['at_one'])
+
+
+def pays_for_the_search(row, policy):
+    return C.COMPUTE in (row['policies'][policy]['answer'], row['right_answer'])
+
+
 def unknown_work(rows, search_unknown):
     """Fits with unknown work behind each policy's cost over these cases: its own, and those of the searches it pays for."""
     return {policy: sum(r['policies'][policy]['own_unknown'] + (search_unknown[r['seed'], r['layout']]
-                        if C.COMPUTE in (r['policies'][policy]['answer'], r['right_answer']) else 0) for r in rows)
+                        if pays_for_the_search(r, policy) else 0) for r in rows)
             for policy in rows[0]['policies']}
 
 
@@ -281,11 +318,15 @@ def middle_reading(rows):
                            for given in answers_} for right in answers_} for p in rows[0]['policies']})
 
 
+def cost_test(costs):
+    """The cost half of the pass line, from the total costs at the equal price."""
+    return dict(cheaper_than_always_compute=costs['rule'] < costs['always compute'],
+                cheaper_than_always_measure=costs['rule'] < costs['always measure'])
+
+
 def verdict(missed, ambiguous, costs, complete):
     """The user's pass line at 20 starts, from the correct answers of the two groups and the costs at the equal price."""
-    parts = dict(groups_complete=bool(complete), missed=missed >= LINE_CORRECT, ambiguous=ambiguous >= LINE_CORRECT,
-                 cheaper_than_always_compute=costs['rule'] < costs['always compute'],
-                 cheaper_than_always_measure=costs['rule'] < costs['always measure'])
+    parts = dict(groups_complete=bool(complete), missed=missed >= LINE_CORRECT, ambiguous=ambiguous >= LINE_CORRECT, **cost_test(costs))
     return dict(parts, passed=all(parts.values()))
 
 
@@ -299,6 +340,7 @@ def answers(out):
     line = {tuple(c): group for group, some in labels['pass_line'].items() for c in some}     # case -> its group of the line
     search = {(e['seed'], e['layout']): e['continued_search']['all_factorisations'] for e in entries}
     search_unknown = {(e['seed'], e['layout']): e['continued_search']['fits_with_unknown_work'] for e in entries}
+    search_failed = {case: add_failed(L.read_records(L.case_folder(out, case), labels['sizes']['starts'])[1:]) for case in line}
     rows, summary = [case_answers(rule, e, b) for b in budgets for e in entries], {}
     for budget in budgets:
         here = [r for r in rows if r['budget'] == budget]
@@ -308,6 +350,8 @@ def answers(out):
         costs = total_costs(on_line, search, labels['mean_continued_search_factorisations']) if on_line else None
         summary[budget] = dict(all_cases=shares(here), pass_line=groups or None, costs=costs,
                                fits_with_unknown_work=unknown_work(on_line, search_unknown) if on_line else None,
+                               failed_calls_at_one=failed_at_one(on_line, search, labels['mean_continued_search_factorisations'],
+                                                                 search_failed) if on_line else None,
                                readings=readings(here), middle=middle_reading(here))
         if budget == LINE_BUDGET and on_line:
             summary[budget]['verdict'] = verdict(correct('missed'), correct('ambiguous'), costs['equal'], labels['complete'])
