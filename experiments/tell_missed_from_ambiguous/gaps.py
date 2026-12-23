@@ -48,7 +48,7 @@ from .finite_changes import SMALLEST_MOVE, polygon  # noqa: E402
 from .failures import numerical_traceback  # noqa: E402
 from .pool import finish, run_part, write_json  # noqa: E402
 
-SETTINGS = X.FitSettings(noise_factor=0., stages='full_only', wall_limit=False)
+SETTINGS = X.FitSettings(noise_factor=0., stages='full_only', wall_limit=False, series_budget=X.SERIES_BUDGET)
 SHIFT = S.LIGHT_SPEED/(max(S.FREQUENCIES_HZ)*np.sqrt(S.BACKGROUND_PERMITTIVITY))/10   # a tenth of the shortest wavelength
 STARTS, SHARED = 6, 2
 OVERSTATED, SMALLEST_DIFFERENCE = 3., 1.     # single over many; the least difference that counts for the excess
@@ -364,7 +364,8 @@ def count_all(rows):
         area_behind_the_gap=dict(over_rival=areas('area_over_rival'), over_object_1=areas('area_over_object_1')),
         refits=len(every), refits_raised=sum(not f['ended'] for f in every), left_out=tally(f['left_out'] for f in every if f['left_out']),
         outcomes=tally(f['outcome'] for f in every),
-        without_a_step=sum(f['steps'] == 0 for f in every), ended_at_cap=sum(bool(f['ended_at_cap']) for f in every), stops=tally(f['stop'] for f in every),
+        without_a_step=sum(f['steps'] == 0 for f in every), ended_at_cap=sum(bool(f['ended_at_cap']) for f in every),
+        met_budget=sum(bool(f.get('met_budget')) for f in every), stops=tally(f['stop'] for f in every),
         shared=tally(s for c in candidates for s in c['shared']),
         largest_change_at_twice_the_resolution=max((abs(c['fine'][k]-c['fit'][k]) for c in complete for k in ('gap', 'single_start_gap')), default=None))
 
@@ -385,7 +386,7 @@ def collect(out):
                                  **{name: dict(candidate_gaps(pair, refits, a, name), lowest_known=lowest_known(known, a, name)) for name in RESOLUTIONS})
                             for a, trace in enumerate(candidate_traces())],
                 refits=[dict(candidate=r['candidate'], start=r['start'], ended=r['ended'], left_out=r['left_out'], outcome=r.get('outcome'), stop=r.get('stop'), steps=r.get('steps'),
-                             ended_at_cap=r.get('ended_at_cap'), misfit=r.get('misfit'), area_over_rival=r.get('area_over_rival'),
+                             ended_at_cap=r.get('ended_at_cap'), met_budget=r.get('met_budget'), series_terms=r.get('series_terms'), misfit=r.get('misfit'), area_over_rival=r.get('area_over_rival'),
                              area_over_object_1=r.get('area_over_object_1'), old=r['scores']['fit']['old'] if r['scores'] else None,
                              factorisations=r['work']['factorisations'] if 'work' in r else None) for r in refits])
         rows.append(row)

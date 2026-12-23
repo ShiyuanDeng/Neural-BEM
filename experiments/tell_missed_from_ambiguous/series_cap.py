@@ -4,6 +4,8 @@ The log series of one trial outline needs more terms the nearer the outline come
 length. This module runs development fits again from the same starts, with a hook on the series that notes, for each
 fit, its longest series, the terms of all its series added up, and when each first passed certain sizes.
 
+``line_fit.SeriesBudget`` is the budget the plan's fits use; the hook here is the reference it is tested against.
+
 Two bounds can act on a replay, and one that a fit never meets leaves it the same fit:
 
 - ``--cap``: the solver's own cap on one series.
@@ -105,7 +107,7 @@ def replay(task):
     X.fit = hooked_fit
     try:
         record = MS.fit_start(dict(folder=folder, name='full_'+name, index=index, seed=seed, traces=case.traces,
-                                   data=case.data, eta=case.eta, settings=asdict(replace(L.SETTINGS, log_degree_cap=cap))))
+                                   data=case.data, eta=case.eta, settings=asdict(replace(L.SETTINGS, log_degree_cap=cap, series_budget=None))))
     finally:
         X.fit = solver_fit
     hook = hooks[0] if hooks else Series(budget)              # no fit if the start itself raised

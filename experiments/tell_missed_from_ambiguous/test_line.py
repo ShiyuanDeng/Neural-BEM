@@ -10,10 +10,12 @@ import pytest
 from experiments.tell_missed_from_ambiguous import many_starts as MS     # first: limits the threads
 from experiments.tell_missed_from_ambiguous import checks as C
 from experiments.tell_missed_from_ambiguous import failures as F
+from experiments.tell_missed_from_ambiguous import gaps as G
 from experiments.tell_missed_from_ambiguous import label as L
 from experiments.tell_missed_from_ambiguous import line_data as D
 from experiments.tell_missed_from_ambiguous import line_fit as X
 from experiments.tell_missed_from_ambiguous import line_scene as S
+from experiments.tell_missed_from_ambiguous import series_cap as SC
 
 
 def test_antennas_are_distinct_and_layouts_are_mirror_images():
@@ -268,3 +270,47 @@ def test_an_error_the_runner_returns_is_raised_unless_it_is_numerical(tmp_path, 
             with pytest.raises(F.NotNumerical):
                 MS.fit_start(one_fit(tmp_path))
             assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize('seed, layout, index', ((0, 'few', 1), (1, 'middle', 2), (3, 'many', 0)))
+def test_the_series_budget_counts_what_a_hook_on_the_routine_counts(seed, layout, index, monkeypatch):
+    case = D.make_case(seed, S.LAYOUTS[layout])
+    begin, real, degrees, contexts = MS.start(seed, index, case.traces, case.data), SC.a1_geometry.log_modulus, [], []
+    make = X.physics
+    monkeypatch.setattr(X, 'physics', lambda *a, **k: contexts.append(make(*a, **k)) or contexts[-1])
+
+    def hook(*arguments):
+        result = real(*arguments)
+        degrees.append(result[1]['degree'])
+        return result
+
+    def fit(budget):
+        contexts.clear()
+        degrees.clear()
+        return X.fit_line(case.traces, case.data, case.eta, begin, settings=X.FitSettings(series_budget=budget))
+
+    monkeypatch.setattr(SC.a1_geometry, 'log_modulus', hook)
+    free = fit(None)
+    terms, last = sum(degrees[:-1]), degrees[-1]                          # the last series is that of the final misfit
+    assert free.series_terms == terms > last and not free.met_budget and len(contexts) == 2
+    exact = fit(terms)                                                    # a budget that is just enough changes nothing
+    assert np.array_equal(exact.state.coefficients, free.state.coefficients) and (exact.misfit, exact.met_budget) == (free.misfit, False)
+    short = fit(terms//2)
+    assert short.met_budget and short.outcome == 'NUMERICAL_FAILURE' and short.cap_hits == 1 and short.series_terms <= terms//2
+    assert contexts[0].settings == make(X.FitSettings(), capped=True).settings and contexts[0].settings.max_log_degree is None      # put back after the error
+    # The last accepted state, with its misfit at both resolutions: checks do not count.
+    assert short.misfit == X.misfit(short.state, case.traces, case.data, case.eta)
+    record = json.loads(json.dumps(short.record()))
+    assert record['met_budget'] and record['series_terms'] == short.series_terms
+
+
+def test_a_fit_at_the_budget_is_recorded_and_checked_like_any_other(tmp_path):
+    task = one_fit(tmp_path, index=1)
+    task['settings'] = dict(ladder=False, final_iterations=3, series_budget=200)
+    record = MS.fit_start(task)
+    assert record['met_budget'] and record['problem'] is None and np.isfinite(record['misfit_fine']) and 'traceback' not in record
+    assert F.kind_of(TRACE+'ValueError: log|W|^2 needs more than 200 Chebyshev terms (beta/Lambda=0.1); curve is nearly self-touching.') == 'numerical'
+    line = L.row('few', record)
+    assert line['met_budget'] == 1 and line['series_terms'] == record['series_terms'] and set(line) <= set(L.FIELDS)
+    assert L.SETTINGS.series_budget == G.SETTINGS.series_budget == X.SERIES_BUDGET
+    assert X.FitSettings(**json.loads(json.dumps(L.SETTINGS.described()))) == L.SETTINGS

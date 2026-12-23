@@ -258,13 +258,15 @@ def test_a_short_control_group_leaves_the_pass_line_complete_and_is_reported(tmp
         area = (1e-3, 2e-3)[index%2] if layout == 'few' else 2e-3 if fails else 1e-3
         invalid = layout == 'many' and seed == 3 and index == 0
         return dict(finished(index, count=20 if layout == 'few' else 80, misfit=1e4 if fails else 9., misfit_fine=9.), seed=seed, area=area,
-                    valid=not invalid, problem='crosses itself' if invalid else None)
+                    valid=not invalid, problem='crosses itself' if invalid else None, met_budget=layout == 'few' and index == 2 or fails)
 
     write_run(tmp_path, sizes, record)
     result = L.collect(tmp_path)
     assert result['complete'] and result['pass_line'] == dict(missed=[[0, 'many'], [1, 'many']], ambiguous=[[0, 'few'], [1, 'few']])
     assert result['groups'] == dict(few='full', missed='full', not_valid='short', control='short', middle='full')
-    assert result['group_sizes']['control'] == dict(searched=1, counted=1, wanted=2)
+    assert result['group_sizes']['control'] == dict(searched=1, counted=1, wanted=2, met_budget={})
+    # The fits that met the budget, by group and by the kind of their end.
+    assert result['group_sizes']['missed']['met_budget'] == {C.FAILS: 2} and result['group_sizes']['few']['met_budget'] == {C.PASSES: 2}
     # A fit without a record stops the collection, which names the parked ones.
     (L.case_folder(tmp_path, (0, 'many'))/'start_0002.json').unlink()
     (tmp_path/'errors').mkdir()

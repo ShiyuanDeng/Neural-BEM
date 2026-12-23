@@ -138,7 +138,7 @@ def table_work(path):
     total = lambda *parts, of: int(sum(number(part+of) for part in parts))
     return dict(fits=len(rows), factorisations=total('', 'fine_', 'start_', of='factorisations'), reciprocal_right_hand_sides=int(number('reciprocal_right_hand_sides')),
                 forward_right_hand_sides=total('forward_', 'fine_', 'start_', of='right_hand_sides'),
-                fine_check_factorisations=int(number('fine_factorisations')), unknown_work=int(number('unknown_work')),
+                fine_check_factorisations=int(number('fine_factorisations')), unknown_work=int(number('unknown_work')), met_budget=int(number('met_budget')),
                 ends=ends_apart([r['kind'] for r in rows], [r['outcome'] for r in rows]), hours=float((seconds.sum()+number('fine_seconds')+number('start_seconds'))/3600),
                 longest_fit_seconds=float(seconds.max()) if len(seconds) else None, fits_over_60_s=int((seconds > 60).sum()),
                 problems=dict(Counter(r['problem'] for r in rows if r['problem'])))
@@ -247,15 +247,16 @@ def markdown(summary):
           for key, name in (('over_rival', 'the rival'), ('over_object_1', 'object 1'))),
         ('cases: all, eligible, without a rival, not scored', f"{gaps['cases']}, {gaps['eligible_cases']}, {gaps['without_rival']}, {gaps['pairs_that_could_not_be_scored']}"),
         ('candidates: all, complete', f"{gaps['candidates']}, {gaps['complete_candidates']}"), ('incomplete candidates', listed(gaps['incomplete'])),
-        ('refits: all, raised, without an accepted step, at the cap', f"{gaps['refits']}, {gaps['refits_raised']}, {gaps['without_a_step']}, {gaps['ended_at_cap']}"),
+        ('refits: all, raised, without an accepted step, at the cap on steps, at the budget on series terms',
+         f"{gaps['refits']}, {gaps['refits_raised']}, {gaps['without_a_step']}, {gaps['ended_at_cap']}, {gaps['met_budget']}"),
         ('refits whose end is left out', listed(gaps['left_out'])), ('shared starts', listed(gaps['shared']))])
     show = lambda work, key, form='{:,}': form.format(work[key]) if key in work else ''
     table('Work', ('Part', 'Fits', 'Factorisations', 'Right-hand sides', 'Reciprocal', 'With unknown work', 'Core hours', 'Wall hours'), [
         (name, show(w, 'fits'), *(show(w, k) for k in WORK), w['unknown_work'], show(w, 'hours', '{:.1f}'), show(w, 'wall_hours', '{:.1f}'))
         for part, name in WORK_NAMES.items() for w in [summary['work'][part]]])
-    ends = {name: summary['work'][part]['ends'] for part, name in (('part_a', 'Part A'), ('part_b', 'Part B'))}
-    table('Ends of the fits', ('Part', *C.KINDS, 'numerical stops', 'runner exceptions'), [(name, *e.values()) for name, e in ends.items()])
-    lines.append("A numerical stop returns a state, which is counted by its kind too. Part C's refits: "
+    ends = {name: dict(summary['work'][part]['ends'], met_budget=summary['work'][part]['met_budget']) for part, name in (('part_a', 'Part A'), ('part_b', 'Part B'))}
+    table('Ends of the fits', ('Part', *C.KINDS, 'numerical stops', 'runner exceptions', 'met the budget'), [(name, *e.values()) for name, e in ends.items()])
+    lines.append("A numerical stop returns a state, which is counted by its kind too. A fit that met the budget on its series terms is one of the numerical stops. Part C's refits: "
                  f"{summary['work']['part_c']['numerical_stops']} numerical stops, {gaps['refits_raised']} raised.\n")
     return '\n'.join(lines)
 

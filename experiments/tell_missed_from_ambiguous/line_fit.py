@@ -25,6 +25,10 @@ ends a stage at M <= 1.21 N on its own data. ``noise_factor=0`` runs on towards 
 Two options, off by default: ``wall_limit=False`` removes the time limit on one fit, so an end state does
 not depend on the machine's load; ``stages='full_only'`` runs the whole-catalog stage alone. With
 ``noise_factor=0`` and a held permittivity the second one is the refit behind a permittivity gap (Part C).
+
+The bound on one fit of plan 02 is ``series_budget``: the terms of the log series of all outlines of a fit, added up. An
+outline that nearly touches itself needs a very long series; a fit that walks along such outlines would hardly ever end.
+The bound counts work, not time, so an end does not depend on the machine. ``SeriesBudget`` counts and enforces it.
 """
 from dataclasses import asdict, dataclass, replace
 from time import perf_counter
@@ -41,6 +45,7 @@ from .failures import numerical_traceback, raise_unless_numerical
 
 LENGTH, ORIGIN = 0.05, 0.12j                     # package length unit (m) and origin, as TG-002's 0.05 m
 BOUNDS = ((-0.40, S.MINIMUM_DEPTH), (0.40, 0.50))  # the fit's box in metres: y >= 0.02 and generous elsewhere
+SERIES_BUDGET = 4_000_000                        # terms of one fit in Parts A, B and C (the coordinator's rule, plan 02)
 EXECUTION = Execution(device='cpu', frequency_threads=1)
 
 
@@ -57,6 +62,7 @@ class FitSettings:
     wall_limit: bool = True             # False: the project's 1800 s limit on one fit is off; the work limit stays
     stages: str = 'default'             # 'full_only': one whole-catalog stage, no warm-up and no ladder
     full_only_iterations: int = 44      # iteration cap of that single stage
+    series_budget: object = None        # log-series terms of all outlines of the fit; the outline that needs more ends it
 
     def __post_init__(self):
         if self.stages not in ('default', 'full_only'):
@@ -65,7 +71,7 @@ class FitSettings:
     def described(self):
         """The settings as a record. Options added after the first searches appear only when they are used,
         so a folder written before them still continues."""
-        later = ('wall_limit', 'stages', 'full_only_iterations')
+        later = ('wall_limit', 'stages', 'full_only_iterations', 'series_budget')
         return {k: v for k, v in asdict(self).items() if k not in later or v != getattr(DEFAULT, k)}
 
 
@@ -138,6 +144,36 @@ def physics(settings=DEFAULT, *, fine=False, capped=False):
         max_log_degree=settings.log_degree_cap if capped else None))
 
 
+class SeriesBudget:
+    """The solver's ``forward_solve`` for one fit. It adds up the log-series terms and ends the fit when they pass the budget.
+
+    Each outline counts once, when its geometry is built. During a solve the context allows a series no more terms than
+    are left, so the solver refuses the outline by its own cap error and the fit ends with its last accepted state
+    (``met``). The refused series is not in ``terms``. Without a budget it only counts.
+    """
+
+    def __init__(self, context, budget):
+        self.context, self.budget, self.terms, self.met = context, budget, 0, False
+
+    def __call__(self, *arguments):
+        context, settings = self.context, self.context.settings
+        own, left = settings.max_log_degree, None if self.budget is None else self.budget-self.terms
+        tight = left is not None and (own is None or left < own)
+        known = context.counters.counts['geometry_cache_hits']
+        if tight:
+            context.settings = replace(settings, max_log_degree=left)
+        try:
+            result = modal_muller.forward_solve(*arguments, context=context)
+        except ValueError as exc:
+            self.met = self.met or tight and 'Chebyshev terms' in str(exc)
+            raise
+        finally:
+            context.settings = settings
+        if context.counters.counts['geometry_cache_hits'] == known:              # a new outline
+            self.terms += result.diagnostics['log_degree']
+        return result
+
+
 def predict(state, traces, settings=DEFAULT, *, fine=False, solved=None):
     """F(q) for any traces, axes (frequency, trace), at the fit's settings or at twice the resolution.
 
@@ -170,7 +206,9 @@ class FitResult:
     stop: object                 # why the last stage stopped
     stages: tuple
     seconds: float               # wall time of the fit and its final misfit
-    cap_hits: int                # trial outlines refused by the log-series cap; the first one ends the fit
+    cap_hits: int                # trial outlines refused by the log-series cap or the budget; the first one ends the fit
+    series_terms: int            # log-series terms of all outlines of the fit; the final misfit is not in them
+    met_budget: bool             # the fit ended at ``series_budget``
     work: dict                   # factorisations, right-hand sides, reciprocal solves; only calls that ended
     final_traceback: object = None   # why the final misfit could not be computed; the call that failed is not in ``work``
 
@@ -179,6 +217,7 @@ class FitResult:
         return dict(failed, state=self.state.record(), misfit=self.misfit, count=self.count, valid=self.problem is None,
                     problem=self.problem, area=self.state.area, outcome=self.outcome, stop=self.stop,
                     stages=list(self.stages), seconds=self.seconds, cap_hits=self.cap_hits,
+                    series_terms=self.series_terms, met_budget=self.met_budget,
                     work=self.work)
 
 
@@ -196,10 +235,11 @@ def fit_line(traces, data, eta, start, *, permittivity=None, settings=DEFAULT, o
     real = tuple(Observation(package_wavenumber(f), antennas, row, f, sigma_real_imag=eta)
                  for f, row in zip(S.FREQUENCIES_HZ, data))
     context = physics(settings, capped=True)
+    solve = SeriesBudget(context, settings.series_budget)
     result = fit(Problem(package_curve(start), real, None, contrast, length_unit_m=LENGTH, origin_m=ORIGIN,
                          bounds_m=BOUNDS),
                  solver='modal_muller', execution=EXECUTION, physics=context,
-                 forward_solve=lambda *a: modal_muller.forward_solve(*a, context=context),
+                 forward_solve=solve,
                  geometry_update='slider', policy=policy(settings), material=None if held else MaterialUnknown(),
                  output=output)
     raise_unless_numerical(result)
@@ -221,7 +261,7 @@ def fit_line(traces, data, eta, start, *, permittivity=None, settings=DEFAULT, o
     cap_hits = sum('Chebyshev terms' in f['message'] for s in result['stages'] for f in s['physics_failures'])
     final_solves = len(solved)
     return FitResult(state, final, 2*data.size, S.state_problem(state), result['outcome'],
-                     stages[-1]['stop'] if stages else result['detail'], stages, perf_counter()-started, cap_hits,
+                     stages[-1]['stop'] if stages else result['detail'], stages, perf_counter()-started, cap_hits, solve.terms, solve.met,
                      dict(factorisations=evaluations+final_solves, forward_right_hand_sides=(evaluations+final_solves)*len(traces),
                           reciprocal_solves=derivatives, reciprocal_right_hand_sides=derivatives*len(traces),
                           final_misfit_solves=final_solves,

@@ -32,7 +32,8 @@ of the parked one keeps its records in ``fits.csv.gz`` but has no label.
 seeds and sizes; seeds from 100 on are refused without ``--test-seeds``, and always in a throwaway folder.
 
 ``complete`` in ``labels.json`` speaks of the pass line alone: 20 Missed and 20 Ambiguous. The state of every group,
-``middle`` included, stands beside it in ``groups`` and ``group_sizes``; a group can be short.
+``middle`` included, stands beside it in ``groups`` and ``group_sizes``; a group can be short. ``met_budget`` counts the
+fits that ended at the budget on their log series, by the kind of their end: such a fit keeps its last accepted state.
 
 Work: a fit's own factorisations and right-hand sides include its final misfit. The check at twice the resolution
 and the weak-scatterer solve of start 0 are kept beside them, and ``all_`` totals hold the three. They count the calls
@@ -63,7 +64,7 @@ from . import many_starts as MS  # noqa: E402
 from .line_data import NODES, make_case  # noqa: E402
 from .pool import finish, run_part, write_json  # noqa: E402
 
-SETTINGS = X.FitSettings(wall_limit=False)       # the default fit without the time limit on one fit
+SETTINGS = X.FitSettings(wall_limit=False, series_budget=X.SERIES_BUDGET)       # the default fit, bounded by its work and not by time
 FIRST_TEST_SEED = 100
 FIXED_GROUPS = ('not_valid', 'control')          # chosen by start 0 alone, so they end at exactly the wanted number
 GROUPS = ('few', 'missed', 'not_valid', 'control')             # searched in rounds; 'middle' is searched whole
@@ -290,7 +291,7 @@ def run(out, sizes, workers, log=print):
 WORK = ('factorisations', 'forward_right_hand_sides', 'reciprocal_right_hand_sides')
 FIELDS = ('seed', 'layout', 'index', 'kind', 'problem', 'misfit', 'misfit_fine', 'area_cm2', 'permittivity', 'outcome', 'stop',
           'accepted', *WORK, 'fine_factorisations', 'fine_right_hand_sides', 'start_factorisations', 'start_right_hand_sides',
-          'cap_hits', 'seconds', 'fine_seconds', 'start_seconds', 'unknown_work', 'peak_memory_mb')
+          'cap_hits', 'series_terms', 'met_budget', 'seconds', 'fine_seconds', 'start_seconds', 'unknown_work', 'peak_memory_mb')
 FREQUENCIES = len(S.FREQUENCIES_HZ)
 DATA_SOLVES = FREQUENCIES*len(NODES)             # nodal factorisations behind the data of one case
 
@@ -317,7 +318,7 @@ def row(layout, r):
         number = lambda v: '' if v is None else f'{v:.7g}'
         line.update(misfit=number(r['misfit']), misfit_fine=number(r.get('misfit_fine')), area_cm2=number(1e4*r['area']),
                     permittivity=number(r['state']['permittivity']), outcome=r['outcome'], stop=r['stop'],
-                    accepted=sum(s['accepted'] for s in r['stages']), cap_hits=r['cap_hits'], seconds=f"{r['seconds']:.2f}",
+                    accepted=sum(s['accepted'] for s in r['stages']), cap_hits=r['cap_hits'], series_terms=r.get('series_terms'), met_budget=int(r.get('met_budget', False)), seconds=f"{r['seconds']:.2f}",
                     fine_seconds=f"{r['fine_seconds']:.2f}" if 'fine_seconds' in r else '')
     if 'start_seconds' in r:
         line.update(start_seconds=f"{r['start_seconds']:.3f}")
@@ -346,6 +347,12 @@ def cost(records):
                 start_seconds=sum(r.get('start_seconds', 0.) for r in records))
 
 
+def at_budget(records):
+    """How many of these fits ended at the budget, by the kind of their end."""
+    kinds = [C.end_kind(r) for r in records if r.get('met_budget')]
+    return {kind: kinds.count(kind) for kind in C.KINDS if kind in kinds}
+
+
 def data_cost(out, cases):
     """Generation of the data: nodal factorisations, right-hand sides and seconds, where the seconds were kept."""
     seconds = [json.loads((case_folder(out, case)/'case.json').read_text()).get('data_seconds') for case in cases]
@@ -371,7 +378,7 @@ def collect(out):
         entry = dict(seed=case[0], layout=case[1], default_kind=C.end_kind(records[0]), default_problem=records[0]['problem'])
         if case in searched:
             other = {k: C.label(case[1], records, k, sizes.starts) for k in ('discrepancy', 'p99')}
-            entry.update(group=searched[case][0], round=searched[case][1], work_done=cost(records), continued_search=cost(records[1:]),
+            entry.update(group=searched[case][0], round=searched[case][1], met_budget=at_budget(records), work_done=cost(records), continued_search=cost(records[1:]),
                          **C.label(case[1], records, starts=sizes.starts),
                          without_verdict={k: {key: v[key] for key in ('label', 'default_passes', 'right_answer')} for k, v in other.items()})
         elif len(records) > 1:
@@ -381,7 +388,8 @@ def collect(out):
     line = dict(missed=pick('missed', 'missed'), ambiguous=pick('ambiguous', 'few'))
     on_line = [c['continued_search'] for c in cases for group in line.values() if [c['seed'], c['layout']] in group]
     sizes_of = {group: dict(searched=len(found), counted=len(found) if group == 'middle' else sum(counted(group, c, search.tallies, sizes)[0] for c in found),
-                            wanted=sizes.middle if group == 'middle' else sizes.cases)
+                            wanted=sizes.middle if group == 'middle' else sizes.cases,
+                            met_budget={kind: n for kind in C.KINDS for n in [sum(c['met_budget'].get(kind, 0) for c in cases if c.get('group') == group)] if n})
                 for group in rounds for found in [[case for one in rounds[group] for case in one]]}
     result = dict(sizes=asdict(sizes), settings=SETTINGS.described(), blocks=blocks, groups=status, group_sizes=sizes_of, pass_line=line,
                   complete=all(len(group) == sizes.cases for group in line.values()),

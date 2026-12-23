@@ -3,6 +3,7 @@
 A known numerical failure (``NUMERICAL``, by name: what the solver itself treats as one) is a result and is recorded.
 Everything else is raised, and the pool runs the task again: a resource failure (memory, files, threads), also when
 another error wraps it, and any error that is not on the list. An unknown error is never recorded as the end of a fit.
+A fit that meets the budget on its log series ends by the solver's own ValueError, so it is a known end and is never parked.
 
 All decisions read the traceback as text, because the runner returns an error inside a fit in that form. Every error
 of a chain must be on the list, so a numerical error raised while another kind was handled is not taken for one.
