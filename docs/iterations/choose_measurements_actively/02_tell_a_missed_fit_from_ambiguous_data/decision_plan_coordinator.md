@@ -196,3 +196,17 @@ small one (one or two cases) on the new freeze. I check this change myself; no t
 **Checked at `789c5e96c`:** both items are done as decided. I read the whole change (three code files and
 their test) and ran the tests of the checks, the labels and the fit: 101 pass. The go for Part A now waits
 for the repeated development fits, the two small dry runs on this commit, and the plan's commit.
+
+## Go for Part A
+
+23 December 2026. **Go for Part A, and for Part A only**, on the freeze `789c5e96c` with the plan `1041a1f50`:
+one launch, up to 1,200 test seeds, `nice -n 10`, workers by the plan's rule. Every condition is met: 29
+saved fits repeat exactly, seed 93 is labelled Missed end to end, the replay of 4,015 fits supports the
+budget, and Part A's files have not changed since the freeze.
+
+- **Our own load counts too:** the dry run of Parts B and C ends, or is stopped, before the launch.
+- **Disk:** 11 GB free on a disk that is 99% full. Part A needs about 0.4 GB at 99,000 fits. Look at the
+  free space with each progress check; tell me below 4 GB. Nobody deletes files to make room.
+- **Unknown work, for the cost test in Part B:** a failed solve costs at most one factorisation. So give
+  the total with every flagged call at zero and at one factorisation, and say if the cost test changes.
+- Parts B and C wait for my second go, which needs the labels and the user's word on births.
