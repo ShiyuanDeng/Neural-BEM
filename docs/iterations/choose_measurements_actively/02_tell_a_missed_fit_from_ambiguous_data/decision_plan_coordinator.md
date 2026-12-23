@@ -105,3 +105,28 @@ no check), and so are the rules for infrastructure errors, for refits that raise
 1. The default of 10 blocks (1,200 seeds) is pushed; `label.py` still says 5 blocks and "600 seeds".
 2. The short dry run of the new Part A on development seeds has ended, labels collected.
 3. `reviewer-codex` has checked Part A's code only (labels, scheduling, pool, launcher) with no must-fix.
+
+## Decision on the check of Part A's code
+
+Check: [review_part_a_code_codex.md](review_part_a_code_codex.md) at `61e30c183`, verdict fix. The strict
+label and the first 20 Missed and Ambiguous agree with the plan. **All four must-fix items are accepted**,
+item 3 with one change.
+
+1. **Errors.** Save only known numerical failures, by a named list. Recognise resource failures in every
+   form the review shows (raised, wrapped, in the returned traceback) and try them again. **An unknown
+   exception is never a label and does not stop the night:** after the retries, park that fit in its own
+   error file, go on with all others, and end with a failure code that names the parked fits. Collection
+   refuses while a searched case has one.
+2. **MIDDLE:** start 0 first, the other starts when its record exists, also after a relaunch.
+3. **Fixed samples:** control and "not valid" stop at exactly 20, across blocks. **Completion: two things,
+   kept apart.** The pass line needs Missed and Ambiguous complete, nothing else. Every group's own state,
+   MIDDLE included, is reported beside it. A short control or "not valid" group is reported as short and
+   does not void the user's line.
+4. **Work counts:** count the calls that completed, flag the failed call as unknown, keep the weak solve
+   once start 0 is made, and record its time.
+
+Also: an exclusive lock held through the workers, in place of the process check alone. After a killed
+worker the launcher waits a minute and goes on by itself, at most twice; then it ends with an error.
+
+**Before the go:** a test for each item; the Part A dry run repeated on the fixed code, with one stop and
+relaunch in it; then a short second look by `reviewer-codex` at the fixes only.
