@@ -2,7 +2,7 @@
 
 The log series of one trial outline needs more terms the nearer the outline comes to touching itself, without an upper
 length. This module runs development fits again from the same starts, with a hook on the series that notes, for each
-fit, the longest series on its whole path and when the path first passed 4,096 to 131,072 terms. The replay itself
+fit, the longest series on its whole path, the terms of all its series together, and when the path first passed 4,096 to 131,072 terms. The replay itself
 has a cap, ``--cap``; a fit that never meets it is the same fit as without one.
 
 - ``run`` replays every fit found in the source folders, each (seed, layout, start) once: first the fits that never
@@ -46,14 +46,15 @@ log_modulus = a1_geometry.log_modulus            # the solver's own, called by t
 
 
 class Longest:
-    """The longest series so far, the outlines built, and the seconds at which each length was first passed."""
+    """The longest series so far, the terms of all series together, the outlines built, and the seconds at which each length was first passed."""
 
     def __init__(self):
-        self.degree, self.outlines, self.passed, self.started = 0, 0, {}, perf_counter()
+        self.degree, self.terms, self.outlines, self.passed, self.started = 0, 0, 0, {}, perf_counter()
 
     def __call__(self, *arguments, **options):
         result = log_modulus(*arguments, **options)
-        self.outlines, self.degree = self.outlines+1, max(self.degree, result[1]['degree'])
+        self.outlines, self.terms = self.outlines+1, self.terms+result[1]['degree']
+        self.degree = max(self.degree, result[1]['degree'])
         for cap in CAPS:
             if self.degree > cap and cap not in self.passed:
                 self.passed[cap] = perf_counter()-self.started
@@ -74,7 +75,7 @@ def replay(task):
                                    data=case.data, eta=case.eta, settings=asdict(replace(L.SETTINGS, log_degree_cap=cap))))
     finally:
         a1_geometry.log_modulus = log_modulus
-    line = dict({k: record.get(k) for k in KEPT}, layout=layout, seed=seed, index=index, passes=C.passes(record), kind=C.end_kind(record), degree=hook.degree,
+    line = dict({k: record.get(k) for k in KEPT}, layout=layout, seed=seed, index=index, passes=C.passes(record), kind=C.end_kind(record), degree=hook.degree, terms=hook.terms,
                 outlines=hook.outlines, passed_after_seconds=hook.passed, met_the_cap=record.get('cap_hits', 0) > 0,
                 seconds=record.get('seconds'), fine_seconds=record.get('fine_seconds'),
                 stages=[[s['stage'], s['stop'], s['accepted']] for s in record.get('stages', [])])
