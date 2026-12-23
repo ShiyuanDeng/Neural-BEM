@@ -44,25 +44,31 @@ def any_differ(records):
     return len(areas) > 1 and differs(min(areas), max(areas))
 
 
+# The plan's names: the outcome within a layout, split by start 0 where the plan does so.
+NAMES = {
+    ('few', 'ambiguous'): 'ambiguous', ('few', 'unique'): 'few_and_unique', ('few', 'stuck'): 'few_and_stuck',
+    ('middle', 'ambiguous'): 'middle_and_ambiguous', ('middle', 'unique'): 'middle_and_unique',
+    ('middle', 'stuck'): 'middle_and_stuck', ('many', 'ambiguous'): 'many_and_ambiguous',
+    ('many', 'unique'): dict([(True, 'found'), (False, 'missed')]), ('many', 'stuck'): 'stuck_everywhere',
+}
+
+
+def right_answer(outcome, default_passes):
+    return MEASURE if outcome == 'ambiguous' else STOP if default_passes else COMPUTE
+
+
 def label(layout, records, limit='p95', starts=STARTS):
-    """The label of one case from its complete search, with the right answer and what it rests on."""
+    """The label of one case from its complete search. The outcome and the right answer never read the layout."""
     records = sorted(records, key=lambda r: r['index'])
     if [r['index'] for r in records] != list(range(starts)):
         raise ValueError(f'A label needs the records of starts 0 to {starts-1}, each once.')
-    if layout not in ('few', 'many') or len({r['count'] for r in records if 'count' in r}) > 1:
-        raise ValueError('A label is for one case of the few or many layout.')
-    good = [r for r in records if passes(r, limit)]
-    default = passes(records[0], limit)
-    if any_differ(good):
-        name, answer = 'ambiguous' if layout == 'few' else 'many_and_ambiguous', MEASURE
-    elif good:
-        name = 'few_and_unique' if layout == 'few' else 'found' if default else 'missed'
-        answer = STOP if default else COMPUTE
-    else:
-        # Plan 02 names this row for MANY only; FEW gets its own name and the same answer.
-        name, answer = 'few_and_stuck' if layout == 'few' else 'stuck_everywhere', COMPUTE
-    areas = [r['area'] for r in good]
-    return dict(label=name, right_answer=answer, limit=limit, default_passes=default, passing=len(good),
+    if len({r['count'] for r in records if 'count' in r}) > 1:
+        raise ValueError('A label is for one case.')
+    good, default = [r for r in records if passes(r, limit)], passes(records[0], limit)
+    outcome = 'ambiguous' if any_differ(good) else 'unique' if good else 'stuck'
+    name, areas = NAMES[layout, outcome], [r['area'] for r in good]
+    return dict(label=name if isinstance(name, str) else name[default], outcome=outcome,
+                right_answer=right_answer(outcome, default), limit=limit, default_passes=default, passing=len(good),
                 valid=sum(bool(r.get('valid')) for r in records), failed=sum('misfit' not in r for r in records),
                 area_range=[min(areas), max(areas)] if good else None,
                 lowest_misfit=min(good, key=lambda r: r['misfit'])['index'] if good else None)

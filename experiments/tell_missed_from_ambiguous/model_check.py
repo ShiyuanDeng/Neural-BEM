@@ -29,7 +29,7 @@ from . import line_fit as X  # noqa: E402
 from . import line_scene as S  # noqa: E402
 from .line_data import make_case  # noqa: E402
 
-SEEDS, BANDS, STOPS, STARTS = range(20), (3, 4, None), ('on', 'off'), ('truth', 'circle')
+SEEDS, LAYOUTS, BANDS, STOPS, STARTS = range(20), ('few', 'many'), (3, 4, None), ('on', 'off'), ('truth', 'circle')
 LIMIT = 1.21                                             # M over N of the project's discrepancy stop
 
 
@@ -66,7 +66,7 @@ def fit_one(task):
 def run(folder, workers):
     folder.mkdir(parents=True, exist_ok=True)
     tasks = {}
-    for seed, layout, band, stop, kind in product(SEEDS, S.LAYOUTS, BANDS, STOPS, STARTS):
+    for seed, layout, band, stop, kind in product(SEEDS, LAYOUTS, BANDS, STOPS, STARTS):
         target = folder/f'seed{seed:02d}_{layout}_{band_name(band)}_stop_{stop}_{kind}.json'
         if not target.exists():
             tasks[target.name] = (seed, layout, band, stop, kind, str(target))
@@ -78,7 +78,7 @@ def table(folder):
     failed = [r for r in records if 'misfit' not in r]
     print(f'{len(records)} fits, {len(failed)} raised an exception')
     print('layout start  stop band | fits  M/N median  worst  above 1.21 | seconds median  mean  longest | outcomes')
-    for layout, kind, stop, band in product(S.LAYOUTS, STARTS, STOPS, BANDS):
+    for layout, kind, stop, band in product(LAYOUTS, STARTS, STOPS, BANDS):
         rows = [r for r in records if 'misfit' in r and (r['layout'], r['start'], r['stop_rule'], r['band'])
                 == (layout, kind, stop, band_name(band))]
         if not rows:
@@ -90,7 +90,7 @@ def table(folder):
     print('\nlayout seed | truth M/N, fine | c_-1, c_-2, c_2 over radius | end M/N from the truth, then from the circle: '
           'stop on M3 M4 rule, stop off M3 M4 rule')
     cell = {(r['layout'], r['seed'], r['start'], r['stop_rule'], r['band']): r for r in records if 'misfit' in r}
-    for layout, seed in product(S.LAYOUTS, SEEDS):
+    for layout, seed in product(LAYOUTS, SEEDS):
         ends = [[cell.get((layout, seed, kind, stop, band_name(band))) for stop in STOPS for band in BANDS] for kind in STARTS]
         known = next((r for row in ends for r in row if r), None)
         if known:

@@ -21,10 +21,11 @@ BAND = 2                                                  # shape modes: c_-2..c
 TRANSMITTER_X = np.linspace(-0.30, 0.30, 21)
 RECEIVER_X = (TRANSMITTER_X[:-1]+TRANSMITTER_X[1:])/2
 
-# A trace is (transmitter index, receiver index), at all five frequencies. In both layouts the
+# A trace is (transmitter index, receiver index), at all five frequencies. In every layout the
 # receiver sits 0.045 m from its transmitter, towards the middle, and the layout is its own mirror image.
 LAYOUTS = {
     'few': ((8, 9), (12, 10)),
+    'middle': ((3, 4), (9, 10), (11, 9), (17, 15)),       # four traces of 'many'
     'many': ((0, 1), (3, 4), (6, 7), (9, 10), (11, 9), (14, 12), (17, 15), (20, 18)),
 }
 

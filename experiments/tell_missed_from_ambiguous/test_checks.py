@@ -17,6 +17,7 @@ def search(*special, count=80):
 
 def test_limits_are_the_plan_s():
     assert C.LIMITS['p95'](20) == pytest.approx(31.41, abs=.005) and C.LIMITS['p95'](80) == pytest.approx(101.88, abs=.005)
+    assert C.LIMITS['p95'](40) == pytest.approx(55.76, abs=.005)
     assert C.LIMITS['discrepancy'](20) == pytest.approx(24.2)
 
 
@@ -47,9 +48,15 @@ def test_differs_at_the_line_and_in_any_order():
     ('few', [record(0)], 'few_and_unique', C.STOP),
     ('few', [record(5)], 'few_and_unique', C.COMPUTE),
     ('few', [], 'few_and_stuck', C.COMPUTE),
+    ('middle', [record(0), record(6, area=.7)], 'middle_and_ambiguous', C.MEASURE),
+    ('middle', [record(0)], 'middle_and_unique', C.STOP),
+    ('middle', [record(5)], 'middle_and_unique', C.COMPUTE),
+    ('middle', [], 'middle_and_stuck', C.COMPUTE),
 ])
 def test_labels_follow_the_plan_s_table(layout, special, name, answer):
     result = C.label(layout, search(*special))
+    others = {(r['outcome'], r['right_answer']) for r in (C.label(x, search(*special)) for x in ('few', 'middle', 'many'))}
+    assert others == {(result['outcome'], result['right_answer'])}       # the answer never reads the layout
     assert (result['label'], result['right_answer']) == (name, answer) and result['passing'] == len(special)
 
 

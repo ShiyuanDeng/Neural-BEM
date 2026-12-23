@@ -1,0 +1,44 @@
+"""One open pool: every finished task may add new ones, so no slow fit holds the others back.
+
+The guard is that of ``fit_space_time_shapes.parallel``: nothing starts while less than 8 GB is free. There
+is no limit on time. Once the stop file exists nothing new starts, and the running tasks finish first.
+"""
+import time
+from collections import deque
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+
+from experiments.fit_space_time_shapes.parallel import MINIMUM_FREE_GB, free_gb
+
+
+def run_open(function, react, workers, *, stopped=lambda: False, progress=None, filler=lambda name: False, minimum_free_gb=MINIMUM_FREE_GB,
+             free=free_gb, poll_seconds=2.0):
+    """Run tasks until none is left. True if all ran, False if the stop file ended it.
+
+    ``react(None, None)`` gives the first tasks and ``react(name, result)`` those that a result adds, each as
+    {name: argument}; they start in that order. A task that raises ends the run, so tasks record their own
+    failures. A task whose name is ``filler`` starts only while no other task waits. ``progress(running, waiting)`` is called after each round of results.
+    """
+    first, last, running = deque(), deque(), {}
+
+    def add(tasks):
+        for item in tasks.items():
+            (last if filler(item[0]) else first).append(item)
+
+    add(react(None, None))
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        while first or last or running:
+            halted = stopped()
+            if halted and not running:
+                return False
+            while (first or last) and not halted and len(running) < workers and free() >= minimum_free_gb:
+                name, argument = (first or last).popleft()
+                running[pool.submit(function, argument)] = name
+            if progress:
+                progress(list(running.values()), len(first)+len(last))
+            if not running:
+                time.sleep(poll_seconds)                 # held by the memory guard
+                continue
+            done, _ = wait(running, timeout=poll_seconds, return_when=FIRST_COMPLETED)
+            for future in done:
+                add(react(running.pop(future), future.result()))
+    return True
