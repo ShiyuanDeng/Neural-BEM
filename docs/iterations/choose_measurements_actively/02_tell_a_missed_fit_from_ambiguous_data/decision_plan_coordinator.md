@@ -252,3 +252,10 @@ passing) with 16 million terms, in a separate folder.
   pass and which labels would differ. A fit cut again at 16 million stays unknown and is named.
 - At most 20 workers in all with the middle group's extension, at nice 10. No stop on time.
 - Parts B and C keep the 4 million budget, as planned.
+
+### The larger middle group checked
+
+24 December 2026. The extension ended at 07:01 UTC with exit 0, committed at `7c83ebfbc`. **Accepted.** All 760
+old cases, the pass line and the price are the same in the new `labels.json`; my script relabelled all 271
+searched cases from the raw fits and every label agrees. The 80 middle cases: 49 unique, 15 ambiguous, 16 stuck.
+Right answers: 15 measure more, 37 compute more, 28 stop. Both sides have 8 or more, so the group can be read.
