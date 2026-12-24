@@ -259,3 +259,9 @@ passing) with 16 million terms, in a separate folder.
 old cases, the pass line and the price are the same in the new `labels.json`; my script relabelled all 271
 searched cases from the raw fits and every label agrees. The 80 middle cases: 49 unique, 15 ambiguous, 16 stuck.
 Right answers: 15 measure more, 37 compute more, 28 stop. Both sides have 8 or more, so the group can be read.
+
+### The repeat of the cut fits checked
+
+24 December 2026. Ended 07:42 UTC (`573f7a1e2`). **Accepted.** I read the 22 records: they are the 22 cut fits,
+none passes, and the nearest misses the limit by a factor of 8.6. No label differs, so the 4 million budget
+raises no label doubt. **The second go for Parts B and C now waits only for the user's word on births.**
