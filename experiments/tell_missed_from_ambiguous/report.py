@@ -192,6 +192,21 @@ WORK_NAMES = dict(data_generation='Data generation (nodal)', part_a='Part A: lab
                   part_c_scoring='Part C: scoring of states', truth_scoring='Truth scoring (this report)')
 
 
+def middle_tables(middle, budget, policies, seeds=''):
+    """(title, head, rows) of each table of one reading of the middle group; ``seeds`` names the seeds when not all are read."""
+    if not middle:
+        return []
+    tables, answers, name = [], (C.MEASURE, C.STOP, C.COMPUTE), f'The middle group at {budget} starts{seeds}'
+    for reading, title in ((middle, f"{middle['cases']} cases, {middle['stuck']} stuck"), (middle['without_stuck'], 'without the stuck cases')):
+        if reading['reading']:
+            tables.append((f'{name}, {title}', ('Right answer', 'Cases', 'Needed', *policies), [
+                (side, r['cases'], r['needed'], *(r['correct'][p] for p in policies)) for side, r in reading['sides'].items()]+[
+                ('reading', '', '', *(reading['reading'][p] for p in policies))]))
+    tables.append((f'{name}: the right answer against the answer given', ('Policy', 'Right answer', *(f'gave "{a}"' for a in answers)), [
+        (p, right, *(middle['table'][p][right][given] for given in answers)) for p in policies for right in answers]))
+    return tables
+
+
 def markdown(summary):
     lines, policies = ['# E2: labels, rule and permittivity gaps', '', 'Written by `experiments/tell_missed_from_ambiguous/report.py`.', ''], SEARCHING+FIXED
 
@@ -229,17 +244,10 @@ def markdown(summary):
                 ('failed calls behind it', *(at_one['failed_calls'][p] for p in policies)),
                 ('fits with unknown work behind it', *(part['fits_with_unknown_work'][p] for p in policies)),
                 ('of these, without any counts (no bound)', *(at_one['fits_without_counts'][p] for p in policies))])
-        if part['middle']:
-            middle = part['middle']
-            for key, title in ((None, f"{middle['cases']} cases, {middle['stuck']} stuck"), ('without_stuck', 'without the stuck cases')):
-                reading = middle[key] if key else middle
-                if reading['reading']:
-                    table(f'The middle group at {budget} starts, {title}', ('Right answer', 'Cases', 'Needed', *policies), [
-                        (side, r['cases'], r['needed'], *(r['correct'][p] for p in policies)) for side, r in reading['sides'].items()]+[
-                        ('reading', '', '', *(reading['reading'][p] for p in policies))])
-            answers = (C.MEASURE, C.STOP, C.COMPUTE)
-            table(f'The middle group at {budget} starts: the right answer against the answer given', ('Policy', 'Right answer', *(f'gave "{a}"' for a in answers)), [
-                (p, right, *(middle['table'][p][right][given] for given in answers)) for p in policies for right in answers])
+        for tables in middle_tables(part['middle'], budget, policies), middle_tables(
+                part['middle_first_40'], budget, policies, ', the first 40 seeds, as first planned'):
+            for title, head, rows in tables:
+                table(title, head, rows)
         if 'verdict' in part:
             table('The pass line', ('Part', 'Holds'), [(k.replace('_', ' '), 'yes' if v else 'no') for k, v in part['verdict'].items()]+[
                 ('the cost test changes with each failed call at one factorisation', 'yes' if part['failed_calls_at_one']['cost_test_changes'] else 'no')]+[

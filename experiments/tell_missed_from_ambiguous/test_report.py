@@ -4,6 +4,7 @@ import pytest
 from experiments.tell_missed_from_ambiguous import report as R     # first: limits the threads
 from experiments.tell_missed_from_ambiguous import checks as C
 from experiments.tell_missed_from_ambiguous import label as L
+from experiments.tell_missed_from_ambiguous import rule
 
 
 def test_it_refuses_to_read_the_truth_before_the_results_are_written(tmp_path):
@@ -83,3 +84,14 @@ def test_readouts():
     assert r['missed'] == dict(cases=1, budget_holds_a_passing_state=1, from_its_starts=0)
     assert r['stuck_everywhere']['a_finite_change_passes'] == 1 and r['label_doubts'] == [[1, 'many', 'missed']]
     assert r['finite_changes'] == dict(cases_without_a_valid_state=0, refitted=5, skipped={'crosses itself': 5}) and r['ends'] == dict.fromkeys(C.KINDS, 5)
+
+
+def test_the_tables_of_the_first_40_seeds_say_so():
+    row = lambda right, given, outcome: dict(layout='middle', outcome=outcome, right_answer=right, policies={'rule': dict(answer=given, correct=given == right)})
+    middle = rule.middle_reading(8*[row(C.MEASURE, C.MEASURE, 'ambiguous')]+7*[row(C.STOP, C.STOP, 'unique')]+[row(C.COMPUTE, C.STOP, 'stuck')])
+    whole, first = R.middle_tables(middle, 20, ['rule']), R.middle_tables(middle, 20, ['rule'], ', the first 40 seeds, as first planned')
+    assert [t[0] for t in whole] == ['The middle group at 20 starts, 16 cases, 1 stuck', 'The middle group at 20 starts, without the stuck cases',
+                                     'The middle group at 20 starts: the right answer against the answer given']
+    assert all('the first 40 seeds, as first planned' in t[0] for t in first) and [t[1:] for t in first] == [t[1:] for t in whole]
+    assert whole[0][2] == [(C.MEASURE, 8, 7, 8), ('all others', 8, 7, 7), ('reading', '', '', 'holds')]
+    assert R.middle_tables(None, 20, ['rule']) == []

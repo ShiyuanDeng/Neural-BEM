@@ -136,6 +136,20 @@ def test_the_middle_group_with_a_short_side_has_counts_only_and_is_read_without_
     assert R.middle_reading(middle(C.COMPUTE, C.COMPUTE, 2, outcome='stuck'))['without_stuck']['reading'] == {}
 
 
+def test_the_first_40_seeds_of_the_middle_group_are_read_beside_the_whole():
+    # Seeds 100 to 179. The first 40 have 6 to measure, all answered right; the added 40 have 9, all answered wrong.
+    first = middle(C.MEASURE, C.MEASURE, 6, outcome='ambiguous')+middle(C.STOP, C.STOP, 34)
+    added = middle(C.MEASURE, C.STOP, 9, outcome='ambiguous')+middle(C.STOP, C.STOP, 31)
+    rows, sizes = [dict(r, seed=100+i) for i, r in enumerate(first+added)], dict(first_seed=100, middle=80)
+    other = [dict(r, seed=100) for r in middle(C.STOP, C.STOP, 1, 'many')]
+    result, whole = R.middle_first_reading(rows+other, sizes), R.middle_reading(rows+other)
+    assert result == R.middle_reading(rows[:40]) and result['cases'] == 40 and result['reading']['rule'] == 'too few to read'
+    assert result['sides'][C.MEASURE]['correct']['rule'] == 6 and result['sides'][C.MEASURE]['cases'] == 6
+    assert whole['cases'] == 80 and whole['reading']['rule'] == 'fails'
+    # As first planned, or smaller, there is nothing to show beside it.
+    assert R.middle_first_reading(rows[:40], dict(sizes, middle=40)) is None and R.middle_first_reading([], dict(sizes, middle=0)) is None
+
+
 def test_a_passing_state_that_differs_from_start_0():
     assert R.differs_from_start_0([FAIL, end(area=1.3)]) is True and R.differs_from_start_0([FAIL, end(area=1.2), end(False, 3.)]) is False
     assert R.differs_from_start_0([end(valid=False), end(area=1.3)]) is None

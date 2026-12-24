@@ -39,6 +39,7 @@ BUDGETS = (10, 20, 40)
 LINE_BUDGET, LINE_CORRECT = 20, 16           # the user's pass line: 16 of 20 in both groups, at 20 starts
 PRICES = dict(cheap=.1, equal=1., dear=10.)  # price of 8 traces over the mean continued search of the pass-line cases
 MIDDLE_FEWEST = 8                            # the middle group is read when both sides have this many cases
+MIDDLE_FIRST = 40                            # seeds of the middle group as first planned; 80 since the labels were seen
 UNSEEN = 0.5                                 # the unseen-minima baseline computes more from this many missing classes
 
 
@@ -321,6 +322,14 @@ def middle_reading(rows):
                            for given in answers_} for right in answers_} for p in rows[0]['policies']})
 
 
+def middle_first_reading(rows, sizes):
+    """The same reading on the first 40 test seeds alone, the size first planned. It is shown beside the whole group's
+    and never replaces it. None when the group has no more seeds than that."""
+    if sizes['middle'] <= MIDDLE_FIRST:
+        return None
+    return middle_reading([r for r in rows if r['seed'] < sizes['first_seed']+MIDDLE_FIRST])
+
+
 def cost_test(costs):
     """The cost half of the pass line, from the total costs at the equal price."""
     return dict(cheaper_than_always_compute=costs['rule'] < costs['always compute'],
@@ -367,7 +376,8 @@ def answers(out):
                                fits_with_unknown_work=unknown_work(on_line, search_unknown) if on_line else None,
                                failed_calls_at_one=failed_at_one(on_line, search, labels['mean_continued_search_factorisations'],
                                                                  search_failed) if on_line else None,
-                               readings=readings(here), middle=middle_reading(here))
+                               readings=readings(here), middle=middle_reading(here),
+                               middle_first_40=middle_first_reading(here, labels['sizes']))
         if budget == LINE_BUDGET and on_line:
             summary[budget]['verdict'] = verdict(correct('missed'), correct('ambiguous'), costs['equal'], labels['complete'])
     result = dict(budgets=budgets, prices=PRICES, mean_continued_search_factorisations=labels['mean_continued_search_factorisations'],
