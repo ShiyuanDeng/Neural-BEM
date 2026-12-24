@@ -265,3 +265,17 @@ Right answers: 15 measure more, 37 compute more, 28 stop. Both sides have 8 or m
 24 December 2026. Ended 07:42 UTC (`573f7a1e2`). **Accepted.** I read the 22 records: they are the 22 cut fits,
 none passes, and the nearest misses the limit by a factor of 8.6. No label differs, so the 4 million budget
 raises no label doubt. **The second go for Parts B and C now waits only for the user's word on births.**
+
+## Go for Parts B and C
+
+24 December 2026. **The user's word on births.** Asked: "Shall I start the final part of E2 with one body only,
+without look-ahead births?" The user: **"ok"**. So E2 covers one body and reads "ambiguous" from area alone; the
+results say that look-ahead births and "one body against two" were left out, and that two bodies were not tested.
+
+**Go for Parts B and C**, on the package at `9bd5f4357` and the labels at `7c83ebfbc`: one launch in the same run
+folder (`launch.sh 2026-12-23 <workers> bc`), nice 10, workers by the plan's rule, no stop on time.
+
+- `9bd5f4357` checked: only the report and the summary change, Part A's files are as frozen, 22 rule tests pass.
+- The pass line, prices, budgets and readings are as in the plan. Nothing is tuned after the first answer is seen.
+- Below 4 GB of free disk: tell me; delete nothing.
+- After it: commit the results, the report, `results.md`. Then Codex reviews the results.
