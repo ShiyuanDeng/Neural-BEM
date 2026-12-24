@@ -239,3 +239,16 @@ made before any fit of the rule on a test seed (no `rule/` folder exists), so it
 - Unknown work: 11% of fits, against 6% in development. The bounds at zero and one factorisation cover it.
 
 Parts B and C still wait for my second go, which needs the user's word on births.
+
+### The fits cut by the series budget: go for a repeat beside the labels
+
+24 December 2026. Fable's proposal, **accepted**: repeat only the fits that met the budget (19 of 46,729, none
+passing) with 16 million terms, in a separate folder.
+
+- Every cut fit is repeated, those of the 40 added middle cases included. None is chosen by its case.
+- Same code and settings but for the budget; the budget is set from a script outside Part A's files.
+- Each repeat must pass through the state where the first run was cut, or the difference is explained.
+- It **changes no label, no pass-line case and no price**. The results give, under "label doubts", how many
+  pass and which labels would differ. A fit cut again at 16 million stays unknown and is named.
+- At most 20 workers in all with the middle group's extension, at nice 10. No stop on time.
+- Parts B and C keep the 4 million budget, as planned.
