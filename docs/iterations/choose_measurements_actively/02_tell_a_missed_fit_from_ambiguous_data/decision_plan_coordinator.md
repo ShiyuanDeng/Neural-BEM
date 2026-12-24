@@ -279,3 +279,18 @@ folder (`launch.sh 2026-12-23 <workers> bc`), nice 10, workers by the plan's rul
 - The pass line, prices, budgets and readings are as in the plan. Nothing is tuned after the first answer is seen.
 - Below 4 GB of free disk: tell me; delete nothing.
 - After it: commit the results, the report, `results.md`. Then Codex reviews the results.
+
+### The answers of Parts B and C checked
+
+24 December 2026. Ended 20:14 UTC, every step exit 0, `dabd009e2`. I recomputed Part B from `rule_fits.csv.gz` with
+my own script: **all 813 answers and all 813 costs agree.** (In 159 rows the table's seven digits tie two starts at the
+same misfit; with the state the run chose, the costs agree exactly. The answers agree either way.) Part C not recomputed.
+
+- **The user's line at 20 starts passes:** 20 of 20 Missed, 18 of 20 Ambiguous; 3.854 million factorisations against
+  4.404 (always compute) and 4.805 (always measure).
+- **The trace count does as well or better there:** 20 and 20, at 3.337 million, with no search.
+- **The middle group's reading fails:** 8 of the 15 ambiguous cases, 12 needed. All 65 others are right.
+
+**For `results.md`, both stand side by side in the first lines:** the line passes, and the group that the trace count
+cannot settle fails. The rule never called a unique or stuck middle case ambiguous; it misses ambiguity. No cause is
+claimed. A look at the seven missed cases is allowed, marked as made after the run.
