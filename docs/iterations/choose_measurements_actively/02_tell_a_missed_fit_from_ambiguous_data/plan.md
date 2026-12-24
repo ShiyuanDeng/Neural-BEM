@@ -14,7 +14,7 @@ The code is `builder-opus`'s [`experiments/tell_missed_from_ambiguous/`](../../.
 2. **How large a search does it need** (10, 20 or 40 starts), and what do the finite changes add?
 3. **How often does a single-start refit overstate a refitted permittivity gap by three times or more?**
 
-**Scope: one body.** The rule has no look-ahead births and no label reads "one body against two". E2 here answers the question for one outline. The user's word on births is pending; see "Left out".
+**Scope: one body.** The rule has no look-ahead births and no label reads "one body against two". E2 here answers the question for one outline. **The user's word, 24 December 2026:** the coordinator asked "Shall I start the final part of E2 with one body only, without look-ahead births?" and the user said "ok"; see "Left out".
 
 ## Who chose what
 
@@ -29,6 +29,7 @@ The code is `builder-opus`'s [`experiments/tell_missed_from_ambiguous/`](../../.
 | A bound on one fit: a budget on its summed series terms, counted in the fit's own forward solve, and the rule for its number | The coordinator, the same decision, "The bound", 23 December 2026 |
 | The middle group at 80 seeds, decided after seeing Part A's labels; what the results must report about the labels | The coordinator, the same decision, "Part A's labels checked, and a larger middle group", 24 December 2026 |
 | The repeat of the fits cut by the series budget, at 16 million terms, beside the labels | `investigator-fable`'s proposal; the coordinator's go and terms, the same section, 24 December 2026 |
+| One body only, without look-ahead births, for Parts B and C | The user: "ok" to the coordinator's question "Shall I start the final part of E2 with one body only, without look-ahead births?", 24 December 2026; the same decision, "Go for Parts B and C" |
 | Everything under "My choices" that the decision did not replace | `investigator-fable` |
 
 ## Changes after Part A's labels (24 December 2026)
@@ -388,9 +389,9 @@ The no-search comparison stands beside the line. The cost test cannot show a sav
 
 ## Left out
 
-- **Look-ahead births and "one body against two": the user's word is pending** (the coordinator asked them). They are not built. The default method fits one outline, and a second body needs the region path (`fit_regions`), another fit with other settings.
-  **Part A does not depend on the answer.** If the user wants a scored one-against-two decision, independent two-body attempts are added to the label searches of the same cases and the labels are made again, before Part B. No start of Part A is lost.
-  So the launcher stops after Part A, and Parts B and C start by their own command, after the coordinator's second go.
+- **Look-ahead births and "one body against two": left out, by the user's word.** On 24 December 2026 the coordinator asked "Shall I start the final part of E2 with one body only, without look-ahead births?" and the user said **"ok"**. They are not built. The default method fits one outline, and a second body needs the region path (`fit_regions`), another fit with other settings.
+  So E2 covers one body and reads "ambiguous" from area alone. The results say that look-ahead births and "one body against two" were left out, and that two bodies were not tested. No two-body attempt is added to the label searches; the labels stay as committed (`7c83ebfbc`).
+  The launcher stopped after Part A. Parts B and C start by their own command, after the coordinator's second go of 24 December ([decision](decision_plan_coordinator.md), "Go for Parts B and C"), on the package at `9bd5f4357`.
 - **Quick refitted gap and information gain**: E2's instructions do not ask for them.
 - **Polarisation**: one field component, as in the instructions' E4.
 
@@ -431,7 +432,7 @@ setsid nohup nice -n 10 experiments/tell_missed_from_ambiguous/launch.sh <launch
 setsid nohup nice -n 10 experiments/tell_missed_from_ambiguous/launch.sh 2026-12-23 <workers> a --test-seeds --middle 80 >/dev/null 2>&1 &
 #    then check the 231 old labels and the pass line, and commit <run>/labels.json, <run>/fits.csv.gz and <run>/part_a.json
 
-# 2. After the coordinator's second go (it waits for the user's word on births): Parts B and C.
+# 2. After the coordinator's second go (24 December, with the user's word on births: one body only): Parts B and C.
 setsid nohup nice -n 10 experiments/tell_missed_from_ambiguous/launch.sh <launch date> <workers> bc >/dev/null 2>&1 &
 #    then commit <run>/answers.json, <run>/rule_fits.csv.gz and <run>/gaps.json
 
