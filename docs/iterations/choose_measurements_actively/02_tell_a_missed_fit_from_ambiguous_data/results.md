@@ -2,7 +2,7 @@
 
 **Run on 23 and 24 December 2026 by `investigator-fable`**, with `builder-opus` for the code, as the [plan](plan.md) says. The coordinator's goes and checks are in its [decision](decision_plan_coordinator.md).
 **A simulated scene outside TG-002, one body, one noise level: a test of one decision rule, not a result to publish.**
-**Not yet reviewed.** `reviewer-codex` reviews these results next.
+**Reviewed with fixes** on 24 December 2026: the [review](review_results_codex.md) and the [coordinator's decision](decision_results_coordinator.md). The reading stands; what changed is listed at the end.
 
 ## The answer
 
@@ -10,12 +10,14 @@
 
 | Test | Result | The rule | Beside it |
 |---|---|---|---|
-| **The user's line:** 20 Missed and 20 Ambiguous cases, 16 of 20 needed in each, and cheaper than both constant actions | **passes** | 20 of 20 Missed, 18 of 20 Ambiguous; 3.854 million factorisations | always compute 4.404 million, always measure 4.805 million |
+| **The user's line:** 20 Missed and 20 Ambiguous cases, 16 of 20 needed in each, and cheaper than both constant actions at the middle price | **passes** | 20 of 20 Missed, 18 of 20 Ambiguous; 3.854 million factorisations | always compute 4.404 million, always measure 4.805 million |
 | **The trace count on the same 40 cases:** the layout and the default check, no search | 20 of 20 and 20 of 20 | | 3.337 million factorisations: cheaper than the rule |
 | **The middle group:** 80 cases of one layout, where the trace count cannot tell | **the reading fails** | 8 of the 15 cases that need more data, 12 needed; 65 of 65 others | trace count 0 of 15 and 65 of 65 |
 
 - **The fixed-layout test failed.** That alone does not name the cause. The rule called no unique or stuck middle case ambiguous; it misses ambiguity.
-- **On the user's line**, in the plan's words and no more: "The rule met the two selected-group thresholds and cost less than both constant actions at the stated prices. Layout and the default check alone answered every selected case at lower cost."
+- **On the user's line**, and no more: "The rule met the two selected-group thresholds and cost less than both constant actions at the middle price. Layout and the default check alone answered every selected case at lower cost."
+  The plan's sentence said "at the stated prices". That is too wide: at the cheap price "always measure" costs 2.162 million against the rule's 2.532 million.
+- **Six of the 20 right answers on Missed came without any passing end** at 20 starts. "Compute more" names the reason; it is not a repair.
 - **Look-ahead births and "one body against two" were left out, by the user's word** of 24 December. E2 covers one body and reads "ambiguous" from area alone. Two bodies were not tested.
 
 ![Share of right answers by label and budget](figures/share_correct.png)
@@ -62,7 +64,9 @@ Every panel is one label; the dashed line is the 80% of the user's line. The two
 - **Two traces are not always ambiguous:** 10 of the 30 FEW cases searched are unique. They are off the line, and the trace count is wrong on all 10.
 - **Unknown work:** 6,170 of Part A's 54,729 fits (11%) had a call that raised, against about 6% on the development seeds. Part B: 1,183 of 14,890 (8%). The costs below are given with every failed call at zero and at one factorisation.
 - **Beside the labels, the truth** (read by the report only, to describe): in the Ambiguous cases the passing areas run from 0.51 to 1.12 times the true area in the median, and contain it in 18 of 20.
-  In all 24 Missed cases every passing end lies within 1.3 of the true area. **The truth itself passes the check in 78 of the 87 stuck-everywhere cases and in 15 of the 16 stuck middle cases:** there the search failed, not the data.
+  In all 24 Missed cases every passing end lies within 1.3 of the true area.
+- **Stuck cases:** in 78 of the 87 stuck-everywhere cases and in 15 of the 16 stuck middle cases the simulated object passed the check at both resolutions, yet none of the 200 starts found a passing state. **So the search missed a feasible solution there.**
+  This does not show that the solution is unique, that the data fix the area, or that more starts would find it. "Compute more" stays the convention for stuck cases.
 
 ## Part B: the rule on the user's line
 
@@ -77,19 +81,20 @@ Right answers of 20, by the number of starts:
 | Ambiguous | **20** | **18** | 14 | 1 | 0 | 20 | 20 |
 | Ambiguous | 40 | 18 | 17 | 4 | 0 | 20 | 20 |
 
-Total cost over the 40 cases at 20 starts, in factorisations. The price of 8 traces is a tenth of, the same as, and ten times the mean continued search of the 40 cases (73,407 factorisations):
+Total cost over the 40 cases at 20 starts, in factorisations. The price of 8 traces is a tenth of, the same as, and ten times the mean continued search of the 40 cases (73,407 factorisations).
+**The convention:** start 0 is sunk, so no policy pays for it. A policy pays for its own fits and for its answer: "compute more" is the case's continued search, "measure more" is 8 traces, "stop" is nothing. A wrong answer also pays for the right one, so a wrong "stop" adds no penalty.
 
 | Price of 8 traces | rule | rule without finite changes | unseen minima | always compute | always measure | trace count |
 |---|---|---|---|---|---|---|
 | cheap | 2,532,220 | 2,528,114 | 3,191,826 | 3,083,076 | 2,162,129 | 2,015,316 |
-| **equal** (the line) | **3,853,538** | 3,849,432 | 4,513,144 | **4,404,394** | **4,804,766** | 3,336,634 |
+| **equal**, the middle price (the line) | **3,853,538** | 3,849,432 | 4,513,144 | **4,404,394** | **4,804,766** | 3,336,634 |
 | dear | 17,066,722 | 17,062,616 | 17,726,328 | 17,617,578 | 31,231,133 | 16,549,818 |
 | equal, each failed call at one factorisation | 3,853,919 | 3,849,873 | 4,513,656 | 4,404,872 | 4,805,072 | 3,336,940 |
 | fits with unknown work behind it | 375 | 435 | 506 | 473 | 302 | 302 |
 
 - **The cost test holds at both bounds of the unknown work**, and the mixed comparison is decided for both: no split of the failed calls between the rule and a constant action can turn it. No fit is without counts.
 - **Where the rule's cost comes from:** 3,336,634 is what the right answers cost, which is all the trace count pays. The rule adds 363,923 for its own fits and 152,981 for two wrong answers.
-- **At the cheap price "always measure" is cheaper than the rule** (2.162 against 2.532 million). The line reads the equal price; the other prices cannot replace it.
+- **At the cheap price "always measure" is cheaper than the rule** (2.162 against 2.532 million). The line reads the middle price, where 8 traces cost the same as the mean continued search; the other prices cannot replace it.
 - **The two Ambiguous misses are seeds 116 and 118 at every budget.** Start 0 is not valid there and the rule's passing states agree in area, so it answers "compute more".
 - **The finite changes carry the Ambiguous group at small budgets.** They turn 7, 4 and 1 answers at 10, 20 and 40 starts. Without them the rule has 11, 14 and 17 of 20, and would miss the line at 10 and 20 starts.
 - **A larger budget can answer worse.** At 40 starts a finite change gives the Missed case of seed 310 a passing state of another area, so the rule answers "measure more". The dry run on development seed 93 showed the same: 40 starts lost the Ambiguous case that 10 and 20 had right, because the larger budget changes another best state.
@@ -149,7 +154,8 @@ At 20 starts, 80 cases, 16 of them stuck. A side holds at 80% of its cases, roun
 - **Five of Part B's 14,890 fits met the budget and were not repeated**; the plan keeps 4,000,000 for Parts B and C. Two are starts of the Missed case of seed 310, cut at M near 1,120 against a limit of 101.88; that case's three label starts cut at the same M failed when repeated.
   The others: one start of seed 133 MIDDLE (unique), one of seed 148 MIDDLE (ambiguous, used at 40 starts only), one finite change of seed 215 MANY (stuck).
 - **The rule's own search contradicts "unique" in a few cases:** its passing states, taken with the label's, span 1.3 in area in 1, 2 and 5 cases at 10, 20 and 40 starts. At 20: seed 101 MANY (Found; through a finite change) and seed 125 FEW (through its own starts).
-  At 40 also seeds 100 and 127 FEW and seed 310 MANY, the Missed case above. The rule answers "measure more" on all but seed 127 and is counted wrong there. The labels are one-sided: 200 starts found no rival.
+  At 20 the rule answers "measure more" on both and is scored wrong. At 40 there are five: seeds 100, 125 and 127 FEW, seed 101 MANY and seed 310 MANY, the Missed case above.
+  On four of them the rule answers "measure more" and is scored wrong. On seed 127 FEW it answers "compute more" and is scored right. The labels are one-sided: 200 starts found no rival.
 - **"Stuck" is one-sided too:** at 20 starts a finite change of the best valid state passes in 13 of the 87 stuck-everywhere cases and in 8 of the 16 stuck middle cases, where no start of 200 did.
 - **Some "ambiguous" labels rest on one start:** see the look below.
 - **Other limits on M** (no verdict): with 1.21 N the right answer changes in 11 of the 271 cases, with the 99% point in 19. The table is in the run's [summary](../../../../results/active_sensing/2026-12-23_tell_missed_from_ambiguous/summary.md).
@@ -157,22 +163,28 @@ At 20 starts, 80 cases, 16 of them stuck. A side holds at 80% of its cases, roun
 ## Part C: single-start against many-start permittivity gaps
 
 On the 20 Ambiguous cases of the line, with the permittivity held at the rival's value and the outline free.
+**What the comparison measures:** both searches give upper bounds on the lowest misfit with the rival's permittivity held. A better state would lower the many-start value further.
+So the counts below are candidates with a shown threefold difference. Other candidates may have one against the true minimum. They are not a rate over independent scenes.
 
 | Read-out | Value |
 |---|---|
 | Cases with a rival (a passing end whose contrast differs by 1.3 or more) | 18 of 20; seeds 116 and 118 have none |
 | Candidates (8 MANY traces and the first FEW trace again, a case) | 162, all complete |
-| **Single-start G at least 3 times the many-start G** | **32 of 162 (20%)**; the same 32 at twice the resolution |
-| The same for the excess over the floor G0 | 48 of 162 (30%); the same 48 at twice the resolution |
+| **Single-start G at least 3 times the many-start G** | **32 of 162 candidates**; the same 32 at twice the resolution |
+| The same for the excess over the floor G0, where the two gaps also differ by 1 or more | 48 of 162 candidates; the same 48 at twice the resolution; 49 without that condition |
 | Single-start G over many-start G: median; at 1.5 or more; largest | 1.16; 57 of 162; 123 (seed 101: 2,418 against 19.6) |
-| Refits: all, raised, without an accepted step, at the cap on steps, at the series budget | 1,296, 0, 6, 57, 0 |
+| Refits: all, raised, without an accepted step, at the series budget | 1,296, 0, 6, 0 |
+| Refits that had not finished | 57: 55 at the iteration limit of 44, 2 at the stage work quota |
 | Ends left out | 8 cross themselves |
 | Area of the state behind G over the rival's: smallest, median, largest | 0.80, 0.99, 1.04 |
 | Area of the state behind G over object 1's: smallest, median, largest | 0.38, 0.69, 1.78 |
+| Areas of the state behind G a factor of 1.3 or more from object 1's | 152 of 162; the same at twice the resolution |
 
 - **The overstatement is concentrated:** 10 of the 18 cases have no such candidate; four cases (seeds 101, 106, 117, 120) hold 25 of the 32.
 - **Every MANY trace has some** (2 to 5 of 18 cases); the anchor, the first FEW trace again, has none.
-- **The area stays near the rival's** while the permittivity is held: the state behind G keeps 0.80 to 1.04 of the rival's area. It is far from object 1's.
+- **The area stays near the rival's** while the permittivity is held: the state behind G keeps 0.80 to 1.04 of the rival's area.
+  In 152 of the 162 candidates it differs from object 1's area by a factor of 1.3 or more. The other ten do not (seeds 103, 109 and 124; the nearest is 1.18, seed 103 with trace (3, 4)). The rival was chosen by contrast, not by area.
+- **The floor G0 is empirical:** the lowest misfit on the old traces among the states that the case kept, the same for both searches.
 - The two cases without a rival are the two that the rule missed: no passing end there has a contrast 1.3 times apart from object 1's.
 
 ## Cost
@@ -199,7 +211,7 @@ The repeat of the cut fits is apart: 22 fits, 40 minutes on 16 workers. Ends of 
 
 ## What this shows, and what it does not
 
-- **The user's line is met, but it does not test the search.** Its two groups differ in layout, and the default check splits the rest: the trace count is right on all 40 at no search cost.
+- **The user's line is met, but passing it does not require a search.** Its two groups differ in layout, and the default check splits the rest: the trace count is right on all 40 at no search cost. The comparison still measures what this search achieved.
 - **Where the layout is fixed, the rule fails on the cases that need more data.** At 20 starts it finds 8 of 15 on MIDDLE, at 40 starts still 8. It raises no false alarm there: 65 of 65.
 - **It does not show why.** The look below describes the missed cases; it tests nothing.
 - **It does not show a saving over a policy that knows the layout**, and no saving in general: the cost test has no penalty for a wrong "stop", so the share of right answers is what guards against it.
@@ -252,4 +264,15 @@ What it does not show: whether those one-start labels are real second answers or
 
 ## Review
 
-Pending: `reviewer-codex` reviews these results; the coordinator decides.
+Reviewed by `reviewer-codex` on 24 December 2026: [review](review_results_codex.md) (`7c8a87727`), "fix the report, no rerun". The reviewer recounted Part C from the saved scores: 32 and 48 of 162 at both resolutions.
+The coordinator accepted all three must-fix items and the three suggestions: [decision](decision_results_coordinator.md) (`76987f722`). **No number of the answer changed:** the line passes, the middle group fails, the trace count does as well on the line for less.
+
+1. **Cost claim (must fix):** the opening now says "at the middle price", not "at the stated prices". At the cheap price "always measure" is cheaper than the rule.
+2. **Part C (must fix):** both searches are upper bounds, so 32 of 162 counts candidates with a shown threefold difference and is no rate over scenes; the percentages are gone. The 48 need a difference of 1 or more (49 without). "57 at the cap on steps" is now 55 at the iteration limit and 2 at the stage work quota. "Far from object 1's" is now 152 of 162 areas a factor of 1.3 or more apart.
+3. **Stuck cases (must fix):** the simulated object passes the check and no start of 200 found a passing state, so the search missed a feasible solution. The text no longer says "the search failed, not the data", and it says what this does not show.
+4. **Opening (suggestion):** six of the 20 right answers on Missed came without a passing end; "does not test the search" is now "passing it does not require a search".
+5. **Cost convention (suggestion):** it stands beside the cost table.
+6. **Label doubts (suggestion):** at 40 starts four of the five cases answered "measure more" and scored wrong; seed 127 FEW answered "compute more" and scored right.
+
+**My check of the corrected numbers, from `gaps.json`:** 55 refits stop at `maximum_iterations`, each with 44 accepted steps, and 2 at `STAGE_QUOTA_REACHED` (seed 101, the fourth trace, with 36 and 40 steps); these 57 are the flagged ones.
+The area of the state behind G is a factor of 1.3 or more from object 1's in 152 of the 162 complete candidates, at both resolutions; the ten others are at seeds 103 (2), 109 (6) and 124 (2), with ratios from 1.18 to 1.30.
