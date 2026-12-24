@@ -26,3 +26,8 @@ written condition, and I agree with that reading of the text. **My recommendatio
   seeds, and 80 of the 121 searched failures had no passing start of 200. With errors like these E3 would
   mostly measure missed fits, as E1's large errors were too.
 - The better next question is why the search misses a solution that exists. That is another topic, so the user decides.
+
+## Closed
+
+24 December 2026. Fable's edits at `5345a8b39` checked against the three must-fix items and the three suggestions:
+all are in, wording only, no number of the answer changed. **Activity 02 is closed.** E3 and E4 are not started.
