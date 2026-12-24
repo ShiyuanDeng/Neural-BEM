@@ -210,3 +210,32 @@ budget, and Part A's files have not changed since the freeze.
 - **Unknown work, for the cost test in Part B:** a failed solve costs at most one factorisation. So give
   the total with every flagged call at zero and at one factorisation, and say if the cost test changes.
 - Parts B and C wait for my second go, which needs the labels and the user's word on births.
+
+## Part A's labels checked, and a larger middle group
+
+24 December 2026. Part A ended at 04:42 UTC with exit 0 (46,729 fits, none parked), committed at `3e4a07fcd`.
+**Labels accepted.** My own script relabelled all 231 searched cases from `fits.csv.gz`: every label agrees,
+and so do the first 20 Missed and the first 20 Ambiguous of the pass line.
+
+**The middle group goes from 40 to 80 seeds (100 to 179), 200 starts each, no selection.** It has 6 ambiguous
+cases, and its reading needs 8 on each side, so as it stands the only group that tests the rule beyond the
+trace count gives no reading. This change is made **after seeing the labels**, and the results say so. It is
+made before any fit of the rule on a test seed (no `rule/` folder exists), so it cannot favour the rule.
+
+- All 80 are read, whatever the added 40 give. No further extension: under 8 again means counts only.
+- The reading of the first 40 alone is shown beside it. The limits of the reading do not change.
+- The user's pass line does not change: its cases, prices and limits stay as they are.
+- Same run folder and frozen code. The run refuses other sizes, so keep `part_a.json` as
+  `part_a_middle_40.json` and change only `middle` to 80. Check first that no other group opens a new case.
+  If this needs a change in a frozen file, stop and tell me.
+- After it: the 231 old labels and the pass line must be unchanged in the new `labels.json`.
+
+**To report in the results:**
+- Stuck share of the searched MANY defaults that end valid and fail: 80 of 121. Not a share of all seeds.
+- Eight of the 20 Missed cases have 8 or fewer passing starts of 200 (one has a single one). "Unique" is weak
+  there, and the rule can be right without finding a passing end. Say how often it found one.
+- The largest series sum of a passing fit is 2.8 million, not 0.74 million as in development. So a fit cut
+  at 4 million could have passed: list the cases with a cut fit, and which labels one more pass could change.
+- Unknown work: 11% of fits, against 6% in development. The bounds at zero and one factorisation cover it.
+
+Parts B and C still wait for my second go, which needs the user's word on births.
