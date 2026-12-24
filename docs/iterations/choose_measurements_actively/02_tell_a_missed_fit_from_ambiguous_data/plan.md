@@ -3,6 +3,7 @@
 **Written on 23 December 2026 by `investigator-fable`, on the coordinator's [brief](../brief_investigator_fable.md).**
 **Revised the same day** after [the review](review_plan_codex.md) (hold) and [the coordinator's decision](decision_plan_coordinator.md), which accepted its four must-fix items. The first version is `dafe33985`. **No fit on a test seed has run.**
 **Revised again the same day** after [the check of Part A's code](review_part_a_code_codex.md) and the coordinator's decisions on it and on a bound for one fit. The version before is `2c84e2c3b`.
+**Changed on 24 December 2026, after Part A's labels were seen**: the middle group goes from 40 to 80 seeds, and the fits cut by the series budget are repeated beside the labels. Both are the coordinator's decisions; see "Changes after Part A's labels". The version before is `1041a1f50`.
 It runs E2 of the user's [instructions](../source_experiment_instructions.md) with their names: q, F(q), eta, M(q), rival, R(a), full refitted gap.
 **Not TG-002**: a simulated line array with many starts, by the user's written instructions (the coordinator's decision).
 The code is `builder-opus`'s [`experiments/tell_missed_from_ambiguous/`](../../../../experiments/tell_missed_from_ambiguous/). Its changes after the review follow [this brief](../brief_builder_opus_after_review.md).
@@ -26,7 +27,46 @@ The code is `builder-opus`'s [`experiments/tell_missed_from_ambiguous/`](../../.
 | After the rate check: the pass line reads the strict group; the seed limit is 1,200 for every group; the stuck share is a main read-out; the launch runs at `nice -n 10` and leaves the other user their threads | The coordinator, the same decision, last section, 23 December 2026, 14:30 UTC |
 | After the check of Part A's code: which errors are an end, MIDDLE's order, the fixed samples, what completes the pass line, the work counts, the lock | The coordinator, the same decision, "Decision on the check of Part A's code", 23 December 2026 |
 | A bound on one fit: a budget on its summed series terms, counted in the fit's own forward solve, and the rule for its number | The coordinator, the same decision, "The bound", 23 December 2026 |
+| The middle group at 80 seeds, decided after seeing Part A's labels; what the results must report about the labels | The coordinator, the same decision, "Part A's labels checked, and a larger middle group", 24 December 2026 |
+| The repeat of the fits cut by the series budget, at 16 million terms, beside the labels | `investigator-fable`'s proposal; the coordinator's go and terms, the same section, 24 December 2026 |
 | Everything under "My choices" that the decision did not replace | `investigator-fable` |
+
+## Changes after Part A's labels (24 December 2026)
+
+**Part A ended on 24 December at 04:42 UTC**, exit 0, one launch: 46,729 fits on seeds 100 to 459 (3 blocks), none parked. Labels: `3e4a07fcd`. The coordinator and I each recounted all 231 labels from `fits.csv.gz`: all agree.
+The pass line is complete: 20 Missed (24 found in 121 searches) and 20 Ambiguous (in 30 searches). No fit of the rule has run on a test seed, and no `rule/` folder exists.
+
+### 1. The middle group goes from 40 to 80 seeds (the coordinator)
+
+- **This change is made after seeing the labels, and the results say so.** The first 40 MIDDLE cases gave 6 ambiguous, 25 unique and 9 stuck. The reading needs 8 cases on each side, so as planned the group would give counts only.
+- **It is made before any fit of the rule on a test seed**, so it cannot favour the rule. It can only decide whether the middle group has a reading at all.
+- The added cases are the MIDDLE case of seeds 140 to 179, 200 starts each, without selection. **All 80 are read, whatever the added 40 give. No further extension**: under 8 on a side again means counts only.
+- The reading of the first 40 alone is shown beside it. Its limits (80% of a side, 8 cases a side) do not change.
+- **The user's pass line does not change**: its cases, its prices and its limits stay as they are.
+- **How:** the same run folder and the frozen code, with `--middle 80`. The run refuses other sizes, so `part_a.json` is kept as `part_a_middle_40.json` and the run writes the new one.
+  Checked beforehand on the records (no fit run): with 80 the search opens start 0 of the 40 added MIDDLE cases and nothing else, and the rounds of the other four groups are the same case for case.
+- **After it:** the 231 old labels and the pass line must be unchanged in the new `labels.json`; then both files are committed again.
+- **Budget:** 8,000 fits. Part A's MIDDLE fits took 18.9 s in the mean with their check (41.9 core-hours for 8,000): about 2 hours at 20 workers. No stop on time.
+
+### 2. The fits cut by the series budget are repeated at 16 million terms (my proposal, the coordinator's go)
+
+- **Why:** on the test seeds the largest summed series of a passing fit is 2,808,592 terms (seed 110 MANY), against 744,554 on the development seeds; 8 passing fits are above 1 million. So a fit cut at 4 million could have passed.
+  The sentence "no passing fit comes within a factor of four of the budget" holds for the development seeds only.
+- **Which fits:** every fit that met the budget, read from the records: 19 of Part A's 46,729 (none passes), and those of the 40 added MIDDLE cases. None is chosen by its case.
+  The 19 lie in 12 cases: 3 Missed cases of the pass line (seeds 103, 187, 310; 6 fits), 6 "stuck everywhere" cases (10 fits), 1 "agreeing area" case and 2 unique MIDDLE cases.
+- **How:** the same case data, start, code and settings; only the budget is 16,000,000, set in a script outside Part A's files. Its own folder, `results/active_sensing/2026-12-24_repeat_the_cut_fits/`.
+  Each repeat must pass through the state where the first run was cut, or the difference is explained.
+- **It changes no label, no pass-line case and no price.** The results give, under "label doubts", how many repeats pass and which labels would differ. A fit cut again at 16 million stays unknown and is named.
+- **Parts B and C keep the 4 million budget**, as planned.
+- **When:** after the middle group's extension has ended, in one round on its workers: at most 20 workers in all, `nice -n 10`, no stop on time.
+
+### 3. What the results must report about the labels (the coordinator)
+
+- The stuck share of the searched MANY defaults that end valid and fail the check: 80 of 121. It is not a share of all seeds.
+- Eight of the 20 Missed cases have 8 or fewer passing starts of 200, one a single one. "Unique" is weak there, and the rule can be right without finding a passing end: say how often it found one.
+- The cases with a cut fit, and which labels one more passing end could change.
+- Unknown work: 11% of the fits, against about 6% in development. The cost totals with every failed call at zero and at one factorisation cover it (`7232eaaba`, `bfa0dd84e`).
+- **Two traces are not always ambiguous:** 10 of the 30 FEW cases searched are unique. They are off the pass line, and the trace-count baseline is wrong on them. So "the trace count gives the answer away" held on the six development seeds only.
 
 ## What the development seeds showed
 
@@ -221,7 +261,7 @@ This order uses the kind of start 0's own end, which is part of the label, and n
 ### The middle group (mine; kept by the coordinator's decision)
 
 In the user's two layouts the trace count gives the answer away: on the development seeds two traces were always ambiguous, eight never. With four traces both outcomes occurred. So one more group is labelled and scored, **without selection**:
-- **The MIDDLE case of the first 40 test seeds (100 to 139)**, each with 200 starts. No case is chosen by start 0's end or by anything else. Its fits fill the pool while no other fit waits.
+- **The MIDDLE case of the first 40 test seeds (100 to 139)**, each with 200 starts. **Since 24 December: the first 80 (100 to 179)**, decided after Part A's labels; see "Changes after Part A's labels". No case is chosen by start 0's end or by anything else. Its fits fill the pool while no other fit waits.
 - Its outcome and its right answer follow the rule above.
 - It has its own reading under "Pass or fail". It cannot replace the user's line, in either direction.
 
@@ -386,6 +426,10 @@ Run folder: `results/active_sensing/<launch date>_tell_missed_from_ambiguous/`, 
 # 1. After the coordinator's first go: Part A and the labels. It stops there.
 setsid nohup nice -n 10 experiments/tell_missed_from_ambiguous/launch.sh <launch date> <workers> a --test-seeds >/dev/null 2>&1 &
 #    then commit <run>/labels.json and <run>/fits.csv.gz
+
+# 1b. 24 December, the middle group at 80 seeds: the same folder and code, after  git mv <run>/part_a.json <run>/part_a_middle_40.json
+setsid nohup nice -n 10 experiments/tell_missed_from_ambiguous/launch.sh 2026-12-23 <workers> a --test-seeds --middle 80 >/dev/null 2>&1 &
+#    then check the 231 old labels and the pass line, and commit <run>/labels.json, <run>/fits.csv.gz and <run>/part_a.json
 
 # 2. After the coordinator's second go (it waits for the user's word on births): Parts B and C.
 setsid nohup nice -n 10 experiments/tell_missed_from_ambiguous/launch.sh <launch date> <workers> bc >/dev/null 2>&1 &
