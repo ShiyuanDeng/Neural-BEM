@@ -24,11 +24,11 @@ def line(q, S_=20., H=H1, outcome=R.CANDIDATE, stored_area=None, reason=None, st
     q = np.asarray(q, float)
     area = F.state(q, F.A).area
     end = dict(q=q.tolist(), S=S_, S_fine=S_, area=area, H=np.asarray(H).tolist(), outcome=outcome, check_reason=reason)
-    return dict(outcome=outcome, counts='nearest', ends=dict(nearest=end), stored_area=stored_area or area,
+    return dict(outcome=outcome, counts='nearest', ends=dict(nearest=end), start_problems=dict(nearest=None, cut='crosses itself'), stored_area=stored_area or area,
                 stored_S=stored_S, stored_S_fine=stored_S+1)
 
 
-NO_START = dict(outcome=R.NO_START, counts=None, ends={}, stored_area=1e-3)
+NO_START = dict(outcome=R.NO_START, counts=None, ends={}, start_problems=dict(nearest='crosses itself', cut='crosses itself'), stored_area=1e-3)
 
 
 def check(a_line, H_fine=None, S_fine=None, **changes):
@@ -43,9 +43,14 @@ def check(a_line, H_fine=None, S_fine=None, **changes):
     return dict(record, **changes)
 
 
+def at_nearest(checks):
+    """{name: check} as ``pools`` takes them: by the name and the start."""
+    return {(name, 'nearest'): one for name, one in checks.items()}
+
+
 def read(lines, **changes):
     groups, _ = P.group(lines)
-    return P.read_pool(lines, {one['first']: check(lines[one['first']], **changes) for one in groups}, F.A)
+    return P.read_pool(lines, at_nearest({one['first']: check(lines[one['first']], **changes) for one in groups}), F.A)
 
 
 def flat(reading, resolution='fit'):
@@ -90,7 +95,7 @@ def test_only_candidates_are_grouped():
 def test_a_failed_first_member_takes_its_whole_group_with_it():
     lines = dict(a=line(circle(), 20.), b=line(circle(), 20.), c=line(circle(0.036), 22.))
     checks = dict(a=check(lines['a'], minimum=False, reason='a small step descends'), c=check(lines['c']))
-    reading = P.read_pool(lines, checks, F.A)
+    reading = P.read_pool(lines, at_nearest(checks), F.A)
     assert reading['status'] == P.PARTIAL and reading['outcomes'] == {R.NO_MINIMUM: 2, R.CANDIDATE: 1}
     assert reading['reasons'] == {'no minimum: a small step descends': 2}
     assert [g['first'] for g in reading['groups']] == ['c'] and reading['pairs'] == [] and flat(reading)['row'] == 5
@@ -129,7 +134,7 @@ def test_weights_by_hand():
 def test_each_resolution_uses_its_own_S_and_H():
     lines = dict(a=line(circle(0.030), 20.), b=line(circle(0.036), 20.))
     checks = dict(a=check(lines['a'], S_fine=24.), b=check(lines['b'], S_fine=20., H_fine=9*H1))
-    reading = P.read_pool(lines, checks, F.A)
+    reading = P.read_pool(lines, at_nearest(checks), F.A)
     assert np.allclose(flat(reading)['weights'], 0.5) and reading['readings']['fit']['best'] == 'a'
     odds = np.exp(2)*3.**-8                                             # b over a: lower S, larger H
     np.testing.assert_allclose(flat(reading, 'fine')['weights'], [1/(1+odds), odds/(1+odds)])
@@ -140,11 +145,32 @@ def test_each_resolution_uses_its_own_S_and_H():
 def test_w2_is_the_strongest_weaker_member_of_a_differing_pair():
     areas = np.array([1., 1.2, 1.5, 3.])
     assert P.pairs(areas) == [(2, 0), (3, 0), (3, 1), (3, 2)]
-    assert P.second_side([0.5, 0.3, 0.15, 0.05], areas) == 0.15          # 0.3 differs from the light one only
-    assert P.second_side([0.5, 0.5], [1., 1.2]) is None
+    assert P.second_side([0.5, 0.3, 0.15, 0.05], areas) == (0.15, (0, 2))          # 0.3 differs from the light one only
+    assert P.second_side([0.1, 0.1, 0.8, 0.], areas)[1] == (2, 0) and P.second_side([0.5, 0.5], [1., 1.2]) == (None, None)
     assert P.pairs([1., 1.3]) == [(1, 0)]
-    assert [P.w2_class(v) for v in (None, 0.06, 0.05, 0.02, 0.01, 0.001, 0.)] == [
-        'no pair', 'above 0.05', 'above 0.01', 'above 0.01', 'equal to 0.01', 'below 0.01', 'below 0.01']
+
+
+def test_the_classes_of_step_4():
+    of = lambda w2, status=P.COMPLETE, candidates=True, supported=True: P.class_of(status, candidates, supported, w2)
+    assert [of(v) for v in (0.050000000001, 0.05, 0.010000000001, 0.01, 0.00999, 0.)] == [
+        P.ABOVE_HEAVY, P.ABOVE_NEGLIGIBLE, P.ABOVE_NEGLIGIBLE, P.AT_NEGLIGIBLE, P.BELOW, P.BELOW]
+    assert of(None) == P.NO_PAIR and of(None, P.PARTIAL) == of(None, P.PARTIAL, False, False) == P.NONE_FOUND            # a partial pool claims no absence
+    assert of(None, supported=False) == P.NO_SUPPORT and of(None, P.EMPTY, False, False) == P.NO_END
+    reading = read(dict(a=line(circle()), c=line(circle(), outcome=R.EDGE)))
+    assert (flat(reading)['row'], flat(reading)['class']) == (5, P.NONE_FOUND)
+
+
+def test_the_saved_pair():
+    pair = lambda S_a, S_b: flat(read(dict(a=line(circle(0.030), S_a), b=line(circle(0.036), S_b))))['pair']
+    assert pair(20., 21.) == dict(heavier='a', lighter='b', equal=False) and pair(21., 20.) == dict(heavier='b', lighter='a', equal=False)
+    assert pair(20., 20.)['equal'] is True and flat(read(dict(a=line(circle()))))['pair'] is None
+
+
+def test_a_numerical_failure_is_never_a_weight():
+    good = check(line(circle()))
+    for change in (dict(S=float('nan')), dict(H=np.zeros((8, 8)).tolist()), dict(H=np.diag([-1e6]+[1e6]*6+[1e4]).tolist()), dict(H=np.full((8, 8), np.nan).tolist())):
+        with pytest.raises(ValueError, match='No weight'):
+            P.weigh([good, dict(good, **change)], F.A, P.FLAT)
 
 
 def test_very_unlikely_groups_do_not_break_the_sums():
@@ -208,7 +234,7 @@ def test_no_supported_answer():
     reading = read(dict(a=line(big, 25.), b=line(circle(), 20.)))       # one side in the support: its rival has weight 0
     simulation = reading['readings']['fit']['densities'][P.SIMULATION]
     assert simulation['weights'] == [1., 0.] and (simulation['w2'], simulation['row'], simulation['supported']) == (0., 2, 1)
-    assert simulation['log_odds'] is None
+    assert simulation['log_odds'] == P.INFINITE and flat(read(dict(a=line(circle()))))['log_odds'] is None
 
 
 # --- rows --------------------------------------------------------------------------------------------
@@ -258,7 +284,7 @@ def test_trust():
     assert P.distrust(dict(good, sd_log_permittivity=1.)) == ['permittivity range beyond 4.2 to 60']
     lines = dict(a=line(circle(0.030)), b=line(circle(0.036)))
     checks = dict(a=check(lines['a']), b=check(lines['b'], sd_log_permittivity=1.))
-    reading = P.read_pool(lines, checks, F.A)
+    reading = P.read_pool(lines, at_nearest(checks), F.A)
     assert reading['trusted'] is False and [g['distrust'] == [] for g in reading['groups']] == [True, False]
 
 
@@ -300,3 +326,57 @@ def test_the_rules_question():
     heavy = read(dict(a=line(circle(0.030), 20.), b=line(circle(0.036), 21.)))
     light = read(dict(a=line(circle(0.030), 20.), b=line(circle(0.036), 30.)))
     assert P.heavy_pair(heavy) and not P.heavy_pair(light) and not P.heavy_pair(P.read_pool({}, {}, F.A))
+
+
+# --- settling in rounds -----------------------------------------------------------------------------------
+
+BAD = dict(minimum=False, reason='a small step descends')
+
+
+def two_starts(q, S_=20.):
+    return dict(line(q, S_), start_problems=dict(nearest=None, cut=None))
+
+
+def retry(q, S_=20., outcome=R.CANDIDATE):
+    return dict(start='cut', outcome=outcome, end=P.end_of(line(q, S_, outcome=outcome)))
+
+
+def test_settling_names_what_it_needs_and_stops_there():
+    lines = dict(a=two_starts(circle(), 19.), b=two_starts(circle()), c=line(circle(0.036), 22.))
+    assert P.settle(lines, {}, {}) == dict(needs=[('check', 'a', 'nearest'), ('check', 'c', 'nearest')])
+    checks = at_nearest(dict(a=check(lines['a'], **BAD)))
+    assert P.settle(lines, checks, {})['needs'] == [('check', 'c', 'nearest')]                     # no retry before the round's checks are there
+    checks['c', 'nearest'] = check(lines['c'])
+    assert P.settle(lines, checks, {})['needs'] == [('retry', 'a', 'cut'), ('retry', 'b', 'cut')]
+    retries = dict(a=retry(circle(0.033)), b=retry(circle(), outcome=R.EDGE))
+    assert P.settle(lines, checks, retries)['needs'] == [('check', 'a', 'cut')]
+    with pytest.raises(ValueError, match='not settled: it needs check a cut'):
+        P.read_pool(lines, checks, F.A, retries=retries)
+    checks['a', 'cut'] = check(P.with_retry(lines['a'], retries['a']) | dict(ends=dict(cut=retries['a']['end'])))
+    settled = P.settle(lines, checks, retries)
+    assert settled['needs'] == [] and settled['checks'] == [('a', 'nearest'), ('c', 'nearest'), ('a', 'cut')] and settled['retries'] == ['a', 'b']
+    assert settled['ends']['a'] == dict(outcome=R.CANDIDATE, reason=None, counts='cut', retry=R.CANDIDATE, rejected=[['nearest', BAD['reason']]])
+    assert settled['ends']['b'] == dict(outcome=R.NO_MINIMUM, reason=BAD['reason'], counts='nearest', retry=R.EDGE, rejected=[['nearest', BAD['reason']], ['cut', R.EDGE]])
+    assert lines['a']['counts'] == 'nearest' and list(lines['a']['ends']) == ['nearest']           # the first refit's line is not touched
+    reading = P.read_pool(lines, checks, F.A, retries=retries)
+    assert reading['status'] == P.PARTIAL and [(g['first'], g['start']) for g in reading['groups']] == [('a', 'cut'), ('c', 'nearest')]
+
+
+def test_a_retry_that_fails_its_check_too_ends_there():
+    lines = dict(a=two_starts(circle()))
+    retries, checks = dict(a=retry(circle(0.036))), {('a', 'nearest'): check(lines['a'], **BAD)}
+    checks['a', 'cut'] = dict(checks['a', 'nearest'], reason='predicted drop above 1e-6 at twice the resolution')
+    reading = P.read_pool(lines, checks, F.A, retries=retries)
+    assert reading['status'] == P.PARTIAL and reading['groups'] == [] and reading['ends']['a']['reason'] == checks['a', 'cut']['reason']
+    assert [start for start, _ in reading['ends']['a']['rejected']] == ['nearest', 'cut']
+
+
+def test_a_pool_reads_a_retry_only_when_its_own_rounds_asked():
+    """``z`` is the first member of the larger pool, and its check fails. In the smaller pool ``a`` stands on its first refit."""
+    lines = dict(a=two_starts(circle(), 20.), z=two_starts(circle(), 19.))
+    retries = dict(a=retry(circle(0.036)), z=retry(circle(0.036), 21.))
+    checks = {('z', 'nearest'): check(lines['z'], **BAD), ('a', 'nearest'): check(lines['a']), ('a', 'cut'): check(dict(counts='cut', ends=dict(cut=retries['a']['end'])))}
+    small, large = P.read_pool(dict(a=lines['a']), checks, F.A, retries=retries), P.read_pool(lines, checks, F.A, retries=retries)
+    assert small['ends']['a']['counts'] == 'nearest' and small['retries'] == [] and small['checks'] == [('a', 'nearest')]
+    assert large['ends']['a']['counts'] == 'cut' and large['retries'] == ['z', 'a'] and large['checks'] == [('z', 'nearest'), ('a', 'cut')]
+    assert P.gaps_of_ends(lines, large, retries)['fit']['candidates'] == dict(a=0., z=1.)

@@ -41,7 +41,8 @@ def test_e2s_answers_are_reproduced_or_refused(loaded):
     assert len(RA.e2_rows(labels, answers, rule)) == 6
     for change in (lambda a: a['cases'][3]['policies']['rule'].update(own=a['cases'][3]['policies']['rule']['own']+1),
                    lambda a: a['summary']['20']['costs']['equal'].update(rule=1.),
-                   lambda a: a['summary']['40']['all_cases'].popitem()):
+                   lambda a: a['summary']['40']['all_cases'].popitem(),
+                   lambda a: a['summary']['10'].update(fits_with_unknown_work=dict(rule=-1)), lambda a: a['summary']['10'].update(failed_calls_at_one=dict(costs=1))):
         wrong = copy.deepcopy(answers)
         change(wrong)
         with pytest.raises(ValueError, match='not reproduced'):
@@ -121,9 +122,9 @@ def whole(loaded):
             records.update(RA.pool_records(rule, case, budget))
         for i, name in enumerate(RA.passing_names(records)):
             lines[case][name] = dict(line(circle(0.030 if case == FEW or i % 2 else 0.036)), work=work(100), work_fine=work(5), seconds=1.)
-            checks[case][name] = dict(check(lines[case][name]), work=work(300), work_fine=work(15), seconds=2.)
+            checks[case][name, 'nearest'] = dict(check(lines[case][name]), work=work(300), work_fine=work(15), seconds=2.)
     label_readings = {FEW: read(dict(a=line(circle()))), MANY: read(HEAVY)}
-    return labels, answers, rule, lines, *RA.read_rule(labels, answers, rule, lines, checks, label_readings)
+    return labels, answers, rule, lines, *RA.read_rule(labels, answers, rule, lines, checks, {FEW: {}, MANY: {}}, label_readings)
 
 
 def test_the_tables_hold_both_policies(whole):
@@ -139,7 +140,7 @@ def test_the_tables_hold_both_policies(whole):
         if case == FEW and pool:                                        # one candidate: no pair, so start 0 decides
             assert row['policies'][RA.WEIGHTED]['answer'] == (C.STOP if labels['cases'][0]['default_passes'] else C.COMPUTE)
     for budget, part in result.items():
-        table = part['against_e2_labels']
+        table = part['scores'][RA.OF_LABELS][RA.ALL][RA.WITH]
         assert table['costs'] is None or set(table['costs']['equal']) == set(rows[0]['policies'])
         for p in ('rule', 'always compute'):                            # E2's own numbers stay
             if table['costs']:
@@ -162,3 +163,55 @@ def test_scores_against_the_weighted_reference(whole):
     for r in scored:
         assert all(v['correct'] == (v['answer'] == reference[RA.case_of(r)][0]) for v in r['policies'].values())
     assert len(RA.against(rows, {FEW: None, MANY: C.MEASURE})) == 3
+
+
+# --- E2's pricing, pools and common sets, by hand ------------------------------------------------------------
+
+LABELS = dict(pass_line=dict(missed=[[1, 'many']], ambiguous=[[2, 'few']]), sizes=dict(middle=0, first_seed=0), mean_continued_search_factorisations=1000., cases=[
+    dict(seed=1, layout='many', label='missed', default_passes=False, continued_search=dict(all_factorisations=1000, fits_with_unknown_work=3)),
+    dict(seed=2, layout='few', label='ambiguous', default_passes=True, continued_search=dict(all_factorisations=1000, fits_with_unknown_work=5))])
+SEARCH_FAILED = {(1, 'many'): (7, 1), (2, 'few'): (11, 0)}
+BASE = dict(passing_starts=1, passing_changes=0, differs_from_start_0=False, changes_alter_the_answer=False, outcome='x', budget=10)
+
+
+def made_row(seed, layout, right, e2, lines, new, default=True):
+    kept = lambda answer: dict(answer=answer, own=0, own_unknown=0, own_failed=[0, 0], correct=answer == right)
+    row = dict(BASE, seed=seed, layout=layout, label='missed' if layout == 'many' else 'ambiguous', right_answer=right,
+               policies={'rule': dict(kept(e2), own=100, own_unknown=1, own_failed=[2, 0]), 'always compute': kept(C.COMPUTE), 'always measure': kept(C.MEASURE)})
+    return RA.with_weights(row, read(lines), new, default)
+
+
+def test_failed_calls_are_priced_as_e2_does_and_added_once():
+    new = RA.new_work([dict(work=work(50, 4), work_fine=work(5), seconds=1.), dict(work=work(10), work_fine=work(0), seconds=1.)])
+    rows = [made_row(1, 'many', C.COMPUTE, C.COMPUTE, LIGHT, new, False),                     # weights: compute, so the search is paid
+            made_row(2, 'few', C.MEASURE, C.MEASURE, dict(LIGHT, c=FAILED), new)]             # a fallback: E2's answer, our new work
+    table = RA.tables(rows, LABELS, SEARCH_FAILED)
+    assert table['costs']['equal'] == {'rule': 200+1000+1000, 'always compute': 1000+1000+1000, 'always measure': 1000+1000+1000, RA.WEIGHTED: 330+1000+1000}
+    at_one = table['failed_calls_at_one']
+    assert at_one['failed_calls'] == {'rule': 4+7, 'always compute': 7+11, 'always measure': 7, RA.WEIGHTED: 4+2*4+7}
+    assert at_one['costs']['equal'][RA.WEIGHTED] == 330+(4+2*4)+(1000+7)+1000                 # each failed call once
+    assert at_one['fits_without_counts'][RA.WEIGHTED] == 1 and table['fits_with_unknown_work'] == {
+        'rule': 2+3, 'always compute': 3+5, 'always measure': 3, RA.WEIGHTED: 2+2+3}
+    assert at_one[RA.WEIGHTED]['cost_test'] == dict(at_zero=dict(cheaper_than_always_compute=True, cheaper_than_always_measure=True),
+                                                    at_one=dict(cheaper_than_always_compute=True, cheaper_than_always_measure=True))
+
+
+def test_changes_are_counted_on_one_common_set():
+    lobed = circle(0.030)
+    lobed[5] = 0.2*0.03
+    big = lobed*np.r_[1, 1, np.full(5, 1.2), 1]
+    new = RA.new_work([])
+    rows = [made_row(1, 'few', C.MEASURE, C.MEASURE, HEAVY, new), made_row(2, 'few', C.MEASURE, C.MEASURE, dict(a=line(circle(0.03), 20.), b=line(big, 21.)), new),
+            made_row(3, 'few', C.STOP, C.STOP, dict(a=line(lobed)), new), made_row(4, 'few', C.STOP, C.STOP, dict(HEAVY, c=FAILED), new), made_row(5, 'few', C.COMPUTE, C.COMPUTE, {}, new)]
+    changed = RA.changed_answers(rows)
+    assert changed['common'] == 2 and changed['left_out'] == dict(fallback=1, empty=1, unsupported=1)
+    assert [changed[name]['cases'] for name in RA.OTHERS] == [0, 1, 0] and changed['simulation density']['listed'] == [[2, 'few', 'ambiguous']]
+
+
+def test_trusted_tables_leave_out_empty_pools():
+    new = RA.new_work([])
+    rows = [made_row(1, 'many', C.COMPUTE, C.COMPUTE, LIGHT, new, False), made_row(2, 'few', C.MEASURE, C.MEASURE, {}, new)]
+    rows.append(dict(made_row(3, 'few', C.MEASURE, C.MEASURE, HEAVY, new), trusted=False))
+    of = RA.scores(rows, LABELS, SEARCH_FAILED, {(1, 'many'): (C.COMPUTE, ''), (2, 'few'): (C.MEASURE, ''), (3, 'few'): (None, '')})
+    assert [of[RA.OF_LABELS][pools][RA.WITH]['cases'] for pools in (RA.ALL, RA.TRUSTED)] == [3, 1]
+    assert [of[RA.OF_WEIGHTS][pools][RA.WITH]['cases'] for pools in (RA.ALL, RA.TRUSTED)] == [2, 1]

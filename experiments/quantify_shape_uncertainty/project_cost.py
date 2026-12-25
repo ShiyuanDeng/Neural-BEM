@@ -6,7 +6,7 @@ Reads ``work.json`` of a dry run, and for D on FEW the 75 development ends with 
 plan's. How the label ends split over the data sizes is not in it, so each number is a range: every record priced at the
 cheapest and at the dearest data size's mean. C (a refit and its check, so two records a case) is priced on every pool with
 ends, an upper bound: FEW has no C. The checks of A run from the pools with ends to all cases, at the dry run's first
-members a case; a case with more groups needs more. No retry of A is in it, for the dry run had none. Nothing of the labelled cases is read. Writes ``cost.json`` and prints it.
+members a case; a case with more groups needs more. A second start or a retry of A is in it only as often as in the dry run. Nothing of the labelled cases is read. Writes ``cost.json`` and prints it.
 """
 import argparse
 import gzip

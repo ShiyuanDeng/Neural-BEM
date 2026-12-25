@@ -10,6 +10,7 @@ from .local import covariance
 
 DRAWS, DRAW_SEED = 20_000, 20261225               # the generator starts again for each candidate
 POINTWISE, MISS = 1.96, 0.05
+ENOUGH = 0.945                                    # of the draws inside at the multiplier, for its formula to hold
 
 
 def standard_rows(q, H, family):
@@ -48,9 +49,10 @@ def spread(q, H, family=F.A):
     b, largest = multiplier(rows), largest_moves(rows)
     radius = np.sqrt(F.state(q, family).area/np.pi)
     area_held, permittivity_held = held(C, of_area, of_permittivity), held(C, of_permittivity, of_area)
+    inside = None if b is None else int((largest <= b).sum())
     return dict(sd_normal_move=[float('%.5g' % v) for v in deviation], largest_sd_move=float(deviation.max()),
                 mean_sd_move=float(deviation.mean()), radius=float(radius), multiplier=b,
-                draws=DRAWS, draw_seed=DRAW_SEED, inside_at_multiplier=None if b is None else int((largest <= b).sum()),
+                draws=DRAWS, draw_seed=DRAW_SEED, inside_at_multiplier=inside, multiplier_holds=None if inside is None else inside >= ENOUGH*DRAWS,
                 inside_at_1_96=int((largest <= POINTWISE).sum()),
                 sd_log_area=sd_area, sd_log_permittivity=sd_permittivity, half_width_log_area=POINTWISE*sd_area, full_width_log_area=2*POINTWISE*sd_area,
                 correlation=float(of_area@C@of_permittivity/(sd_area*sd_permittivity)),

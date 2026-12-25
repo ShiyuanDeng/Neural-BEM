@@ -37,8 +37,10 @@ def test_rows_and_classes():
     assert rows['simulation, fit']['counts'][Re.NO_ROW] == 1 and rows['simulation, fit']['counts']['4'] == 0
     assert Re.rows_of(CASES[4:])['flat, fine']['counts']['5'] == 1
     classes = Re.w2_counts(few[:3])
-    assert (classes['flat, fit']['above 0.05'], classes['flat, fit']['below 0.01'], classes['flat, fit']['no pair']) == (1, 1, 1)
-    assert classes['simulation, fit'][Re.NO_ROW] == 1 and sum(classes['simulation, fit'].values()) == 3
+    assert (classes['flat, fit']['above 0.05'], classes['flat, fit']['below 0.01'], classes['flat, fit'][P.NO_PAIR], classes['flat, fit'][Re.CONDITIONAL]) == (1, 1, 1, 1)
+    close = Re.w2_counts([case(6, 'few', 'ambiguous', 'ambiguous', dict(a=line(circle(0.030), 20.), b=line(circle(0.036), 27.)))]+few[:1])['flat, fit']
+    assert [close[k] for k in list(Re.CUMULATIVE)[:4]] == [1, 2, 0, 0]              # cumulative: 0.38 and 0.03
+    assert classes['simulation, fit'][Re.NO_ROW] == 1 and list(classes['simulation, fit'].values()) == [1, 1, 0, 1, 0, 0, 1, 0, 1]
 
 
 def test_outcomes_and_changes():
@@ -46,7 +48,7 @@ def test_outcomes_and_changes():
     assert (found['pools'], found['ends'], found[P.COMPLETE], found[P.PARTIAL], found['pairs']) == (3, 6, 2, 1, 2)
     assert found['outcomes'][R.CANDIDATE] == 5 and found['outcomes'][R.EDGE] == 1 and found['groups'] == {1: 1, 2: 2}
     changes = Re.row_changes(CASES)
-    assert changes['pools_read_under_all_three'] == 3 and changes['twice_the_resolution'] == []
+    assert changes['common'] == 3 and changes['left_out'] == dict(unsupported=1, empty=1, partial_without_a_candidate=0) and changes['twice_the_resolution'] == []
     lines = {c['seed']: c for c in map(Re.case_line, CASES)}
     assert lines[3]['one_answer'] and not lines[5]['one_answer'] and not lines[1]['one_answer'] and lines[4]['trusted'] is None
 
@@ -63,18 +65,25 @@ def test_a_case_without_a_candidate_in_D_is_named():
     assert found['cases_without_a_candidate_in_D'] == [[1, 'few']] and found['cases_that_differ'] == []
 
 
+def test_equal_weights_are_counted_apart_and_the_result_is_json():
+    equal = case(1, 'few', 'ambiguous', 'ambiguous', dict(a=line(circle(0.030), 20.), b=line(circle(0.036), 20.)))
+    found = Re.beside_truth([equal, CASES[0]])
+    assert (found['pairs_with_a_heavier_side'], found['pairs_with_equal_weights'], found['pairs'][0]['heavier_is_nearer']) == (1, 1, None)
+    json.dumps(found, allow_nan=False)
+
+
 def test_beside_the_truth():
     true = np.sqrt(S.draw_truth(1)[0].area/np.pi)
     near_is_heavy = case(1, 'few', 'ambiguous', 'ambiguous', dict(a=line(circle(true), 20.), b=line(circle(1.3*true), 21.)))
     far_is_heavy = case(1, 'few', 'ambiguous', 'ambiguous', dict(a=line(circle(true), 21.), b=line(circle(1.3*true), 20.)))
     found = Re.beside_truth([near_is_heavy, far_is_heavy, CASES[3]])
-    assert [p['heavier_is_nearer'] for p in found['pairs']] == [True, False] and found['heavier_is_nearer'] == '1 of 2'
+    assert [p['heavier_is_nearer'] for p in found['pairs']] == [True, False] and (found['heavier_is_nearer'], found['pairs_with_a_heavier_side'], found['pairs_with_equal_weights']) == (1, 2, 0)
     assert found['area_over_true']['few']['count'] == 4 and np.isclose(found['area_over_true']['few']['values'][-1], 1.69)
 
 
 def test_spreads_are_counted_apart():
     one = spread(circle(), np.diag([1e6]*7+[1e4]))
-    spreads = [dict(seed=1, layout='few', label='ambiguous', status=status, distrust=distrust, **one) for status, distrust in (
+    spreads = [dict(seed=1, layout='few', label='ambiguous', status=status, trusted=not distrust, distrust=[], wide=False, **one) for status, distrust in (
         (P.COMPLETE, []), (P.COMPLETE, ['probe not allowed']), (P.PARTIAL, []))]
     tables = Re.spread_tables(spreads)
     assert [tables[k]['by_layout']['few']['pools'] for k in ('complete, all', 'complete, trusted', 'partial, all', 'partial, trusted')] == [2, 1, 1, 1]

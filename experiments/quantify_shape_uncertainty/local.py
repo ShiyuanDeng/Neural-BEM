@@ -1,7 +1,8 @@
 """The local check at a candidate: H = J^T J, whether J, H and the minimum hold, and whether S rises as H predicts (plan 01).
 
-The one verdict here is ``minimum``: the last two conditions of a candidate, the predicted drop at both resolutions and no
-descent in the small steps. No state is called trusted or not, and no weight is formed.
+The one verdict here is ``minimum``. It needs, at both resolutions: S and J finite, no zero column of J, the weakest singular
+value of J with unit columns above 1e-4 and a predicted drop of at most 1e-6; and no descent in the small steps. Each
+failure has its own reason, a known numerical failure at the centre included; any other error is raised. No state is called trusted or not, and no weight is formed.
 C = H^-1 is the covariance of q in the linear model, without damping and without a weak prior.
 """
 from time import perf_counter
@@ -15,8 +16,12 @@ from . import family as F
 METRE_STEP, LOG_CHECK_STEP = 1e-6, 1e-5           # J's own permittivity column is a difference at 1e-6, so the check uses another
 PROBE = 2.                                        # standard deviations of the 16 probes
 SMALL, DESCENT = 0.1, -1e-6                       # standard deviations of the 16 small steps, and the drop of S that shows no minimum
-NO_FINE, DROP, DESCENDS = REASONS = (             # why the first member of a group is no candidate after all
-    'S or J at twice the resolution failed', 'predicted drop above 1e-6', 'a small step descends')
+AT = dict(fit="the fit's resolution", fine='twice the resolution')
+CENTRE = (                                        # why the first member of a group is no candidate after all: at the centre,
+    'S or J failed', 'S or J is not finite', 'a column of J is zero', 'weakest singular value at or below 1e-4',
+    'predicted drop above 1e-6')                  # each at one of the two resolutions,
+NOT_SOLVED, NOT_FINITE, ZERO_COLUMN, WEAK, DROP = CENTRE
+DESCENDS = 'a small step descends'                # or around it
 END_POINT = 1.96                                  # and of the four at the ends of the 95% ranges
 
 
@@ -70,16 +75,34 @@ def probe(q, S, move, predicted, solve):
                 permittivity=point.state.permittivity)
 
 
+def centre_problem(point):
+    """Why S and J at one resolution do not show a minimum: one of ``CENTRE``, or None."""
+    if not point.solved:
+        return NOT_SOLVED
+    if not (np.isfinite(point.S) and np.isfinite(point.r).all() and np.isfinite(point.J).all()):
+        return NOT_FINITE
+    if not np.linalg.norm(point.J, axis=0).all():
+        return ZERO_COLUMN
+    if not R.weakest(point.J) > R.WEAKEST:
+        return WEAK
+    return DROP if not R.predicted_drop(point.J, point.r) <= R.MINIMUM_DROP else None
+
+
 def local_check(q, family, case):
     """One JSON record of a candidate. ``q`` is the end of a refit."""
     started, q = perf_counter(), np.asarray(q, float)
     solve, solve_fine, check = _Solves(family, case), _Solves(family, case, fine=True), _Solves(family, case)
-    now, fine = solve(q, jacobian=True), solve_fine(q, jacobian=True)
-    if not now.solved:
-        raise ValueError(f'The end of a refit has S and J: {now.problem or now.traceback}')
-    if not fine.solved:
-        return dict(seed=case.seed, layout=case.layout, family=list(family), count=case.count, q=q.tolist(), S=now.S, minimum=False,
-                    reason=NO_FINE, traceback=fine.traceback, work=solve.work, work_fine=solve_fine.work, seconds=perf_counter()-started)
+    now = solve(q, jacobian=True)
+    if now.problem is not None:
+        raise ValueError(f'The end of a refit is an allowed state: {now.problem}')
+    fine = solve_fine(q, jacobian=True)
+    problems = {name: centre_problem(point) for name, point in (('fit', now), ('fine', fine))}
+    reason = next((f'{problem} at {AT[name]}' for name, problem in problems.items() if problem), None)
+    if set(problems.values()) & {NOT_SOLVED, NOT_FINITE, ZERO_COLUMN, WEAK}:              # H has no inverse to go on with
+        number = lambda point: point.S if point.solved and np.isfinite(point.S) else None
+        return dict(seed=case.seed, layout=case.layout, family=list(family), count=case.count, q=q.tolist(), S=number(now), S_fine=number(fine),
+                    minimum=False, reason=reason, traceback=now.traceback or fine.traceback, work=solve.work, work_fine=solve_fine.work,
+                    seconds=perf_counter()-started)
     H, H_fine, area = now.J.T@now.J, fine.J.T@fine.J, now.state.area
     C, d = covariance(H), np.sqrt(np.diag(H))
     of_area, of_permittivity = F.log_area_gradient(q, family), np.eye(len(q))[-1]
@@ -91,14 +114,14 @@ def local_check(q, family, case):
     probes, small = along(PROBE), along(SMALL)
     rises = [p['rise_over_predicted']*SMALL**2 for p in small if p['rise_over_predicted'] is not None]
     drops, lowest = (R.predicted_drop(now.J, now.r), R.predicted_drop(fine.J, fine.r)), min(rises, default=None)
-    reason = DROP if max(drops) > R.MINIMUM_DROP else DESCENDS if lowest is not None and lowest < DESCENT else None
+    reason = reason or (DESCENDS if lowest is not None and lowest < DESCENT else None)
     end_points = [dict(of=name, sd=sign*END_POINT, **probe(q, now.S, sign*END_POINT*(C@g/sd), END_POINT**2, check))
                   for name, g, sd in (('log area', of_area, sd_area), ('log permittivity', of_permittivity, sd_permittivity))
                   for sign in (1, -1)]
     errors = difference_errors(q, now.J, check)
     return dict(seed=case.seed, layout=case.layout, family=list(family), count=case.count, q=q.tolist(), S=now.S, S_fine=fine.S,
                 area=area, permittivity=now.state.permittivity, H=H.tolist(), H_fine=H_fine.tolist(),
-                H_difference=float(np.abs((H_fine-H)/np.outer(d, d)).max()), weakest=R.weakest(now.J),
+                H_difference=float(np.abs((H_fine-H)/np.outer(d, d)).max()), weakest=R.weakest(now.J), weakest_fine=R.weakest(fine.J),
                 predicted_drop=drops[0], predicted_drop_fine=drops[1], small_steps=len(rises), lowest_small_step=lowest,
                 minimum=reason is None, reason=reason, J_errors=errors, probes=probes, end_points=end_points,
                 sd_log_area=float(sd_area), sd_log_permittivity=float(sd_permittivity),

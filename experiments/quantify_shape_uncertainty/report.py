@@ -1,6 +1,7 @@
 """The read-outs of U1 and U2 (plan 01, Parts B and C). THE ONLY CODE HERE THAT READS THE TRUTH, and only to describe.
 
-It reads the committed tables of a finished run and changes none of them.
+It reads the committed tables of a finished run and changes none of them. Every class, row and flag was decided and saved by
+the run; here they are counted, never decided again.
 
     PYTHONPATH=solvers:. python -m experiments.quantify_shape_uncertainty.report --out <run> [--figures <folder>]
 
@@ -27,7 +28,10 @@ from .refit import OUTCOMES
 LAYOUTS = ('few', 'middle', 'many')
 NO_ROW = 'no supported answer'
 ROW_ORDER = (1, 2, 3, 4, 5, P.EMPTY, NO_ROW)
-W2_ORDER = ('above 0.05', 'above 0.01', 'equal to 0.01', 'below 0.01', 'no pair', NO_ROW, 'no candidate')
+PAIR_CLASSES = P.WITH_A_PAIR
+CUMULATIVE = {'above 0.05': PAIR_CLASSES[:1], 'above 0.01 (with those above 0.05)': PAIR_CLASSES[:2], 'equal to 0.01': PAIR_CLASSES[2:3], 'below 0.01': PAIR_CLASSES[3:],
+              **{name: (name,) for name in P.CLASSES[4:]}}
+CONDITIONAL = 'pairs in partial pools (conditional)'
 
 
 def packed(path):
@@ -90,20 +94,25 @@ def rows_of(cases):
 
 
 def w2_counts(cases):
-    """Step 4: the classes of w2 of the cases labelled ambiguous, under each density."""
-    def name(c, density, resolution):
-        one = flat(c, density, resolution)
-        return 'no candidate' if one['supported_answer'] is None else NO_ROW if not one['supported_answer'] else P.w2_class(one['w2'])
-    counted = lambda density, resolution: Counter(name(c, density, resolution) for c in cases)
-    return {f'{density}, {resolution}': {n: counted(density, resolution)[n] for n in W2_ORDER} for density in P.DENSITIES for resolution in P.RESOLUTIONS}
+    """Step 4: the classes of w2, under each density. The first two counts are cumulative: "above 0.01" holds "above 0.05"."""
+    result = {}
+    for density in P.DENSITIES:
+        for resolution in P.RESOLUTIONS:
+            classes = [(flat(c, density, resolution)['class'], c['reading']['status']) for c in cases]
+            result[f'{density}, {resolution}'] = dict({name: sum(k in some for k, _ in classes) for name, some in CUMULATIVE.items()},
+                                                      **{CONDITIONAL: sum(k in PAIR_CLASSES and status == P.PARTIAL for k, status in classes)})
+    return result
 
 
 def row_changes(cases):
-    """Pools whose row changes between densities, among those read under all three, and between the resolutions."""
-    read = [c for c in cases if all(flat(c, d)['supported_answer'] for d in P.DENSITIES)]
-    listed = lambda some, other: [[c['seed'], c['layout'], c['label'], row_name(c), row_name(c, *other)] for c in some if row_name(c) != row_name(c, *other)]
-    return dict(pools_read_under_all_three=len(read), **{d: listed(read, (d, 'fit')) for d in P.DENSITIES if d != P.FLAT},
-                twice_the_resolution=listed(cases, (P.FLAT, 'fine')))
+    """Pools whose row changes between densities and resolutions, all on one common set: the pools with a supported answer
+    under all three densities. The others are counted beside it."""
+    with_candidates = [c for c in cases if c['reading']['groups']]
+    common = [c for c in with_candidates if all(flat(c, d)['supported_answer'] for d in P.DENSITIES)]
+    listed = lambda *other: [[c['seed'], c['layout'], c['label'], row_name(c), row_name(c, *other)] for c in common if row_name(c) != row_name(c, *other)]
+    return dict(common=len(common), left_out=dict(unsupported=len(with_candidates)-len(common), empty=sum(c['reading']['status'] == P.EMPTY for c in cases),
+                                                  partial_without_a_candidate=sum(c['reading']['status'] == P.PARTIAL and not c['reading']['groups'] for c in cases)),
+                **{d: listed(d, 'fit') for d in P.DENSITIES if d != P.FLAT}, twice_the_resolution=listed(P.FLAT, 'fine'))
 
 
 def case_line(case):
@@ -112,7 +121,7 @@ def case_line(case):
     return dict(seed=case['seed'], layout=case['layout'], label=case['label'], status=r['status'], ends=r['passing_ends'], groups=len(r['groups']),
                 pairs=len(r['pairs']), rows={d: row_name(case, d) for d in P.DENSITIES}, w2={d: flat(case, d)['w2'] for d in P.DENSITIES},
                 second={d: flat(case, d)['second'] for d in P.DENSITIES}, log_odds={d: flat(case, d)['log_odds'] for d in P.DENSITIES}, width=fit['width'],
-                passing_span=fit['passing_span'], area_span=r['area_span'], trusted=r['trusted'], near_support_edge=any(g['near_support_edges'] for g in r['groups']),
+                passing_span=fit['passing_span'], area_span=r['area_span'], wide=fit['wide'], trusted=r['trusted'], near_support_edge=any(g['near_support_edges'] for g in r['groups']),
                 one_answer=r['status'] == P.COMPLETE and len(r['groups']) == 1, reasons=r['reasons'])
 
 
@@ -148,18 +157,19 @@ def spreads_of(spreads):
     """The spread at the best candidates of some pools."""
     inside = lambda key: quartiles([s[key]/s['draws'] for s in spreads if s[key] is not None])
     of = lambda key: quartiles([s[key] for s in spreads if s[key] is not None])
-    return dict(pools=len(spreads), full_width_log_area=of('full_width_log_area'), at_least_log_1_3=sum(s['full_width_log_area'] >= P.WIDE for s in spreads),
+    return dict(pools=len(spreads), full_width_log_area=of('full_width_log_area'), at_least_log_1_3=sum(s['wide'] for s in spreads),
                 half_width_log_area=of('half_width_log_area'), sd_log_permittivity=of('sd_log_permittivity'), correlation=of('correlation'), multiplier=of('multiplier'),
-                inside_at_multiplier=inside('inside_at_multiplier'), at_least_94_5_percent=sum(s['inside_at_multiplier'] is not None and s['inside_at_multiplier'] >= .945*s['draws'] for s in spreads),
+                inside_at_multiplier=inside('inside_at_multiplier'), at_least_94_5_percent=sum(s['multiplier_holds'] is True for s in spreads),
                 inside_at_1_96=inside('inside_at_1_96'), largest_sd_move_over_radius=quartiles([s['largest_sd_move']/s['radius'] for s in spreads]),
                 sd_log_area_permittivity_held=of('sd_log_area_permittivity_held'), sd_log_permittivity_area_held=of('sd_log_permittivity_area_held'),
                 area_growth=of('area_growth'), permittivity_growth=of('permittivity_growth'), sd_log_permittivity_outline_held=of('sd_log_permittivity_outline_held'))
 
 
 def spread_tables(spreads):
+    """Trusted means that the whole pool is, as in U1: every candidate of it."""
     result = {}
     for status in (P.COMPLETE, P.PARTIAL):
-        for name, keep in (('all', lambda s: True), ('trusted', lambda s: not s['distrust'])):
+        for name, keep in (('all', lambda s: True), ('trusted', lambda s: s['trusted'])):
             some = [s for s in spreads if s['status'] == status and keep(s)]
             result[f'{status}, {name}'] = dict(by_layout=by_layout(some, spreads_of), by_label={f"{layout}: {GROUP_NAMES[label]}": spreads_of(rows) for layout in LAYOUTS for label in GROUP_NAMES
                                                for rows in [[s for s in some if (s['layout'], s['label']) == (layout, label)]] if rows})
@@ -169,21 +179,22 @@ def spread_tables(spreads):
 # --- the truth, to describe ------------------------------------------------------------------------------------
 
 def beside_truth(cases):
-    """The area of each candidate over the true area, and whether the heavier side of the pair behind w2 is the nearer one."""
+    """The area of each candidate over the true area, and whether the heavier side of the pair behind w2 is the nearer one.
+    The pair, its heavier side and whether the weights are equal are the saved ones: flat density, the fit's resolution."""
     ratios, pairs = {layout: [] for layout in LAYOUTS}, []
     for case in cases:
-        groups = case['reading']['groups']
+        groups, one = case['reading']['groups'], flat(case)
         true = S.draw_truth(case['seed'])[0].area
-        ratio = [g['area']/true for g in groups]
-        ratios[case['layout']] += ratio
-        weights = flat(case)['weights']
-        apart = P.pairs([g['area'] for g in groups])
-        if apart:
-            i, j = sorted(max(apart, key=lambda p: min(weights[p[0]], weights[p[1]])), key=lambda k: -weights[k])
-            pairs.append(dict(seed=case['seed'], layout=case['layout'], heavier=ratio[i], lighter=ratio[j], weights=[weights[i], weights[j]],
-                              heavier_is_nearer=abs(np.log(ratio[i])) < abs(np.log(ratio[j]))))
-    return dict(area_over_true={layout: quartiles(r) for layout, r in ratios.items()}, pairs=pairs,
-                heavier_is_nearer=f"{sum(p['heavier_is_nearer'] for p in pairs)} of {len(pairs)}")
+        ratios[case['layout']] += [g['area']/true for g in groups]
+        if one['pair']:
+            area, weight = ({g['first']: v for g, v in zip(groups, values)} for values in ([g['area']/true for g in groups], one['weights']))
+            heavier, lighter, equal = (one['pair'][k] for k in ('heavier', 'lighter', 'equal'))
+            pairs.append(dict(seed=case['seed'], layout=case['layout'], names=[heavier, lighter], heavier=area[heavier], lighter=area[lighter],
+                              weights=[weight[heavier], weight[lighter]], equal_weights=equal, pool=case['reading']['status'],
+                              heavier_is_nearer=None if equal else bool(abs(np.log(area[heavier])) < abs(np.log(area[lighter])))))
+    decided = [p for p in pairs if not p['equal_weights']]
+    return dict(area_over_true={layout: quartiles(r) for layout, r in ratios.items()}, pairs=pairs, heavier_is_nearer=sum(p['heavier_is_nearer'] for p in decided),
+                pairs_with_a_heavier_side=len(decided), pairs_with_equal_weights=len(pairs)-len(decided))
 
 
 # --- the summary --------------------------------------------------------------------------------------------------
@@ -204,11 +215,12 @@ def summarise(out):
         rule_pools={budget: dict(status=dict(Counter(c['reading']['status'] for c in cases)), groups=dict(sorted(Counter(len(c['reading']['groups']) for c in cases).items())),
                                  outcomes=dict(sum((Counter(c['reading']['outcomes']) for c in cases), Counter()))) for budget, cases in pools.items() if budget != 'label'},
         checks=dict(candidates=len(checks), minimum=sum(c['minimum'] for c in checks), reasons=dict(Counter(c['reason'] for c in checks if c['reason'])),
-                    largest_J_error=max((e for e in with_J if e is not None), default=None), J_errors_above_1e_6=sum(e is not None and e > 1e-6 for e in with_J),
+                    largest_J_error=max((e for e in with_J if e is not None), default=None), J_errors_above_1e_6=sum(c['J_error_above_1e_6'] for c in checks if 'J_errors' in c),
                     columns_without_a_difference=sum(e is None for c in checks for e in c.get('J_errors', ())),
                     largest_H_difference=max((c['H_difference'] for c in checks if 'H_difference' in c), default=None),
                     small_steps_missing=sum(16-c['small_steps'] for c in checks if 'small_steps' in c),
-                    near_a_slide=sum(c['normal_move_ratio'] < 0.05 or c['normal_move_rank'] < 7 for c in checks if 'normal_move_rank' in c),
+                    no_small_step_available=sum(c['small_steps'] == 0 for c in checks if 'small_steps' in c),
+                    centre_failed=sum('small_steps' not in c for c in checks), near_a_slide=sum(c['near_a_slide'] for c in checks if 'near_a_slide' in c),
                     normal_move_ratio=quartiles([c['normal_move_ratio'] for c in checks if 'normal_move_ratio' in c])),
         spreads=spread_tables(spreads), work=work, truth=dict(reads_truth=True, **beside_truth(label)))
 
@@ -230,6 +242,7 @@ def markdown(s):
              'Descriptive only: no E2 label changes. Five numbers in a cell are the smallest, the quartiles and the largest, with their count.', '']
 
     def table(title, head, rows):
+        head = [str(h) for h in head]
         lines.extend([f'## {title}', '', '| '+' | '.join(head)+' |', '|'+'---|'*len(head)]+['| '+' | '.join(show(v) for v in r)+' |' for r in rows]+[''])
 
     differ = s['families']['cases_that_differ']
@@ -245,36 +258,45 @@ def markdown(s):
             table(f'3. Rows, {title}, {kind} pools', ('Data', 'Density and resolution', *(str(n) for n in ROW_ORDER), 'of 1 and 2: partial'), [
                 (layout, name, *(r['counts'][str(n)] for n in ROW_ORDER), f"{r['partial']['1']} and {r['partial']['2']}") for layout in LAYOUTS for name, r in s[key][kind][layout].items()])
     lines += ['Rows: '+'; '.join(f'{k} = {v}' for k, v in P.ROWS.items())+'.', '']
-    table('Step 4: the largest weaker side of a differing pair, cases labelled ambiguous', ('Data', 'Density and resolution', *W2_ORDER), [
-        (layout, name, *(r[n] for n in W2_ORDER)) for layout in LAYOUTS for name, r in s['w2_ambiguous']['all'][layout].items()])
+    for kind in ('all', 'trusted'):
+        table(f'Step 4: the largest weaker side of a differing pair, cases labelled ambiguous, {kind} pools', ('Data', 'Density and resolution', *CUMULATIVE, CONDITIONAL), [
+            (layout, name, *(r[n] for n in (*CUMULATIVE, CONDITIONAL))) for layout in LAYOUTS for name, r in s['w2_ambiguous'][kind][layout].items()])
     changes = s['row_changes']
-    lines += [f"Rows between densities, {changes['pools_read_under_all_three']} pools read under all three: "+'; '.join(
-        f'{name}: {len(changes[name])} change' for name in (P.SIZE, P.SIMULATION))+f". At twice the resolution: {len(changes['twice_the_resolution'])} change.", '']
+    left = changes['left_out']
+    lines += [f"Changes of the row on one common set, the {changes['common']} pools with a supported answer under all three densities: "+'; '.join(
+        f'{name}: {len(changes[name])}' for name in (P.SIZE, P.SIMULATION))+f"; twice the resolution: {len(changes['twice_the_resolution'])}. "
+        f"Left out: {left['unsupported']} without support under a density, {left['partial_without_a_candidate']} partial without a candidate, {left['empty']} empty.", '']
     number = lambda d: ' / '.join(show(d[k]) or '-' for k in P.DENSITIES)
     table('Every pool with passing ends', ('Case', 'Label', 'Pool', 'Ends', 'Groups', 'Rows', 'w2', 'Second weight', 'Log odds', 'Width', 'Passing span (diagnostic)', 'Span across groups', 'Trusted'), [
         (f"{c['seed']} {c['layout']}", GROUP_NAMES[c['label']], c['status'], c['ends'], c['groups'], ' / '.join(str(c['rows'][d]) for d in P.DENSITIES), number(c['w2']), number(c['second']),
          number(c['log_odds']), c['width'], c['passing_span'], c['area_span'], {True: 'yes', False: 'no', None: ''}[c['trusted']]) for c in s['table'] if c['ends']])
     lines += [f"Densities in this order: {', '.join(P.DENSITIES)}. {sum(not c['ends'] for c in s['table'])} further pools have no passing end.", '']
     for budget, part in s['rule'].items():
-        for key, title in (('against_e2_labels', "all cases, against E2's labels"), ('without_fallback', 'without the partial pools')):
-            t = part[key]
-            if not t:
+        for reference, of_pools in part['scores'].items():
+            kinds = [(pools, kind, t) for pools, some in of_pools.items() for kind, t in some.items() if t]
+            if not kinds:
                 continue
-            policies = list(next(iter(t['all_cases'].values()))['correct'])
-            table(f'4. The rule at {budget} starts, {title}', ('Label', 'Cases', *policies), [
-                (GROUP_NAMES[g], t['all_cases'][g]['cases'], *(t['all_cases'][g]['correct'][p] for p in policies)) for g in GROUP_NAMES if g in t['all_cases']]+[
-                (f'cost, {price} price', '', *(f'{costs[p]:,.0f}' for p in policies)) for price, costs in (t['costs'] or {}).items()])
-            if t['middle'] and t['middle']['reading']:
-                table(f'The middle group at {budget} starts, {title}', ('Right answer', 'Cases', 'Needed', *policies), [
-                    (side, r['cases'], r['needed'], *(r['correct'][p] for p in policies)) for side, r in t['middle']['sides'].items()]+[('reading', '', '', *(t['middle']['reading'][p] for p in policies))])
-        w, changed = part['against_weighted_reference'], part['changed']
-        lines += [f"At {budget} starts: "+', '.join(f'{n} on {basis}' for basis, n in part['bases'].items())+f". Against E2's rule {changed['against_E2']['cases']} answers change. On top: "
-                  + '; '.join(f"{name}: {changed[name]['cases']} change, {changed[name]['no_supported_answer']} without a supported answer" for name in RA.OTHERS)+'.', '']
-        policies = list(next(iter(w['all_cases'].values()))['correct']) if w['all_cases'] else []
-        table(f"Against the weighted reference at {budget} starts ({w['left_out_partial']} partial left out, {w['empty_keep_e2s']} empty keep E2's)", ('Right answer', 'Cases', *policies), [
-            (name, r['cases'], *(r['correct'][p] for p in policies)) for name, r in w['by_right_answer'].items()])
+            policies, by = list(next(iter(kinds[0][2]['all_cases'].values()))['correct']), 'all_cases' if reference == RA.OF_LABELS else 'by_right_answer'
+            table(f'4. The rule at {budget} starts, right answers of {reference}', ('Pools', 'Rows', 'Group', 'Cases', *policies), [
+                (pools, kind, GROUP_NAMES.get(g, g), one['cases'], *(one['correct'][p] for p in policies)) for pools, kind, t in kinds for g, one in t[by].items()])
+            table(f'Costs at {budget} starts, right answers of {reference}, pass-line cases', ('Pools', 'Rows', 'Price', *policies), [
+                (pools, kind, name, *(f'{costs[p]:,.0f}' for p in policies)) for pools, kind, t in kinds if t['costs'] for name, costs in (
+                    *t['costs'].items(), ('equal, every failed call at one', t['failed_calls_at_one']['costs']['equal']), ('failed calls behind it', t['failed_calls_at_one']['failed_calls']),
+                    ('fits without counts behind it', t['failed_calls_at_one']['fits_without_counts']), ('fits with unknown work behind it', t['fits_with_unknown_work']))])
+            table(f'The middle group at {budget} starts, right answers of {reference}', ('Pools', 'Rows', 'Right answer', 'Cases', 'Needed', *policies), [
+                line for pools, kind, t in kinds if t['middle'] for line in (*((pools, kind, side, r['cases'], r['needed'], *(r['correct'][p] for p in policies)) for side, r in t['middle']['sides'].items()),
+                                                                             (pools, kind, 'reading', '', '', *(t['middle']['reading'][p] for p in policies)))])
+        counts, reference, changed = part['pools'], part['reference'], part['changed']
+        left = changed['left_out']
+        lines += [f"At {budget} starts: "+', '.join(f'{n} on {basis}' for basis, n in part['bases'].items())+f". Pools: {counts['trusted']} trusted, {counts['not_trusted']} not trusted, "
+                  f"{counts['without_candidate']} without a candidate, {counts['empty']} empty (in no trusted table). The weighted reference leaves out {reference['left_out_partial']} partial label pools; "
+                  f"{reference['empty_keep_e2s']} empty ones keep E2's answer.", '',
+                  f"Against E2's rule {changed['against_E2']['cases']} answers change. On one common set of {changed['common']} rows that rest on weights under all three densities: "
+                  + '; '.join(f"{name}: {changed[name]['cases']} change" for name in RA.OTHERS)+f". Left out: {left['fallback']} fallback, {left['empty']} empty, {left['unsupported']} unsupported.", '']
     table('5. Gaps in S', ('Data', 'Gap and resolution', 'Pools', 'Ends', 'Above 3.84', 'Above 15.51', 'Negative', 'Highest'), [
         (layout, name, g['pools'], g['ends'], g['above_c95_1'], g['above_c95_p'], g['negative'], g['highest']) for layout in LAYOUTS for name, g in s['gaps'][layout].items()])
+    lines += ['Stored: a stored end against the lowest stored S. Candidates: a candidate against the lowest S among the candidates at that resolution. '
+              "Across: a stored end against the first member of the best group, two spaces, so it can be negative.", '']
     d = s['families']
     table('6. Pairs found in A and in D', ('Data', *('in A only', 'in D only', 'in both', 'in neither')), [(layout, *(d['pairs'][layout].get(n, 0) for n in ('in A only', 'in D only', 'in both', 'in neither'))) for layout in LAYOUTS])
     lines += [f"D read every end in {d['D_row_compared']} cases; its row agrees in {d['D_row_agrees']}. {d['sampled']} cases are sampled and never complete in D.",
@@ -282,20 +304,22 @@ def markdown(s):
               f"Check C: {d['C']['cases']} cases, outcomes {show(d['C']['outcomes'])}; S lower by {show(d['C']['S_lower_by'])}; area over A {show(d['C']['area_over_A'], '{:.4f}')}; width over A {show(d['C']['width_over_A'])}.", '']
     table('7. The ends on which a label rests alone', ('Case', 'End', 'Outcome of its refit', 'Group', 'Its weight', 'Pool', 'Trusted'), [
         (f"{r['seed']} {r['layout']}", r['name'], r['outcome'][0], r['group'] or '', number(r['weights']['fit']) if r['weights'] else '', r['pool'], str(r['trusted'])) for r in s['rare_ends']])
-    table('8. New work', ('Part', 'Data', 'Records', 'Attempts', 'Retries', 'Factorisations', 'at twice the resolution', 'Right-hand sides', 'Reciprocal', 'Failed calls', 'Core hours'), [
-        (part, layout, w['records'], w.get('attempts', ''), w.get('retries', ''), w['fit']['factorisations'], w['fine']['factorisations'],
+    table('8. New work', ('Part', 'Data', 'Records', 'Attempts', 'Second starts', 'Factorisations', 'at twice the resolution', 'Right-hand sides', 'Reciprocal', 'Failed calls', 'Core hours'), [
+        (part, layout, w['records'], w.get('attempts', ''), w.get('second_starts', ''), w['fit']['factorisations'], w['fine']['factorisations'],
          w['fit']['forward_right_hand_sides']+w['fine']['forward_right_hand_sides'], w['fit']['reciprocal_right_hand_sides']+w['fine']['reciprocal_right_hand_sides'],
          sum(w[k][n] for k in ('fit', 'fine') for n in ('failed_solves', 'failed_reciprocal_solves')), w['seconds']/3600) for part, one in s['work'].items() if isinstance(one, dict) for layout, w in one.items()])
     checks = s['checks']
     lines += [f"The checks at {checks['candidates']} first members: {checks['minimum']} are minima, not: {show(checks['reasons'])}. Largest relative error of a column of J {show(checks['largest_J_error'])}, "
-              f"{checks['J_errors_above_1e_6']} above 1e-6; H at twice the resolution within {show(checks['largest_H_difference'])}.", '']
+              f"{checks['J_errors_above_1e_6']} above 1e-6; H at twice the resolution within {show(checks['largest_H_difference'])}. "
+              f"{checks['no_small_step_available']} had no small step available at all; apart from these, the centre itself failed in {checks['centre_failed']}.", '']
     for name, part in s['spreads'].items():
         kinds = [(layout, r) for layout, r in part['by_layout'].items()]+list(part['by_label'].items())
         table(f'U2: the best candidate of each label pool, {name}', ('Data', 'Pools', 'Full 95% width of log area', 'At 0.262 or more', 'sd log permittivity', 'Correlation', 'Multiplier', 'Inside at it', 'Inside at 1.96', 'Growth'), [
             (kind, r['pools'], r['full_width_log_area'], r['at_least_log_1_3'], r['sd_log_permittivity'], r['correlation'], r['multiplier'], r['inside_at_multiplier'], r['inside_at_1_96'], r['area_growth']) for kind, r in kinds])
     truth = s['truth']
     table('Beside the truth (description only)', ('Data', 'Area of the candidates over the true area'), [(layout, truth['area_over_true'][layout]) for layout in LAYOUTS])
-    lines += [f"The heavier side of the pair behind w2 is the nearer one in {truth['heavier_is_nearer']}.", '']
+    lines += [f"Of the pairs behind w2 the heavier is nearer in {truth['heavier_is_nearer']} of {truth['pairs_with_a_heavier_side']}, "
+              f"{truth['pairs_with_equal_weights']} pairs with equal weights apart.", '']
     return '\n'.join(lines)
 
 

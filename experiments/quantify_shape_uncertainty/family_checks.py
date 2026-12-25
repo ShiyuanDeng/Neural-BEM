@@ -12,7 +12,7 @@ import gzip
 import json
 from pathlib import Path
 
-from .pools import COMPLETE, FLAT, read_pool          # first: limits the threads
+from .pools import COMPLETE, FLAT, NO_PAIR, NONE_FOUND, read_pool          # first: limits the threads
 
 import numpy as np
 
@@ -74,17 +74,18 @@ def ends_of_D(run, test_seeds=False, named=()):
 
 # --- A beside another family ----------------------------------------------------------------------------
 
-def read_D(lines, checks, sampled):
+def read_D(lines, checks, sampled, retries={}):
     """D's pool, read as A's is, under the flat density. A sample says nothing about the ends left out: it is never
     complete, and it has a row only through a pair that was found."""
-    reading = read_pool(lines, checks, F.D, densities=(FLAT,))
+    reading = read_pool(lines, checks, F.D, densities=(FLAT,), retries=retries)
     reading['sampled'] = sampled
     if sampled:
         reading['all_sampled_ends_are_candidates'] = reading['status'] == COMPLETE
         reading['status'] = 'sampled'
         for one in reading['readings'].values():
-            row = one['densities'][FLAT]['row']
-            one['densities'][FLAT]['row'] = row if row in (1, 2) else None
+            flat = one['densities'][FLAT]
+            flat['row'] = flat['row'] if flat['row'] in (1, 2) else None
+            flat['class'] = NONE_FOUND if flat['class'] == NO_PAIR else flat['class']
     return reading
 
 

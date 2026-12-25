@@ -12,6 +12,7 @@ error is raised (E2's ``failures``).
 
 Seeds from 100 on are E2's test cases. ``Case`` refuses them unless it is told ``test_seeds=True``.
 """
+import json
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -72,12 +73,17 @@ def refuse_test_seed(seed, test_seeds=False):
 
 
 def open_case(run, key, test_seeds=False):
-    """The case ``key`` = (seed, layout) of a run of E2. Nothing is read of a refused seed, and nothing is written."""
+    """The case ``key`` = (seed, layout) of a run of E2. Nothing is read of a refused seed, and nothing is written.
+
+    The checks are those of ``label.prepare``, which is not called: it makes a case that is missing.
+    """
     refuse_test_seed(key[0], test_seeds)
-    folder = L.case_folder(run, key)
-    if not (folder/'case.json').exists():
-        raise FileNotFoundError(f'{folder} holds no case.')
-    kept = L.prepare(folder, key)
+    path = L.case_folder(run, key)/'case.json'
+    if not path.exists():
+        raise FileNotFoundError(f'{path.parent} holds no case.')
+    kept = L.load_case(str(path))
+    if (kept['seed'], kept['traces'], kept['settings']) != (key[0], S.LAYOUTS[key[1]], json.loads(json.dumps(L.SETTINGS.described()))):
+        raise ValueError(f'{path.parent} holds a case with other settings.')
     return Case(key[0], key[1], kept['traces'], kept['data'], kept['eta'], test_seeds)
 
 
@@ -299,3 +305,15 @@ def refit_end(case, record, family):
                 gap=gap, start_problems=problems, counts=counts, outcome=outcome(ends.get(counts)), ends=ends,
                 work=add(NO_WORK, *(end['work'] for end in ends.values())), work_fine=add(NO_WORK, *(end['work_fine'] for end in ends.values())),
                 seconds=perf_counter()-started)
+
+
+def retry_end(case, record, family, start):
+    """The refit of a stored end from the allowed start that ``refit_end`` left out, asked for by a failed local check.
+
+    One JSON record, kept apart from the first refit's line, which is never written again.
+    """
+    started, stored = perf_counter(), S.State.from_record(record['state'])
+    q = F.nearest(stored, family)[0] if start == 'nearest' else F.cut(stored, family)
+    end = refit(q, family, case)
+    return dict(seed=case.seed, layout=case.layout, index=record['index'], family=list(family), count=case.count, start=start,
+                outcome=end['outcome'], end=end, work=end['work'], work_fine=end['work_fine'], seconds=perf_counter()-started)

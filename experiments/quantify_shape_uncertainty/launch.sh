@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# U1 and U2 of quantify_shape_uncertainty: refits, local checks, families C and D, then the tables (parts.py).
+# U1 and U2 of quantify_shape_uncertainty: refits, pools settled in rounds, families C and D, then the tables (parts.py).
+# Every part first checks E2's records, check D's list and the code against what the run began with (inputs.py).
 #
 #   setsid nohup nice -n 10 experiments/quantify_shape_uncertainty/launch.sh <run date> <workers> --test-seeds >/dev/null 2>&1 &
 #
@@ -43,7 +44,7 @@ if ! flock -n 9; then
 fi
 echo $$ > "$RUN/launch.pid"
 cp "$0" "$RUN/launch.sh"
-printf '%s\n' 'A/' 'A_checks/' 'C/' 'D/' 'D_checks/' 'errors/' '*.partial' '*.state.json' 'launch.pid' 'launch.lock' '.gitignore' > "$RUN/.gitignore"
+printf '%s\n' 'A/' 'A_retries/' 'A_checks/' 'C/' 'D/' 'D_retries/' 'D_checks/' 'errors/' '*.partial' '*.state.json' 'launch.pid' 'launch.lock' '.gitignore' > "$RUN/.gitignore"
 export PYTHONPATH=solvers:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 PY=${E2_PYTHON:-/home/drdeng/miniconda3/envs/EMNerf/bin/python}       # the tests put a stand-in here
 
@@ -79,7 +80,7 @@ step() {
 }
 
 echo "=== launch $(date -u +%FT%TZ), commit $(git rev-parse HEAD), $WORKERS workers, load $(cut -d' ' -f1-3 /proc/loadavg)" >> "$LOG"
-for part in label_refits rule_refits checks family_c family_d checks_d tables; do
+for part in label_refits rule_refits settle family_c family_d settle_d tables; do
   step $part "$@"
 done
 echo "done $(date -u +%FT%TZ): commit the tables; the report is run by hand" > "$STATE"

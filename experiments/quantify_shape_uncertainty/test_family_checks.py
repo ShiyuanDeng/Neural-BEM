@@ -85,7 +85,7 @@ def line_D(radius, S_=20., **options):
 
 
 def read(lines, family, sampled=False):
-    checks = {one['first']: check(lines[one['first']]) for one in P.group(lines)[0]}
+    checks = {(one['first'], 'nearest'): check(lines[one['first']]) for one in P.group(lines)[0]}
     return FC.read_D(lines, checks, sampled) if family == F.D else P.read_pool(lines, checks, F.A)
 
 
@@ -103,6 +103,8 @@ def test_a_sampled_case_is_never_complete():
     one, two = (read(lines, F.D, sampled=True) for lines in (dict(a=line_D(0.03)), dict(a=line_D(0.03), b=line_D(0.036, 21.))))
     row = lambda reading: reading['readings']['fit']['densities'][P.FLAT]['row']
     assert (one['status'], one['all_sampled_ends_are_candidates'], row(one)) == ('sampled', True, None)
+    of = lambda reading: reading['readings']['fit']['densities'][P.FLAT]['class']
+    assert (of(one), of(two)) == (P.NONE_FOUND, P.ABOVE_HEAVY)          # a sample claims no absence
     assert (two['status'], row(two)) == ('sampled', 1)                  # a pair found there still counts
     assert FC.beside(read(dict(a=line(circle(0.03))), F.A), one)['row_agrees'] is None
 

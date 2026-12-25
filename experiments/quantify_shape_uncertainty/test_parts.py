@@ -14,7 +14,7 @@ import pytest
 from experiments.quantify_shape_uncertainty import parts as Pa         # first: limits the threads
 from experiments.quantify_shape_uncertainty import pools as P
 from experiments.quantify_shape_uncertainty import refit as R
-from experiments.quantify_shape_uncertainty.test_pools import check, circle, line
+from experiments.quantify_shape_uncertainty.test_pools import circle, line, read
 
 ROOT = Path(__file__).resolve().parents[2]
 LAUNCH = ROOT/'experiments/quantify_shape_uncertainty/launch.sh'
@@ -26,7 +26,7 @@ sed -i 1d "$folder/codes"
 [ -e "$folder/child" ] && sleep "$(cat "$folder/child")" &
 exit ${code:-0}
 """
-PARTS = ['label_refits', 'rule_refits', 'checks', 'family_c', 'family_d', 'checks_d', 'tables']
+PARTS = ['label_refits', 'rule_refits', 'settle', 'family_c', 'family_d', 'settle_d', 'tables']
 
 
 def e2_folder(folder, seed):
@@ -42,10 +42,10 @@ def test_a_run_on_labelled_cases_needs_the_flag(tmp_path):
     with pytest.raises(ValueError, match='test case'):
         Pa.Run(tmp_path, e2)
     assert Pa.Run(tmp_path, e2, test_seeds=True).cases == [(107, 'few')]
-    task = (str(tmp_path), str(e2), False, (107, 'few'), 'start_0000', 'A')
-    for function in (Pa.refit_task, Pa.check_task):
+    given = str(tmp_path), str(e2), False, (107, 'few')
+    for function, rest in ((Pa.refit_task, ('start_0000', 'A')), (Pa.settle_task, ('check', 'start_0000', 'cut', 'A')), (Pa.family_c_task, ('start_0000', 'cut'))):
         with pytest.raises(ValueError, match='test case'):
-            function(task)
+            function((*given, *rest))
 
 
 def test_the_program_refuses_test_seeds_in_a_throwaway_folder(tmp_path):
@@ -56,7 +56,7 @@ def test_the_program_refuses_test_seeds_in_a_throwaway_folder(tmp_path):
 
 
 def test_uncommitted_code_is_refused_outside_a_throwaway_folder(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(Pa, 'uncommitted', lambda: ' M refit.py')
+    monkeypatch.setattr(Pa.I, 'uncommitted', lambda: ' M refit.py')
     out = Path('/nonexistent/run')
     monkeypatch.setattr(sys, 'argv', ['parts', 'tables', '--out', str(out), '--e2', str(tmp_path)])
     with pytest.raises(SystemExit) as stopped:
@@ -64,11 +64,23 @@ def test_uncommitted_code_is_refused_outside_a_throwaway_folder(tmp_path, monkey
     assert stopped.value.code == 2 and 'uncommitted code' in capsys.readouterr().err
 
 
-def test_a_list_with_named_cases_is_refused_with_test_seeds(tmp_path):
+def test_nothing_starts_when_an_input_is_wrong(tmp_path, monkeypatch, capsys):
+    e2, out = e2_folder(tmp_path/'e2', 7), tmp_path/'throwaway'
+    monkeypatch.setattr(Pa, 'run_part', lambda *a, **k: pytest.fail('a task was scheduled'))
+    for part in (*Pa.FUNCTIONS, 'tables'):
+        monkeypatch.setattr(sys, 'argv', ['parts', part, '--out', str(out), '--e2', str(e2)])
+        with pytest.raises(SystemExit) as stopped:
+            Pa.main()
+        assert stopped.value.code == 2 and 'nothing is started' in capsys.readouterr().err
+
+
+def test_a_list_with_named_cases_is_refused_with_test_seeds(tmp_path, monkeypatch):
     e2 = e2_folder(tmp_path/'e2', 107)
     (tmp_path/'d_list.json').write_text(json.dumps(dict(named=[[107, 'few']], cases=[])))
+    run = Pa.Run(tmp_path, e2, test_seeds=True)
+    monkeypatch.setattr(Pa.I, 'FROZEN_LIST', Pa.I.list_digest(run))
     with pytest.raises(ValueError, match='development runs only'):
-        Pa.Run(tmp_path, e2, test_seeds=True).d_list()
+        Pa.I.check_list(run)
 
 
 # --- the helpers --------------------------------------------------------------------------------------------
@@ -79,41 +91,40 @@ def worked(factorisations, seconds=1.):
 
 
 def stand_in(argument):
-    return dict(outcome=argument, minimum=None) if argument else dict(outcome=None, minimum=True)
+    return dict(outcome=argument, minimum=None, file=None) if argument else dict(outcome=None, minimum=True, file=None)
 
 
 def test_a_part_runs_to_its_end_and_leaves_its_state(tmp_path, monkeypatch):
     run = Pa.Run(tmp_path, e2_folder(tmp_path/'e2', 7))
-    monkeypatch.setitem(Pa.FUNCTIONS, 'checks', stand_in)
+    monkeypatch.setitem(Pa.FUNCTIONS, 'family_d', stand_in)
     monkeypatch.setattr(Pa, 'tasks_of', lambda run, part: {((7, 'few'), 'start_0000'): R.EDGE, ((7, 'few'), 'start_0001'): None})
-    assert Pa.run_tasks_of(run, 'checks', 1)
-    state = json.loads((tmp_path/'checks.state.json').read_text())
+    assert Pa.run_tasks_of(run, 'family_d', 1)
+    state = json.loads((tmp_path/'family_d.state.json').read_text())
     assert (state['ended'], state['tasks'], state['outcomes']) == ('all fits ended', 2, {R.EDGE: 1, 'minimum': 1})
 
 
-def test_work_counts_retries_apart():
+def test_work_counts_second_starts_apart():
     once, twice = dict(worked(100), ends=dict(nearest=worked(100))), dict(worked(300, 4.), ends=dict(nearest=worked(100), cut=worked(200, 2.)))
     total = Pa.work_of([once, twice], attempts=True)
-    assert (total['records'], total['attempts'], total['retries'], total['retry_factorisations'], total['retry_seconds']) == (2, 3, 1, 205, 2.5)
+    assert (total['records'], total['attempts'], total['second_starts'], total['second_start_factorisations'], total['second_start_seconds']) == (2, 3, 1, 205, 2.5)
     assert total['fit']['factorisations'] == 400 and total['fine']['factorisations'] == 10 and total['fit']['failed_solves'] == 2 and total['slowest'] == 4.
     assert Pa.work_of([])['fit'] == R.NO_WORK
 
 
 def test_a_rare_end_is_followed_to_its_group():
     lines = dict(start_0001=line(circle(0.030), 20.), start_0002=line(circle(0.030), 20.), start_0009=line(circle(0.036), 22.))
-    checks = {one['first']: check(lines[one['first']]) for one in P.group(lines)[0]}
-    reading = P.read_pool(lines, checks, P.F.A)
-    found, = Pa.rare((1, 'few'), lines, checks, reading)
+    found, = Pa.rare((1, 'few'), lines, read(lines))
     assert (found['name'], found['group'], found['outcome']) == ('start_0009', 'start_0009', [R.CANDIDATE, None])
     assert np.isclose(found['weights']['fit'][P.FLAT], 1/(1+np.exp(1)))
     lines['start_0009'] = dict(line(circle(0.036), outcome=R.EDGE))
-    reading = P.read_pool(lines, checks, P.F.A)
-    found, = Pa.rare((1, 'few'), lines, checks, reading)
+    found, = Pa.rare((1, 'few'), lines, read(lines))
     assert (found['group'], found['weights'], found['pool'], found['outcome'][0]) == (None, None, P.PARTIAL, R.EDGE)
 
 
-def test_packed_tables_keep_ten_digits():
-    assert Pa.one_line(dict(a=[1/3, (2, None)], b={3: True})) == dict(a=[0.3333333333, [2, None]], b={'3': True})
+def test_packed_tables_round_H_alone():
+    third = 1/3
+    assert Pa.one_line(dict(a=[third, (2, None)], b={3: True}, H=[[third]], c=dict(H_fine=[third], w=third))) == dict(
+        a=[third, [2, None]], b={'3': True}, H=[[0.3333333333]], c=dict(H_fine=[0.3333333333], w=third))
 
 
 # --- the launcher ---------------------------------------------------------------------------------------------
@@ -142,7 +153,7 @@ def test_the_launcher_runs_the_parts_in_order_and_goes_on_after_a_killed_worker(
     assert len(calls()) == 7
     assert launch(0, 7, 7).returncode == 0 and len(calls()) == 9
     assert launch(7, 7, 7).returncode == 7 and state().startswith('failed at label_refits with exit 7')
-    assert launch(0, 0, 8).returncode == 8 and len(calls()) == 3 and state().startswith('tasks are parked in checks')
+    assert launch(0, 0, 8).returncode == 8 and len(calls()) == 3 and state().startswith('tasks are parked in settle')
     assert launch(0, 3).returncode == 3 and state().startswith('stopped in rule_refits')
     (launch.run/'stop').touch()
     assert launch().returncode == 3 and calls() == []

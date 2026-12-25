@@ -21,6 +21,8 @@ WEIGHTED, E2S = 'rule with weights', 'rule'
 FROM_WEIGHTS, FROM_EMPTY, FROM_PARTIAL = BASES = ('weights', "empty pool: E2's answer", "partial pool: E2's answer")
 OTHERS = {f'{density} density': (density, 'fit') for density in P.DENSITIES if density != P.FLAT}
 OTHERS['twice the resolution'] = (P.FLAT, 'fine')
+OF_LABELS, OF_WEIGHTS = REFERENCES = ("E2's labels", 'the weighted reference')
+ALL, TRUSTED, WITH, WITHOUT = 'all pools', 'trusted pools', 'with the fallback rows', 'without the fallback rows'
 
 
 # --- E2's own answers ----------------------------------------------------------------------------------
@@ -39,6 +41,20 @@ def costs_of(rows, labels):
     return E.total_costs(some, searches(labels), labels['mean_continued_search_factorisations']) if some else None
 
 
+def searches_failed(rule, labels):
+    """E2's ``add_failed`` of the continued search of each pass-line case."""
+    return {case: E.add_failed(E.L.read_records(E.L.case_folder(rule.out, case), labels['sizes']['starts'])[1:]) for case in on_line(labels)}
+
+
+def pricing(rows, labels, search_failed):
+    """E2's two read-outs of what the costs leave out, over the pass-line cases among these rows: the fits with unknown
+    work, and the totals with every failed call at one factorisation. None without such a case."""
+    line, unknown = on_line(labels), {case_of(c): c['continued_search']['fits_with_unknown_work'] for c in labels['cases'] if 'label' in c}
+    some = [r for r in rows if case_of(r) in line]
+    return dict(fits_with_unknown_work=E.unknown_work(some, unknown),
+                failed_calls_at_one=E.failed_at_one(some, searches(labels), labels['mean_continued_search_factorisations'], search_failed)) if some else None
+
+
 def on_line(labels):
     return {tuple(c): group for group, some in labels['pass_line'].items() for c in some}
 
@@ -54,13 +70,16 @@ def case_of(row):
 def e2_rows(labels, answers, rule):
     """E2's rows, made again by its own code. Refuses when a row or a total cost is not exactly the committed one."""
     entries = [c for c in labels['cases'] if 'label' in c]
+    search_failed = searches_failed(rule, labels)
     rows = json.loads(json.dumps([E.case_answers(rule, e, b) for b in answers['budgets'] for e in entries]))
     if rows != answers['cases']:
         wrong = [f"{r['seed']} {r['layout']} at {r['budget']}" for r, kept in zip(rows, answers['cases']) if r != kept]
         raise ValueError(f"E2's answers are not reproduced: {len(wrong)} of {len(rows)} rows differ, first {wrong[:3]}.")
     for budget in answers['budgets']:
         here, kept = [r for r in rows if r['budget'] == budget], answers['summary'][str(budget)]
-        if json.loads(json.dumps(costs_of(here, labels))) != kept['costs'] or E.shares(here) != kept['all_cases']:
+        priced = pricing(here, labels, search_failed) or dict(fits_with_unknown_work=None, failed_calls_at_one=None)
+        made = json.loads(json.dumps(dict(priced, costs=costs_of(here, labels), all_cases=E.shares(here))))
+        if any(kept[name] != value for name, value in made.items()):
             raise ValueError(f"E2's tables at {budget} starts are not reproduced.")
     return rows
 
@@ -93,7 +112,7 @@ def weighted_answer(e2_answer, default_passes, reading, density=P.FLAT, resoluti
 
 
 def new_work(records):
-    """The new work of one pool: its refits and local checks, each charged once: all factorisations, failed calls apart."""
+    """The new work of one pool: its refits, retries and local checks, each charged once: all factorisations, failed calls apart."""
     total = {name: sum(r[kind][name] for r in records for kind in ('work', 'work_fine')) for name in (
         'factorisations', 'forward_right_hand_sides', 'reciprocal_right_hand_sides', 'failed_solves', 'failed_reciprocal_solves')}
     with_failures = sum(any(r[kind][name] for kind in ('work', 'work_fine') for name in ('failed_solves', 'failed_reciprocal_solves')) for r in records)
@@ -127,63 +146,83 @@ def against(rows, reference):
 
 # --- the tables ------------------------------------------------------------------------------------------
 
-def tables(rows, labels):
+def tables(rows, labels, search_failed):
     """E2's tables over these rows of one budget, by E2's own functions."""
     if not rows:
         return None
     line = on_line(labels)
     some, costs = [r for r in rows if case_of(r) in line], costs_of(rows, labels)
-    return dict(cases=len(rows), all_cases=E.shares(rows), pass_line=E.shares(some, lambda r: line[case_of(r)]) or None, costs=costs,
+    priced = pricing(rows, labels, search_failed)
+    if priced:                                    # E2's cost tests speak of the policy named 'rule': the same for ours
+        ours = pricing([dict(r, policies={**r['policies'], E2S: r['policies'][WEIGHTED]}) for r in rows], labels, search_failed)['failed_calls_at_one']
+        priced['failed_calls_at_one'][WEIGHTED] = {k: ours[k] for k in ('cost_test', 'cost_test_changes', 'cost_test_decided')}
+    return dict(cases=len(rows), all_cases=E.shares(rows), by_right_answer=E.shares(rows, lambda r: r['right_answer']),
+                pass_line=E.shares(some, lambda r: line[case_of(r)]) or None, costs=costs,
                 cost_test=costs and {name: E.cost_test(dict(costs['equal'], rule=costs['equal'][name])) for name in (E2S, WEIGHTED)},
-                fits_with_unknown_work={p: sum(r['policies'][p]['own_unknown'] for r in some) for p in (E2S, WEIGHTED)},
-                failed_calls={p: sum(r['policies'][p]['own_failed'][0] for r in some) for p in (E2S, WEIGHTED)},
+                **(priced or dict(fits_with_unknown_work=None, failed_calls_at_one=None)),
                 readings=E.readings(rows), middle=E.middle_reading(rows), middle_first_40=E.middle_first_reading(rows, labels['sizes']))
 
 
+def scores(rows, labels, search_failed, reference):
+    """{right answers: {pools: {rows: tables}}}: both references, all pools and trusted ones, with and without the fallback.
+
+    A pool is trusted when it has candidates and all of them are; an empty pool is in no trusted table.
+    """
+    references = {OF_LABELS: rows, OF_WEIGHTS: against(rows, {case: answer for case, (answer, _) in reference.items()})}
+    return {name: {pools: {kind: tables([r for r in some if keep(r) and stays(r)], labels, search_failed)
+                           for kind, stays in ((WITH, lambda r: True), (WITHOUT, lambda r: r['basis'] != FROM_PARTIAL))}
+                   for pools, keep in ((ALL, lambda r: True), (TRUSTED, lambda r: r['trusted'] is True))}
+            for name, some in references.items()}
+
+
 def changed_answers(rows):
-    """What the weights change, and what another density or twice the resolution would change on top."""
+    """What the weights change, and what another density or twice the resolution would change on top.
+
+    The second is counted on one common set: the rows that rest on weights and have a supported answer under all three
+    densities. The other rows are counted beside it, by why they are not in it.
+    """
     listed = lambda some: [[r['seed'], r['layout'], r['label']] for r in some]
     moved = [r for r in rows if r['policies'][WEIGHTED]['answer'] != r['policies'][E2S]['answer']]
     result = dict(against_E2=dict(cases=len(moved), listed=[case+[r['policies'][E2S]['answer'], r['policies'][WEIGHTED]['answer']] for case, r in zip(listed(moved), moved)]))
+    on_weights = [r for r in rows if r['basis'] == FROM_WEIGHTS]
+    common = [r for r in on_weights if None not in (r['policies'][WEIGHTED]['answer'], *r['other_answers'].values())]
+    result.update(common=len(common), left_out=dict(fallback=sum(r['basis'] == FROM_PARTIAL for r in rows), empty=sum(r['basis'] == FROM_EMPTY for r in rows),
+                                                    unsupported=len(on_weights)-len(common)))
     for name in OTHERS:
-        read = [r for r in rows if r['other_answers'][name] is not None]
-        other = [r for r in read if r['other_answers'][name] != r['policies'][WEIGHTED]['answer']]
-        result[name] = dict(cases=len(other), listed=listed(other), no_supported_answer=len(rows)-len(read))
+        other = [r for r in common if r['other_answers'][name] != r['policies'][WEIGHTED]['answer']]
+        result[name] = dict(cases=len(other), listed=listed(other))
     return result
 
 
-def summary(rows, labels, reference):
+def summary(rows, labels, reference, search_failed):
     """Everything at one budget. ``rows`` hold both policies; ``reference`` is {case: (weighted reference, basis)}."""
-    bases = {basis: [r for r in rows if r['basis'] == basis] for basis in BASES}
-    scored = against(rows, {case: answer for case, (answer, _) in reference.items()})
     total = {k: sum(r['new_work'][k] for r in rows) for k in rows[0]['new_work']} if rows else None
-    return dict(bases={basis: len(some) for basis, some in bases.items()}, against_e2_labels=tables(rows, labels),
-                without_fallback=tables([r for r in rows if r['basis'] != FROM_PARTIAL], labels),
-                against_weighted_reference=dict(
-                    left_out_partial=len(rows)-len(scored), empty_keep_e2s=sum(basis == FROM_EMPTY for _, basis in reference.values()),
-                    reference_differs_from_e2s=[[r['seed'], r['layout'], r['label'], r['right_answer'], reference[case_of(r)][0]] for r in rows
-                                                if reference[case_of(r)][0] not in (None, r['right_answer'])],
-                    all_cases=E.shares(scored), by_right_answer=E.shares(scored, lambda r: r['right_answer']), middle=E.middle_reading(scored)),
-                changed=changed_answers(rows), new_work=total)
+    return dict(bases={basis: sum(r['basis'] == basis for r in rows) for basis in BASES},
+                pools=dict(trusted=sum(r['trusted'] is True for r in rows), not_trusted=sum(r['trusted'] is False for r in rows),
+                           without_candidate=sum(r['trusted'] is None and r['basis'] != FROM_EMPTY for r in rows), empty=sum(r['basis'] == FROM_EMPTY for r in rows)),
+                reference=dict(left_out_partial=sum(reference[case_of(r)][0] is None for r in rows), empty_keep_e2s=sum(basis == FROM_EMPTY for _, basis in reference.values()),
+                               differs_from_e2s=[[r['seed'], r['layout'], r['label'], r['right_answer'], reference[case_of(r)][0]] for r in rows
+                                                 if reference[case_of(r)][0] not in (None, r['right_answer'])]),
+                scores=scores(rows, labels, search_failed, reference), changed=changed_answers(rows), new_work=total)
 
 
-def read_rule(labels, answers, rule, lines, checks, label_readings):
+def read_rule(labels, answers, rule, lines, checks, retries, label_readings):
     """(rows, {budget: summary}, {budget: {case: reading}}, {case: weighted reference and its basis}), from ``load``.
 
-    ``lines[case]`` and ``checks[case]`` hold the refit and the local check of an end by its name; ``label_readings[case]`` is
-    the reading of the label pool.
+    ``lines[case]``, ``checks[case]`` and ``retries[case]`` hold the refit, the local checks and the retry of an end as
+    ``pools.read_pool`` takes them; ``label_readings[case]`` is the reading of the label pool.
     """
-    entries = {case_of(c): c for c in labels['cases'] if 'label' in c}
+    entries, search_failed = {case_of(c): c for c in labels['cases'] if 'label' in c}, searches_failed(rule, labels)
     rows, readings, result = e2_rows(labels, answers, rule), {}, {}
     reference = {case: weighted_reference(entry, label_readings[case]) for case, entry in entries.items()}
     done = []
     for row in rows:
         case, budget = case_of(row), row['budget']
         pool = {name: lines[case][name] for name in passing_names(pool_records(rule, case, budget))}
-        reading = P.read_pool(pool, checks[case], F.A)
-        first = [one['first'] for one in P.group(pool)[0]]
+        reading = P.read_pool(pool, checks[case], F.A, retries=retries[case])
         readings.setdefault(budget, {})[case] = reading
-        done.append(with_weights(row, reading, new_work([*pool.values(), *(checks[case][name] for name in first)]), entries[case]['default_passes']))
+        work = new_work([*pool.values(), *(retries[case][name] for name in reading['retries']), *(checks[case][key] for key in reading['checks'])])
+        done.append(with_weights(row, reading, work, entries[case]['default_passes']))
     for budget in answers['budgets']:
-        result[budget] = summary([r for r in done if r['budget'] == budget], labels, reference)
+        result[budget] = summary([r for r in done if r['budget'] == budget], labels, reference, search_failed)
     return done, result, readings, reference

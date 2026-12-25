@@ -238,3 +238,33 @@ def test_family_D_runs_to_an_edge_on_FEW_seed_0():
     line = R.refit_end(case, ends[0], F.D)
     assert 'H' not in line['ends'][line['counts']]
     assert line['outcome'] == R.EDGE and line['ends'][line['counts']]['slowest'] < R.CUSP
+
+
+# --- the retry and the read-only loader ----------------------------------------------------------------------
+
+def test_the_retry_is_the_refit_from_the_start_left_out(monkeypatch):
+    seen = []
+    monkeypatch.setattr(R, 'refit', lambda q, family, case: seen.append(np.array(q)) or dict(outcome=R.CANDIDATE, work=dict(R.NO_WORK, factorisations=7), work_fine=dict(R.NO_WORK)))
+    record = stored()
+    for start in ('nearest', 'cut'):
+        line = R.retry_end(small_case(), record, F.A, start)
+        assert (line['start'], line['outcome'], line['work']['factorisations'], line['index']) == (start, R.CANDIDATE, 7, record['index'])
+    state = R.S.State.from_record(record['state'])
+    np.testing.assert_array_equal(seen[0], F.nearest(state, F.A)[0])
+    np.testing.assert_array_equal(seen[1], F.cut(state, F.A))
+
+
+def test_a_case_is_loaded_without_writing(tmp_path, monkeypatch):
+    monkeypatch.setattr(R.L, 'prepare', lambda *a: pytest.fail('prepare can make a case'))
+    kept = R.L.case_folder(RUN, (0, 'middle'))/'case.json'
+    folder = R.L.case_folder(tmp_path, (0, 'middle'))
+    folder.mkdir(parents=True)
+    (folder/'case.json').write_text(kept.read_text())
+    assert R.open_case(tmp_path, (0, 'middle')).seed == 0
+    for change in (dict(seed=1), dict(settings={}), dict(traces=[[0, 0]])):
+        (tmp_path/str(change)[:12]).mkdir()
+        other = R.L.case_folder(tmp_path/str(change)[:12], (0, 'middle'))
+        other.mkdir(parents=True)
+        (other/'case.json').write_text(json.dumps(dict(json.loads(kept.read_text()), **change)))
+        with pytest.raises(ValueError, match='other settings'):
+            R.open_case(tmp_path/str(change)[:12], (0, 'middle'))
