@@ -211,7 +211,7 @@ def run_tasks_of(run, part, workers):
         ended[result['outcome'] or ('minimum' if result['minimum'] else 'no minimum')] += 1
         return {}
     return run_part(FUNCTIONS[part], react, workers, run.out, part, lambda name: f'seed {name[0][0]} {name[0][1]} {name[1]}',
-                    status=lambda: dict(tasks=len(tasks), ended=dict(ended)))
+                    status=lambda: dict(tasks=len(tasks), outcomes=dict(ended)))
 
 
 # --- the tables --------------------------------------------------------------------------------------------

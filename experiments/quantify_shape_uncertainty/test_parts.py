@@ -78,6 +78,19 @@ def worked(factorisations, seconds=1.):
     return dict(work=dict(none, factorisations=factorisations, failed_solves=1), work_fine=dict(none, factorisations=5), seconds=seconds, fine_seconds=.5)
 
 
+def stand_in(argument):
+    return dict(outcome=argument, minimum=None) if argument else dict(outcome=None, minimum=True)
+
+
+def test_a_part_runs_to_its_end_and_leaves_its_state(tmp_path, monkeypatch):
+    run = Pa.Run(tmp_path, e2_folder(tmp_path/'e2', 7))
+    monkeypatch.setitem(Pa.FUNCTIONS, 'checks', stand_in)
+    monkeypatch.setattr(Pa, 'tasks_of', lambda run, part: {((7, 'few'), 'start_0000'): R.EDGE, ((7, 'few'), 'start_0001'): None})
+    assert Pa.run_tasks_of(run, 'checks', 1)
+    state = json.loads((tmp_path/'checks.state.json').read_text())
+    assert (state['ended'], state['tasks'], state['outcomes']) == ('all fits ended', 2, {R.EDGE: 1, 'minimum': 1})
+
+
 def test_work_counts_retries_apart():
     once, twice = dict(worked(100), ends=dict(nearest=worked(100))), dict(worked(300, 4.), ends=dict(nearest=worked(100), cut=worked(200, 2.)))
     total = Pa.work_of([once, twice], attempts=True)
