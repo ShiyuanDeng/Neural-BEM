@@ -61,7 +61,7 @@ def test_end_points_reach_the_95_percent_ends(checked):
 def test_a_state_off_the_minimum_is_called_no_minimum(checked):
     case, q, record = checked
     record = Lo.local_check(q+0.3*Lo.axes(np.array(record['H']))[:, 0], F.A, case)
-    assert not record['minimum'] and record['predicted_drop'] > 0.05 and record['lowest_small_step'] < -0.01
+    assert not record['minimum'] and record['reason'] == Lo.DROP and record['predicted_drop'] > 0.05 and record['lowest_small_step'] < -0.01
 
 
 def test_normal_spread_against_draws(checked):

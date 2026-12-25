@@ -15,6 +15,8 @@ from . import family as F
 METRE_STEP, LOG_CHECK_STEP = 1e-6, 1e-5           # J's own permittivity column is a difference at 1e-6, so the check uses another
 PROBE = 2.                                        # standard deviations of the 16 probes
 SMALL, DESCENT = 0.1, -1e-6                       # standard deviations of the 16 small steps, and the drop of S that shows no minimum
+NO_FINE, DROP, DESCENDS = REASONS = (             # why the first member of a group is no candidate after all
+    'S or J at twice the resolution failed', 'predicted drop above 1e-6', 'a small step descends')
 END_POINT = 1.96                                  # and of the four at the ends of the 95% ranges
 
 
@@ -73,8 +75,11 @@ def local_check(q, family, case):
     started, q = perf_counter(), np.asarray(q, float)
     solve, solve_fine, check = _Solves(family, case), _Solves(family, case, fine=True), _Solves(family, case)
     now, fine = solve(q, jacobian=True), solve_fine(q, jacobian=True)
-    if not (now.solved and fine.solved):
-        raise ValueError(f'No local check without S and J at both resolutions: {now.problem or now.traceback or fine.traceback}')
+    if not now.solved:
+        raise ValueError(f'The end of a refit has S and J: {now.problem or now.traceback}')
+    if not fine.solved:
+        return dict(seed=case.seed, layout=case.layout, family=list(family), count=case.count, q=q.tolist(), S=now.S, minimum=False,
+                    reason=NO_FINE, traceback=fine.traceback, work=solve.work, work_fine=solve_fine.work, seconds=perf_counter()-started)
     H, H_fine, area = now.J.T@now.J, fine.J.T@fine.J, now.state.area
     C, d = covariance(H), np.sqrt(np.diag(H))
     of_area, of_permittivity = F.log_area_gradient(q, family), np.eye(len(q))[-1]
@@ -86,6 +91,7 @@ def local_check(q, family, case):
     probes, small = along(PROBE), along(SMALL)
     rises = [p['rise_over_predicted']*SMALL**2 for p in small if p['rise_over_predicted'] is not None]
     drops, lowest = (R.predicted_drop(now.J, now.r), R.predicted_drop(fine.J, fine.r)), min(rises, default=None)
+    reason = DROP if max(drops) > R.MINIMUM_DROP else DESCENDS if lowest is not None and lowest < DESCENT else None
     end_points = [dict(of=name, sd=sign*END_POINT, **probe(q, now.S, sign*END_POINT*(C@g/sd), END_POINT**2, check))
                   for name, g, sd in (('log area', of_area, sd_area), ('log permittivity', of_permittivity, sd_permittivity))
                   for sign in (1, -1)]
@@ -94,7 +100,7 @@ def local_check(q, family, case):
                 area=area, permittivity=now.state.permittivity, H=H.tolist(), H_fine=H_fine.tolist(),
                 H_difference=float(np.abs((H_fine-H)/np.outer(d, d)).max()), weakest=R.weakest(now.J),
                 predicted_drop=drops[0], predicted_drop_fine=drops[1], small_steps=len(rises), lowest_small_step=lowest,
-                minimum=max(drops) <= R.MINIMUM_DROP and (lowest is None or lowest >= DESCENT), J_errors=errors, probes=probes, end_points=end_points,
+                minimum=reason is None, reason=reason, J_errors=errors, probes=probes, end_points=end_points,
                 sd_log_area=float(sd_area), sd_log_permittivity=float(sd_permittivity),
                 correlation=float(of_area@C@of_permittivity/(sd_area*sd_permittivity)),
                 sd_normal_move=[float('%.5g' % v) for v in sd_move], mean_radius=float(np.sqrt(area/np.pi)),
