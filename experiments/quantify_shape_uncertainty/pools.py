@@ -274,8 +274,9 @@ def moved_apart(line):
 def gaps(lines, reading):
     """Step 6: gaps in S at both resolutions, in counts against 3.84 and c95(8).
 
-    ``stored`` is against the lowest stored S of the pool; ``candidates`` against the best candidate; ``across`` is a stored
-    end against the best candidate: two spaces, so a negative value is no contradiction. None without a candidate.
+    ``stored`` is against the lowest stored S of the pool; ``candidates`` against the lowest S among the
+    candidates at that resolution, so neither is ever negative; ``across`` is a stored end against the best candidate: two
+    spaces, so a negative value is no contradiction. None without a candidate.
     """
     result = {}
     for resolution, (S_key, _) in RESOLUTIONS.items():
@@ -283,7 +284,7 @@ def gaps(lines, reading):
         own = np.array([end_of(lines[name])[S_key] for one in reading['groups'] for name in one['members']], float)
         lowest = min((one[S_key] for one in reading['groups']), default=None)
         result[resolution] = dict(stored=against_limits(stored-stored.min()) if len(stored) else None,
-                                  candidates=against_limits(own-lowest) if len(own) else None,
+                                  candidates=against_limits(own-own.min()) if len(own) else None,
                                   across=against_limits(stored-lowest) if lowest is not None and len(stored) else None)
     return result
 

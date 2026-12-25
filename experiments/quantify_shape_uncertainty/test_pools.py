@@ -278,6 +278,18 @@ def test_gaps():
     assert P.gaps(failed, read(failed))['fit']['across'] is None and P.gaps({}, read({}))['fit']['stored'] is None
 
 
+def test_a_member_below_its_first_member_gives_no_negative_gap():
+    lines = dict(a=line(circle(), 20., stored_S=24.), b=line(circle(), 20.+1e-9, stored_S=24.))
+    P.end_of(lines['b'])['S_fine'] = P.end_of(lines['a'])['S_fine']-1e-6            # the order turns at twice the resolution
+    reading = read(lines)
+    assert reading['groups'][0]['first'] == 'a' and reading['groups'][0]['members'] == ['a', 'b']
+    found = P.gaps(lines, reading)
+    for resolution in P.RESOLUTIONS:
+        assert found[resolution]['candidates']['negative'] == 0 and found[resolution]['candidates']['lowest'] == 0.
+    assert np.isclose(found['fine']['candidates']['highest'], 1e-6, rtol=1e-3)
+    assert found['fine']['across']['lowest'] == lines['a']['stored_S_fine']-reading['groups'][0]['S_fine']       # still against the best candidate
+
+
 def test_the_end_that_a_label_rests_on():
     of = lambda **areas: {name: dict(stored_area=a) for name, a in areas.items()}
     assert P.rare_ends(of(a=1., b=1.1, c=1.5)) == ['c'] and P.rare_ends(of(a=1., b=1.1)) == [] and P.rare_ends({}) == []
