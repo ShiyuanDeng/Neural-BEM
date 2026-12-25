@@ -3,6 +3,9 @@
     OMP_NUM_THREADS=1 PYTHONPATH=solvers:. python -m pytest experiments/quantify_shape_uncertainty/test_family_checks.py -q
 """
 import json
+import os
+import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -52,6 +55,18 @@ def test_the_list_on_the_development_run():
     for c in listed:
         passing = {r['index'] for r in L.read_records(L.case_folder(DEVELOPMENT, (c['seed'], c['layout'])), 200) if P.C.passes(r)}
         assert set(c['starts']) <= passing
+
+
+def test_named_cases_are_for_development_runs_only(tmp_path):
+    listed = FC.ends_of_D(DEVELOPMENT, named=[[1, 'many'], [0, 'middle'], [0, 'few']])
+    assert [(c['seed'], c['layout'], c['sampled'], len(c['starts'])) for c in listed] == [
+        (0, 'few', True, 8), (1, 'few', True, 8), (0, 'middle', False, 39), (1, 'many', False, 31)]       # every end off FEW
+    with pytest.raises(ValueError, match='development runs only'):
+        FC.ends_of_D(DEVELOPMENT, test_seeds=True, named=[[0, 'middle']])
+    out = tmp_path/'d_list.json'
+    refused = subprocess.run([sys.executable, '-m', 'experiments.quantify_shape_uncertainty.family_checks', 'list', '--run', DEVELOPMENT, '--out', str(out),
+                              '--cases', '0:middle', '--test-seeds'], env=dict(os.environ, PYTHONPATH='solvers:.'), capture_output=True, text=True)
+    assert refused.returncode == 2 and 'refused with --test-seeds' in refused.stderr and not out.exists()
 
 
 def test_a_labelled_case_is_refused(tmp_path):

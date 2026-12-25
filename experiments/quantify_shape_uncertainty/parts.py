@@ -94,8 +94,9 @@ class Run:
     def d_list(self):
         """The ends of check D, from the committed list, which must be the one the rule gives."""
         path = self.out/'d_list.json'
-        listed = json.loads(path.read_text())['cases']
-        if listed != FC.ends_of_D(self.e2, self.test_seeds):
+        kept = json.loads(path.read_text())
+        listed = kept['cases']
+        if listed != FC.ends_of_D(self.e2, self.test_seeds, kept.get('named', ())):
             raise ValueError(f'{path} is not the list that the rule gives.')
         return {(c['seed'], c['layout']): c for c in listed}
 
@@ -306,6 +307,7 @@ def tables(run):
     in_label = {case: set(read['label'][case][0]) for case in run.cases}
     by_layout = lambda pick, attempts=None: {layout: work_of((r for case in run.cases if case[1] == layout for r in pick(case)), attempts) for layout in POOLED}
     write_json(run.out/'work.json', dict(
+        cases_with_ends=sum(bool(lines[c]) for c in run.cases), cases_in_d=len(d_read),
         label_refits=by_layout(lambda c: [l for n, l in lines[c].items() if n in in_label[c]], True),
         rule_refits=by_layout(lambda c: [l for n, l in lines[c].items() if n not in in_label[c]], True),
         checks=by_layout(lambda c: checks[c].values()),

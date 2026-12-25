@@ -54,10 +54,16 @@ def passing_table(path):
     return found
 
 
-def ends_of_D(run, test_seeds=False):
+def ends_of_D(run, test_seeds=False, named=()):
     """The ends that D refits, for each ambiguous case: every passing end on MIDDLE and MANY, the sample on FEW.
-    Read from E2's committed tables, not from its local records."""
+    Read from E2's committed tables, not from its local records.
+
+    ``named`` adds cases of a development run that are not ambiguous. With test seeds only the labels decide.
+    """
+    if named and test_seeds:
+        raise ValueError("Cases are named in development runs only; with test seeds D's cases come from E2's labels.")
     ambiguous = [(c['seed'], c['layout']) for c in json.loads((Path(run)/'labels.json').read_text())['cases'] if c.get('outcome') == 'ambiguous']
+    ambiguous = list(dict.fromkeys([*ambiguous, *map(tuple, named)]))
     for seed, _ in ambiguous:
         refuse_test_seed(seed, test_seeds)
     passing = passing_table(Path(run)/'fits.csv.gz')
@@ -112,10 +118,14 @@ def main():
     parser.add_argument('--run', type=Path, required=True, help="a run of E2, with labels.json and fits.csv.gz")
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--test-seeds', action='store_true', help='allow seeds from 100 on: only after the go')
+    parser.add_argument('--cases', nargs='+', default=[], metavar='SEED:LAYOUT', help='development runs only: further cases, also those that are not ambiguous')
     a = parser.parse_args()
-    listed = ends_of_D(a.run, a.test_seeds)
+    if a.cases and a.test_seeds:
+        parser.error('--cases is for development runs and is refused with --test-seeds')
+    named = [[int(seed), layout] for seed, layout in (item.split(':') for item in a.cases)]
+    listed = ends_of_D(a.run, a.test_seeds, named)
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(json.dumps(dict(run=str(a.run), cases=listed), indent=1)+'\n')
+    a.out.write_text(json.dumps(dict(run=str(a.run), named=named, cases=listed), indent=1)+'\n')
     print(f"{len(listed)} cases, {sum(len(c['starts']) for c in listed)} ends")
 
 

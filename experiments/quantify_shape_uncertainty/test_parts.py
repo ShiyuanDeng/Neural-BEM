@@ -64,6 +64,13 @@ def test_uncommitted_code_is_refused_outside_a_throwaway_folder(tmp_path, monkey
     assert stopped.value.code == 2 and 'uncommitted code' in capsys.readouterr().err
 
 
+def test_a_list_with_named_cases_is_refused_with_test_seeds(tmp_path):
+    e2 = e2_folder(tmp_path/'e2', 107)
+    (tmp_path/'d_list.json').write_text(json.dumps(dict(named=[[107, 'few']], cases=[])))
+    with pytest.raises(ValueError, match='development runs only'):
+        Pa.Run(tmp_path, e2, test_seeds=True).d_list()
+
+
 # --- the helpers --------------------------------------------------------------------------------------------
 
 def worked(factorisations, seconds=1.):

@@ -273,14 +273,15 @@ def markdown(s):
         (layout, name, g['pools'], g['ends'], g['above_c95_1'], g['above_c95_p'], g['negative'], g['highest']) for layout in LAYOUTS for name, g in s['gaps'][layout].items()])
     d = s['families']
     table('6. Pairs found in A and in D', ('Data', *('in A only', 'in D only', 'in both', 'in neither')), [(layout, *(d['pairs'][layout].get(n, 0) for n in ('in A only', 'in D only', 'in both', 'in neither'))) for layout in LAYOUTS])
-    lines += [f"D read every end in {d['D_row_compared']} cases; its row agrees in {d['D_row_agrees']}. {d['sampled']} cases are sampled and never complete in D.", '',
+    lines += [f"D read every end in {d['D_row_compared']} cases; its row agrees in {d['D_row_agrees']}. {d['sampled']} cases are sampled and never complete in D.",
+              'D is read under the flat density only: the other two are defined for the 7 numbers of family A.', '',
               f"Check C: {d['C']['cases']} cases, outcomes {show(d['C']['outcomes'])}; S lower by {show(d['C']['S_lower_by'])}; area over A {show(d['C']['area_over_A'], '{:.4f}')}; width over A {show(d['C']['width_over_A'])}.", '']
     table('7. The ends on which a label rests alone', ('Case', 'End', 'Outcome of its refit', 'Group', 'Its weight', 'Pool', 'Trusted'), [
         (f"{r['seed']} {r['layout']}", r['name'], r['outcome'][0], r['group'] or '', number(r['weights']['fit']) if r['weights'] else '', r['pool'], str(r['trusted'])) for r in s['rare_ends']])
     table('8. New work', ('Part', 'Data', 'Records', 'Attempts', 'Retries', 'Factorisations', 'at twice the resolution', 'Right-hand sides', 'Reciprocal', 'Failed calls', 'Core hours'), [
         (part, layout, w['records'], w.get('attempts', ''), w.get('retries', ''), w['fit']['factorisations'], w['fine']['factorisations'],
          w['fit']['forward_right_hand_sides']+w['fine']['forward_right_hand_sides'], w['fit']['reciprocal_right_hand_sides']+w['fine']['reciprocal_right_hand_sides'],
-         sum(w[k][n] for k in ('fit', 'fine') for n in ('failed_solves', 'failed_reciprocal_solves')), w['seconds']/3600) for part, one in s['work'].items() for layout, w in one.items()])
+         sum(w[k][n] for k in ('fit', 'fine') for n in ('failed_solves', 'failed_reciprocal_solves')), w['seconds']/3600) for part, one in s['work'].items() if isinstance(one, dict) for layout, w in one.items()])
     checks = s['checks']
     lines += [f"The checks at {checks['candidates']} first members: {checks['minimum']} are minima, not: {show(checks['reasons'])}. Largest relative error of a column of J {show(checks['largest_J_error'])}, "
               f"{checks['J_errors_above_1e_6']} above 1e-6; H at twice the resolution within {show(checks['largest_H_difference'])}.", '']
