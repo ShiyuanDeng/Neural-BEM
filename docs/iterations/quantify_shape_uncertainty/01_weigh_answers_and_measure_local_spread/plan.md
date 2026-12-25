@@ -3,6 +3,7 @@
 **Written on 25 December 2026 by `investigator-fable`, on the coordinator's [brief](../brief_investigator_fable.md) (`e8cae2d8b`).**
 **Revised twice the same day:** after the coordinator's [decision](decision_plan_coordinator.md) (`ce942c4d1`), and after Codex's [review](review_plan_codex.md) (`356dfaf80`) with the coordinator's second decision (`b36a83c43`). All seven fixes are in.
 It plans U1 and U2 of the user's instructions (`../source_experiment_instructions.md`, local only) with their names: q, p, N, F(q), sigma, S(q), J, H, C, c95(k), answer.
+**Frozen on 25 December** after the dry run on development seeds: code `8ccf9f579`, check D's list and the measured cost, in "Dry run and freeze" and "Run budget" below. Codex's review of the code and the coordinator's go come next.
 **Not TG-002**: E2's simulated line array, by the user's source. **No fit, refit or derivative has been run on any of E2's 271 labelled cases.** Seeds below 100 are development seeds; everything measured so far is on them.
 
 **What this is: a study of the candidate answers found in one fixed family of outlines.** The family has 7 numbers, a restricted reading of the source's q.
@@ -264,14 +265,54 @@ At the best candidate of each complete label pool. **Partial pools apart, at the
 - **Weights depend on the density.** Three are given. The local formula assumes a valley of Gaussian shape; the probes say where that fails, and there no width is concluded.
 - **One noise draw a case.** The truth is read by the report only, to describe: the area of each candidate over the true area, and whether the heavier of two differing candidates is the nearer one.
 
+## Dry run and freeze (25 December)
+
+**The code is frozen at `8ccf9f579`** (`builder-opus`, on my two briefs). I read every module against this plan; its 111 tests pass here. Only `report.py` reads the simulated object.
+A refit reads a case's stored data and noise level from E2's `case.json`, and E2's stored end as its start; it writes nothing into E2's folder.
+**The dry run** is the whole chain, launcher to report, on E2's 12 searched development cases (seeds below 100): `results/shape_uncertainty/2026-12-25_dry_run_throwaway/`, [summary](../../../../results/shape_uncertainty/2026-12-25_dry_run_throwaway/summary.md). It ran in 4 minutes on 8 workers.
+
+**What it showed:**
+- **Label pools:** 7 of the 12 cases have passing ends; 5 MANY cases have none (empty). All 237 passing ends are candidates, one group a pool, no retry.
+- **Rows, flat density:** FEW seed 0 row 4 (width 0.199, trusted); FEW seed 1 row 3 (0.336, not trusted); the five MIDDLE and MANY pools row 4 (0.030 to 0.064). The same under the size-sensitive density and at twice the resolution.
+- **The simulation's density supports neither FEW candidate** (both lie outside the three-lobed disc), so those two pools have no supported answer there.
+- **The rule's pools:** only FEW seed 1 is partial, at each budget, by 1 or 2 ends without an allowed start; it falls back to E2's answer. E2's stored rows and costs are reproduced exactly.
+- **Right answers of 12 against E2's labels,** E2's rule and the rule with weights: 12 and 11 at 10 starts, 11 and 11 at 20 and at 40. One answer changes: FEW seed 0 at 10 starts, from "measure more" to "stop".
+- **All 20 local checks are minima.** Worst column of J against differences 9e-9; H at twice the resolution within 3e-10.
+- **Check D:** on the five MIDDLE and MANY cases, 162 ends, all candidates, one group a case, the same row as A. Four of the five are not trusted in D (a probe rises up to 20 times the predicted), all five are in A.
+  On FEW all 16 sampled ends are edges, so D has no candidate and says nothing of a pair there. The summary says so under its first line.
+- **Check C:** 5 of 5 are candidates; S lower by 0.7 to 3.4; area within 3.5% of A's; width 1.08 to 1.8 times A's.
+- **U2:** multipliers 2.93 to 3.06; 95.5% to 96.7% of the draws stay inside at the multiplier, 57% to 68% at 1.96; correlation -0.98 to -0.62.
+
+**What it does not show.** No development case has a differing pair of candidates in A, and no label pool is partial.
+So rows 1, 2 and 5, w2, the pair figure and "the heavier side is the nearer one" ran on made-up records in the tests only, never on real ones.
+No development MIDDLE or MANY case is ambiguous: D ran there on cases named for the dry run. With test seeds that option is refused, and D's cases come from E2's labels alone.
+
+**Readings fixed in the code, accepted by me** (rows 14 to 19 of "My choices"). **One fault of the dry run:** the first launch stopped at the end of its first part, on a clash of two state keys; fixed with a test (`be24fbe6e`), relaunched, no refit lost.
+
+**Check D's list is frozen:** [`d_list.json`](../../../../results/shape_uncertainty/2026-12-25_freeze/d_list.json), made from E2's committed tables alone (`labels.json`, `fits.csv.gz`).
+38 cases and 2,179 ends: FEW 20 cases and 160 sampled ends; MIDDLE 15 and 1,693; MANY 3 and 326. SHA-256 `e6cb67e7032e0bfb303fed0a17feec02ba17afa87fac493195546983a905f5dd`.
+I made the FEW sample twice, with the builder's function and with my own script written before I saw it: the same 160 ends. The launcher refuses a list that the rule does not give.
+**The 11 one-start cases are found by the code's rule on E2's table** (an end without which no two passing areas differ): the 11 named above, 12 ends, since FEW 116 has two; none in the other 233 labelled cases.
+
 ## Run budget
 
-**The cost is repriced from the implementation in the dry run, and the freeze commit carries it:** refits with retries, failed calls, checks at twice the resolution, and right-hand sides. Until then, the prototype's numbers:
-- **Refits in A:** about 22,000 ends at about 1.1 s and 100 to 120 factorisations each (the builder's first timing; my prototype's mean was 95). About 7 core-hours and 2.5 million factorisations before retries. E2's label fits used 17.5 million and its rule 4.6 million.
-- **At a group's first member:** the local check took 2.3 s and 210 factorisations in the builder's first timing, before the small-step check (16 more evaluations). Check C about 100 to 400 more. The number of groups is not known; at 1,500 it is about 1.5 core-hours.
-- **Check D:** 2,019 ends of MIDDLE and MANY at about 2 s; at most 160 ends of FEW at 33 s in the mean and 39 s with both starts in the builder's first one. About 1.1 and 1.5 to 3 core-hours.
-- **At 14 workers: about an hour.** I time the first cases before I quote more. **No stop on time.**
-- Workers by plan 02's rule: 23 minus the other user's threads at the launch, at most 20; `nice -n 10`; one thread a worker; the memory guard. Local records under 300 MB; committed tables under 8 MB. Free disk was 14 GB at 14:25 UTC.
+**Measured in the dry run, priced on the counts of E2's committed tables.** A refit in A: 0.6 to 0.8 s, 81 to 105 factorisations at the fit's resolution and 5 at twice it. E2's label fits used 17.5 million factorisations and its rule 4.6 million.
+
+| Part | Records | Seconds each | Factorisations each | Core-hours | Factorisations |
+|---|---|---|---|---|---|
+| Label ends in A | 16,975 (FEW 4,199; MIDDLE 7,070; MANY 5,706) | 0.61 to 0.82 | 81 to 105 | 3.4 | 1.62 million |
+| The rule's other ends in A | 4,907 (FEW 1,209; MIDDLE 2,063; MANY 1,635) | 0.62 to 0.83 | 82 to 106 | 1.0 | 0.47 million |
+| Local checks in A | about 480, at the dry run's 2.9 first members a case with ends | 2.2 to 2.6 | 290 | 0.3 or more | 0.13 million or more |
+| Check C | 138 pools, a refit and its check each | 4.7 to 6.2 a pool | 620 to 800 a pool | 0.2 | 0.10 million |
+| Check D, MIDDLE and MANY | 2,019 ends | 0.8 to 1.0 | 117 to 149 | 0.5 | 0.29 million |
+| Check D, FEW | 160 ends, 67 of 75 development ends ran from both starts | 55 in the mean, 81 at most | 1,830 in the mean, 3,410 at most | 2.5 | 0.29 million |
+| Local checks in D | about 27 | 2.8 | 350 | 0.02 | 0.01 million |
+| **All** | | | | **about 8** | **about 2.9 million** |
+
+- **Read it as a low estimate.** No refit in A needed a retry on development seeds, and a case with more groups needs more checks. The builder's range, each part at its cheapest and dearest data size, is 7.1 to 8.9 core-hours (`cost.json` in the dry run's folder).
+- **About an hour at 8 workers, 35 minutes at 14.** I time the first part before I quote more. **No stop on time.**
+- Workers by plan 02's rule: 23 minus the other user's threads at the launch, at most 20; `nice -n 10`; one thread a worker; the memory guard. Local records about 150 MB; committed tables under 8 MB. Free disk was 20 GB at 15:20 UTC on 25 December.
+- E2's local records of the 271 cases, which the refits start from, are on disk: 55,529 and 14,890 files.
 
 ## Code, commands and outputs
 
@@ -281,8 +322,12 @@ At the best candidate of each complete label pool. **Partial pools apart, at the
 - **Run folder:** `results/shape_uncertainty/<launch date>_weigh_answers_and_measure_local_spread/`. Committed: one line a refit, the groups with H, the weights, the rule's tables, the spreads, check D's list and lines, the summary. Step records and J stay local with checksums.
 
 ```bash
-# after the coordinator's go; detached, one launcher a folder, "already running, do not relaunch"
-setsid nohup nice -n 10 experiments/quantify_shape_uncertainty/launch.sh <launch date> <workers> >/dev/null 2>&1 &
+# after the coordinator's go: the frozen list goes into the run folder unchanged and is committed, as the launcher requires
+R=results/shape_uncertainty/<launch date>_weigh_answers_and_measure_local_spread
+mkdir -p $R && cp results/shape_uncertainty/2026-12-25_freeze/d_list.json $R/ && sha256sum $R/d_list.json   # e6cb67e7...
+git add $R/d_list.json && git commit -m "U1 and U2: check D's frozen list in the run folder" && git push
+# detached, one launcher a folder, "already running, do not relaunch"; --test-seeds allows E2's labelled cases
+setsid nohup nice -n 10 experiments/quantify_shape_uncertainty/launch.sh <launch date> <workers> --test-seeds >/dev/null 2>&1 &
 # last, the only step that reads the truth
 PYTHONPATH=solvers:. /home/drdeng/miniconda3/envs/EMNerf/bin/python -m experiments.quantify_shape_uncertainty.report \
     --out <run> --figures docs/iterations/quantify_shape_uncertainty/01_weigh_answers_and_measure_local_spread/figures
@@ -318,6 +363,12 @@ PYTHONPATH=solvers:. $P $E/wider_family.py $D wider_dev.jsonl 8 0:few 1:few 0:mi
 | 11 | A partial pool: the rule answers as E2's did | The rule must always answer | Kept by the review, for any partial pool |
 | 12 | The small-step check at 0.1 standard deviations, with 1e-6 | The review asks for small local steps and the stop tolerance; the sizes are mine | New, mine |
 | 13 | The support flag at 2 standard deviations from an edge | The review asks for a flag; the distance is mine | New, mine |
+| 14 | A small-step point that is not allowed or not solved is counted and decides nothing | The check needs S there; the count of missing points is in the summary | The builder's, accepted by me |
+| 15 | A group outside the simulation's support has weight 0 there; a pair with it still counts, as row 2 | A pair found is a fact; the density only weighs it | The builder's, accepted by me |
+| 16 | Check C is one refit from A's best candidate, with c_2 = 0 at the start | Both starts of an end would be that one point | The builder's, accepted by me |
+| 17 | Check D is read under the flat density only | The other two are defined for the 7 numbers of A | The builder's, accepted by me |
+| 18 | "Rests alone": an end without which no two stored passing areas differ | It gives the 11 cases on E2's table, 12 ends | The builder's, checked by me |
+| 19 | A candidate's gap is taken from the lowest S among the candidates at that resolution | At twice the resolution a member can lie 1e-9 below the first member | Mine, after the dry run |
 
 ## Left out
 
