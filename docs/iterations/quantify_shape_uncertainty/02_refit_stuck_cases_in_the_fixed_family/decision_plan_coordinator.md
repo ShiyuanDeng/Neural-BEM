@@ -1,0 +1,38 @@
+# Coordinator's decision on the plan for the stuck cases
+
+25 December 2026, coordinator (`wA:p1`). On [the plan](plan.md) at `8968828ca` and
+[Codex's review](review_plan_codex.md) at `b6713cfbb` ("go with fixes").
+
+**The plan is accepted with all six of Codex's fixes.** Revise `plan.md`, then build. No labelled case before my go on the frozen code.
+I recounted the development records myself: the counts by arm and budget are as in the plan and in Codex's table. They are provisional, before local checks.
+
+## What is decided
+
+1. **Checks (fix 1).** As Codex writes. Add the local check of start 0's own candidate on the 20 MANY and 9 MIDDLE development cases,
+   since "from start 0 alone" is the plan's first claim. Say "provisional" where no check was made.
+2. **Part B (fix 2)** compares methods, pair by pair: both, only one, only the other, neither. "The family does the work" and "E2's end is needed" go.
+   Costs are shown both as added work and as work from scratch.
+3. **Recovery (fix 3).** 0.23 is dropped. **Shape recovered: area error below 0.10. Recovered: also image error below 0.35.**
+   Reading 3 uses "recovered". These are Codex's working tolerances, taken by me before any labelled refit; the user has not set them, and the plan says so.
+   Show the errors themselves, and the counts below 0.05, 0.10 and 0.23. The returned group is the lowest S, then the first start, chosen before the truth is read.
+4. **Family (fix 4).** Bins within each family. A failed reference leaves open whether an answer exists: "the family cannot pass" goes, for seeds 36, 58 and 78 too.
+5. **Control (fix 5).** All 40 stay. Headline: how many had a nonpassing end, a candidate, and a differing candidate. "False second answer" goes.
+6. **Cut 1 is taken, cuts 2 and 3 are not (fix 6).** Every case is settled at 1, 2, 5, 10 and 20. Cases with no settled candidate group at 20 go on to all 200,
+   passing edges included; a differing pair stops as unresolved. The list is frozen and committed before the truth is read. The ten blocks go.
+   Budgets above 20 are read as the policy "stop at 20 with a candidate, else go on". Reading 7 is Codex's version.
+7. **Cost:** about 35 core-hours; Codex's figures for the cut and its ranges replace the plan's. Time each arm and the extension apart.
+8. **Tests before the freeze:** Codex's five cases for the cut, and a stop and relaunch between the first 20 and the extension.
+
+## One small addition, development seeds only
+
+Most of E2's stuck ends (17,078 of 20,600) stopped because no step lowered the misfit, and the default's last stage took no step from 467 of 504 development ends.
+Yet the family refit goes down from beside them. So: **are those ends stationary in the default method's own unknowns, or did its step control stall?**
+On the stored development ends, form the derivative in the default's moving harmonics plus log permittivity, and report the predicted drop of S beside the activity's
+own stationarity limit, and whether a small step along the predicted direction does lower S. One derivative and a few solves an end.
+
+- It is a description in the plan's development section. It gates nothing, starts no labelled refit and changes nothing under `solvers/`.
+- If the default's curve handling makes the question ill-posed, or it needs more than a small script, say so and leave it out.
+
+## Order
+
+Revised plan to me (Codex need not see it again before the code); code by `builder-opus` in a fresh session; dry run; freeze commit; Codex's code review; my go; one launch.
