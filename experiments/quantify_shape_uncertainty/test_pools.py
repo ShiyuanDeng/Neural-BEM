@@ -20,11 +20,12 @@ def circle(radius=0.03, x=0., permittivity=9.):
     return np.array([x, 0.12, radius, 0, 0, 0, 0, np.log(permittivity)])
 
 
-def line(q, S_=20., H=H1, outcome=R.CANDIDATE, stored_area=None, reason=None):
+def line(q, S_=20., H=H1, outcome=R.CANDIDATE, stored_area=None, reason=None, stored_S=25.):
     q = np.asarray(q, float)
     area = F.state(q, F.A).area
-    end = dict(q=q.tolist(), S=S_, area=area, H=np.asarray(H).tolist(), outcome=outcome, check_reason=reason)
-    return dict(outcome=outcome, counts='nearest', ends=dict(nearest=end), stored_area=stored_area or area)
+    end = dict(q=q.tolist(), S=S_, S_fine=S_, area=area, H=np.asarray(H).tolist(), outcome=outcome, check_reason=reason)
+    return dict(outcome=outcome, counts='nearest', ends=dict(nearest=end), stored_area=stored_area or area,
+                stored_S=stored_S, stored_S_fine=stored_S+1)
 
 
 NO_START = dict(outcome=R.NO_START, counts=None, ends={}, stored_area=1e-3)
@@ -264,6 +265,23 @@ def test_trust():
 def test_refits_that_end_away_from_their_stored_end():
     reading = read(dict(a=line(circle(0.03)), b=line(circle(0.03), stored_area=np.pi*0.026**2)))
     assert reading['ends_moved_apart'] == 1
+
+
+def test_gaps():
+    lines = dict(a=line(circle(), 20., stored_S=19.), b=line(circle(), 20.+1e-9, stored_S=24.), c=line(circle(), outcome=R.EDGE, stored_S=40.))
+    found = P.gaps(lines, read(lines))['fit']
+    assert found['stored'] == dict(ends=3, above_c95_1=2, above_c95_p=1, negative=0, lowest=0., median=5., highest=21.)
+    assert found['across'] == dict(ends=3, above_c95_1=2, above_c95_p=1, negative=1, lowest=-1., median=4., highest=20.)
+    assert found['candidates']['ends'] == 2 and found['candidates']['highest'] < 1e-8
+    assert P.gaps(lines, read(lines))['fine']['across']['lowest'] == 0.
+    failed = dict(c=lines['c'])
+    assert P.gaps(failed, read(failed))['fit']['across'] is None and P.gaps({}, read({}))['fit']['stored'] is None
+
+
+def test_the_end_that_a_label_rests_on():
+    of = lambda **areas: {name: dict(stored_area=a) for name, a in areas.items()}
+    assert P.rare_ends(of(a=1., b=1.1, c=1.5)) == ['c'] and P.rare_ends(of(a=1., b=1.1)) == [] and P.rare_ends({}) == []
+    assert P.rare_ends(of(a=1., b=1.5)) == ['a', 'b'] and P.rare_ends(of(a=1., b=1., c=1.5, d=1.5)) == []
 
 
 def test_the_rules_question():

@@ -295,7 +295,7 @@ def refit_end(case, record, family):
                 break
     counts = next((name for name, end in ends.items() if end['outcome'] == CANDIDATE), next(iter(ends), None))
     return dict(seed=case.seed, layout=case.layout, index=record['index'], family=list(family), count=case.count,
-                stored_S=record['misfit'], stored_area=record['area'], stored_permittivity=stored.permittivity,
+                stored_S=record['misfit'], stored_S_fine=record.get('misfit_fine'), stored_area=record['area'], stored_permittivity=stored.permittivity,
                 gap=gap, start_problems=problems, counts=counts, outcome=outcome(ends.get(counts)), ends=ends,
                 work=add(NO_WORK, *(end['work'] for end in ends.values())), work_fine=add(NO_WORK, *(end['work_fine'] for end in ends.values())),
                 seconds=perf_counter()-started)

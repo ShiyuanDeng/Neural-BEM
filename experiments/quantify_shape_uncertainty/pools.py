@@ -11,6 +11,7 @@ In a partial pool the weights are conditional on the candidates found.
 from collections import Counter
 
 import numpy as np
+from scipy.stats import chi2
 
 from experiments.tell_missed_from_ambiguous import checks as C
 from experiments.tell_missed_from_ambiguous import line_scene as S
@@ -19,6 +20,7 @@ from . import family as F
 from .local import covariance
 from .refit import CANDIDATE, FAILS_CHECK, NO_MINIMUM
 
+ONE, EIGHT = (float(chi2.ppf(.95, k)) for k in (1, 8))
 SAME = 0.1                                        # standard deviations
 HEAVY, NEGLIGIBLE = 0.05, 0.01
 WIDE = float(np.log(C.DIFFERENT))                 # full 95% width of log area, before rounding
@@ -267,6 +269,37 @@ def read_pool(lines, checks, family, densities=DENSITIES):
 def moved_apart(line):
     """Whether the refit's area ends 1.3 away from its stored end."""
     return C.differs(line['stored_area'], end_of(line)['area'])
+
+
+def gaps(lines, reading):
+    """Step 6: gaps in S at both resolutions, in counts against 3.84 and c95(8).
+
+    ``stored`` is against the lowest stored S of the pool; ``candidates`` against the best candidate; ``across`` is a stored
+    end against the best candidate: two spaces, so a negative value is no contradiction. None without a candidate.
+    """
+    result = {}
+    for resolution, (S_key, _) in RESOLUTIONS.items():
+        stored = np.array([line['stored_'+S_key] for line in lines.values()], float)
+        own = np.array([end_of(lines[name])[S_key] for one in reading['groups'] for name in one['members']], float)
+        lowest = min((one[S_key] for one in reading['groups']), default=None)
+        result[resolution] = dict(stored=against_limits(stored-stored.min()) if len(stored) else None,
+                                  candidates=against_limits(own-lowest) if len(own) else None,
+                                  across=against_limits(stored-lowest) if lowest is not None and len(stored) else None)
+    return result
+
+
+def against_limits(values):
+    return dict(ends=len(values), above_c95_1=int((values > ONE).sum()), above_c95_p=int((values > EIGHT).sum()), negative=int((values < 0).sum()),
+                lowest=float(values.min()), median=float(np.median(values)), highest=float(values.max()))
+
+
+def rare_ends(lines):
+    """The passing ends without which no two stored areas would differ. Empty when no two do, or when no single end decides."""
+    areas = {name: line['stored_area'] for name, line in lines.items()}
+    apart = lambda some: len(some) > 1 and C.differs(min(some), max(some))
+    if not apart(areas.values()):
+        return []
+    return [name for name in areas if not apart([a for other, a in areas.items() if other != name])]
 
 
 def heavy_pair(reading, density=FLAT, resolution='fit'):
