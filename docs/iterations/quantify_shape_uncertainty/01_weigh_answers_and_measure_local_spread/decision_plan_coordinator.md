@@ -79,3 +79,28 @@ Codex's suggestions on the multiplier, the seed, the actual half-widths and "des
 **The plan is accepted**, with your two new sizes: small steps of 0.1 standard deviations with 1e-6, and the support flag at 2 standard deviations.
 At a predicted drop of 1e-6 the state sits 0.001 standard deviations from the minimum, so a 0.1 step changes S by 0.01 give or take 2e-4: the check cannot raise a false alarm.
 Next: code, tests, dry run on development seeds, freeze commit with the measured cost. Then Codex on the code, then my go. No labelled case before it.
+
+---
+
+# Third decision: Codex's review of the code `8ccf9f579`
+
+25 December 2026, coordinator, on [the code review](review_code_codex.md) (`8ab8ed81d`, "fix").
+
+**All five must-fix items are accepted.** I read the named lines and found each of these in the code: the NumPy boolean in the summary, row 5 counted as "no pair",
+the reader that skips absent files, the retry that ends before the local check, no rank test on the fine J, and a manifest without the code or the list.
+
+1. **Report with a pair:** as Codex says. Equal weights counted apart.
+2. **"No pair" only from a complete pool.** Both cumulative counts of step 4. Classes from full-precision weights, before packing.
+3. **Inputs and freeze:** the full set of starts, checked against E2's committed table before any task; a read-only loader that can never write into E2's folder;
+   D's list and the code tree checked before the first refit, and on every part and relaunch.
+4. **Retry after a failed local check.** Simplest form that meets it: store such a retry apart from the first refit; a pool reads it and pays for it only when its own settling asked for it.
+   Finite S and J, rank and weakest singular value at both resolutions, before any weight. A numerical failure on the centre is an outcome, not a parked task.
+5. **Same pools in the comparisons:** pool trust in U2; the rule's scores with and without fallback, and trusted only; density changes on common supported pools; E2's zero/one comparison for failed calls.
+
+Codex's notes on readings 14, 15 and 19: take them.
+
+**One addition, mine.** The dry run was clean because no development case holds a pair. Add a chain test on planted records that goes through the tables and the report
+to the written `summary.json` and `summary.md`, with every row in it: 1 and 2, each complete and partial, 3, 4, 5, empty, and a pool without support under density 3.
+It must check the counts that come out, not only that the files exist.
+
+**Order:** fixes with a test each; the small dry run again; a new freeze commit. Codex takes a second look at the changes only. Then my go. No labelled case before it.
