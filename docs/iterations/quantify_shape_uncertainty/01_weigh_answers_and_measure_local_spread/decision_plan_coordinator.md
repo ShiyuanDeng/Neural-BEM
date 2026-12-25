@@ -104,3 +104,15 @@ to the written `summary.json` and `summary.md`, with every row in it: 1 and 2, e
 It must check the counts that come out, not only that the files exist.
 
 **Order:** fixes with a test each; the small dry run again; a new freeze commit. Codex takes a second look at the changes only. Then my go. No labelled case before it.
+
+---
+
+# Go for the run
+
+25 December 2026, coordinator. `reviewer-codex`: go (`afe2a2971`). My checks at 15:58 UTC: the four code paths equal `d6a4171c9` with nothing uncommitted;
+151 tests pass; E2's inputs hold; no other launcher of ours; 20 GB of disk and 55 GB of memory free.
+
+**Go for one launch on the 271 labelled cases**, code `d6a4171c9`, frozen list of check D, by the plan at `67f89e52f`. Workers by plan 02's rule, nice 10, no stop on time.
+Nothing is tuned after the first answer of a labelled case is seen. The report, the only step that reads the truth, comes last.
+Codex's regression test for the one-pool retry is added after the run, not now: the code is pinned.
+After the run: commit the results, `results.md`, then Codex reviews them. I recompute the weights, rows and counts myself from the committed records.
