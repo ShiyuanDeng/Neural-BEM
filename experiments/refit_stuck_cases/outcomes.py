@@ -14,6 +14,7 @@ from experiments.quantify_shape_uncertainty import family as F
 from experiments.quantify_shape_uncertainty import refit as R
 from experiments.tell_missed_from_ambiguous import checks as C
 from experiments.tell_missed_from_ambiguous import label as L
+from experiments.tell_missed_from_ambiguous.rule import failed_calls
 
 DIFFERING, RETURNED, PASSING_ONLY, ABOVE, UNCHECKED, NOTHING = OUTCOMES = (
     'a differing pair', 'a candidate, no differing pair', 'a passing state, no candidate', 'a stationary point above the limit', 'not checked', 'nothing')
@@ -27,7 +28,7 @@ STATE = ('S', 'S_fine', 'area', 'permittivity', 'q')
 
 # --- the work ------------------------------------------------------------------------------------------------
 
-COST = ('factorisations', 'forward_right_hand_sides', 'reciprocal_right_hand_sides', 'failed_calls', 'fits_with_unknown_work', 'seconds')
+COST = ('factorisations', 'forward_right_hand_sides', 'reciprocal_right_hand_sides', 'failed_calls', 'fits_with_unknown_work', 'fits_with_lost_counts', 'seconds')
 NO_COST = dict.fromkeys(COST, 0)
 
 
@@ -41,20 +42,31 @@ def cost(record):
     parts = record['work'], record['work_fine']
     of = lambda name: sum(p[name] for p in parts)
     return dict(factorisations=of('factorisations'), forward_right_hand_sides=of('forward_right_hand_sides'), reciprocal_right_hand_sides=of('reciprocal_right_hand_sides'),
-                failed_calls=of('failed_solves')+of('failed_reciprocal_solves'), fits_with_unknown_work=0, seconds=record['seconds'])
+                failed_calls=of('failed_solves')+of('failed_reciprocal_solves'), fits_with_unknown_work=0, fits_with_lost_counts=0, seconds=record['seconds'])
+
+
+def failures_of_fit(record):
+    """The failed calls of a fit of the default method by E2's rule: inside it, its final misfit, its fine check. None if the
+    fit raised and returned no state: its counts are lost."""
+    calls = failed_calls(record)
+    if calls is None:
+        return None
+    inside, final = record['work'].get('failed_solves', 0)+record['work'].get('failed_reciprocal_solves', 0), int('final_traceback' in record)
+    return dict(inside=inside, final=final, fine=calls-inside-final)
 
 
 def cost_of_fit(record):
-    """The work of one fit of the default method, E2's or ours: the fit, its fine check and start 0's one solve. A fit that
-    raised has no counts of its own; it is counted in ``fits_with_unknown_work``."""
+    """The work of one fit of the default method, E2's or ours: the fit, its fine check and start 0's one solve. A fit with a
+    failed call is counted in ``fits_with_unknown_work``; one whose counts are lost also in ``fits_with_lost_counts``, and its
+    failed calls are not known."""
     if record.get('no_state'):
         return dict(NO_COST)
-    work, inside = L.work_of(record), record.get('work', {})
+    work, calls = L.work_of(record), failed_calls(record)
     known = lambda *names: sum(work[n] or 0 for n in names)
     return dict(factorisations=known('factorisations', 'fine_factorisations', 'start_factorisations'),
                 forward_right_hand_sides=known('forward_right_hand_sides', 'fine_right_hand_sides', 'start_right_hand_sides'),
-                reciprocal_right_hand_sides=known('reciprocal_right_hand_sides'), failed_calls=inside.get('failed_solves', 0)+inside.get('failed_reciprocal_solves', 0),
-                fits_with_unknown_work=work['unknown_work'], seconds=record.get('task_seconds', sum(record.get(k, 0.) for k in ('seconds', 'fine_seconds', 'start_seconds'))))
+                reciprocal_right_hand_sides=known('reciprocal_right_hand_sides'), failed_calls=calls or 0,
+                fits_with_unknown_work=work['unknown_work'], fits_with_lost_counts=int(calls is None), seconds=record.get('task_seconds', sum(record.get(k, 0.) for k in ('seconds', 'fine_seconds', 'start_seconds'))))
 
 
 def cost_of_start(record):

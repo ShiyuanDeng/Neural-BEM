@@ -3,10 +3,14 @@ The counts that come out are checked by hand. Here are the six tests that plan 0
 
     OMP_NUM_THREADS=1 PYTHONPATH=solvers:. python -m pytest experiments/refit_stuck_cases/test_chain.py -q
 """
+import ast
 import csv
 import gzip
 import json
+import shutil
 import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -18,6 +22,7 @@ from experiments.quantify_shape_uncertainty.inputs import folder_digest
 from experiments.quantify_shape_uncertainty.test_pools import H1, check, circle
 from experiments.refit_stuck_cases import cases as K
 from experiments.refit_stuck_cases import inputs as I
+from experiments.refit_stuck_cases import numbers as N
 from experiments.refit_stuck_cases import outcomes as O
 from experiments.refit_stuck_cases import readings as Rd
 from experiments.refit_stuck_cases import report as Re
@@ -194,7 +199,7 @@ def run_part(e2, out, part):
 
 @pytest.fixture(scope='module')
 def chain(tmp_path_factory):
-    """(E2's folder, the finished run, its report)."""
+    """(E2's folder, the finished run, its numbers)."""
     root = tmp_path_factory.mktemp('chain')
     e2, out = plant(root/'e2'), root/'throwaway'
     with pytest.MonkeyPatch.context() as patch:
@@ -202,7 +207,9 @@ def chain(tmp_path_factory):
         for part in Pa.PARTS:
             assert run_part(e2, out, part)
         commit(out)
-        yield e2, out, Re.report(out, out, 2)
+        s = N.numbers(out, 2)
+        assert Re.report(out, out) == s
+        yield e2, out, s
 
 
 def commit(out):
@@ -213,7 +220,7 @@ def commit(out):
 
 
 def pools_of(out):
-    return Rd.index(Re.packed(out/'pools.json.gz'))
+    return Rd.index(N.packed(out/'pools.json.gz'))
 
 
 # --- the six tests before the freeze ----------------------------------------------------------------------------------------
@@ -225,7 +232,7 @@ def test_1_a_failed_local_check_its_retry_and_the_pool_settled_again(chain):
     assert one['flags'] == {O.DATA_PASS: True, O.CANDIDATE: True, O.PAIR: False, O.FAILED_CHECK: True}
     assert one['checks'] == [['start_0000', 'nearest'], ['start_0000', 'cut']]
     assert [(p['start'], p['outcome']) for p in one['passing']] == [('nearest', R.CANDIDATE)]          # the rejected end passes the check still
-    assert one['added'] == dict(factorisations=105+205+2*290, forward_right_hand_sides=0, reciprocal_right_hand_sides=0, failed_calls=1, fits_with_unknown_work=0, seconds=2.+3.+2*4.)
+    assert one['added'] == dict(factorisations=105+205+2*290, forward_right_hand_sides=0, reciprocal_right_hand_sides=0, failed_calls=1, fits_with_unknown_work=0, fits_with_lost_counts=0, seconds=2.+3.+2*4.)
 
 
 def test_2_a_second_attempt_that_passes_at_an_edge_is_no_candidate_and_goes_on(chain):
@@ -280,7 +287,7 @@ def test_6_a_stop_and_a_relaunch_between_the_steps_change_nothing(chain, tmp_pat
     for name in ('goes_on.json', 'pools.json.gz', 'attempts.csv.gz', 'control.json', 'wider.json', 'work.json', 'summary.json', 'local_records.sha256'):
         assert (out/name).read_bytes() == (whole/name).read_bytes(), name
     commit(out)
-    again = Re.report(out, out, 2)
+    again = N.numbers(out, 2)
     assert {k: v for k, v in again.items() if k not in ('times', 'written_by')} == {k: v for k, v in s.items() if k not in ('times', 'written_by')}
     assert [p['ended'] for p in json.loads((out/'times.json').read_text()) if p['part'] == 'extension_refits'] == ['stopped', 'all ended']
 
@@ -328,6 +335,7 @@ def test_the_work_adds_up_both_ways(chain):
     assert default['added']['factorisations'] == 3*305 and default['scratch']['factorisations'] == 2*3*305+1
     middle = found[K.DEFAULT][0, 'middle'][3]                          # one stored record without a state: no fit, and E2's own work is unknown
     assert (middle['added']['factorisations'], middle['added']['fits_with_unknown_work'], middle['scratch']['fits_with_unknown_work']) == (2*305, 0, 1)
+    assert (middle['added']['fits_with_lost_counts'], middle['scratch']['fits_with_lost_counts'], middle['scratch']['failed_calls']) == (0, 1, 0)
     with gzip.open(out/'attempts.csv.gz', 'rt') as lines:
         rows = list(csv.DictReader(lines))
     solves = lambda some: sum(int(r[k] or 0) for r in some for k in ('factorisations', 'fine_factorisations'))
@@ -395,6 +403,25 @@ def test_the_references_and_the_search_misses(chain):
     assert set(says[5, 'many'].values()) == {Rd.OPEN}
     assert all(set(r['says'].values()) == {Rd.OPEN} for r in chain[2]['references'] if r['family'] == K.SMALLER)
     assert chain[2]['reference_work']['many']['factorisations'] == 7*2*105+6*290
+    # The data checks of the simulated object stand apart: 5 frequencies at 2 resolutions, 8 or 4 traces.
+    checks = chain[2]['truth_check_work']
+    assert [(checks[layout]['records'], checks[layout]['factorisations'], checks[layout]['forward_right_hand_sides']) for layout in Tb.LAYOUTS] == [(7, 70, 560), (1, 10, 40)]
+
+
+def test_what_the_report_shows_is_counted_in_the_numbers(chain):
+    s = chain[2]
+    main, last, cold = "A from E2's end, 3 starts", "A from E2's end, last pool", 'A from the circle, 3 starts'
+    verdicts = {v['tested']: [v[x] for x in Rd.VERDICTS] for v in s['verdicts'] if v['family'] == K.MAIN}
+    assert verdicts == {who: [sum(r['says'][who] == x for r in s['references'] if r['family'] == K.MAIN) for x in Rd.VERDICTS] for who in (main, last, cold)}
+    missed = {(m['seed'], m['layout']): m['missed_by'] for m in s['search_misses']}
+    assert missed[2, 'many'] == [main] and missed[3, 'many'] == [main, last, cold] and (0, 'many') not in missed and (5, 'many') not in missed
+    assert s['readings']['2']['policy']['count'] == dict(wrong=1, differing=1)
+    assert [(c['seed'], c['state'], c['distance'] > 0) for c in s['control_differing']] == [(7, 'reference', False), (7, 'start_0002', True)] and s['control_passing'] == []
+    assert [c['seed'] for c in s['returned_errors']] == [c['seed'] for c in s['table'] if c['errors']] and len(s['returned_errors']) == s['policy']['5']['all']['returned']
+    found = pools_of(chain[1])
+    for method, points in s['reach']['added'].items():
+        assert [(k, n) for k, _, n in points] == [(k, sum(found[method][c][k]['flags'][O.DATA_PASS] for c in STUCK)) for k in (1, 2, 3)]
+        assert np.allclose([work for _, work, _ in points], [np.mean([found[method][c][k]['added']['factorisations'] for c in STUCK]) for k in (1, 2, 3)])
 
 
 def test_the_default_methods_passing_ends_are_listed_without_a_count(chain):
@@ -411,18 +438,22 @@ def test_points_above_the_limit_are_shown_with_their_standing(chain):
     assert 'provisional' in text and 'nan' not in text.lower().split()
 
 
-def test_the_report_refuses_uncommitted_tables(chain, tmp_path, monkeypatch):
-    e2, whole, _ = chain
+def no_truth(monkeypatch):
     monkeypatch.setattr(Tr, 'truth_of', lambda seed: pytest.fail('the truth was read'))
+
+
+def test_the_numbers_refuse_uncommitted_tables(chain, tmp_path, monkeypatch):
+    e2, whole, _ = chain
+    no_truth(monkeypatch)
     path = whole/'control.json'
     kept = path.read_bytes()
     try:
         path.write_bytes(kept+b' ')
         with pytest.raises(ValueError, match='not committed: control.json'):
-            Re.report(whole, tmp_path)
+            N.numbers(whole)
         path.unlink()
         with pytest.raises(ValueError, match='not committed: control.json'):
-            Re.report(whole, tmp_path)
+            N.numbers(whole)
     finally:
         path.write_bytes(kept)
     out = tmp_path/'throwaway'
@@ -430,23 +461,23 @@ def test_the_report_refuses_uncommitted_tables(chain, tmp_path, monkeypatch):
     for name in Tb.TABLES:
         (out/name).write_bytes((whole/name).read_bytes())
     with pytest.raises(ValueError, match='after the tables are committed'):        # no repository at all
-        Re.report(out, tmp_path)
+        N.numbers(out)
 
 
-def test_the_report_refuses_labelled_seeds_in_a_throwaway_folder_and_changed_code(chain, tmp_path, monkeypatch):
+def test_the_numbers_refuse_labelled_seeds_in_a_throwaway_folder_and_changed_code(chain, tmp_path, monkeypatch):
     whole = chain[1]
     manifest = json.loads((whole/'run.json').read_text())
     out = tmp_path/'throwaway'
     out.mkdir()
     write_json(out/'run.json', dict(manifest, test_seeds=True))
     with pytest.raises(ValueError, match='never go into a throwaway folder'):
-        Re.report(out, tmp_path)
+        N.numbers(out)
     write_json(out/'run.json', dict(manifest, development=dict(manifest['development'], stuck=[[107, 'many']])))
     with pytest.raises(ValueError, match='test case'):
-        Re.report(out, tmp_path)
+        N.numbers(out)
     monkeypatch.setattr(I, 'code_digest', lambda without=(): 'other')
     with pytest.raises(ValueError, match='began with another code_but_the_report'):
-        Re.report(whole, tmp_path)
+        N.numbers(whole)
 
 
 def test_only_the_report_may_change_after_the_launch(chain):
@@ -459,3 +490,100 @@ def test_only_the_report_may_change_after_the_launch(chain):
             I.pin(run)
     finally:
         write_json(run.out/'run.json', kept, indent=1)
+
+
+# --- what is pinned, and what may change --------------------------------------------------------------------------------------------
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture
+def copies(chain, tmp_path, monkeypatch):
+    """(a copy of the finished run, a copy of the pinned code in a repository of its own, the current folder)."""
+    out, tree = tmp_path/'throwaway', tmp_path/'tree'
+    shutil.copytree(chain[1], out)
+    for name in filter(None, subprocess.run(['git', '-C', str(ROOT), 'ls-files', '-z', '-co', '--exclude-standard', '--', *I.CODE], capture_output=True, text=True, check=True).stdout.split('\0')):
+        if (ROOT/name).exists():
+            (tree/name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT/name, tree/name)
+    monkeypatch.chdir(tree)
+    save_all(['init', '-q'], ['add', '-A'])
+    return out, tree
+
+
+def save_all(*first):
+    for command in (*first, ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'code']):
+        subprocess.run(['git', *command], check=True, capture_output=True)
+
+
+def test_a_change_in_any_pinned_file_is_refused_before_the_truth_is_read(copies, monkeypatch):
+    out, tree = copies
+    no_truth(monkeypatch)
+    package = sorted(str(p.relative_to(tree)) for p in (tree/I.REPORT).parent.iterdir() if p.is_file() and str(p.relative_to(tree)) != I.REPORT)
+    assert {Path(p).name for p in package} >= {'numbers.py', 'readings.py', 'truth.py', 'outcomes.py', 'tables.py', 'test_chain.py', 'launch.sh'}
+    for name in (*package, 'experiments/quantify_shape_uncertainty/pools.py', 'experiments/tell_missed_from_ambiguous/rule.py', 'experiments/fit_space_time_shapes/parallel.py'):
+        kept = (tree/name).read_bytes()
+        (tree/name).write_bytes(kept+b'\n# changed\n')
+        with pytest.raises(ValueError, match='began with another code_but_the_report'):
+            N.numbers(out)
+        (tree/name).write_bytes(kept)
+    monkeypatch.undo()
+
+
+def test_a_change_of_wording_leaves_the_numbers_byte_for_byte(copies):
+    out, tree = copies
+    N.numbers(out)
+    kept, page = {name: (out/name).read_bytes() for name in ('report.json', 'references.json.gz', 'beside_truth.json.gz')}, tree/I.REPORT
+    page.write_text(page.read_text().replace('## The readings', '## What it says'))
+    for commit_it in (False, True):
+        if commit_it:
+            save_all()
+        N.numbers(out)
+        assert {name: (out/name).read_bytes() for name in kept} == kept
+    s = json.loads(kept['report.json'])
+    assert set(s['written_by']) == {'code_but_the_report', 'commit'} and s['written_by']['commit'] != I.last_commit(I.REPORT) and len(s['written_by']['commit']) == 40
+
+
+def test_the_report_reads_the_numbers_alone(copies, monkeypatch):
+    out, _ = copies
+    no_truth(monkeypatch)
+    before = (out/'report.json').read_bytes()
+    for path in out.iterdir():
+        if path.name not in ('run.json', 'report.json'):
+            shutil.rmtree(path) if path.is_dir() else path.unlink()
+    Re.report(out, out)
+    assert (out/'report.json').read_bytes() == before and '3 MANY (at a differing area' in (out/'report.md').read_text()
+    s = json.loads(before)
+    write_json(out/'report.json', dict(s, written_by=dict(s['written_by'], code_but_the_report='other')))
+    with pytest.raises(ValueError, match='not written by the pinned code'):
+        Re.report(out, out)
+    (out/'report.json').unlink()
+    with pytest.raises(ValueError, match='report.json is missing: numbers.py writes it'):
+        Re.report(out, out)
+
+
+def test_numbers_alone_imports_the_truth():
+    of = lambda path: {alias.name for node in ast.walk(ast.parse(path.read_text())) if isinstance(node, (ast.Import, ast.ImportFrom)) for alias in node.names}
+    assert [p.name for p in sorted((ROOT/I.REPORT).parent.glob('*.py')) if 'truth' in of(p) and not p.name.startswith('test_')] == ['numbers.py']
+    loads = "import sys; from experiments.refit_stuck_cases import report; sys.exit(any(n.endswith(('refit_stuck_cases.truth', 'refit_stuck_cases.numbers')) for n in sys.modules))"
+    assert subprocess.run([sys.executable, '-c', loads], cwd=ROOT).returncode == 0
+
+
+# --- the row of a retry ----------------------------------------------------------------------------------------------------------------
+
+def test_the_row_of_a_retry_is_that_of_the_last_pool_that_asked(tmp_path, monkeypatch):
+    """Codex's case: the first member fails its check at budget 1 and is retried; at 2 a lower neighbour leads, and no retry is asked."""
+    e2, out, case = plant(tmp_path/'e2'), tmp_path/'throwaway', (1, 'many')
+    stand_ins(monkeypatch)
+    first = PLAN[case][0][0]
+    monkeypatch.setitem(PLAN, case, {0: [first], 1: [dict(end(np.array(first['q'])+1e-6*np.eye(8)[0]), S=18.5, S_fine=18.5)]})
+    out.mkdir()
+    run = K.Run(out, e2, development=dict(sizes=SIZES, reference=str(tmp_path/'reference.json.gz'), stuck=[list(case)], control=[]))
+    for part in Pa.PARTS[:-1]:
+        assert Pa.run_tasks(run, part, 1)
+    every = Tb.Everything(run)
+    pools = every.read[K.MAIN][case]
+    assert pools[1]['retries'] == ['start_0000'] and pools[2]['retries'] == [] and pools[2]['groups'][0]['members'] == ['start_0001', 'start_0000']
+    rows = {r['attempt']: r for r in Tb.attempt_rows(every) if (r['method'], r['name']) == (K.MAIN, 'start_0000')}
+    assert (rows['retry']['pools'], rows['retry']['first_member'], rows['retry']['rejected']) == ('1', 'start_0000', '')
+    assert (rows['first']['pools'], rows['first']['first_member'], rows['first']['rejected']) == ('1 2 3', 'start_0001', '')

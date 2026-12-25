@@ -4,8 +4,8 @@
 #
 #   setsid nohup nice -n 10 experiments/refit_stuck_cases/launch.sh <run date> <workers> --test-seeds >/dev/null 2>&1 &
 #
-# --test-seeds allows E2's labelled cases and waits for the coordinator's go. The report reads the truth: it is run by hand,
-# after the tables are committed.
+# --test-seeds allows E2's labelled cases and waits for the coordinator's go. The truth is read by hand-run steps, in this
+# order: commit the tables; numbers.py (pinned; reads the truth, runs the references, writes report.json); report.py (words, figures).
 #
 # A development run names a throwaway folder, and a file with its lists, sizes and reference (cases.py) if it needs one:
 #   RUN=<folder with "throwaway" in its name> E2=<run of E2> DEVELOPMENT=<file> launch.sh <date> <workers>
@@ -76,4 +76,4 @@ echo "=== launch $(date -u +%FT%TZ), commit $(git rev-parse HEAD), $WORKERS work
 for part in first_refits settle_first extension_refits settle_extension cold_refits default_again small_refits settle_arms control_refits settle_control wider tables; do
   step $part
 done
-echo "done $(date -u +%FT%TZ): commit the tables; the report is run by hand" > "$STATE"
+echo "done $(date -u +%FT%TZ): commit the tables; then run numbers.py and report.py by hand" > "$STATE"

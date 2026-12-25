@@ -70,6 +70,17 @@ def test_default_again(tmp_path):
     assert not any((tmp_path/'default').iterdir())                     # E2's own file is gone; the task writes ours
 
 
+def test_the_failed_calls_of_the_dry_run():
+    """MANY seed 4 start 17 failed inside, at its final misfit and at its fine check."""
+    folder = ROOT/'results/shape_uncertainty/2026-12-25_stuck_case_dry_run_many_throwaway/default'
+    if not folder.exists():
+        pytest.skip('the local records of the dry run are not here')
+    records = [json.loads(p.read_text()) for p in sorted(folder.glob('*/*.json'))]
+    assert O.failures_of_fit(json.loads((folder/'seed0004_many/start_0017.json').read_text())) == dict(inside=1, final=1, fine=1)
+    total = O.total(map(O.cost_of_fit, records))
+    assert (len(records), total['failed_calls'], total['fits_with_unknown_work'], total['fits_with_lost_counts'], total['factorisations']) == (100, 11, 9, 0, 17705)
+
+
 @pytest.mark.parametrize('seed', [35, 55])
 def test_the_smaller_family_with_its_local_check_and_its_pool(seed):
     case, record = stored(seed, 0)

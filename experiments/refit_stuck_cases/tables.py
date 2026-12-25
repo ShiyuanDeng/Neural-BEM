@@ -1,6 +1,7 @@
 """The committed tables of a finished run (plan 02, "Code, commands and outputs"). No truth is read, and nothing is solved.
 
-- ``attempts.csv.gz``: one line an attempt of each method, and one a start without an attempt.
+- ``attempts.csv.gz``: one line an attempt of each method, and one a start without an attempt. For the default method ``final_failure``
+  and ``fine_failure`` are its failed final misfit and fine check; they are empty where the fit's counts are lost.
 - ``pools.json.gz``: every pool of every method as ``outcomes.py`` reads it, with its two costs; the readings of the policy; and
   E2's own work a case.
 - ``goes_on.json`` (written by ``settle_first``), ``control.json``, ``wider.json``, ``checks.json.gz``.
@@ -33,7 +34,7 @@ TABLES = ('attempts.csv.gz', 'pools.json.gz', 'goes_on.json', 'control.json', 'w
 LOCAL = (K.MAIN, 'main_retries', 'main_checks', K.COLD, 'cold_checks', K.DEFAULT, K.SMALLER, 'small_retries', 'small_checks', K.CONTROL, 'control_retries', 'control_checks', K.WIDER)
 LAYOUTS = ('many', 'middle')
 FIELDS = ('method', 'seed', 'layout', 'name', 'attempt', 'start', 'stored_kind', 'outcome', 'check', 'first_member', 'rejected', 'pools', 'problem', 'gap_mm', 'stored_S', 'S', 'S_fine', 'area_cm2',
-          'permittivity', 'predicted_drop', 'weakest', 'slowest', 'steps', 'stop', *R.WORK, *(f'fine_{name}' for name in R.WORK), 'seconds')
+          'permittivity', 'predicted_drop', 'weakest', 'slowest', 'steps', 'stop', *R.WORK, *(f'fine_{name}' for name in R.WORK), 'final_failure', 'fine_failure', 'seconds')
 
 
 # --- everything that was read --------------------------------------------------------------------------------
@@ -83,11 +84,12 @@ def end_row(end):
 
 
 def attempt_rows(every):
-    """One row an attempt. ``first_member`` and ``rejected`` are those of the largest pool that holds it."""
+    """One row an attempt. ``first_member`` and ``rejected`` are those of the last pool in its ``pools``: for a retry, the last
+    pool that asked for it."""
     for method in (*K.FAMILY_METHODS, K.CONTROL):
         retries = every.records('retries', method)
         for (_, case, name), (line, pools) in every.records('lines', method).items():
-            stored, last = every.run.records(case)[K.index_of(name)], every.read[method][case][pools[-1]]
+            stored = every.run.records(case)[K.index_of(name)]
             given = dict(method=method, seed=case[0], layout=case[1], name=name, stored_kind=C.end_kind(stored), stored_S=number(stored.get('misfit')),
                          gap_mm=number(1e3*line['gap']) if 'gap' in line else '')
             tried = [('first' if i == 0 else 'second', start, end, pools) for i, (start, end) in enumerate(line['ends'].items())]
@@ -95,6 +97,7 @@ def attempt_rows(every):
             if retry:
                 tried.append(('retry', retry['start'], retry['end'], asked))
             for attempt, start, end, held in tried:
+                last = every.read[method][case][held[-1]]
                 member = next((g['name'] for g in last['groups'] if name in g['members'] and counts_from(last, name, start, line)), '')
                 yield dict(given, attempt=attempt, start=start, pools=' '.join(map(str, held)), first_member=member,
                            rejected=next((why for at, begun, why in last['failed_checks'] if (at, begun) == (name, start)), ''), **end_row(end))
@@ -104,12 +107,14 @@ def attempt_rows(every):
     for case, records in every.default.items():
         for name, r in records.items():
             stored = every.run.records(case)[K.index_of(name)]
-            work = {} if r.get('no_state') else L.work_of(r)
+            work, failures = ({}, None) if r.get('no_state') else (L.work_of(r), O.failures_of_fit(r))
             row = dict(method=K.DEFAULT, seed=case[0], layout=case[1], name=name, attempt='none' if r.get('no_state') else 'first', start='stored end', stored_kind=C.end_kind(stored),
                        stored_S=number(stored.get('misfit')), outcome=O.NO_STATE if r.get('no_state') else C.end_kind(r), problem=r.get('problem') or r.get('fine_problem') or '',
                        pools=' '.join(str(k) for k in every.run.sizes.budgets if K.index_of(name) < k), factorisations=work.get('factorisations'),
                        forward_right_hand_sides=work.get('forward_right_hand_sides'), reciprocal_right_hand_sides=work.get('reciprocal_right_hand_sides'),
                        fine_factorisations=work.get('fine_factorisations'), fine_forward_right_hand_sides=work.get('fine_right_hand_sides'), seconds=f"{r.get('task_seconds', 0.):.2f}")
+            if failures:
+                row.update(final_failure=failures['final'], fine_failure=failures['fine'])
             if 'state' in r:
                 row.update(S=number(r['misfit']), S_fine=number(r.get('misfit_fine')), area_cm2=number(1e4*r['area']), permittivity=number(r['state']['permittivity']), stop=r['stop'],
                            steps=sum(s['accepted'] for s in r['stages']), failed_solves=r['work'].get('failed_solves'), failed_reciprocal_solves=r['work'].get('failed_reciprocal_solves'))

@@ -1,9 +1,10 @@
-"""THE ONLY CODE OF THE RUN THAT READS THE TRUTH. ``report.py`` alone imports it, after the tables are committed.
+"""THE ONLY CODE OF THE RUN THAT READS THE TRUTH. ``numbers.py`` alone imports it, after the tables are committed.
 
 - ``beside``: the two errors of a state and its ratios to the simulated object. Area error: missing plus excess area over the
   true area. Image error: the norm of the material map minus the true map over the norm of the true map minus the
   background, the map being the permittivity over the background's, exact from the two outlines as polygons of 2048 points.
 - ``facts``: the gap from the true outline to each family, and whether the simulated object passes E2's data check.
+  Its two misfits are a cost of the report alone (``cost_of_facts``).
 - ``reference_task``: one refit from the family outline nearest to the simulated object, with its local check. Its work is
   charged apart. The gap is the result of a numerical projection, not a proven least distance.
 """
@@ -89,7 +90,7 @@ def reference_task(task):
 
 
 def references_wanted(run):
-    """{name: argument} of the report's own solves, without those that have their file."""
+    """{name: argument} of the solves of ``numbers.py``, without those that have their file."""
     return {(case, name): (run.given, case, name) for name in (FACTS, *REFERENCES) for case in run.stuck if not (run.folder('references', case)/f'{name}.json').exists()}
 
 
@@ -102,6 +103,11 @@ def costs_of(line):
     end = line['end']
     refit = [O.cost(dict(end, seconds=end['seconds']+end['fine_seconds']))] if end else []
     return refit+([O.cost(line['check'])] if line['check'] else [])
+
+
+def cost_of_facts(line):
+    """The work of the data check of the simulated object, at both resolutions. In no method's cost, and not the references'."""
+    return dict(O.NO_COST, factorisations=line['factorisations'], forward_right_hand_sides=line['factorisations']*len(S.LAYOUTS[line['layout']]), seconds=line['seconds'])
 
 
 def reached(groups, line):

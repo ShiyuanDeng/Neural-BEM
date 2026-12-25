@@ -12,6 +12,7 @@ from experiments.quantify_shape_uncertainty.test_pools import circle
 from experiments.refit_stuck_cases import cases as K
 from experiments.refit_stuck_cases import readings as Rd
 from experiments.refit_stuck_cases.test_chain import end, local_check, work
+from experiments.tell_missed_from_ambiguous.rule import add_failed
 
 CASE = R.Case(99, 'many', (), np.zeros(40), 1.)
 
@@ -95,6 +96,39 @@ def test_a_record_without_a_state_is_no_attempt_and_no_forbidden_start():
     assert (reading['starts'], reading['without_state'], reading['no_allowed_start'], reading['attempts']) == (2, 1, 1, {})
     default = O.read_default(dict(a=dict(no_state=True, valid=False, problem='no stored state')))
     assert default['kinds'] == {O.NO_STATE: 1} and default['added'] == O.NO_COST and not default['flags'][O.DATA_PASS]
+
+
+# --- the failed calls of the default method ---------------------------------------------------------------------------
+
+def fit(inside=0, reciprocal=0, **more):
+    """A record of E2's fit with a state."""
+    work = dict(factorisations=300, forward_right_hand_sides=2400, reciprocal_right_hand_sides=100, failed_solves=inside, failed_reciprocal_solves=reciprocal)
+    return dict(dict(seed=99, index=3, count=80, valid=True, problem=None, misfit=1e4, misfit_fine=1e4, work=work, fine_solves=5, start_solves=0, seconds=2., fine_seconds=.5), **more)
+
+
+FINE = dict(fine_problem='exception', misfit_fine=float('nan'), fine_solves=2)
+FINAL = dict(final_traceback='x', misfit=float('nan'))
+
+
+@pytest.mark.parametrize('record, failures, calls', [
+    (fit(), (0, 0, 0), 0),
+    (fit(**FINE), (0, 0, 1), 1),
+    (fit(**FINAL), (0, 1, 0), 1),
+    (fit(**FINE, **FINAL), (0, 1, 1), 2),
+    (fit(inside=1, **FINE, **FINAL), (1, 1, 1), 3),                     # as MANY seed 4 start 17 of the dry run
+    (fit(inside=1, reciprocal=2), (3, 0, 0), 3)])
+def test_the_failed_calls_of_a_fit(record, failures, calls):
+    cost = O.cost_of_fit(record)
+    assert tuple(O.failures_of_fit(record).values()) == failures and cost['failed_calls'] == calls == add_failed([record])[0]
+    assert (cost['fits_with_unknown_work'], cost['fits_with_lost_counts']) == (int(calls > 0), 0)
+
+
+def test_a_fit_with_lost_counts_is_counted_apart():
+    lost = dict(seed=99, index=3, count=80, valid=False, problem='exception', traceback='x', seconds=2.)
+    cost = O.cost_of_fit(lost)
+    assert O.failures_of_fit(lost) is None and (cost['failed_calls'], cost['fits_with_unknown_work'], cost['fits_with_lost_counts']) == (0, 1, 1)
+    both = O.total(map(O.cost_of_fit, [lost, fit(inside=1, **FINE)]))
+    assert (both['failed_calls'], both['fits_with_lost_counts']) == add_failed([lost, fit(inside=1, **FINE)]) == (2, 1) and both['fits_with_unknown_work'] == 2
 
 
 # --- the readings --------------------------------------------------------------------------------------------------

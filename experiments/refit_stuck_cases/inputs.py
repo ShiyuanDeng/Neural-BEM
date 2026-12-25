@@ -124,8 +124,19 @@ def code_digest(without=()):
     return digest.hexdigest()
 
 
+def last_commit(*paths):
+    """The last commit that changed these paths; empty where there is none."""
+    return subprocess.run(['git', 'log', '-1', '--format=%H', '--', *paths], capture_output=True, text=True).stdout.strip()
+
+
+def pinned_commit():
+    """The last commit that changed the pinned code. A commit of ``report.py`` alone leaves it."""
+    return last_commit(*CODE, f':(exclude){REPORT}')
+
+
 def pin(run, report=False):
-    """Compare this launch with ``run.json``, which a new run writes. The report may differ from the run in its own file."""
+    """Compare this launch with ``run.json``, which a new run writes. With ``report`` (``numbers.py``, after the tables)
+    ``report.py`` may differ from the run, and nothing else."""
     manifest = run.out/'run.json'
     now = dict(run.described(), reference_digest=reference_digest(run) if run.control else None, code_but_the_report=code_digest((REPORT,)), code=code_digest())
     if report:

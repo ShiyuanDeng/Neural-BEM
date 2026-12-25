@@ -1,7 +1,7 @@
 """The counts and the readings of plan 02, fixed before the run: tolerances, bins, lines and how they are counted.
 
 Pure functions of the committed tables and, where a function says so, of the errors beside the truth that ``truth.py`` made.
-Nothing here reads the truth. ``report.py`` puts these numbers into words and tables and decides nothing.
+Nothing here reads the truth. ``numbers.py`` applies them to a run and ``report.py`` words the result.
 
 ``index`` turns ``pools.json.gz`` into {method: {case: {budget: reading}}}; a case is (seed, layout).
 """
@@ -23,11 +23,20 @@ BINS = (0.03, 0.07)                               # gap to the family over the t
 PLANNED = dict(many=87, stuck=103, truth_passes=93)
 MOST_MANY, HELPS, LOW_YIELD, DISCUSS = 44, 52, 10, 10
 
+FAMILY_NAMES = {K.MAIN: 'A', K.SMALLER: 'smaller'}
+METHOD_NAMES = {K.MAIN: "A from E2's end", K.COLD: 'A from the circle', K.DEFAULT: 'default again', K.SMALLER: "smaller family from E2's end"}
+ERRORS = ('area_error', 'image_error', 'area_ratio', 'permittivity_ratio')
+
 RECOVERED, WRONG = 'recovered', 'wrong return'
 SHAPE_ONLY, AT_DIFFERING_AREA, OTHER_WRONG = WRONG_PARTS = ('shape recovered only', 'at a differing area', 'neither')
 STANDINGS = (RECOVERED, WRONG, *(o for o in O.OUTCOMES if o != O.RETURNED))
 REACHED, MISSED, OPEN = VERDICTS = ('reached', 'search miss', 'open')
 BOTH, FIRST, SECOND, NEITHER = FOUR = ('both', 'only main', 'only the other', 'neither')
+
+
+def shown_with_the_numbers():
+    """The tolerances and lines that the report prints."""
+    return dict(shape=SHAPE, image=IMAGE, shown=list(SHOWN), planned=PLANNED, helps=HELPS, low_yield=LOW_YIELD)
 
 
 # --- the cases ---------------------------------------------------------------------------------------------------
@@ -68,11 +77,11 @@ def four_counts(main, other, cases, succeeded):
 
 
 def mean_cost(readings, kind):
-    """The mean work a case, in factorisations and seconds; the unknown and failed calls as sums."""
+    """The mean work a case, in factorisations and seconds; the failed calls and the fits with unknown work or lost counts as sums."""
     costs = [r[kind] for r in readings]
     count = max(len(costs), 1)
     return dict(factorisations=sum(c['factorisations'] for c in costs)/count, seconds=sum(c['seconds'] for c in costs)/count,
-                failed_calls=sum(c['failed_calls'] for c in costs), fits_with_unknown_work=sum(c['fits_with_unknown_work'] for c in costs))
+                **{k: sum(c[k] for c in costs) for k in ('failed_calls', 'fits_with_unknown_work', 'fits_with_lost_counts')})
 
 
 def pairs_of_methods(found, sizes, kinds, question, succeeded, others):
@@ -117,7 +126,7 @@ def count_wider(rows, sizes):
 
 
 def without_truth(sizes, pools, control, wider, truth_fails=None):
-    """Everything that can be counted before the truth is read: ``summary.json``. The report counts it once more with the
+    """Everything that can be counted before the truth is read: ``summary.json``. ``numbers.py`` counts it once more with the
     cases whose truth fails the check as one more line of every table."""
     found = index(pools)
     cases = list(found[K.MAIN])
