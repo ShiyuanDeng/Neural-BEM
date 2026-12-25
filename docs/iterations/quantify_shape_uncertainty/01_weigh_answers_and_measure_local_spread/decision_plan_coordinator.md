@@ -40,3 +40,35 @@
 
 Revise the plan and send me the commit. `reviewer-codex` then reviews the revised plan. My go comes after that. Development seeds only until then.
 builder-opus may start on the family, J, H and the probes now, since option A is settled; not on the readings.
+
+---
+
+# Second decision: Codex's review of `4c0c40577`
+
+25 December 2026, coordinator, on [the review](review_plan_codex.md) (`356dfaf80`, "go with fixes").
+
+**All seven must-fix items are accepted.** I checked the three actions in `checks.py` and the three-lobed ratios of the FEW minima (outside the drawn disc) myself.
+
+1. **Three actions, separate pools.** Only the question "measure more?" changes. A failed start 0 without a weighted pair still means "compute more".
+   Each budget uses its own ends and nothing from the 200 starts. **The second version of the rule is struck**, with the "measure more" of row 3.
+2. **Existence against absence.** A differing pair found is a fact, also in a partial case: rows 1 and 2, marked complete or partial, both totals shown.
+   "No pair" needs every end to succeed. This replaces the strict rule. Grouping order as Codex fixes it.
+3. **Densities** as Codex words them. Zero support gives "no supported answer" for that prior, not a weight. Report support under each prior; nothing is concluded about dropping U4.
+4. **Wording of the rows.** This also corrects me: my 1.57 and 2.21 are linear estimates beyond the range the probes test. They do not show that one valley alone gives E2's label.
+   Keep them as a diagnostic column only. C and D show sensitivity to the family and bound nothing.
+5. **Resolution, settled:** E2's own pair, 24/48 and 48/96, in place of the source's 64 and 128 nodes. The solver here is modal, and the stored fits used that pair. State the departure.
+   Predicted drop checked at both; a state that descends beyond the stop tolerance gets no weight.
+6. **Cost** repriced from the implementation, with retries, failed calls, fine checks and right-hand sides.
+7. **Both conditional spreads** in U2, with log area held by its gradient.
+
+**Check D is cut on FEW (I change my change 3).** A in full; D on all 2,019 ends of MIDDLE and MANY; on FEW at most eight ends a case by Codex's rule, the list frozen first.
+A sampled FEW case is never called resolved in D. Reason: about 28 core-hours for a result the development seeds already predict, while the sample can still find a counterexample.
+
+Codex's suggestions on the multiplier, the seed, the actual half-widths and "descriptive only": take them.
+
+## Order
+
+1. Revise the plan; send me the commit. I check it against this list; no second plan review by Codex.
+2. Code and tests, then the dry run on development seeds, then the freeze commit with the measured cost.
+3. `reviewer-codex` reviews the code of that commit: outcomes, grouping, weights, pools and the rule read again.
+4. My go for one launch on the 271 cases. Until then development seeds only.
