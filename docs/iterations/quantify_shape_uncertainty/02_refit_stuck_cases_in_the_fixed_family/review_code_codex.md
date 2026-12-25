@@ -136,6 +136,49 @@ count under the plan.
 **Summary —** Standards 0 findings. Spec 2 must-fixes and 2 reporting
 details. The main risk is that editable code still determines the readings.
 
+## Second look
+
+**Go at `8bd40f1dd`.** Both must-fixes and both reporting details are
+closed. On 25 December I checked only the changes from `d8fa98623` to
+`e9f4fe163` against the [decision](decision_plan_coordinator.md).
+Both digests match the [second freeze](plan.md#after-codexs-code-review-25-december-three-fixes-no-new-fit).
+
+- **Readings.** [The pinned calculation](../../../../experiments/refit_stuck_cases/numbers.py#L80-L246)
+  now chooses the groups, cases and budgets, scores them and computes
+  the counts, including the points for the plots. I found no decision
+  about a reading left in the editable report. A changed calculation
+  failed the check. A wording edit left the numeric files byte-identical.
+- **Failed calls.** I matched all 220 default rows to E2’s rule.
+  MANY seed 4, start 17 now counts three. MANY totals 11 failed calls
+  across 100 fits, MIDDLE 9 across 120. The synthetic tests also kept
+  lost counts separate for added work and work from scratch.
+- **Retry.** [The row](../../../../experiments/refit_stuck_cases/tables.py#L94-L103)
+  now follows the last pool that asked for the retry. The planted
+  budget-1 retry kept its own first member when budget 2 used another.
+- **Truth checks.** The separate work line gives 50 factorisations and
+  400 forward right-hand sides on MANY, 120 and 480 on MIDDLE. Neither
+  the method costs nor the reference costs absorbed these checks.
+
+**Order.** The launcher ends at tables. [Numbers](../../../../experiments/refit_stuck_cases/numbers.py#L36-L66)
+requires committed tables and matching pinned code before reading truth.
+[Report](../../../../experiments/refit_stuck_cases/report.py#L24-L34)
+requires `report.json` and checks its code digest against `run.json`.
+The latter supplies provenance only. This enforces the sequence in a
+fresh run folder. The digest identifies code shared by runs, so it
+cannot distinguish reports copied between folders at the same freeze.
+
+**Module name.** Use the plan’s `python -m experiments.refit_stuck_cases.numbers`
+from the repository root. Both import orders kept Python’s `numbers`
+and the package module distinct there. Starting Python inside
+`experiments/refit_stuck_cases/` shadows the standard module and fails
+on a relative import. The launcher changes to the root.
+
+**Evidence.** 33 tests passed in two parallel parts with
+`OMP_NUM_THREADS=1`. I independently regenerated both [recounts](../../../../results/shape_uncertainty/2026-12-25_stuck_case_recount_comparison/comparison.md)
+from saved tables and references in temporary folders. Both numeric
+reports and both Markdown files matched. No new fits, labelled cases,
+GPU work or package edits.
+
 [pin]: ../../../../experiments/refit_stuck_cases/inputs.py#L127-L139
 [gather]: ../../../../experiments/refit_stuck_cases/report.py#L78-L142
 [summary]: ../../../../experiments/refit_stuck_cases/report.py#L145-L205
