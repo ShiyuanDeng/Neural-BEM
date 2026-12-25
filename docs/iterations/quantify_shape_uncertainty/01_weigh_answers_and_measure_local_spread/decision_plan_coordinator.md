@@ -1,0 +1,42 @@
+# Coordinator's decision on the plan for U1 and U2
+
+25 December 2026, coordinator (`wA:p1`), on the plan at `244401783`.
+
+## Decided
+
+1. **Option A: yes.** An answer is a minimum of S in the fixed 7-number family. I recomputed it from `nearest_dev.jsonl.gz`: one minimum in each of
+   the six cases, S equal to 2e-8, ends within 1.1e-4 standard deviations. Option B is dropped for the reason you give.
+2. **Your reading of rule 1: yes.** The family fixes the start point and holds no other slide, so its H is a statement about the shape.
+   Beside the rank, report the smallest over the largest singular value of the 7 normal moves (unit arc-length measure); a rank alone hides a near-slide.
+3. Every passing end refitted, the 1e-6 stop, "same answer" at 0.1, w2, the trust probes, the growth factor once: accepted.
+
+## Must change before the review
+
+1. **"One answer" may not count failures.** As written, an ambiguous label "becomes one answer" when the case has no differing pair. That is also true when the
+   rival's refit did not reach a minimum, ran to the edge, or reached a minimum that fails the check. Give those cases their own row, "unresolved in this
+   family", with the reason. The same for the re-scored rule and for the 11 one-start cases.
+2. **"One answer" is not "the area is known".** From your own H, one valley alone gives passing areas (S up to c95(N), linear) 1.57 and 2.21 apart on FEW
+   seeds 0 and 1, against 1.08 to 1.19 on the other four. So width alone can make E2's label "ambiguous". Read every ambiguous case in one table:
+   separate answers that both carry weight / separate, rival negligible / one answer whose 95% area range spans 1.3 / one answer, narrower / unresolved.
+   Never write that such a label was wrong when the third row holds: more data would still help there.
+3. **How far the family makes the result.** On FEW seed 1 your option B refits end at S 9.61 to 12.53 with areas still 2.57 apart. So outlines outside the family fit about as
+   well with another area, and option C cannot test that on FEW. Add a check D on the 38 ambiguous cases: the family plus c_-3 (the next normal-move harmonic; p = 10),
+   from every passing end. Try it on the development seeds first. If it finds separate answers that A does not, the reading depends on the family and
+   says so in its first lines. If it runs to an edge as C does, FEW's U1 reading is stated as "within the 7-number family" and nothing wider.
+4. **The main prior.** The source says "use the same prior for every answer". A box scaled by each answer's own radius is a density proportional to radius^-7:
+   for areas 1.3 apart it alone gives 2.5 to 1 for the smaller body, for areas 4.7 apart 225 to 1. Make the flat one (your prior 2, one box for the whole case)
+   the main prior; keep yours as the second.
+5. **Prior 3** is not uniform in the family's numbers. `draw_truth` scales the ellipse and three-lobed discs by the radius, so its density there goes as radius^-4.
+   Use the density as drawn, or say that it is not. Name it as knowledge that a real measurement would not give.
+
+## Smaller
+
+- U4 also serves the 87 stuck cases. "None" on the one-start cases removes one of its two reasons, not both; word the reading so.
+- Say what the re-scored rule answers when its own pool is unresolved, and count such cases.
+- Give the count of cases behind each U2 number, trusted and not.
+- My brief said E2's stops make S unusable as it stands. Your finding goes further: say near the top that the default fit's end depends on its path. It is useful beyond this activity.
+
+## Order
+
+Revise the plan and send me the commit. `reviewer-codex` then reviews the revised plan. My go comes after that. Development seeds only until then.
+builder-opus may start on the family, J, H and the probes now, since option A is settled; not on the readings.
