@@ -116,3 +116,36 @@ It must check the counts that come out, not only that the files exist.
 Nothing is tuned after the first answer of a labelled case is seen. The report, the only step that reads the truth, comes last.
 Codex's regression test for the one-pool retry is added after the run, not now: the code is pinned.
 After the run: commit the results, `results.md`, then Codex reviews them. I recompute the weights, rows and counts myself from the committed records.
+
+---
+
+# Check of the run
+
+25 December 2026, coordinator, from the run's tables before the report. Script: `experiments/quantify_shape_uncertainty/coordinator_checks/recount_label_pools.py`.
+
+**Your counts hold.** 16,975 ends in 168 pools, equal to E2's passing ends case by case; outcomes, complete, partial and empty pools, and rows agree.
+In every pool the candidates agree in area within 1.00005. I recomputed the full 95% width of log area from q and H in all 160 pools: no mismatch.
+Median 0.245 (FEW), 0.066 (MIDDLE), 0.036 (MANY).
+
+**The first lines of `results.md` must carry this beside "no differing pair".** The rivals were not shown to be unlikely; most of them are outside the family, and the refit leaves them.
+Of the 38 ambiguous cases, against the family's answer (area 1.3 apart, stored S as it is; made after the run, not in the plan):
+
+| Best stored rival | FEW | MIDDLE | MANY |
+|---|---|---|---|
+| fits better than the family's answer | 5 | 2 | 0 |
+| within 3.84 of it | 4 | 1 | 0 |
+| within 9.21 | 2 | 3 | 0 |
+| worse by more | 4 | 6 | 3 |
+| no stored shape 1.3 from the family's answer | 2 | 3 | 0 |
+| no family answer | 3 | 0 | 0 |
+
+- So in **12 of the 35 cases with an answer, a stored shape with another area fits about as well or better**: FEW 104, 105, 106, 108, 112, 115, 123, 124, 128; MIDDLE 163, 171, 177.
+  Those stored fits mostly stopped at the noise level, so they could go lower still. They have 34 numbers against 7, so a lower S alone does not make them likely.
+- On MIDDLE the rivals lie 4 to 17 mm (median of a case) from the nearest family outline, the other ends 1 to 6 mm.
+- MIDDLE 115: all 6 rivals have no allowed start. MIDDLE 117: 23 of 24. Their "partial" is the right word.
+
+**What may be said:** once the outline is held to 7 numbers, the data leave one answer wherever a pool is complete. What removes the second answer is the outline's description, not the data alone.
+**What may not:** that E2's labels were wrong, that the rivals are unlikely, or that the data settle the shape. The weights of U1 were never put to work: no pool had two answers to weigh.
+Report the source's expected outcome for U1 as not tested by weights.
+
+Add the table to the results, marked as made after the run. Check my numbers with your own script. The pinned paths are free again; Codex's regression test may go in.
