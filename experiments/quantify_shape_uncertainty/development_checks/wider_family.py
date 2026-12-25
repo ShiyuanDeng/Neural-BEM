@@ -5,6 +5,7 @@ A check made for the plan, not the experiment's code. The family 'seven' is `z(t
 Each end starts from the family outline nearest to the stored one, or from the stored outline cut to the family's orders.
 """
 import json
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -27,6 +28,7 @@ from experiments.tell_missed_from_ambiguous import line_scene as S  # noqa: E402
 
 FAMILIES = {'seven': (0, 1, -1, -2), 'with_c3': (0, 1, -1, -2, -3)}
 BAND = 3
+ONLY = os.environ.get('ONLY_FAMILY')          # run one family only; each line then holds that family alone
 
 
 def coefficients(q, orders):
@@ -130,6 +132,7 @@ def minimise(q, orders, traces, data, eta, iterations=200):
     if now is None:
         return dict(problem='start not allowed')
     start_S, stop, steps, refused = now[0], 'maximum_iterations', 0, 0
+    path = [(now[0], slowest(q, orders), solves)]
     for _ in range(iterations):
         value, r, J, _ = now
         g, H = J.T@r, J.T@J
@@ -154,12 +157,13 @@ def minimise(q, orders, traces, data, eta, iterations=200):
         q, damping, steps = q+step, max(damping*0.3, 1e-12), steps+1
         now = evaluate(q, orders, traces, data, eta, context)
         solves += 15
+        path.append((now[0], slowest(q, orders), solves))
     value, r, J, state = now
     H = J.T@J
     scale = np.sqrt(np.diag(H))
     return dict(problem=None, stop=stop, steps=steps, solves=solves, start_S=start_S, S=value, q=q.tolist(), area=state.area,
                 permittivity=state.permittivity, predicted_drop=drop(J, r), refused_in_last_step=refused, slowest=slowest(q, orders),
-                scaled_singular_values=np.linalg.svd(J/scale, compute_uv=False).tolist(), H=H.tolist())
+                scaled_singular_values=np.linalg.svd(J/scale, compute_uv=False).tolist(), H=H.tolist(), path=path)
 
 
 def one(task):
@@ -170,6 +174,8 @@ def one(task):
     line = dict(seed=case[0], layout=case[1], index=index, stored_misfit=record['misfit'], stored_area=record['area'],
                 stored_permittivity=state.permittivity)
     for family, orders in FAMILIES.items():
+        if ONLY and family != ONLY:
+            continue
         clock = perf_counter()
         try:
             near, gap = nearest(state, orders)
