@@ -2,6 +2,7 @@
 
 **Written on 25 December 2026 by `investigator-fable`, on the coordinator's [brief](../brief_investigator_fable_stuck_cases.md) (`314fee629`).**
 **Revised the same day** after [Codex's review](review_plan_codex.md) (`b6713cfbb`, "go with fixes") and [the coordinator's decision](decision_plan_coordinator.md) (`8526fe7bf`). The first version is at `8968828ca`.
+**Accepted by the coordinator at `7d8a45c1a`** (`449f5f734`). Six points that the builder found open were then made exact, with no change of a definition: see "Made exact after the acceptance".
 It plans the first part of U4 of the user's instructions (`../source_experiment_instructions.md`, line 150 on, local only), with another method than the source's.
 **Not TG-002**: E2's simulated line array, by the user's source. **No fit, refit or derivative has been run on any of E2's 271 labelled cases.** Everything measured here is on development seeds (below 100).
 The names are those of [activity 01's plan](../01_weigh_answers_and_measure_local_spread/plan.md): q, p, N, S, J, H, family A, candidate, pool, edge.
@@ -232,15 +233,18 @@ Activity 01's, unchanged, with its code: family A (`z(t) = c0 + r e^{it} + c_-1 
   "A candidate, no differing pair" speaks of the ends tried. It is no claim that the answer is unique, and several groups may remain.
 - **The returned candidate** of such a case is the first member of the group of lowest S; with equal S, of the lowest start. **It is chosen and written to the tables before the truth is read.**
 - **An end at an edge is no candidate and earns no success.** If its state passes the check it makes the third outcome, and is shown beside the truth in the report, as FEW 124 was.
-- **Beside the truth, in the report only**, for each candidate group's first member, each passing state without a candidate, the lowest stationary point above the limit, and each passing end of the default method:
+- **Beside the truth, in the report only**, for each candidate group's first member, each passing state without a candidate, the lowest stationary point above the limit, and each passing end of the default method.
+  The lowest point above the limit is shown for main at the pools of 1, 20 and 200, with its local check: the points that the 9-number family starts from.
+  For cold and the smaller family it is shown at the pool of 20 without a local check, as provisional. In the control such points are counted only. The measures:
   - **area error:** missing plus excess area over the true area, from the two outlines as polygons of 2,048 points;
   - **image error:** the norm of the map minus the true map over the norm of the true map minus the background, the map being the permittivity over the background's, exact from the same polygons;
   - the ratios of area and of permittivity to the truth.
 - **Shape recovered:** the returned candidate has an area error below 0.10. **Recovered:** also an image error below 0.35.
   **These are working tolerances** (Codex's, taken by the coordinator), not the user's and not calibrated. With the right material, an area error of 0.10 gives an image error of about 0.32.
   The errors themselves are shown, and the counts below 0.05, 0.10 and 0.23 in area error.
-- **A wrong return:** a returned candidate that is not recovered. It is its own outcome and never a success. **A return at a differing area** is a wrong return whose area is 1.3 or more from the true one.
-  A failed tolerance alone does not prove another object; the two are counted apart. Every other candidate group that misses the tolerances is flagged by name.
+- **A wrong return:** a returned candidate that is not recovered. It is its own outcome and never a success. Two parts of it are named apart:
+  **shape recovered only** (area error below 0.10, image error 0.35 or more), and **a return at a differing area** (its area is 1.3 or more from the true one).
+  A failed tolerance alone does not prove another object. Every other candidate group that misses the tolerances is flagged by name.
 - **A case with a differing pair is not recovered.** Each side is shown beside the truth.
 
 ## Part A: the refits of the stored ends
@@ -273,8 +277,9 @@ Three comparison arms on the same 103 cases, each on the first 20 label starts, 
 - **Two things are compared, at each matched budget, for main against each other method:**
   1. **any valid pass at both resolutions**, in all four methods;
   2. **a checked candidate** (the case outcome "a candidate, no differing pair" or "a differing pair"), in the three family methods.
-- **Each as four counts:** both, only main, only the other, neither. Beside them, in the report: the same four counts for **recovered**, and the truth errors of the default method's passing ends.
-- **Every start stays in the denominator**: an invalid stored end, a start circle that is not allowed, a fit that raises.
+- **Each as four counts:** both, only main, only the other, neither. Beside them, in the report: the same four counts for **recovered**, for the three family methods.
+  The default method has no returned candidate. Each of its passing ends is shown with its errors, and for each case the one of lowest S, without a count of "recovered".
+- **Every start stays in the denominator**: an invalid stored end, a start circle that is not allowed, a fit that raises. A stored record without a state is a start without a pass and without work; such records are counted apart, and none is expected.
 - **Cost, a case and a budget, two ways:**
   - **added work:** the method's own attempts at both resolutions, failed calls, retries and the checks that its pool asked for;
   - **work from scratch:** the same plus what the method stands on. For main, default again and the smaller family that is E2's fits of those starts with their fine checks. For cold it is nothing more. The one solve that gives start 0 its permittivity is charged to all four.
@@ -290,6 +295,8 @@ Three comparison arms on the same 103 cases, each on the first 20 label starts, 
 4. **The references from the truth, in the report:** for each of the 103 cases, one refit in A and one in the smaller family from the family outline nearest to the true object, each with its local check.
    They run after the tables are committed. Their work is charged apart and enters no method's cost.
    - **A checked, recovered reference** shows that the family can reach such a point. If no tested start of the case reached it, the case is **a search miss**.
+     **Reached** means: a settled candidate group of the method lies within 0.1 standard deviations of the reference, in the reference's H, activity 01's rule for one point.
+     It is said for main at 20 starts and at its last pool, for cold at 20, and for the smaller family against its own reference at 20. A search miss can have a wrong return as well.
    - **A reference that fails leaves open whether an answer exists in the family.** Nothing is said about the family's limit.
 5. **The 9-number family** (with c_2, the truth's own): one refit from the lowest stationary point above the limit, with c_2 = 0, and its local check. Activity 01's check C, from another start.
    **It is triggered by a pool and named by it:** the pool of 1, the pool of 20, and for a case that went on the pool of 200, wherever that pool has no data pass and has such a point. The point it starts from gets its local check too.
@@ -311,7 +318,7 @@ Three comparison arms on the same 103 cases, each on the first 20 label starts, 
 | # | Reading | From |
 |---|---|---|
 | 1 | "In the stuck cases a passing state is reached in most cases." Counted as **any data pass** at 20 starts in more than half of the 87 MANY cases: 44 or more. Beside it, apart: the cases with a candidate and the recovered cases; the 16 MIDDLE cases; all 103 | The source; the count is mine, the split Codex's |
-| 2 | Every returned candidate is scored as recovered, shape recovered only, or a wrong return. **Each wrong return and each differing pair is named in the first lines of the results** | The coordinator; the tolerances are Codex's working ones |
+| 2 | Every returned candidate is scored as recovered or as a wrong return; "shape recovered only" and "at a differing area" are named parts of the wrong returns. **Each wrong return and each differing pair is named in the first lines of the results** | The coordinator; the tolerances are Codex's working ones |
 | 3 | **The refit helps** if 52 or more of the 103 are recovered at 20 starts, a majority. **It helps in part** from 11 to 51. **Low yield** at 10 or fewer | Mine; "recovered" by the coordinator |
 | 3b | **The wrong-return warning**, on its own beside line 3: the count of wrong returns at 20 starts, and "a return cannot be trusted without the truth" if they outnumber the recovered cases | Mine; kept apart on Codex's advice |
 | 4 | **The four methods:** the paired counts of Part B at 1, 2, 5, 10 and 20 starts, for a valid pass, a checked candidate and recovery, with both costs. No line says what does the work | Codex's fix, the coordinator's decision |
@@ -397,6 +404,8 @@ On made-up records and on development cases, in the new package's own tests:
 - **Dry run:** the five MANY development cases without a pass in `results/active_sensing/2026-12-23_dry_run_series_budget_throwaway/` (40 starts each, E2's settings; step 2 then runs to 40), and the MIDDLE development cases of this plan.
 - **Run folder:** `results/shape_uncertainty/<launch date>_refit_stuck_cases_in_the_fixed_family/`. Committed: one line an attempt of each method, the pools with their groups, outcomes, flags and returned candidates, the list of cases that go on, the control's comparison, the work and the times of each part, the summary. Step records stay local with checksums.
 - **The report is the only step that reads the truth.** It runs after the tables are committed, and it holds the reference refits.
+  It takes the permission for labelled seeds from `run.json` and refuses if any pinned code changed since the launch. **The tolerances, the bins, the counts of the readings and the tasks of the reference refits are pinned code.**
+  Only the report's own file, which reads, tabulates, words and draws, may change after the launch; it writes its digest and commit into its output.
 
 ```bash
 # after the coordinator's go; detached, one launcher a folder, "already running, do not relaunch"; --test-seeds allows E2's labelled cases
@@ -431,6 +440,17 @@ nice -n 10 $P -m $M.refit_ends truth $O/truth_middle.jsonl.gz 12 $STUCK
 nice -n 10 $P -m $M.check_candidates $O/end_middle_stuck_looking.jsonl.gz $O/local_first_middle_stuck_looking.jsonl.gz 12 first
 nice -n 10 $P -m $M.default_stationarity $O/default_stationarity_middle_stuck_looking.jsonl.gz 16 $MIDDLE_STUCK
 ```
+
+## Made exact after the acceptance (25 December, on the builder's questions)
+
+None of these changes a definition, a tolerance or a count.
+
+1. **Wrong return** is every returned candidate that is not recovered, as "Definitions" says. Reading 2 named "shape recovered only" beside it as if it were a third class; it is a named part of the wrong returns.
+2. **Recovery in Part B** is counted for the three family methods. The default method has no returned candidate; its passing ends are listed with their errors.
+3. **"Reached"** in a search miss is activity 01's rule for one point, against the checked reference.
+4. **The lowest point above the limit beside the truth:** main at the pools of 1, 20 and 200 with its local check; cold and the smaller family at 20, provisional.
+5. **The one solve of start 0** is in the work from scratch of all four methods, not in the added work. A record without a state is counted apart.
+6. **The report** may change after the launch in its own file only; everything that sets a number of a reading is pinned.
 
 ## My choices
 
