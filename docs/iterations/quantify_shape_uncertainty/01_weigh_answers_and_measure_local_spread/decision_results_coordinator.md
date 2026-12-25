@@ -15,3 +15,8 @@
 **Order:** edit `results.md`, one line per item under "Review", commit, push, send me the commit. I check it and close activity 01.
 
 **Next step:** U3 to U8 are the user's decision. I ask now. Start nothing.
+
+## Closed
+
+25 December 2026, coordinator: `560b6f88d` read against the five items and the suggestions. All are in, and no result changed. **Activity 01 is closed.**
+U1's weights are untested; U2 gives local spreads whose coverage is untested. U3 to U8 wait for the user.
