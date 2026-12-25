@@ -322,7 +322,7 @@ At 40 starts: 6 on weights, 5 on empty pool: E2's answer, 1 on partial pool: E2'
 | many | candidates, fit | 3 | 92 | 0 | 0 | 0 | 9.91e-09 |
 | many | across, fit | 3 | 92 | 74 | 1 | 0 | 22.8 |
 | many | stored, fine | 3 | 92 | 71 | 1 | 0 | 22.2 |
-| many | candidates, fine | 3 | 92 | 0 | 0 | 2 | 9.91e-09 |
+| many | candidates, fine | 3 | 92 | 0 | 0 | 0 | 9.91e-09 |
 | many | across, fine | 3 | 92 | 74 | 1 | 0 | 22.8 |
 
 ## 6. Pairs found in A and in D
