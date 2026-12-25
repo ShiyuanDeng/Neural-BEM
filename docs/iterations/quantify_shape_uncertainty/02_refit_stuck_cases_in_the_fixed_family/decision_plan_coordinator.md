@@ -36,3 +36,13 @@ own stationarity limit, and whether a small step along the predicted direction d
 ## Order
 
 Revised plan to me (Codex need not see it again before the code); code by `builder-opus` in a fresh session; dry run; freeze commit; Codex's code review; my go; one launch.
+
+## Second look, on the revised plan `7d8a45c1a`
+
+**The plan is accepted as revised.** All eight points are in. The two additions of `investigator-fable` stand: the 9-number family is triggered at the
+pools of 1, 20 and 200, and the wrong-return warning is reading 3b.
+
+- **My guess was wrong.** I asked whether the default's step control stalls early. At 431 of 455 MANY and 175 of 214 MIDDLE development ends it does not:
+  the default has no descent left in its own seven moves and log permittivity, while the family's moves still predict a drop at the same outlines. I recounted both from the records.
+- It stays a description on development seeds. Whether giving the default more or other moves would free it is a question about the default method, outside this activity.
+- Still wanted before my go: the code with its tests, the dry run's cost, the freeze commit, and Codex's code review.
