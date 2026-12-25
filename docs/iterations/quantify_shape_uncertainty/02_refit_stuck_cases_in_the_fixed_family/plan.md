@@ -3,6 +3,7 @@
 **Written on 25 December 2026 by `investigator-fable`, on the coordinator's [brief](../brief_investigator_fable_stuck_cases.md) (`314fee629`).**
 **Revised the same day** after [Codex's review](review_plan_codex.md) (`b6713cfbb`, "go with fixes") and [the coordinator's decision](decision_plan_coordinator.md) (`8526fe7bf`). The first version is at `8968828ca`.
 **Accepted by the coordinator at `7d8a45c1a`** (`449f5f734`). Six points that the builder found open were then made exact, with no change of a definition: see "Made exact after the acceptance".
+**The dry run and the measured cost were added the same day** (item 9 and "Measured in the dry run"). **The code is frozen at `d8fa98623`.**
 It plans the first part of U4 of the user's instructions (`../source_experiment_instructions.md`, line 150 on, local only), with another method than the source's.
 **Not TG-002**: E2's simulated line array, by the user's source. **No fit, refit or derivative has been run on any of E2's 271 labelled cases.** Everything measured here is on development seeds (below 100).
 The names are those of [activity 01's plan](../01_weigh_answers_and_measure_local_spread/plan.md): q, p, N, S, J, H, family A, candidate, pool, edge.
@@ -13,11 +14,12 @@ The names are those of [activity 01's plan](../01_weigh_answers_and_measure_loca
 2. **On 24 MANY development cases that look stuck, the refit gives a checked candidate in 20, each from start 0 alone**, in about 1 s and 110 factorisations. On 12 such MIDDLE cases: in 10, from start 0 in 9.
    All 30 clear the recovery tolerances below. Five of the six other cases end at a stationary point above the limit, at the right area. One is not reached from any of its 21 ends.
 3. **Paired with the same loop from the start circles (provisional):** at one start the refit from E2's end reaches 20 cases and the cold loop 6 of them. At five starts both reach those 20 and the cold loop adds one.
-   The default method run again from its own ends passes in none.
+   The default method run again from its own ends passes in none of the 24 MANY cases. **On MIDDLE it passes in 5 of the 12** (item 9, found in the dry run).
 4. **The default's stuck ends are mostly stationary in its own unknowns** (431 of 455 on MANY, 175 of 214 on MIDDLE). Its step control did not stall there. Moves of the same outline's c_0, c_1, c_-1 and c_-2 still predict a drop of S.
 5. **The plan:** the first 20 stored ends of the 103 cases in family A, settled at 1, 2, 5, 10 and 20 starts. Cases without a candidate at 20 go on to all 200.
    Three comparison arms at 20 starts, read pair by pair. A control of 40 one-answer cases. The truth in the report only.
-6. **Cost:** about 35 core-hours and 6 million factorisations, about 2 hours on 20 workers.
+6. **Cost, after the dry run:** about 40 core-hours and 6 million factorisations if one case in five goes on past 20 starts; about 2.5 to 3 hours on 20 workers.
+   About 55 core-hours if half the cases go on, about 80 if all do. The estimate before the dry run was 35.
 
 ## Questions
 
@@ -175,7 +177,7 @@ All seven have an end that does not pass; six get a candidate from such an end (
 - **The 12 with a passing start:** all 229 candidates of a case are one point, at the right object; none at a differing area. Four of the 12 have no end that does not pass, and only three get a candidate from such an end.
   **So over items 5 and 6, "no differing candidate" rests on 9 cases of 19.** Their 41 ends that do not pass cost 22.4 s and 902 factorisations in the mean.
 - **The layouts differ case by case:** seed 43, not reached on MANY, is reached on MIDDLE from start 0; seeds 36 and 78, above the limit on MANY, pass on MIDDLE; seed 96 is the reverse.
-- The cold arm, the default again and the two other families were tried on MANY only.
+- The cold arm, the default again and the two other families were tried on MANY only, until the dry run (item 9).
 
 **7. Are the default's stuck ends stationary in its own unknowns?** (the coordinator's question; `default_stationarity.py`)
 At each stored end I formed J in the unknowns of the default method's last stage: the slider's 7 normal-move harmonics at the stored outline (M = 3, outline stored with 8 modes) and log permittivity.
@@ -200,6 +202,34 @@ Then the predicted drop of S, as activity 01 defines it, and S after the Gauss-N
 - **It is a description. It gates nothing and proposes no change to the default method.**
 
 **8. What the development cases are not.** They look stuck after 21 starts; E2's cases stayed stuck through 200. So E2's cases are a harder selection, and fewer may be reached.
+
+**9. The dry run of the whole chain, and default again on MIDDLE** (25 December, after the acceptance)
+`builder-opus` ran every part of the frozen chain on development cases, 8 workers, 21:17 to 22:13 UTC. Every part ended with exit 0. The tables were committed (`8d18603da`) before the reports read the truth.
+Lists: [dry-run inputs](../../../../results/shape_uncertainty/2026-12-25_stuck_case_dry_run_inputs/). Reports: [MANY](../../../../results/shape_uncertainty/2026-12-25_stuck_case_dry_run_many_throwaway/report.md), [MIDDLE](../../../../results/shape_uncertainty/2026-12-25_stuck_case_dry_run_middle_throwaway/report.md).
+
+| | MANY: 5 cases without a pass in 40 starts | MIDDLE: my 12 cases of item 6 |
+|---|---|---|
+| Budgets | 1, 2, 5, 10, 20, then 40 | 1, 2, 5, 10, then 21 |
+| Recovered by main at the first step | 4 of 5, each from start 0 | 10 of 12, from start 0 in 9 |
+| Went on, and stayed above the limit | seed 12 | seeds 58 and 96 |
+| The 9-number family from that point | recovered | recovered in both |
+| Wrong returns, differing pairs, search misses | none | none |
+| Cold loop at the first step: recovered | 4 | 10 |
+| Smaller family: recovered | 0 | 2 (seeds 35 and 55) |
+| Default again: cases with a passing end | 0 | 4 (seeds 8, 24, 32, 58) |
+| Control: cases, with an end that does not pass, with a candidate from one, with a differing candidate | 5, 5, 2, 0 | 12, 8, 3, 0 |
+| Wall time | 17.9 min | 38.6 min |
+
+- **The 14 returned candidates are the points of my own development lines:** S and both errors agree to four decimals (my comparison of the two `report.json` with `end_stuck_looking` and `end_middle_stuck_looking`).
+- **New: on MIDDLE the default method run again does pass.** My own check on all 21 starts of the 12 cases (`default_middle_stuck_looking`): **50 of 252 ends pass, in 5 of the 12 cases** (seeds 8, 24, 32, 35, 58).
+  In the first 10 starts: 24 ends in 4 cases, the same as the dry run. On MANY it is 0 of 504 in 24 cases (item 3).
+  - Seed 8: 16 of 21 ends, from S 213 to 39.2. Seed 32: 20 of 21, from 57.0 or more to 54.5 in most, against a limit of 55.76. Seed 58: 12 of 21, from about 100 to 55.0 to 55.5. Seeds 24 and 35: one end each.
+  - **Seed 24's passing end is not recovered:** area error 0.249, image error 0.523. Family A's candidate of the same case is recovered (0.028 and 0.170).
+  - **Seed 58:** the simulated object itself fails the check, family A stays above the limit at 58.8, and default again passes at 55.0 to 55.5.
+  - These stored ends are mostly stationary in the last stage's unknowns (item 7). A full run again starts from the first stage. Why that moves them on MIDDLE and not on MANY is not tested.
+- **So "default again: none" holds for MANY only.** The arm is in the run on both layouts, and its passing ends are listed with their errors.
+- **Not reached by a real solve in the dry run:** a failed local check, a retry, a differing pair, a wrong return and a search miss. They are tested on planted records (tests 1 to 6).
+  The functions beneath them (`pools.settle`, `refit.retry_end`, `pools.pairs`) are activity 01's and ran there on real cases.
 
 ## Definitions
 
@@ -333,6 +363,7 @@ Three comparison arms on the same 103 cases, each on the first 20 label starts, 
 - The cold arm reaches nearly the same cases by 5 starts, at more work from scratch. Default again: none or nearly none. The smaller family: under a fifth of the cases.
 - The control: no differing candidate.
 - MIDDLE: like MANY, with a candidate from start 0 in about two thirds of the 16.
+- **Changed after the dry run, before any labelled case:** default again passed in 5 of 12 MIDDLE development cases (item 9). So on MIDDLE I expect it to pass in a few of the 16 cases; on MANY still in none or nearly none.
 
 ## Limits on what it can show
 
@@ -347,6 +378,8 @@ Three comparison arms on the same 103 cases, each on the first 20 label starts, 
 - **One scene family, one body, one noise level, one noise draw a case.** Coverage is U5. U3 and U5 to U8 are not started.
 
 ## Run budget
+
+**The dry run moved the total from about 35 to about 40 core-hours: see "Measured in the dry run" at the end of this section.** The table below is the estimate that was accepted.
 
 **Priced on the development timing above, by the counts of E2's committed tables.** The seconds are means over ends, with the edges and stalls in them. Part A's figures are Codex's.
 
@@ -376,10 +409,46 @@ Three comparison arms on the same 103 cases, each on the first 20 label starts, 
 - **Long single runs exist in every arm:** one cold start took 350 s, one fit of default again 739 s, one refit in the smaller family 231 s. If each of 309 runs in the 9-number family took 30 s, that part would take 2.6 hours.
   The control's times rest on 7 and 12 cases, 116 and 41 ends.
 - **Each arm, step 1 and step 2 are timed apart.** I quote an end time after step 1. **No stop on time.**
-- **Still not timed:** the comparison arms on MIDDLE, and cases that stay stuck through 200 starts.
+- **Still not timed:** cases that stay stuck through 200 starts. The comparison arms on MIDDLE were timed in the dry run.
 - **About 2 hours at 20 workers** for 35 core-hours, with the settling between the two steps.
 - Workers by plan 02's rule: 23 minus the other user's threads at the launch, at most 20; `nice -n 10`; one thread a worker; the memory guard.
 - Disk: local records of about 60 MB, committed tables under 10 MB. Free disk was 19 GB at 20:35 UTC on 25 December. Under 4 GB I tell the coordinator at once and delete nothing.
+
+### Measured in the dry run (25 December)
+
+MANY rates come from the 24 development cases of item 1 (504 ends), a wider base than the dry run's 5. MIDDLE and the control come from the dry run. I recomputed the builder's figures from the committed tables.
+
+| Part | Records, MANY; MIDDLE | Seconds each | Core-hours |
+|---|---|---|---|
+| A, step 1 | 1,740; 320 | 3.3; 2.9 | 1.8 |
+| B: cold | 1,740; 320 | 17.6; 28.6 | 11.0 |
+| B: default again | 1,740; 320 | 9.0; 12.4 | 5.4 |
+| C: smaller family | 1,740; 320 | 5.1; 4.6 | 2.9 |
+| D: control | 684; 791 | 16.3; 19.7 | 7.4 |
+| **Sum without step 2** | | | **about 29** (the builder's range when whole cases are drawn again: 23 to 34), 4.3 million factorisations |
+| Local checks | about 600; 2 to 3 a case for main in the dry run | 2.6 | 0.5, at most 3 |
+| The 9-number family and the references | | 1 to 7 | under 1 each |
+| A, step 2 | 180 a case that goes on | 9.6 (2.1 to 19.1 by case) | by the share that goes on, below |
+
+- **Step 2 costs more a start than I priced:** 9.6 s in the mean of the five MANY development cases without a candidate, against 7.5 s. The dry run's seed 12 is the slowest of them, at 19.1 s.
+- **The share that goes on is the main unknown.** In development it was 4 of 24 on MANY, 1 of 5 in the dry run's MANY cases and 2 of 12 on MIDDLE. E2's cases failed all 200 starts, so more may go on.
+
+  | Cases that go on, of 100 | Step 2, core-hours | All, core-hours | Factorisations |
+  |---|---|---|---|
+  | 17, as in development | 8 | about 38 | 6 million |
+  | 20 | 10 | about 40 | 6 million |
+  | 50 | 25 | about 55 | 9 million |
+  | 100 | 49 | about 80 | 13 million |
+  | 100, at the slowest case's rate | 98 | about 130 | |
+
+- **Wall time on 20 workers:** about 2.5 to 3 hours at 40 core-hours, about 5 at 80. Each part waits for its longest task.
+- **One task can be long:** a cold start on MIDDLE (seed 78, start 9) took 1,278 s. Its outline shrank to 4 cm² at a permittivity of 8.6, where one factorisation took 1.6 s; it ended at an edge.
+  The longest fit of default again on MIDDLE took about 400 s. **There is no stop on time**; the stop file ends a part cleanly and a relaunch goes on.
+- **Files:** at most about 0.25 GB of local records. Free disk 19 GB at 22:20 UTC.
+- **The freeze.** Code at `d8fa98623`: `report.py` changed last (one line a state in two tables), all else is `3452323c8`. I read all of it against this plan and found no defect.
+  68 tests pass, the six of the next section among them (`test_chain.py`, `test_1` to `test_6`).
+  Pinned digest (`inputs.code_digest()`): `0c600766417e78e635b602b9b6e0f22c6e13a60c3ece75589687619ad2e297c9`; without the report: `1c53bb0d9e93f1fc262427a8625eadb07ed1960f81bc700f353f823581a75e1d`. The launch writes both into `run.json`.
+- **The real run's inputs were checked read-only, with nothing solved or written:** 103 stuck and 40 control cases, E2's digests and end kinds, one complete reference group for each control case, 1,475 control ends, no stuck record without a state.
 
 ## Tests before the freeze
 
@@ -439,6 +508,7 @@ nice -n 10 $P -m $M.refit_ends end $O/end_middle_with_a_pass.jsonl.gz 16 0 4 14 
 nice -n 10 $P -m $M.refit_ends truth $O/truth_middle.jsonl.gz 12 $STUCK
 nice -n 10 $P -m $M.check_candidates $O/end_middle_stuck_looking.jsonl.gz $O/local_first_middle_stuck_looking.jsonl.gz 12 first
 nice -n 10 $P -m $M.default_stationarity $O/default_stationarity_middle_stuck_looking.jsonl.gz 16 $MIDDLE_STUCK
+nice -n 10 $P -m $M.refit_ends default $O/default_middle_stuck_looking.jsonl.gz 16 $MIDDLE_STUCK    # after the dry run, item 9
 ```
 
 ## Made exact after the acceptance (25 December, on the builder's questions)
