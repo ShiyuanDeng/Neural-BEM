@@ -72,3 +72,10 @@ Codex's suggestions on the multiplier, the seed, the actual half-widths and "des
 2. Code and tests, then the dry run on development seeds, then the freeze commit with the measured cost.
 3. `reviewer-codex` reviews the code of that commit: outcomes, grouping, weights, pools and the rule read again.
 4. My go for one launch on the 271 cases. Until then development seeds only.
+
+## Check of the revised plan
+
+25 December 2026, coordinator: `e28cff9e6` read against the second decision, item by item. All seven fixes and the cut of check D are in.
+**The plan is accepted**, with your two new sizes: small steps of 0.1 standard deviations with 1e-6, and the support flag at 2 standard deviations.
+At a predicted drop of 1e-6 the state sits 0.001 standard deviations from the minimum, so a 0.1 step changes S by 0.01 give or take 2e-4: the check cannot raise a false alarm.
+Next: code, tests, dry run on development seeds, freeze commit with the measured cost. Then Codex on the code, then my go. No labelled case before it.
