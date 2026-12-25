@@ -2,8 +2,9 @@
 
 **Written on 25 December 2026 by `investigator-fable`, on the coordinator's [brief](../brief_investigator_fable.md) (`e8cae2d8b`).**
 **Revised twice the same day:** after the coordinator's [decision](decision_plan_coordinator.md) (`ce942c4d1`), and after Codex's [review](review_plan_codex.md) (`356dfaf80`) with the coordinator's second decision (`b36a83c43`). All seven fixes are in.
+**Revised a third time** after Codex's [review of the code](review_code_codex.md) (`8ab8ed81d`, "fix") and the coordinator's third decision (`62e07c9fc`): all five items and the coordinator's addition are in.
 It plans U1 and U2 of the user's instructions (`../source_experiment_instructions.md`, local only) with their names: q, p, N, F(q), sigma, S(q), J, H, C, c95(k), answer.
-**Frozen on 25 December** after the dry run on development seeds: code `8ccf9f579`, check D's list and the measured cost, in "Dry run and freeze" and "Run budget" below. Codex's review of the code and the coordinator's go come next.
+**Frozen again on 25 December** after the fixes and a second dry run on development seeds: code `d6a4171c9`, check D's list and the measured cost, in "Dry run and freeze" and "Run budget" below. Codex's look at the changes and the coordinator's go come next.
 **Not TG-002**: E2's simulated line array, by the user's source. **No fit, refit or derivative has been run on any of E2's 271 labelled cases.** Seeds below 100 are development seeds; everything measured so far is on them.
 
 **What this is: a study of the candidate answers found in one fixed family of outlines.** The family has 7 numbers, a restricted reading of the source's q.
@@ -131,13 +132,20 @@ The source defines an answer as "a local minimum of S that passes the data check
   Reported at both: S, the gaps, the weights, the rows and the rule's changes.
 - **H = J^T J**, with J divided by sigma once. No damping, no scaling. **C = H^-1**. Unit columns are used for diagnostics only. No weak prior is added.
 - **The outcome of one refit** is one of five:
-  1. **Candidate:** the predicted further drop of S, `g^T H^-1 g`, is at most 1e-6 at both resolutions; the weakest singular value of J with unit columns is above 1e-4; the state passes the data check; the small-step check finds no descent.
+  1. **Candidate:** the predicted further drop of S, `g^T H^-1 g`, is at most 1e-6 at both resolutions; the weakest singular value of J with unit columns is above 1e-4, also at both; S and J are finite and no column of J is zero; the state passes the data check; the small-step check finds no descent.
   2. **A minimum that fails the check:** the same, but S is above c95(N) at one of the two resolutions. If S at twice the resolution cannot be computed, that is its own reason.
   3. **Edge:** no minimum, and a trial of the last step was refused as not allowed, or the outline's slowest point is below 0.05 of its mean speed (development candidates have 0.4 to 0.7).
   4. **No minimum:** anything else: the loop stalls without an edge, reaches 200 steps, a solve or a derivative fails, or the small-step check descends. A stall alone is not called an edge.
   5. **No allowed start:** neither start is an allowed state.
 - **The small-step check:** 16 points, 0.1 standard deviations each way along the 8 principal axes. If one lies more than 1e-6 below the state's S, the state is no minimum and gets no weight.
 - **The retry:** a refit that does not end in a candidate from its first allowed start is run from the other start. A candidate from either counts. The record keeps both, and both are charged.
+- **Settling a pool, in rounds** (added after the code review). The conditions at both resolutions and the small steps are checked at a group's first member, after the refits. So:
+  1. Group the pool's candidates. Check every first member.
+  2. Where a first member is no minimum, every member of its group is affected. A member whose first refit left an allowed start untried is refitted from that start, and goes on with that end if it is a candidate.
+     Any other affected member is "no minimum", with the check's reason and the retry's outcome beside it.
+  3. If a group failed, group again and repeat; else the pool is settled.
+  **Such a retry is stored apart from the first refit. A pool reads it, and pays for it, only when its own rounds asked for it;** so does each check. The same end can count with its first refit in one pool and with its retry in another.
+  A known numerical failure at the centre is a failed check with its own reason. No weight is formed from a state whose S is not finite or whose H has no positive determinant: that raises an error.
 - **Same candidate (grouping, fixed):** the candidates of a pool in order of rising S, then of the end's name. Each joins the first group whose first member lies within 0.1 standard deviations in that member's H; else it opens a group.
   A candidate that matches more than one group is recorded. A group counts once. The checks at a candidate are run at the first member.
 - **Differ**: E2's rule, unchanged: areas 1.3 apart.
@@ -197,19 +205,23 @@ The source defines an answer as "a local minimum of S that passes the data check
    | No passing end | empty | counted; no weight, no row, no U2 number. The 103 stuck cases |
 
    - **A pair found is a fact, also in a partial pool.** "No pair" needs every end to be a candidate. Partial and complete totals are both shown.
-   - **Step 4's counts**, for the ambiguous cases: w2 above 0.05; above 0.01; below 0.01; equal to 0.01; no pair. Under each density, with the pools that have no supported answer.
+   - **Step 4's counts**, for the ambiguous cases, under each density. A pair found: w2 above 0.05; above 0.01 (cumulative, it holds the first); equal to 0.01; below 0.01 (a side with weight 0 is here).
+     Then, each apart: no pair in a complete pool; **no pair found in a partial pool, which is never counted as "no pair"**; no supported answer; empty. Beside the pair counts: how many are in partial pools, so conditional.
+     **Every class, row and flag is decided at full precision by the run and saved; the report counts what was saved.**
    - Row 2 also gives the width of its leading candidate. Rows 3 and 4 give the number of groups and the span of areas across them.
    - **"One answer" is written only where a complete pool has exactly one group.**
    - **No row says that a label was wrong, and none says that another measurement would settle the case.** Nothing here tests that.
    - Beside each row: trusted or not; the linear passing span, as a diagnostic column.
-   - Per data size. How many pools change row between densities, among the pools read under all three; the disagreements listed.
+   - Per data size. How many pools change row between densities and resolutions, on one common set: the pools with a supported answer under all three densities. The others are counted beside it; the disagreements listed.
 4. **The rule read again** (step 5), at 10, 20 and 40 starts. **E2's three actions and its order stay** (`checks.right_answer`): measure more if the pool's passing ends differ; else stop if start 0 passes; else compute more.
    - **Only the first question changes:** "does this pool hold a differing pair of candidates, both with weight above 0.05?" Main density, the fit's resolution; the changes under the other densities and at twice the resolution are counted.
    - **The second question keeps E2's bit:** whether start 0's stored end passed. A failed start 0 without a weighted pair still means "compute more".
    - **An empty pool** keeps E2's action. **A partial pool** answers as E2's rule did at that budget; counted apart, and every table is given with and without them.
-   - **Scored against E2's labels and prices as committed**, in E2's tables.
+   - **Scored against E2's labels and prices as committed**, in E2's tables. Each score is given four times: all pools and trusted pools, with and without the fallback rows.
+     A trusted pool has candidates and all are trusted; an empty pool is in no trusted table and is counted beside it. Changes of the answer under another density or resolution are counted on the rows that rest on weights under all three densities.
    - **Beside it, a weighted reference:** the same three-way decision on the label pool alone. Partial label pools are left out of that score and counted. Empty label pools keep E2's reference.
    - **Cost:** E2's own cost at that budget, plus the new work of that budget's pool: its refits with retries, start 0's refit, J, the checks, failed calls. Charged once for each policy, also when the pool falls back. Start 0's original fit stays free, as in E2.
+     Failed calls and fits with unknown work are priced by E2's own functions (every failed call at zero and at one factorisation), for the rule with weights as for E2's policies.
    - **Struck after the review:** my second version of the rule, and any "measure more" from the width. The width is a column, no action.
 5. **The gaps** (step 6), against 3.84 and 15.51:
    - a stored passing end against the best stored passing S of its pool (one space);
@@ -225,7 +237,7 @@ The source defines an answer as "a local minimum of S that passes the data check
 
 ## Part C: U2 read-outs
 
-At the best candidate of each complete label pool. **Partial pools apart, at the best candidate found.** Every number comes with the count of pools behind it, trusted and not.
+At the best candidate of each complete label pool. **Partial pools apart, at the best candidate found.** Every number comes with the count of pools behind it, trusted and not. **Trusted is the pool's trust, as in U1:** every candidate of the pool, not the best one alone.
 1. **Band:** the standard deviation of the normal move at 512 nodes, from C and the actual normal projections of the 7 directions.
 2. **Whole-curve multiplier** from the level-crossing formula, on the closed curve with its last segment.
    **Its check by 20,000 draws** from C: the largest absolute standardised normal move of each draw; the share of draws that stay inside at the multiplier and at 1.96. The seed and the count are recorded.
@@ -267,7 +279,7 @@ At the best candidate of each complete label pool. **Partial pools apart, at the
 
 ## Dry run and freeze (25 December)
 
-**The code is frozen at `8ccf9f579`** (`builder-opus`, on my two briefs). I read every module against this plan; its 111 tests pass here. Only `report.py` reads the simulated object.
+**The code is frozen at `d6a4171c9`** (`builder-opus`, on my three briefs; the first freeze was `8ccf9f579`). I read every module and every change against this plan; its 151 tests pass here. Only `report.py` reads the simulated object.
 A refit reads a case's stored data and noise level from E2's `case.json`, and E2's stored end as its start; it writes nothing into E2's folder.
 **The dry run** is the whole chain, launcher to report, on E2's 12 searched development cases (seeds below 100): `results/shape_uncertainty/2026-12-25_dry_run_throwaway/`, [summary](../../../../results/shape_uncertainty/2026-12-25_dry_run_throwaway/summary.md). It ran in 4 minutes on 8 workers.
 
@@ -287,7 +299,21 @@ A refit reads a case's stored data and noise level from E2's `case.json`, and E2
 So rows 1, 2 and 5, w2, the pair figure and "the heavier side is the nearer one" ran on made-up records in the tests only, never on real ones.
 No development MIDDLE or MANY case is ambiguous: D ran there on cases named for the dry run. With test seeds that option is refused, and D's cases come from E2's labels alone.
 
-**Readings fixed in the code, accepted by me** (rows 14 to 19 of "My choices"). **One fault of the dry run:** the first launch stopped at the end of its first part, on a clash of two state keys; fixed with a test (`be24fbe6e`), relaunched, no refit lost.
+**After Codex's code review** (five items, all accepted) the code changed as my [third brief](../brief_builder_opus_fixes.md) says:
+- **The report writes with a pair;** pairs with equal weights are counted apart; the pair behind w2 is saved by the run.
+- **"No pair" only from a complete pool;** the classes above, saved before the tables are packed. Only H is rounded in the packed tables.
+- **Before any task, on every part and relaunch:** E2's case folders have the digests of its committed `local_records.sha256`; every case has all its label starts; the passing ends are those of E2's committed tables.
+  A case is opened read-only. Check D's list is the one the rule gives and, with test seeds, the frozen file. The code and the list are pinned in `run.json`; a folder that began with other code is refused.
+- **Settling in rounds, with the retry after a failed local check;** the stricter local check (definitions above).
+- **The same pools in every comparison;** E2's pricing of failed calls.
+- **A chain test on planted records** (the coordinator's addition): 15 cases written by E2's own functions, through the input checks, settling, tables and report to the written summary.
+  It holds every row (1 and 2 each complete and partial, 3, 4, 5, empty, no support), a failed check settled by a retry, equal weights, infinite odds and a fallback, and asserts the counts.
+- **The second dry run** (`results/shape_uncertainty/2026-12-25_dry_run_2_throwaway/`, 4 minutes on 8 workers): every measured number is that of the first, on all 752 refit lines; no check failed, so no retry ran. The numbers below stand.
+  **It still shows no pair, no partial label pool and no failed check on real records;** these rest on the planted records. Two real retries run by hand by the builder reach the first refit's S to 1e-6.
+
+**During the run nobody may change or add a file under** `experiments/quantify_shape_uncertainty/`, `experiments/tell_missed_from_ambiguous/`, `experiments/fit_space_time_shapes/parallel.py` or `solvers/bem_inverse/`: the next part would refuse the folder.
+
+**Readings fixed in the code, accepted by me** (rows 14 to 28 of "My choices"). **One fault of the dry run:** the first launch stopped at the end of its first part, on a clash of two state keys; fixed with a test (`be24fbe6e`), relaunched, no refit lost.
 
 **Check D's list is frozen:** [`d_list.json`](../../../../results/shape_uncertainty/2026-12-25_freeze/d_list.json), made from E2's committed tables alone (`labels.json`, `fits.csv.gz`).
 38 cases and 2,179 ends: FEW 20 cases and 160 sampled ends; MIDDLE 15 and 1,693; MANY 3 and 326. SHA-256 `e6cb67e7032e0bfb303fed0a17feec02ba17afa87fac493195546983a905f5dd`.
@@ -310,6 +336,7 @@ I made the FEW sample twice, with the builder's function and with my own script 
 | **All** | | | | **about 8** | **about 2.9 million** |
 
 - **Read it as a low estimate.** No refit in A needed a retry on development seeds, and a case with more groups needs more checks. The builder's range, each part at its cheapest and dearest data size, is 7.1 to 8.9 core-hours (`cost.json` in the dry run's folder).
+- **A failed local check adds work that is not in the table:** one refit for each member of its group that has an untried start, and one more check. None failed on development seeds.
 - **About an hour at 8 workers, 35 minutes at 14.** I time the first part before I quote more. **No stop on time.**
 - Workers by plan 02's rule: 23 minus the other user's threads at the launch, at most 20; `nice -n 10`; one thread a worker; the memory guard. Local records about 150 MB; committed tables under 8 MB. Free disk was 20 GB at 15:20 UTC on 25 December.
 - E2's local records of the 271 cases, which the refits start from, are on disk: 55,529 and 14,890 files.
@@ -345,6 +372,7 @@ PYTHONPATH=solvers:. $P $E/wider_family.py $D wider_dev.jsonl 8 0:few 1:few 0:mi
 ```
 
 - State, log, stop file and lock as in E2's launcher. Every part refuses uncommitted code. Nothing is tuned after the first candidate of a test case is seen.
+- Parts, in order: `label_refits`, `rule_refits`, `settle`, `family_c`, `family_d`, `settle_d`, `tables`. Each begins with the checks of inputs, list and code, about 20 s on the 271 cases; a failed check starts nothing.
 
 ## My choices
 
@@ -369,6 +397,15 @@ PYTHONPATH=solvers:. $P $E/wider_family.py $D wider_dev.jsonl 8 0:few 1:few 0:mi
 | 17 | Check D is read under the flat density only | The other two are defined for the 7 numbers of A | The builder's, accepted by me |
 | 18 | "Rests alone": an end without which no two stored passing areas differ | It gives the 11 cases on E2's table, 12 ends | The builder's, checked by me |
 | 19 | A candidate's gap is taken from the lowest S among the candidates at that resolution | At twice the resolution a member can lie 1e-9 below the first member | Mine, after the dry run |
+| 20 | Settling in rounds: every first member checked; the members of a failed group retried from their untried start; then again | The plan's retry, carried to the checks that come after the refit | Mine, on the review's item 4 and the coordinator's wording |
+| 21 | A failed group is rejected whole; its other members are not checked one by one | They lie within 0.1 standard deviations of the first member | Mine, kept from the first code |
+| 22 | The inputs are checked against E2's committed `local_records.sha256`, beside the passing names of its tables | The strongest check that exists of E2's local records | Mine |
+| 23 | The frozen list's SHA-256 is a constant in the code, required with test seeds | It ties the run to the freeze | Mine |
+| 24 | Trusted tables of the rule leave out empty pools and count them beside | An empty pool has no candidate to trust | Mine |
+| 25 | "Fallback" means a partial pool; empty pools stay in the tables without the fallback rows | The plan's two words | The builder's, accepted by me |
+| 26 | An end whose retry fails keeps the check's reason; the retry's outcome stands beside it | The check is why it is no candidate | The builder's, accepted by me |
+| 27 | A FEW sample in D has the class "no pair found", never "no pair" | A sample is never complete | The builder's, accepted by me |
+| 28 | The tables also refuse unless E2's failed-call and unknown-work tables are reproduced exactly | The same guard as for E2's rows and costs | The builder's, accepted by me |
 
 ## Left out
 
