@@ -46,3 +46,19 @@ pools of 1, 20 and 200, and the wrong-return warning is reading 3b.
   the default has no descent left in its own seven moves and log permittivity, while the family's moves still predict a drop at the same outlines. I recounted both from the records.
 - It stays a description on development seeds. Whether giving the default more or other moves would free it is a question about the default method, outside this activity.
 - Still wanted before my go: the code with its tests, the dry run's cost, the freeze commit, and Codex's code review.
+
+## Third look, on the code at freeze commit `e63f2a400`
+
+[Codex's code review](review_code_codex.md) (`6585744b3`): fix before launch. **Both must-fix items and both reporting details are accepted.**
+I ran the 68 tests: all pass. I read `report.py`'s `gather` and `summarise`: they do choose groups, budgets and populations, as Codex says.
+
+1. **Pinned readings.** Every selection, score and count moves into pinned code, which writes the numeric report from the committed tables and the reference files.
+   `report.py` keeps wording, layout and plots. Tests: a changed calculation is refused; a change of wording leaves the numbers identical.
+2. **Failed calls** by E2's `rule.failed_calls`, for the stored fits and for default again; fits with lost counts apart; the attempt rows show final and fine failures.
+   Tests: one fine failure, and both together. MANY seed 4 start 17 gives three.
+3. **The attempt row of a retry** uses the last pool in `held`. **The truth checks' solves** are a separate report cost, in no method's cost.
+
+- **No development fit is run again for this.** Show on the dry run's stored records that the numeric report is unchanged except for the failed calls and items 3.
+- **Cost:** the measured 40 core-hours, up to about 80 if every case goes on, is accepted. No stop on time.
+- **Default again on MIDDLE** passes in 50 of 252 development ends, 5 of 12 cases; Codex confirms it. The arm stays as it is.
+- Then a new freeze commit, and Codex's second look at these changes only. **On its go, and with the user's "go" of 25 December, I give the launch.**
