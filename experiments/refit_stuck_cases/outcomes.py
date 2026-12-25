@@ -20,6 +20,7 @@ DIFFERING, RETURNED, PASSING_ONLY, ABOVE, UNCHECKED, NOTHING = OUTCOMES = (
 WITH_CANDIDATE = (DIFFERING, RETURNED)
 DATA_PASS, CANDIDATE, PAIR, FAILED_CHECK = FLAGS = ('any data pass', 'a candidate', 'a differing pair', 'a failed local check')
 POINT_ABOVE, POINT_UNCHECKED = 'stationary point above the limit', 'not checked'
+NO_STATE = 'no stored state'                       # E2's fit raised: nothing to start from
 ATTEMPTS = (R.CANDIDATE, POINT_ABOVE, POINT_UNCHECKED, R.EDGE, R.NO_MINIMUM)
 STATE = ('S', 'S_fine', 'area', 'permittivity', 'q')
 
@@ -118,14 +119,14 @@ def read_pool(lines, checks, retries, family):
     outcome = outcome_of(flags, above, POINT_UNCHECKED in kinds)
     return dict(starts=len(lines), outcome=outcome, flags=flags, groups=groups, pairs=pairs, returned=groups[0]['name'] if outcome == RETURNED else None,
                 passing=passing, lowest_above=named(*lowest) if lowest else None, failed_checks=failed, multiple_matches=settled['multiple'],
-                attempts=dict(Counter(kinds)), without_attempt=sum(not line['ends'] for line in lines.values()),
+                attempts=dict(Counter(kinds)), no_allowed_start=sum(not line['ends'] and not line.get('no_state') for line in lines.values()), without_state=sum(bool(line.get('no_state')) for line in lines.values()),
                 checks=settled['checks'], retries=settled['retries'],
                 added=total([*map(cost, lines.values()), *(cost(retries[name]) for name in settled['retries']), *(cost(checks[key]) for key in settled['checks'])]))
 
 
 def read_default(records):
     """A pool {name: record} of the default method again: the kinds of its ends and those that pass."""
-    kinds = {name: C.end_kind(r) for name, r in records.items()}
+    kinds = {name: NO_STATE if r.get('no_state') else C.end_kind(r) for name, r in records.items()}
     passing = [dict(name=name, state=r['state'], S=r['misfit'], S_fine=r['misfit_fine'], area=r['area'], permittivity=r['state']['permittivity'])
                for name, r in records.items() if kinds[name] == C.PASSES]
     return dict(starts=len(records), flags={DATA_PASS: bool(passing)}, kinds=dict(Counter(kinds.values())), passing=passing, added=total(map(cost_of_fit, records.values())))
