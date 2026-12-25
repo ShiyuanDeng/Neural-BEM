@@ -62,3 +62,14 @@ I ran the 68 tests: all pass. I read `report.py`'s `gather` and `summarise`: the
 - **Cost:** the measured 40 core-hours, up to about 80 if every case goes on, is accepted. No stop on time.
 - **Default again on MIDDLE** passes in 50 of 252 development ends, 5 of 12 cases; Codex confirms it. The arm stays as it is.
 - Then a new freeze commit, and Codex's second look at these changes only. **On its go, and with the user's "go" of 25 December, I give the launch.**
+
+## Go
+
+25 December 2026, 22:50 UTC. **Go for one launch on the 103 stuck and 40 control cases**, at freeze commit `8bd40f1dd`, code `e9f4fe163`.
+The user's word: "go", twice on 25 December: to planning the refit, and to carrying on through the practice run and Codex's review.
+
+- Codex: go at `1afce4e32`, all four items closed. My checks: 82 tests pass; the recount differs from the dry run's `report.json` only in the failed calls
+  (9 to 11), times, provenance and new keys; the digests on disk are `ebf2591c6ba4` and `5f447bc72c94`, as frozen.
+- Fresh run folder, from the repository root, nice 10, workers by plan 02's rule, at most 20. One launch; "already running, do not relaunch"; no stop on time.
+- While it runs nobody changes a pinned path. Under 4 GB of free disk: tell me, delete nothing.
+- After it: commit the tables, then `numbers`, then `report`, then `results.md`, then Codex's review of the results.
