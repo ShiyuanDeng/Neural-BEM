@@ -219,6 +219,14 @@ def show(value):
     return f'{value:,}' if isinstance(value, int) else str(value)
 
 
+def merged(items):
+    """One line a state and role, with every budget at which it stands there."""
+    found = {}
+    for i in items:
+        found.setdefault(tuple(i[k] for k in ('method', 'seed', 'layout', 'role', 'name', 'start')), dict(i, budget=[]))['budget'].append(i['budget'])
+    return list(found.values())
+
+
 def places(cases):
     return ', '.join(f'{c[0]} {c[1].upper()}' for c in cases) or 'none'
 
@@ -324,9 +332,9 @@ def markdown(s):
             next(v for k, v in c['says'].items() if k.endswith('last pool')), '; '.join(f"{'recovered' if w['recovered'] else 'a candidate' if w['candidate'] else 'none'} from {show(w['named_by'])}" for w in c['wider'])) for c in s['table']])
     row = lambda i: (METHOD_NAMES[i['method']], i['seed'], i['layout'].upper(), i['budget'], i['role'], i['name'], i['start'], i['S'], *(i[e] for e in ERRORS))
     head = ('Method', 'Seed', 'Data', 'Starts', 'What', 'End', 'Start', 'S', *ERRORS)
-    table('Candidate groups that miss the tolerances, beside the returned ones', head, map(row, s['flagged']))
+    table('Candidate groups that miss the tolerances, beside the returned ones', head, map(row, merged(s['flagged'])))
     note = 'In the cold loop and the smaller family a point above the limit is provisional: it had no local check and is not called a minimum.'
-    table('Passing states of cases without a candidate, and the lowest points above the limit', head, map(row, s['shown']), note)
+    table('Passing states of cases without a candidate, and the lowest points above the limit', head, map(row, merged(s['shown'])), note)
 
     add('## Work and times')
     table('Work done, each task once', ('Part', 'Data', 'Records', 'Factorisations', 'Right-hand sides', 'Reciprocal', 'Failed calls', 'Unknown work', 'Core hours', 'Slowest, seconds'),
