@@ -187,3 +187,57 @@ cases, run physical fits or use a GPU.
 [cost]: ../../../../experiments/quantify_shape_uncertainty/rule_again.py#L103
 [prices]: ../../../../experiments/tell_missed_from_ambiguous/rule.py#L240
 [jac]: ../../../../experiments/quantify_shape_uncertainty/refit.py#L146
+
+## Second look
+
+**Verdict — go.** All five items in the [third decision](decision_plan_coordinator.md)
+at `62e07c9fc` are closed. I checked only the changes from `8ccf9f579`
+to `d6a4171c9` against the [plan](plan.md) at `67f89e52f`. The freeze
+left the code unchanged. The launch decision stays with the coordinator.
+
+### Checks against the decision and choices 20–28
+
+- **1 and 2.** The [chain test](../../../../experiments/quantify_shape_uncertainty/test_chain.py#L52)
+  writes and reads both summaries. The report uses saved pair IDs and
+  full-precision classes. It counts eight pairs with a heavier side and
+  one tie separately. Row 5 adds no evidence of absence.
+- **3 (22–23).** Before scheduling each part, [inputs.py](../../../../experiments/quantify_shape_uncertainty/inputs.py#L133)
+  checks the derived D list, E2 record digests, full label indices and
+  passing names against both tables. The loader only reads. The labelled
+  list has a fixed digest. The code digest is pinned at first launch
+  and checked on reuse, so start from the reviewed tree. Its digest
+  matches dry run 2.
+- **4 (20–21, 26).** [Settling](../../../../experiments/quantify_shape_uncertainty/pools.py#L137)
+  rejects the whole failed group, tries each unused allowed start and
+  regroups. The rejection and retry outcome survive separately. I made
+  start 1 lead the label group while the rule held only start 0. Failing
+  start 1 alone made both label ends retry. The rule paid 395 factorisations.
+  Failing start 0 alone left the label group intact. The rule paid 890,
+  including one retry and both checks, with one failed call recorded apart.
+  Restarting after each task in shuffled order left no work on replay.
+- **4, numerical checks.** At each resolution the [local check](../../../../experiments/quantify_shape_uncertainty/local.py#L78)
+  rejected a failed centre, nonfinite S, residual or J, a zero column,
+  dependent columns, a weak scaled singular value and excessive drop.
+  Both good controls passed and both memory errors propagated.
+- **5 (24–25, 28).** U2 uses pool trust. Of 15 rule pools, 12 use weights,
+  one falls back and two are empty. Removing empties leaves 13 trusted.
+  Removing partial label references costs three cases and excluding
+  fallback costs one more. Eleven weighted pools share support. The
+  zero/one pricing includes continued searches and checks E2's failed
+  calls and unknown work. **27** keeps sampled FEW in D out of “no pair”.
+
+### Independent count and suggestion
+
+For MIDDLE under flat density I get row 1 on seeds 0, 1, 9, 10, 11
+and row 2 on 2, 3, 12. Seeds 1 and 3 are partial. With equal determinants,
+gaps of 7 and 20 give weaker weights 0.02931 and 0.000045. Thus five
+exceed 0.05 and six exceed 0.01. The ordinary circle's width 0.26133
+falls just below 0.26236. Seed 4 doubles it (row 3), 5 and 8 give row 4,
+6 gives row 5 and 7 is empty. Under simulation, 11 moves to row 2
+with zero weaker weight and infinite odds, while 8 loses all support.
+These counts follow from the plan.
+
+Keep the one-pool retry example above as a regression test. Dry run 2
+has neither a pair nor a partial label pool. All 94 selected tests passed.
+I used synthetic records and saved development outputs only. No labelled
+case, physical fit or GPU.
