@@ -3,7 +3,7 @@
     PYTHONPATH=solvers:. python -m experiments.quantify_shape_uncertainty.project_cost --run <dry run> --timing <refits.jsonl.gz of time_development>
 
 Reads ``work.json`` of a dry run, and for D on FEW the 75 development ends with their retries. The counts of ends are the
-plan's; how the label ends split over the data sizes is not in it, so each number is a range: every record priced at the
+plan's, and C is priced at its upper bound of one case a pool with ends. How the label ends split over the data sizes is not in it, so each number is a range: every record priced at the
 cheapest and at the dearest data size's mean. Nothing of the labelled cases is read. Writes ``cost.json`` and prints it.
 """
 import argparse
@@ -35,7 +35,7 @@ def project(work, few_in_d):
     checks = sum(w['records'] for w in work['checks'].values())/cases       # distinct first members a case, over all its pools
     checks_d = sum(w['records'] for w in work['checks_d'].values())
     parts = dict(label_refits=between(of('label_refits'), LABEL_ENDS), rule_refits=between(of('rule_refits') or of('label_refits'), RULE_ENDS),
-                 checks=between(of('checks'), checks*CASES), family_c=between(of('family_c', ('middle', 'many')), 2*POOLS_WITH_ENDS),
+                 checks=between(of('checks'), checks*CASES), family_c=between(of('family_c', ('middle', 'many')), POOLS_WITH_ENDS),
                  family_d_middle_many=between(of('family_d', ('middle', 'many')), D_ENDS), family_d_few=between([few_in_d], D_FEW_ENDS),
                  checks_d=between(of('checks_d'), max(checks_d, 1)/max(work['cases_in_d'], 1)*38))
     total = {k: [sum(p[k][i] for p in parts.values()) for i in (0, 1)] for k in KINDS}
@@ -52,7 +52,7 @@ def main():
         few = [line for line in map(json.loads, lines) if (line['name'], line['layout']) == ('D', 'few')]
     add = lambda kind: {k: sum(line[kind][k] for line in few) for k in few[0][kind]}
     result = dict(measured={part: {x: dict(records=w['records'], **means(w)) for x, w in one.items() if w['records']} for part, one in work.items() if isinstance(one, dict)},
-                  d_on_few=means(dict(records=len(few), fit=add('work'), fine=add('work_fine') if 'work_fine' in few[0] else {}, seconds=sum(line['seconds'] for line in few))))
+                  d_on_few=means(dict(records=len(few), fit=add('work'), fine=add('work_fine'), seconds=sum(line['seconds'] for line in few))))
     result['projection'] = project(work, result['d_on_few'])
     (a.run/'cost.json').write_text(json.dumps(result, indent=1)+'\n')
     print(json.dumps(result, indent=1))
