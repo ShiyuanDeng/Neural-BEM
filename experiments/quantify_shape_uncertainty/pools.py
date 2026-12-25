@@ -239,7 +239,7 @@ def read_pool(lines, checks, family, densities=DENSITIES):
     ends, groups = settle(lines, groups, checks)
     status, first = status_of(ends), [checks[one['first']] for one in groups]
     areas = [c['area'] for c in first]
-    result = dict(status=status, passing_ends=len(ends), outcomes=dict(Counter(outcome for outcome, _ in ends.values())),
+    result = dict(status=status, passing_ends=len(ends), ends={name: list(end) for name, end in ends.items()}, outcomes=dict(Counter(outcome for outcome, _ in ends.values())),
                   reasons=dict(Counter(f'{outcome}: {reason}' if reason else outcome for outcome, reason in ends.values() if outcome != CANDIDATE)),
                   pairs=[[groups[j]['first'], groups[i]['first']] for i, j in pairs(areas)], multiple_matches=multiple,
                   area_span=max(areas)/min(areas) if areas else None,
