@@ -3,8 +3,10 @@
     PYTHONPATH=solvers:. python -m experiments.quantify_shape_uncertainty.project_cost --run <dry run> --timing <refits.jsonl.gz of time_development>
 
 Reads ``work.json`` of a dry run, and for D on FEW the 75 development ends with their retries. The counts of ends are the
-plan's, and C is priced at its upper bound of one case a pool with ends. How the label ends split over the data sizes is not in it, so each number is a range: every record priced at the
-cheapest and at the dearest data size's mean. Nothing of the labelled cases is read. Writes ``cost.json`` and prints it.
+plan's. How the label ends split over the data sizes is not in it, so each number is a range: every record priced at the
+cheapest and at the dearest data size's mean. C (a refit and its check, so two records a case) is priced on every pool with
+ends, an upper bound: FEW has no C. The checks of A run from the pools with ends to all cases, at the dry run's first
+members a case; a case with more groups needs more. No retry of A is in it, for the dry run had none. Nothing of the labelled cases is read. Writes ``cost.json`` and prints it.
 """
 import argparse
 import gzip
@@ -24,9 +26,9 @@ def means(work):
     return {k: total[k]/n for k in KINDS}
 
 
-def between(rows, count):
-    """{kind: [low, high]} of ``count`` records at the cheapest and at the dearest of these means."""
-    return {k: [count*pick(r[k] for r in rows) for pick in (min, max)] for k in KINDS}
+def between(rows, count, most=None):
+    """{kind: [low, high]} of ``count`` records (``most`` at the high end) at the cheapest and at the dearest of these means."""
+    return {k: [n*pick(r[k] for r in rows) for n, pick in ((count, min), (most or count, max))] for k in KINDS}
 
 
 def project(work, few_in_d):
@@ -35,7 +37,7 @@ def project(work, few_in_d):
     checks = sum(w['records'] for w in work['checks'].values())/cases       # distinct first members a case, over all its pools
     checks_d = sum(w['records'] for w in work['checks_d'].values())
     parts = dict(label_refits=between(of('label_refits'), LABEL_ENDS), rule_refits=between(of('rule_refits') or of('label_refits'), RULE_ENDS),
-                 checks=between(of('checks'), checks*CASES), family_c=between(of('family_c', ('middle', 'many')), POOLS_WITH_ENDS),
+                 checks=between(of('checks'), checks*POOLS_WITH_ENDS, checks*CASES), family_c=between(of('family_c', ('middle', 'many')), 2*POOLS_WITH_ENDS),
                  family_d_middle_many=between(of('family_d', ('middle', 'many')), D_ENDS), family_d_few=between([few_in_d], D_FEW_ENDS),
                  checks_d=between(of('checks_d'), max(checks_d, 1)/max(work['cases_in_d'], 1)*38))
     total = {k: [sum(p[k][i] for p in parts.values()) for i in (0, 1)] for k in KINDS}

@@ -135,7 +135,8 @@ def family_counts(families):
     compared = [r for r in rows if r['row_agrees'] is not None]
     both = [r for r in families['C'] if r['C'] and r['outcome'] == OUTCOMES[0]]
     ratio = [r['C']['area']/r['A']['area'] for r in both]
-    return dict(pairs=by, cases_that_differ=[[r['seed'], r['layout'], r['pair'], r['D']['status']] for r in differ],
+    nothing = [[r['seed'], r['layout']] for r in rows if not r['D']['groups']]
+    return dict(pairs=by, cases_without_a_candidate_in_D=nothing, cases_that_differ=[[r['seed'], r['layout'], r['pair'], r['D']['status']] for r in differ],
                 D_row_compared=len(compared), D_row_agrees=sum(r['row_agrees'] for r in compared), sampled=sum(r['sampled'] for r in rows),
                 C=dict(cases=len(families['C']), outcomes=dict(Counter(r['outcome'] for r in families['C'])), S_lower_by=quartiles([r['A']['S']-r['C']['S'] for r in both]),
                        area_over_A=quartiles(ratio), width_over_A=quartiles([r['C']['width']/r['A']['width'] for r in both])))
@@ -234,6 +235,9 @@ def markdown(s):
     differ = s['families']['cases_that_differ']
     lines += [f"**Check D:** {len(differ)} case{'s' if len(differ) != 1 else ''} where A and D differ in the pairs they find"
               + (': '+'; '.join(f'{seed} {layout} ({pair}, D {status})' for seed, layout, pair, status in differ) if differ else '')+'.', '']
+    nothing = s['families']['cases_without_a_candidate_in_D']
+    if nothing:
+        lines += [f"In {len(nothing)} of {len(s['families_by_case'])} cases D has no candidate, so it says nothing of a pair there: "+', '.join(f'{seed} {layout}' for seed, layout in nothing)+'.', '']
     table('1. Outcomes of the refits in the label pools', ('Data and label', 'Pools', 'Ends', *OUTCOMES, 'Complete', 'Partial', 'Empty', 'Groups a pool', 'Pools with a pair', 'Moved 1.3 apart'), [
         (name, r['pools'], r['ends'], *(r['outcomes'][o] for o in OUTCOMES), r[P.COMPLETE], r[P.PARTIAL], r[P.EMPTY], r['groups'], r['pairs'], r['ends_moved_apart']) for name, r in s['outcomes'].items()])
     for key, title in (('rows_ambiguous', "cases labelled ambiguous"), ('rows', 'all label pools')):
@@ -307,12 +311,12 @@ def style(ax, palette, title):
         ax.spines[side].set_color(palette.SPINE)
 
 
-def save(fig, palette, title, note, target, bottom):
+def save(fig, palette, title, note, target, bottom, wspace=.16, left=.75):
     import matplotlib.pyplot as plt
     tall, wide = fig.get_figheight(), fig.get_figwidth()
     fig.suptitle(title, x=.02, y=1-.12/tall, ha='left', va='top', fontsize=13, fontweight='bold', color=palette.INK)
     fig.text(.02, 1-.42/tall, note, ha='left', va='top', fontsize=9.3, color=palette.MUTED)
-    fig.subplots_adjust(left=.75/wide, right=.985, top=1-.98/tall, bottom=bottom/tall, wspace=.16)
+    fig.subplots_adjust(left=left/wide, right=.985, top=1-.98/tall, bottom=bottom/tall, wspace=wspace)
     target.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(target, dpi=160, facecolor=palette.SURFACE)
     plt.close(fig)
@@ -322,6 +326,7 @@ def figures(s, folder):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
+    import matplotlib.ticker
     from experiments.join_measured_views import report as palette
     rows = [c for c in s['table']]
     # 1. Rows by data size and label: one bar a label, one segment a row.
@@ -341,10 +346,11 @@ def figures(s, folder):
         ax.set_yticks(range(len(labels)))
         ax.set_yticklabels([GROUP_NAMES[g].replace(f'{layout.capitalize()} and ', '').capitalize().replace(', ', ',\n') for g in labels])
         ax.invert_yaxis()
+        ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
         ax.set_xlabel('label pools', fontsize=9.5, color=palette.MUTED)
     fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c, label=f'{name}: {P.ROWS[name]}' if name != P.EMPTY else P.ROWS[name]) for name, c in shades.items()], loc='lower center', ncol=3,
                frameon=False, fontsize=9, labelcolor=palette.INK)
-    save(fig, palette, "What stands behind E2's labels in the 7-number family", 'Rows of the plan, flat density. No label changes.', folder/'rows_by_label.png', 1.25)
+    save(fig, palette, "What stands behind E2's labels in the 7-number family", 'Rows of the plan, flat density. No label changes.', folder/'rows_by_label.png', 1.25, wspace=.55, left=1.5)
     fig_axes = plt.subplots(1, 1, figsize=(8.2, 4.4), facecolor=palette.SURFACE)
     # 2. The full 95% widths by data size; complete and partial pools, trusted or not.
     fig, ax = fig_axes

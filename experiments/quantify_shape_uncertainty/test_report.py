@@ -56,6 +56,13 @@ def test_gaps_add_up_over_pools():
     assert counts['stored, fit']['pools'] == 3 and counts['stored, fit']['ends'] == 6 and counts['candidates, fit']['above_c95_p'] == 1
 
 
+def test_a_case_without_a_candidate_in_D_is_named():
+    D = dict(status='sampled', groups=0)
+    row = dict(seed=1, layout='few', pair='in neither', D=D, row_agrees=None, sampled=True)
+    found = Re.family_counts(dict(D=[row, dict(row, seed=2, D=dict(D, groups=1))], C=[]))
+    assert found['cases_without_a_candidate_in_D'] == [[1, 'few']] and found['cases_that_differ'] == []
+
+
 def test_beside_the_truth():
     true = np.sqrt(S.draw_truth(1)[0].area/np.pi)
     near_is_heavy = case(1, 'few', 'ambiguous', 'ambiguous', dict(a=line(circle(true), 20.), b=line(circle(1.3*true), 21.)))

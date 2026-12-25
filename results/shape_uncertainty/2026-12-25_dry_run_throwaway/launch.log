@@ -1,0 +1,38 @@
+=== launch 2026-12-25T15:09:14Z, commit 3a4a20c3085141706d609209e57de02babe79686, 8 workers, load 4.77 8.19 11.58
+=== label_refits starts 2026-12-25T15:09:14Z, commit 3a4a20c3085141706d609209e57de02babe79686
+Traceback (most recent call last):
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/quantify_shape_uncertainty/parts.py", line 378, in <module>
+    main()
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/quantify_shape_uncertainty/parts.py", line 374, in main
+    finish(lambda: tables(run) if a.part == 'tables' else run_tasks_of(run, a.part, a.workers))
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/tell_missed_from_ambiguous/pool.py", line 49, in finish
+    sys.exit(0 if run() else STOPPED)
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/quantify_shape_uncertainty/parts.py", line 374, in <lambda>
+    finish(lambda: tables(run) if a.part == 'tables' else run_tasks_of(run, a.part, a.workers))
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/quantify_shape_uncertainty/parts.py", line 213, in run_tasks_of
+    return run_part(FUNCTIONS[part], react, workers, run.out, part, lambda name: f'seed {name[0][0]} {name[0][1]} {name[1]}',
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/tell_missed_from_ambiguous/pool.py", line 94, in run_part
+    end('stopped by the stop file' if not finished else 'all fits ended but the parked ones' if held else 'all fits ended')
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/tell_missed_from_ambiguous/pool.py", line 87, in end
+    write_json(state, dict(ended=text, ended_since_launch=done[0], parked=held, time=now(), **status()), indent=1)
+TypeError: dict() got multiple values for keyword argument 'ended'
+=== label_refits ends with exit 1 after 23 s, 2026-12-25T15:09:37Z
+=== launch 2026-12-25T15:09:59Z, commit be24fbe6e0da27b7c02ddeceeb6454f64171b475, 8 workers, load 4.80 7.81 11.30
+=== label_refits starts 2026-12-25T15:09:59Z, commit be24fbe6e0da27b7c02ddeceeb6454f64171b475
+=== label_refits ends with exit 0 after 1 s, 2026-12-25T15:10:00Z
+=== rule_refits starts 2026-12-25T15:10:00Z, commit be24fbe6e0da27b7c02ddeceeb6454f64171b475
+=== rule_refits ends with exit 0 after 32 s, 2026-12-25T15:10:32Z
+=== checks starts 2026-12-25T15:10:32Z, commit be24fbe6e0da27b7c02ddeceeb6454f64171b475
+=== checks ends with exit 0 after 8 s, 2026-12-25T15:10:40Z
+=== family_c starts 2026-12-25T15:10:40Z, commit be24fbe6e0da27b7c02ddeceeb6454f64171b475
+=== family_c ends with exit 0 after 8 s, 2026-12-25T15:10:48Z
+=== family_d starts 2026-12-25T15:10:48Z, commit be24fbe6e0da27b7c02ddeceeb6454f64171b475
+=== family_d ends with exit 0 after 145 s, 2026-12-25T15:13:13Z
+=== checks_d starts 2026-12-25T15:13:13Z, commit be24fbe6e0da27b7c02ddeceeb6454f64171b475
+=== checks_d ends with exit 0 after 4 s, 2026-12-25T15:13:17Z
+=== tables starts 2026-12-25T15:13:17Z, commit be24fbe6e0da27b7c02ddeceeb6454f64171b475
+=== tables ends with exit 0 after 3 s, 2026-12-25T15:13:20Z
