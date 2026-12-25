@@ -3,7 +3,7 @@
 **Written on 25 December 2026 by `investigator-fable`, on the coordinator's [brief](../brief_investigator_fable_stuck_cases.md) (`314fee629`).**
 **Revised the same day** after [Codex's review](review_plan_codex.md) (`b6713cfbb`, "go with fixes") and [the coordinator's decision](decision_plan_coordinator.md) (`8526fe7bf`). The first version is at `8968828ca`.
 **Accepted by the coordinator at `7d8a45c1a`** (`449f5f734`). Six points that the builder found open were then made exact, with no change of a definition: see "Made exact after the acceptance".
-**The dry run and the measured cost were added the same day** (item 9 and "Measured in the dry run"). **The code is frozen at `d8fa98623`.**
+**The dry run and the measured cost were added the same day** (item 9 and "Measured in the dry run"). **The code was frozen at `d8fa98623`, and again at `e9f4fe163`** after [Codex's code review](review_code_codex.md) (`6585744b3`, "fix before launch"): see "After Codex's code review".
 It plans the first part of U4 of the user's instructions (`../source_experiment_instructions.md`, line 150 on, local only), with another method than the source's.
 **Not TG-002**: E2's simulated line array, by the user's source. **No fit, refit or derivative has been run on any of E2's 271 labelled cases.** Everything measured here is on development seeds (below 100).
 The names are those of [activity 01's plan](../01_weigh_answers_and_measure_local_spread/plan.md): q, p, N, S, J, H, family A, candidate, pool, edge.
@@ -445,7 +445,7 @@ MANY rates come from the 24 development cases of item 1 (504 ends), a wider base
 - **One task can be long:** a cold start on MIDDLE (seed 78, start 9) took 1,278 s. Its outline shrank to 4 cm² at a permittivity of 8.6, where one factorisation took 1.6 s; it ended at an edge.
   The longest fit of default again on MIDDLE took about 400 s. **There is no stop on time**; the stop file ends a part cleanly and a relaunch goes on.
 - **Files:** at most about 0.25 GB of local records. Free disk 19 GB at 22:20 UTC.
-- **The freeze.** Code at `d8fa98623`: `report.py` changed last (one line a state in two tables), all else is `3452323c8`. I read all of it against this plan and found no defect.
+- **The first freeze** (the second is in "After Codex's code review"). Code at `d8fa98623`: `report.py` changed last (one line a state in two tables), all else is `3452323c8`. I read all of it against this plan and found no defect.
   68 tests pass, the six of the next section among them (`test_chain.py`, `test_1` to `test_6`).
   Pinned digest (`inputs.code_digest()`): `0c600766417e78e635b602b9b6e0f22c6e13a60c3ece75589687619ad2e297c9`; without the report: `1c53bb0d9e93f1fc262427a8625eadb07ed1960f81bc700f353f823581a75e1d`. The launch writes both into `run.json`.
 - **The real run's inputs were checked read-only, with nothing solved or written:** 103 stuck and 40 control cases, E2's digests and end kinds, one complete reference group for each control case, 1,475 control ends, no stuck record without a state.
@@ -472,16 +472,17 @@ On made-up records and on development cases, in the new package's own tests:
 - **Order:** this revised plan to the coordinator; code and tests; a dry run of the whole chain on development cases; the freeze commit with the measured cost; Codex's look at the code; the coordinator's go; one launch; the report; `results.md`; its review.
 - **Dry run:** the five MANY development cases without a pass in `results/active_sensing/2026-12-23_dry_run_series_budget_throwaway/` (40 starts each, E2's settings; step 2 then runs to 40), and the MIDDLE development cases of this plan.
 - **Run folder:** `results/shape_uncertainty/<launch date>_refit_stuck_cases_in_the_fixed_family/`. Committed: one line an attempt of each method, the pools with their groups, outcomes, flags and returned candidates, the list of cases that go on, the control's comparison, the work and the times of each part, the summary. Step records stay local with checksums.
-- **The report is the only step that reads the truth.** It runs after the tables are committed, and it holds the reference refits.
-  It takes the permission for labelled seeds from `run.json` and refuses if any pinned code changed since the launch. **The tolerances, the bins, the counts of the readings and the tasks of the reference refits are pinned code.**
-  Only the report's own file, which reads, tabulates, words and draws, may change after the launch; it writes its digest and commit into its output.
+- **`numbers.py` is the only step that reads the truth.** It runs after the tables are committed, holds the reference refits, and writes every number of the report into `report.json`.
+  It takes the permission for labelled seeds from `run.json` and refuses if any pinned code changed since the launch. **Every selection, score and count is pinned code**, with the tolerances, the bins, the lines of the readings and the tasks of the reference refits.
+  `report.py` reads `report.json` alone and words, lays out and draws it. Only that file may change after the launch; it writes its own digest and commit into `report.md`.
 
 ```bash
 # after the coordinator's go; detached, one launcher a folder, "already running, do not relaunch"; --test-seeds allows E2's labelled cases
 setsid nohup nice -n 10 experiments/refit_stuck_cases/launch.sh <launch date> <workers> --test-seeds >/dev/null 2>&1 &
 # parts, in order: first_refits, settle_first (writes the list of cases that go on), extension_refits, settle_extension,
 #                  cold_refits, default_again, small_refits, settle_arms, control_refits, settle_control, wider, tables
-# last, the only step that reads the truth
+# then commit the tables; after that the only step that reads the truth (pinned), and last the wording and the figures
+PYTHONPATH=solvers:. /home/drdeng/miniconda3/envs/EMNerf/bin/python -m experiments.refit_stuck_cases.numbers --out <run> --workers <workers>
 PYTHONPATH=solvers:. /home/drdeng/miniconda3/envs/EMNerf/bin/python -m experiments.refit_stuck_cases.report \
     --out <run> --figures docs/iterations/quantify_shape_uncertainty/02_refit_stuck_cases_in_the_fixed_family/figures
 ```
@@ -521,6 +522,29 @@ None of these changes a definition, a tolerance or a count.
 4. **The lowest point above the limit beside the truth:** main at the pools of 1, 20 and 200 with its local check; cold and the smaller family at 20, provisional.
 5. **The one solve of start 0** is in the work from scratch of all four methods, not in the added work. A record without a state is counted apart.
 6. **The report** may change after the launch in its own file only; everything that sets a number of a reading is pinned.
+
+## After Codex's code review (25 December): three fixes, no new fit
+
+[Codex's review](review_code_codex.md) of the first freeze said "fix before launch". The coordinator accepted both must-fixes and both reporting details ("Third look" in its [decision](decision_plan_coordinator.md), `590441232`). `builder-opus` made them at `e9f4fe163`. No definition, tolerance or count changed.
+
+1. **Every number of the report is now pinned.** A new module, `numbers.py`, holds every selection, score and count, the guards and the reference refits. It alone imports `truth.py` and writes `report.json`.
+   `report.py` reads `report.json` alone and keeps wording, layout and plots. It leaves out rows of no case and merges the lines of one state; it counts nothing.
+   Tests: a change in any pinned file is refused before the truth is read; a change of wording leaves `report.json` byte for byte the same.
+2. **Failed calls by E2's rule** (`rule.failed_calls`), for E2's stored fits and for default again: the failures inside a fit, its final misfit and its fine check.
+   A fit whose counts are lost stands in a new count of its own. The attempt rows of default again show the final and the fine failure.
+3. **The row of a retry** reads the last pool that asked for the retry. **The data checks of the simulated object** (10 factorisations a case) are their own line of the work table, in no method's cost.
+
+**Shown on the dry run's stored records, with no fit and no solve** ([comparison](../../../../results/shape_uncertainty/2026-12-25_stuck_case_recount_comparison/comparison.md), tables at `7e250bbae`, numbers at `68cee7370`):
+- The local records and references of both dry runs were copied to two new throwaway folders and every part ran again. **No part began a task**, by the state files. The list of cases that go on, the local checks, the references and every state beside the truth came out byte for byte the same.
+- **Failed calls: 16 places changed, all from one fit** (MANY seed 4, start 17: one failure inside, a final and a fine one). Default again on MANY has 11 failed calls, not 9. MIDDLE has no change.
+- **All else is the same number for number**, apart from the new keys and columns, the wall times and the provenance. No retry occurs in the dry run, so no retry row differs.
+- I checked this with a comparison of my own, leaf by leaf over all ten tables and files of both runs: it finds the same 16 places and nothing else.
+- **82 tests pass** (68 before), the six pre-freeze tests among them.
+
+**The second freeze.** Pinned digest without the report (`run.json`, `code_but_the_report`): `5f447bc72c94b939336f05ce1672e8b1917ef98317273297c164e283c5c6de72`; of all code: `ebf2591c6ba47575ebce10081467b813702791eb76aad8db1faebb8dfe84efe6`.
+The measured cost stands: the fixes change no task. The coordinator accepted 40 to 80 core-hours, with no stop on time.
+
+**Still tested on planted records only:** a fit with lost counts, a retry, a differing pair, a wrong return and a search miss. No development record has one.
 
 ## My choices
 
