@@ -141,6 +141,20 @@ Best pair of the shape: the lower value is named and scored on the same draws, t
   But the good choice is the same for every shape: after six close pairs, a wide pair ((0,24), (36,66), (24,66), (18,54)). The per-shape number is not steady there (heavy tails) and does not clearly beat it.
 - In that setting close pairs are the poor ones (average 0.33 against 0.23 for wide pairs). At five frequencies it is the other way round.
 - Sixteen shapes carry each row, and one heavy shape moves a mean. The intervals are in the report files.
+**A rule that plans by refits** (asked by `investigator-pairs`; `plan.py`, `round0/plan_main_report.json`). It does what the ceiling does, without the truth:
+simulate each candidate's data from a stand-in truth, keep the start pairs' measured data, refit warm from the fitted state, score against the stand-in.
+Third pair, 16 shapes, picks scored on the real table:
+
+| Stand-in truths | Area error | Its scores rank the candidates like the real table (rank correlation) | Solves a shape |
+|---|---|---|---|
+| The fitted state alone, 4 draws | 0.134 | 0.19 | 15,800 |
+| The fitted state and up to 16 states of its valley | 0.110 | 0.41 | 46,700 |
+| For comparison: (48,50) 0.110, average candidate 0.139, ceiling 0.078 to 0.087 | | | |
+
+- With the fitted state alone the simulated answer is already right, so a pair that says nothing scores best. It does no better than an average pair.
+- With the valley's states it avoids poor pairs, but it lands on a good fixed pair and wins none of the fifth, at 12 times the cost of a full search.
+- So after two pairs the fitted state, even with its valley, is too far from the truth to name the shape's own best pair.
+
 - Limit: the ceiling's pool holds the truth's basin by construction. The real search misses it in half of the shapes of the last row (section 5).
 
 ### 4.4 Stuck searches and what frees them
@@ -156,11 +170,12 @@ Each variant searched the 11 missed shapes again with one thing changed:
 | Lowest frequency first, then all five | 0 | 2,600 | the same ends as before, to the digit |
 | Two lowest frequencies first | 0 | 2,900 | the same |
 | All 10 numbers free from the start | 6 | 1,400 | on all 64 shapes it loses 16 that the circle stage finds |
-| Circle, then ellipse, then all | 9 | 4,300 | |
+| Circle, then ellipse, then all | 9 | 4,300 | on all 64 shapes it loses 3 that the default finds: 59 found against 53 |
 | 32 more starts around the best end, all free | 9 | 4,200 | keeps every end of the first search |
 
 - More starts do not help, and the frequency ladder changes nothing: the circle fit lands in the same place either way.
 - What decides the basin is the way from the circle to the outline. An ellipse stage or a second search around the best end frees 9 of 11.
+- At 1.2 GHz alone it is different: there 128 starts free 4 of 8 missed shapes and the stage order frees 1 or 2 (section 5.2).
 - The baseline (circle, then all) is kept for the rounds, so every arm has the same search. The count of missed shapes is reported beside each result.
 
 ## 5. Poorer data and the valley
@@ -209,7 +224,9 @@ Pairs are the first of the fixed close order (0,2),(24,26),(48,50),(12,14),(36,3
 - They go away with more pairs: with two high frequencies, 5 to 9 of 16 at three pairs, none at six.
 - In the same settings the search fails as often as rivals appear: no passing end in 3 to 9 of 16 shapes, though the fit from the truth passes in all 16.
   At 1.2 GHz with six pairs it misses the truth's basin in 8 of 16; the ends that do pass are wrong answers that fit (area error 2.3).
-- No search variant cures that: ellipse stage frees 1 and loses 2; all free frees 2 and loses 7; a second search around the best end frees 2 and loses none.
+- The stage order does not cure that: ellipse stage frees 1 and loses 2; all free frees 2 and loses 7; a second search around the best end frees 2 and loses none.
+  More starts help here: with 128 the truth's basin is found in 12 of 16 and the median area error falls from 2.3 to 1.2, at four times the cost.
+- The wrong ends are real rivals: several centimetres off, larger and weaker bodies. In 3 of 16 shapes one fits better than the fit from the truth.
 - So one frequency at 1.2 GHz with six pairs is the setting where "two rival states" is true. `investigator-pairs` runs the user's formula there (round 3).
 
 ### 5.3 What this says about the presumption

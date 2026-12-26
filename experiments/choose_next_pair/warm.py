@@ -7,7 +7,10 @@ For each shape the pairs of a fixed order are opened one at a time, from two. Th
 
 - ``bank``: the 32 starts at every step, circle first (what the rounds do);
 - ``warm``: the bank at two pairs; then ONE fit from the last answer with all numbers free;
-- ``warm_or_bank``: the warm fit, and the bank as well only when the warm fit does not pass.
+- ``warm_or_bank``: the warm fit, and the bank as well only when the warm fit does not pass (the 95% line);
+- ``warm_or_bank_median``: the same with a tighter line: the bank as well when the warm fit's M lies above the median
+  of its chi-square. Added after the first run (files ``warm_kept_00*.json``, three arms, CPU), which showed that a warm
+  fit can pass and still sit higher than the bank's best end. Files of this run: ``warm4_<order>_<first>.json``.
 
 Each arm follows its own chain of answers. The final state is ``round0.choose`` (data only); no search reads the truth, the
 score does. Cost is counted in forward solves (a state at 48 nodes with its Jacobian), which does not depend on the load.
@@ -19,6 +22,8 @@ from pathlib import Path
 
 import numpy as np
 
+from scipy.stats import chi2
+
 from . import fitter as X
 from . import poorer as P
 from . import round0 as R
@@ -27,13 +32,14 @@ from . import table as T
 
 ORDERS = {'kept': P.KEPT, 'close12': P.CLOSE12}
 STARTS = 32
-ARMS = ('bank', 'warm', 'warm_or_bank')
+ARMS = ('bank', 'warm', 'warm_or_bank', 'warm_or_bank_median')
+QUANTILE = {'warm_or_bank': 0.95, 'warm_or_bank_median': 0.5}      # the bank is run as well when the warm fit's M lies above this quantile
 ALL_FREE = replace(X.DEFAULT, stages=((),))
 
 
 def run(folder, first, count, name):
     order, seeds = ORDERS[name], R.groups(first, count, count)[0]
-    path = folder/f'warm_{name}_{first:04d}.json'
+    path = folder/f'warm4_{name}_{first:04d}.json'
     if path.exists():
         return
     cases = [T.make_case(seed) for seed in seeds]
@@ -48,7 +54,7 @@ def run(folder, first, count, name):
         full = X.fit_many([(pairs, y, case.eta, bank) for case, y, bank in zip(cases, data, banks)])
         chosen = {'bank': [R.choose(records) for records in full]}
         cost = {'bank': [solves(records) for records in full]}
-        triggered = [False]*len(cases)
+        triggered = {arm: [False]*len(cases) for arm in ARMS}
         for arm in ARMS[1:]:
             have = [k for k in range(len(cases)) if n > 2 and last[arm][k] is not None]
             fits = X.fit_many([(pairs, data[k], cases[k].eta, np.array(last[arm][k]['q'])[None]) for k in have], ALL_FREE) if have else []
@@ -57,10 +63,10 @@ def run(folder, first, count, name):
             for k in range(len(cases)):
                 if k not in warm:                                                  # two pairs, or no answer so far: the bank
                     chosen[arm].append(chosen['bank'][k]), cost[arm].append(cost['bank'][k])
-                elif arm == 'warm' or warm[k]['passes']:
+                elif arm == 'warm' or (warm[k]['passes'] and R.level(warm[k]) <= chi2.ppf(QUANTILE[arm], warm[k]['N'])):
                     chosen[arm].append(R.choose([warm[k]])), cost[arm].append(warm[k]['solves'])
                 else:
-                    triggered[k] = True
+                    triggered[arm][k] = True
                     chosen[arm].append(R.choose(full[k]+[warm[k]])), cost[arm].append(warm[k]['solves']+cost['bank'][k])
         for arm in ARMS:
             last[arm] = chosen[arm]
@@ -69,13 +75,13 @@ def run(folder, first, count, name):
                 final = chosen[arm][k]
                 out.append(dict(seed=case.seed, order=name, n=n, arm=arm, errors=R.scored(final, case.truth), passes=bool(final and final['passes']),
                                 M=None if final is None else R.level(final), q=None if final is None else final['q'],
-                                solves=int(cost[arm][k]), solves_so_far=int(spent[arm][k]), bank_also=bool(arm == 'warm_or_bank' and triggered[k])))
+                                solves=int(cost[arm][k]), solves_so_far=int(spent[arm][k]), bank_also=bool(triggered[arm][k])))
         print(f'warm seeds {seeds[0]}-{seeds[-1]} {name} n={n}', flush=True)
     path.write_text(json.dumps(out))
 
 
 def report(folder, name):
-    rows = [row for path in sorted(folder.glob(f'warm_{name}_[0-9]*.json')) for row in json.loads(path.read_text())]
+    rows = [row for path in sorted(folder.glob(f'warm4_{name}_[0-9]*.json')) for row in json.loads(path.read_text())]
     seeds, counts, out = sorted({row['seed'] for row in rows}), sorted({row['n'] for row in rows}), dict(order=name, pairs=ORDERS[name], steps={})
     at = {(row['seed'], row['n'], row['arm']): row for row in rows}
     out['shapes'] = len(seeds)
@@ -96,9 +102,10 @@ def report(folder, name):
             entry[f'{arm}_passes'] = int(sum(row['passes'] for row in own))
             entry[f'{arm}_solves_a_step'] = float(np.mean([row['solves'] for row in own]))
             entry[f'{arm}_solves_so_far'] = float(np.mean([row['solves_so_far'] for row in own]))
-        entry['bank_also'] = int(sum(at[seed, n, 'warm_or_bank']['bank_also'] for seed in seeds))
+        for arm in ARMS[2:]:
+            entry[f'{arm}_bank_also'] = int(sum(at[seed, n, arm]['bank_also'] for seed in seeds))
         out['steps'][n] = entry
-    (folder/f'warm_{name}_report.json').write_text(json.dumps(out, indent=1))
+    (folder/f'warm4_{name}_report.json').write_text(json.dumps(out, indent=1))
     return out
 
 

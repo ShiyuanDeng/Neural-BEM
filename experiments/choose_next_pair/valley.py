@@ -106,6 +106,7 @@ def trace_many(items, settings=X.DEFAULT):
     ``directions``: for each, the last passing step on either side, its length in standard deviations, and the image
     distance and area ratio between its two ends. ``image`` and ``area_ratio``: the largest among all end states and q.
     ``ends``: the two end states (q lists) of the direction whose ends lie farthest apart in the image.
+    ``inside``: for each direction and side, the passing state half-way to the end and the end itself (dicts with q).
     """
     settings = replace(settings, stages=((),))
     model, jobs, keys = X.model_of(settings), [], []
@@ -121,16 +122,22 @@ def trace_many(items, settings=X.DEFAULT):
     for number, (pairs, y, eta, q) in enumerate(items):
         base, traced, states = S.state(np.asarray(q, float)), [], []
         mine = [(key, fit[0]) for key, fit in zip(keys, fits) if key[0] == number]
+        inside = []                                                         # passing states of the trace: half-way to each end, and each end
         for name in dict.fromkeys(key[1] for key, _ in mine):
             ends, scale = {}, next(key[4] for key, _ in mine if key[1] == name)
             for sign in (1, -1):
-                last = None
+                last, passed = None, []
                 for key, record in mine:
                     if key[1] == name and key[2] == sign:
                         if not record['passes']:
                             break
                         last = (key[3], record)
+                        passed.append(last)
                 ends[sign] = last
+                if passed:
+                    half = min(passed, key=lambda item: abs(item[0]-last[0]/2))
+                    inside += [dict(name=name, sign=sign, part=part, step=item[0], q=item[1]['q'], M=item[1]['M'])
+                               for part, item in (('half', half), ('end', last)) if part == 'end' or half is not last]
             reached = {sign: (S.state(np.array(last[1]['q'])) if last else base) for sign, last in ends.items()}
             states += [(reached[1], None if ends[1] is None else ends[1][1]['q']), (reached[-1], None if ends[-1] is None else ends[-1][1]['q'])]
             traced.append(dict(name=name, sd_a_step=scale, steps=[0 if ends[s] is None else ends[s][0] for s in (1, -1)],
@@ -142,7 +149,7 @@ def trace_many(items, settings=X.DEFAULT):
         widest = max(traced, key=lambda entry: entry['image'])
         out.append(dict(directions=[{k: v for k, v in entry.items() if k != 'ends'} for entry in traced],
                         image=max(E.image_distance(a, b) for k, a in enumerate(everything) for b in everything[k+1:]),
-                        area_ratio=max(areas)/min(areas), widest=widest['name'], ends=widest['ends'],
+                        area_ratio=max(areas)/min(areas), widest=widest['name'], ends=widest['ends'], inside=inside,
                         solves=sum(record['solves'] for _, record in mine), seconds=sum(record['seconds'] for _, record in mine)))
     return out
 
