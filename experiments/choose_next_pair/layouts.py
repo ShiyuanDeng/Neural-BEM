@@ -17,6 +17,7 @@ goes to ``fits_<part>.jsonl`` (``fits_cpu_<part>.jsonl`` with NEXT_PAIR_DEVICE=c
 """
 import argparse
 import json
+from pathlib import Path
 from time import perf_counter
 
 import numpy as np
@@ -31,10 +32,11 @@ from . import scene as S
 from . import table as T
 from .report import BELOW, CAP
 
-OUT = RR.OUT/'layouts'
+OUT = RR.OUT/('layouts' if S.SETTING == 'as now' else f'layouts_{S.SETTING_TAG}')   # another setting is a separate case
 CHOICE, CHECK = range(100, 164), range(164, 200)          # the only seeds this module reads
 KEPT = dict(kept=((0, 2), (24, 26)), kept_mirror=((0, 18), (36, 54)))   # start pairs of the sequences; the second has a mirror twin
 GRID = 2
+MAIN = Path(__file__).with_name('fixed_layouts.json')      # the main setting's choice
 STARTS = 32
 SETTINGS = X.Settings(gpu_gb=4.)
 POINTS = 64                                               # outline points of the predicted area error
@@ -150,30 +152,34 @@ def after(linear, pairs, count=40):
 
 
 def shortlist(args):
+    """One JSON a call; the calls for different numbers of pairs are independent and can run side by side."""
     started = perf_counter()
     linear, generator = Linear(CHOICE, args.turns), np.random.default_rng(20261226)
     print(f'tables {perf_counter()-started:.0f} s', flush=True)
-    out = dict(seeds=[CHOICE[0], CHOICE[-1]], turns=args.turns, free={}, regular={}, kept_next={})
-    for n in range(2, 7):
+    main_free = {int(n): p for n, p in json.loads(MAIN.read_text())['layouts']['free'].items()} if args.from_main else {}
+    out = dict(setting=S.SETTING, seeds=[CHOICE[0], CHOICE[-1]], turns=args.turns, free={}, regular={}, kept_next={})
+    for n in args.numbers:
         found = {}
-        for _ in range(args.restarts):
-            pick = generator.choice(len(linear.candidates), n, replace=False)
-            pairs, score = linear.exchange(linear.candidates[pick].tolist())
+        begin = [linear.candidates[generator.choice(len(linear.candidates), n, replace=False)].tolist() for _ in range(args.restarts)]
+        for pairs in begin+([main_free[n]] if n in main_free else []):
+            pairs, score = linear.exchange(pairs)
             if not has_twin(pairs):
                 found[canonical(pairs)] = score
         out['free'][n] = sorted(([score, pairs] for pairs, score in found.items()))
         out['regular'][n] = sorted([linear.of(spread(n, d)), d, spread(n, d)] for d in range(GRID, S.ANGLES//2+1, GRID) if not has_twin(spread(n, d)))
         print(f'n={n} {perf_counter()-started:.0f} s\n  free', *(f'{s:.4f} {p}' for s, p in out['free'][n][:4]), sep='\n    ')
+        if n in main_free:
+            print(f'  the main setting\'s layout {linear.of(main_free[n]):.4f} {canonical(main_free[n])}')
         print('  regular (score, separation)', [(round(s, 4), d) for s, d, _ in out['regular'][n]], flush=True)
-    for start, pairs in KEPT.items():                                            # the linear greedy sequence from each start
-        pairs, out['kept_next'][start] = list(pairs), {}
+    for start in args.kept:                                                      # the linear greedy sequence from each start
+        pairs, out['kept_next'][start] = list(KEPT[start]), {}
         for n in range(3, 7):
             best = after(linear, pairs)
             out['kept_next'][start][n] = dict(before=list(pairs), best=best)
             print(f'{start} n={n}', [(round(s, 4), p) for s, p in best[:10]], flush=True)
             pairs.append(best[0][1])
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT/'shortlist.json').write_text(json.dumps(out))
+    (OUT/f'shortlist{args.tag}.json').write_text(json.dumps(out))
     print(f'{perf_counter()-started:.0f} s')
 
 
@@ -187,7 +193,7 @@ def kept_rows():
     return [json.loads(line) for path in sorted(OUT.glob('fits*.jsonl')) for line in path.read_text().splitlines()]
 
 
-def fit(layouts, seeds, own=0, parts=1):
+def fit(layouts, seeds, own=0, parts=1, tag=''):
     """Fit each layout on each seed; rows that exist are skipped. ``parts`` processes share the jobs, each with a file of its own."""
     if not set(seeds) <= set(CHOICE) | set(CHECK):
         raise ValueError('Only seeds 100 to 199 are read here.')
@@ -201,7 +207,7 @@ def fit(layouts, seeds, own=0, parts=1):
     for low in range(0, len(todo), each):
         part = todo[low:low+each]
         round_.fit(part)
-        with (OUT/f'fits_{"cpu_" if cpu else ""}{own}.jsonl').open('a') as file:
+        with (OUT/f'fits_{"cpu_" if cpu else ""}{tag}{own}.jsonl').open('a') as file:
             for one in part:
                 row = round_.row(one)
                 file.write(json.dumps(dict(layout=name(one[1]), **row))+'\n')
@@ -210,7 +216,10 @@ def fit(layouts, seeds, own=0, parts=1):
 
 
 def table(layouts, seeds):
-    """Per layout: shapes, mean, median and share below 0.10 of the area error, mean image error, stuck share."""
+    """Per layout: shapes, mean, median and share below 0.10 of the area error, mean image error, stuck share.
+
+    ``found`` is the mean with the fit from the truth in place of a stuck search's answer: a diagnosis that reads the
+    truth, to tell what a layout measures from what the search misses. No layout is chosen by it."""
     at = {(r['layout'], r['seed']): r for r in kept_rows()}
     out = []
     for pairs in layouts:
@@ -218,15 +227,16 @@ def table(layouts, seeds):
         if not rows:
             continue
         area, image = (np.array([min(r['answer'][k], CAP) if 'answer' in r else CAP for r in rows]) for k in ('area_error', 'image_error'))
-        out.append(dict(layout=name(pairs), n=len(pairs), shapes=len(rows), mean=area.mean(), se=area.std(ddof=1)/np.sqrt(len(area)), median=np.median(area),
+        found = np.array([min(r['truth_start']['area_error'], CAP) if r.get('stuck', False) else a for r, a in zip(rows, area)])
+        out.append(dict(layout=name(pairs), n=len(pairs), shapes=len(rows), mean=area.mean(), found=found.mean(), se=area.std(ddof=1)/np.sqrt(len(area)), median=np.median(area),
                         below=(area < BELOW).mean(), image=image.mean(), stuck=np.mean([r.get('stuck', False) for r in rows])))
     return sorted(out, key=lambda r: (r['n'], -r['shapes'], r['mean']))
 
 
 def show(rows):
-    print('| n | layout | shapes | area mean (s.e.) | median | below 0.10 | image mean | stuck |\n|---|---|---|---|---|---|---|---|')
+    print('| n | layout | shapes | area mean (s.e.) | median | below 0.10 | image mean | stuck | area mean if found |\n|---|---|---|---|---|---|---|---|---|')
     for r in rows:
-        print(f'| {r["n"]} | {r["layout"]} | {r["shapes"]} | {r["mean"]:.3f} ({r["se"]:.3f}) | {r["median"]:.3f} | {r["below"]:.2f} | {r["image"]:.3f} | {r["stuck"]:.2f} |')
+        print(f'| {r["n"]} | {r["layout"]} | {r["shapes"]} | {r["mean"]:.3f} ({r["se"]:.3f}) | {r["median"]:.3f} | {r["below"]:.2f} | {r["image"]:.3f} | {r["stuck"]:.2f} | {r["found"]:.3f} |')
 
 
 def main():
@@ -235,11 +245,16 @@ def main():
     one = commands.add_parser('shortlist')
     one.add_argument('--turns', type=int, default=12)
     one.add_argument('--restarts', type=int, default=8)
+    one.add_argument('--numbers', type=int, nargs='*', default=[2, 3, 4, 5, 6])
+    one.add_argument('--kept', nargs='*', default=list(KEPT))
+    one.add_argument('--from-main', action='store_true', help='start an exchange from the main setting\'s free layout too')
+    one.add_argument('--tag', default='')
     for command in ('fit', 'table'):
         one = commands.add_parser(command)
         one.add_argument('layouts', nargs='?', help='a JSON file with a list of pair lists; for table: all that were fitted by default')
         one.add_argument('--seeds', default='100-163')
         one.add_argument('--part', default='0/1', help='k/m: this process fits every m-th job from the k-th')
+        one.add_argument('--tag', default='', help='in the name of the output file: launches that overlap need different ones')
     args = parser.parse_args()
     if args.command == 'shortlist':
         return shortlist(args)
@@ -247,7 +262,7 @@ def main():
         [tuple(map(int, p.split('-'))) for p in text.split()] for text in dict.fromkeys(r['layout'] for r in kept_rows())]
     seeds = RR.parse_seeds(args.seeds)
     if args.command == 'fit':
-        return fit(layouts, seeds, *map(int, args.part.split('/')))
+        return fit(layouts, seeds, *map(int, args.part.split('/')), args.tag)
     show(table(layouts, seeds))
 
 
