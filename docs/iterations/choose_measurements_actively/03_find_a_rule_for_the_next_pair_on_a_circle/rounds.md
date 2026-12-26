@@ -340,6 +340,44 @@ Evidence: `dry_confirm_a/`, `dry_confirm_b/`, `dry_confirm_a_swapped/`, `dry_con
 
 **Reading.** The mirror twin is the cleanest case of "two answers", and it is removed by geometry, not by a rule: do not let the pairs share a mirror line. The formula's first assumption holds here and its second fails: telling the two apart is easy, and it is not what limits the error.
 
-The eight CPU workers of the same run were stopped by me at 07:25 UTC, after the run on the card had delivered the whole table; they were duplicates. Their partial rows stay in `round0_mirrored_cpu/`.
+The eight CPU workers of the same run were stopped by me at 07:24 UTC, after the run on the card had delivered the whole table; they were duplicates. Their partial rows stay in `round0_mirrored_cpu/`.
 
 Evidence: `round0_mirrored_gpu/` (rows, `report.md`).
+
+## The confirmation: 512 unopened shapes (26 December, 07:18 to 07:45 UTC)
+
+**Tried.** The frozen run (plan, "Confirmation", freeze commit edc3ff075, conditions of "Before the launch"): seeds 1000 to 1511, opened once; three fixed pairs `(0,2), (24,26), (48,50)`, then pairs 4 to 6; arms: the free fixed layout of each count, the rule (`information@valley`), the rule's picks for another shape, random pairs; 32 bank starts at the first fit, then 16 and the carried answer; the mend when no state passes. One launch, no resume. Runs `confirm_a`, `confirm_b`, `confirm_a_swapped`, `confirm_b_swapped`; frozen report `confirm_a/confirmation.md`; checks `confirm_a/confirm_check.md`.
+
+**Completeness, read first.** 8,192 unique rows of 8,192 (512 seeds x 4 arms x counts 3 to 6), none missing or doubled, exit 0 of all four runs. The coordinator recounted the rows: the same.
+
+**What happened.**
+
+| Arm | n=3 | n=4 | n=5 | n=6 | mean over n = 4 to 6 | less the free layouts [95%] |
+|---|---|---|---|---|---|---|
+| free fixed layout of each count | 0.145 | 0.125 | 0.097 | 0.088 | 0.1036 | |
+| **the rule** | 0.145 | 0.112 | 0.089 | 0.082 | 0.0942 | **-0.0094 [-0.0144, -0.0046]** |
+| the rule's picks for another shape | 0.145 | 0.120 | 0.106 | 0.096 | 0.1074 | +0.0038 [-0.0015, +0.0092] |
+| random pairs | 0.145 | 0.128 | 0.118 | 0.111 | 0.1191 | +0.0155 [+0.0103, +0.0208] |
+
+**Primary, by the bands fixed beforehand: the rule is more precise** (interval wholly below zero). It is not "as good for practice" in the band's sense: the lower end is past -0.01. Size: 9% lower area error.
+
+Second read-outs, named as such:
+
+- With the values as they are (no cut at 2): -0.0155 [-0.0330, -0.0049], the same reading. No answer missing; cut values: 2 of the free layouts (largest 11.4), 1 of the rule.
+- Image error: -0.0149 [-0.0228, -0.0064]. With the answer from the bank starts only (16 starts at the later counts): -0.0086 [-0.0190, +0.0016], which touches zero.
+- The rule is better in 65.8% of the shapes; median of the paired differences -0.0059; medians over shapes 0.0585 against 0.0679.
+- The rule less its own picks given to another shape: -0.0132 [-0.0189, -0.0074], better in 68.4% of the shapes. So the gain comes from the shape, not from a good spread.
+- The free layouts less random pairs: -0.0155 [-0.0208, -0.0103] (13%); the rule less random pairs: -0.0249 [-0.0306, -0.0195] (21%).
+- By number of pairs: -0.0138 [-0.0201, -0.0079], -0.0085 [-0.0179, -0.0008], -0.0059 [-0.0116, +0.0002]: the gain shrinks as pairs are added, and six pairs alone touch zero.
+- Two answers (the answer and another passing state 0.5 or more apart in image): 0.8% of the pools at three pairs (upper 95% limit 2.0%); 5.7%, 6.8%, 5.1% at four to six pairs of the free layouts (upper limits 8.0%, 9.4%, 7.4%); 58 of 512 shapes at any count (11.3%, upper limit 14.4%). For these layouts and five frequencies only.
+- The mend was called in 10 to 16 of 2,048 pools an arm; 2 to 13 stayed without a passing state.
+- What the rule picks: a pair 10 degrees wide in 92 to 97% of its picks, at 42 to 47 different places over the shapes. It chooses where on the ring the next close pair goes.
+- Work a shape: 8,722 solves for the fits at three to six pairs (3,578 at the first fit, about 1,700 at each later one) and 0.17 s to score a pick; a fixed layout of six pairs fitted once needs about 3,500.
+
+Checks after the result (the coordinator's, from the rows; mine agree): seeds 1000 to 1255 alone -0.0079 [-0.0128, -0.0028], seeds 1256 to 1511 alone -0.0109 [-0.0194, -0.0028]; without the 5 largest gains and the 5 largest losses -0.0089 [-0.0117, -0.0060]; without the 5 largest gains only -0.0062 [-0.0099, -0.0023].
+
+A reading made after the fact, not a test: the rule at five pairs (0.089) is as precise as the free layout at six (0.088): +0.0013 [-0.0046, +0.0074]. At four against five it is not (+0.0142 [+0.0029, +0.0255]).
+
+**Reading.** On shapes it was never tuned on, the rule is more precise than the best fixed layouts found, by 9%, and the gain is the shape's own (its picks lose it on another shape). It is small, it shrinks with the number of pairs, and it costs a fit after every pair. It followed a failed development test (part 4), after a mend of failed searches that every arm shares (part 6); the three development readings before it were +0.003, -0.005 (mended) and -0.004, none separated from zero on 128 shapes.
+
+Evidence: `confirm_a/`, `confirm_b/`, `confirm_a_swapped/`, `confirm_b_swapped/`, `confirm.log`, `checks/blind_full_freeze.json`.
