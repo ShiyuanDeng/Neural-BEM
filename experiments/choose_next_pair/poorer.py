@@ -31,12 +31,14 @@ from . import table as T
 from . import valley as V
 
 CLOSE12 = ((0, 2), (24, 26), (48, 50), (12, 14), (36, 38), (60, 62), (6, 8), (30, 32))      # the first of investigator-pairs' fixed order
-LAYOUTS = dict(R.LAYOUTS, one=((0, 2),), **{f'close{n}': CLOSE12[:n] for n in (3, 4, 6, 8)})  # one: the first pair of the main start
+KEPT = ((0, 2), (24, 26), (48, 50), (16, 18), (30, 32), (8, 10))                           # layout-helper's kept order (fixed_layouts.json)
+LAYOUTS = dict(R.LAYOUTS, one=((0, 2),), kept4=KEPT[:4], **{f'close{n}': CLOSE12[:n] for n in (3, 4, 6, 8)})  # one: the first pair of the main start
 STEPS = {
     'main_5': ('main', None), 'main_3': ('main', (0, 2, 4)), 'main_2': ('main', (0, 4)), 'main_1': ('main', (2,)),
     'one_pair_5': ('one', None),
     'mirrored_5': ('two_wide', None), 'three_near_5': ('three_near', None), 'three_far_5': ('three_far', None),
     'three_near_1': ('three_near', (2,)),
+    'kept4_5': ('kept4', None),                   # four pairs, five frequencies: the start of the fair ceiling at the fifth pair
     # determined and still with rivals? (asked by investigator-pairs): few frequencies, more close pairs
     'close6_f2': ('close6', (2,)), 'close8_f2': ('close8', (2,)), 'close6_f4': ('close6', (4,)), 'close8_f4': ('close8', (4,)),
     'close3_f04': ('close3', (0, 4)), 'close4_f04': ('close4', (0, 4)), 'close6_f04': ('close6', (0, 4)),

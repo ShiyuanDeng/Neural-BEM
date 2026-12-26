@@ -60,6 +60,89 @@ It is not the project's default method (`modal_muller` + `slider`).
 Of those 278, most sat at the edge of the allowed outlines (cusp limit, crossing, reach), where the valley leaves the allowed set.
 A smaller part sat at outlines that 48 nodes resolve badly (M moved by up to 0.4% at 96 nodes).
 
-## 4. Round 0
+## 4. Round 0: what the fits showed
 
-Sections 4 and 5 are filled when the runs end; the numbers so far are in `rounds.md`.
+All on development shapes (seeds 0 to 63), 32 starts a shape, 5% noise. Sources: `round0/report.json`, `round0/honest_main.json`,
+`round0/expected_main_report.json`, `round0/stuck_main_*.json`. The scores read the truth; no fit and no choice does.
+
+### 4.1 The mirror twin
+
+A pair's data do not change when the body is mirrored in the line through the ring's centre at the mean angle of its two antennas.
+That is reciprocity, so it is exact. Pairs with the same i + j (modulo 72) share that line.
+So a layout whose pairs all share one line cannot tell the body from its mirror image: same area, another place.
+
+- Checked on seed 0 with (0,18),(36,54): the mirrored truth fits the clean data to 6e-15; the two maps are 1.13 apart in image distance.
+- Area alone cannot see it. Two answers are therefore judged by image distance (0.5 for now), with the area ratio beside it.
+- The main start (0,2),(24,26) has no shared line. The mirrored start (0,18),(36,54) is kept as a separate case.
+
+### 4.2 How often two states survive
+
+Two answers = two passing ends at least 0.5 apart in image distance (in brackets: areas 1.3 times apart).
+
+| Start layout | Shapes | A passing end | Two answers | Search missed the truth's basin | Median area error (fit from the truth) |
+|---|---|---|---|---|---|
+| main (0,2),(24,26) | 64 | 62 | 3 (2) | 11 | 0.22 (0.15) |
+| mirrored (0,18),(36,54) | 48 | 48 | 45 (1) | 7 | 1.15 (0.40) |
+| (0,24),(36,60), also mirrored | 48 | 46 | 39 (4) | 7 | 1.09 (0.51) |
+| three wide pairs (0,24),(24,48),(0,48) | 48 | 48 | 0 (0) | 1 | 0.24 (0.22) |
+| three close pairs (0,3),(24,27),(48,51) | 48 | 48 | 0 (0) | 1 | 0.10 (0.10) |
+
+- With a shared mirror line there are two answers in 84 of 96 shapes, and it is the twin. Without one: 3 of 160.
+- Three close pairs a third of the ring apart give less than half the area error of three wide pairs (0.10 against 0.24).
+- So on a start without a shared line, "two rival states" is rare. What is left is one valley (section 5).
+
+### 4.3 The ceiling: what the best possible next pair is worth
+
+Each of 136 candidate pairs is added to the start in turn and the shape is refitted. Candidates: the 66 pairs of the 30 degree grid and the 72 pairs 10 or 20 degrees wide on the 10 degree grid, less the two pairs of the start.
+
+**Scored on one noise draw, the ceiling flatters.** Main start, 16 shapes, mean area error: now 0.31, average candidate 0.15, best candidate 0.049.
+The best candidate was a close pair in 14 of 16 shapes. That looked like a 68% gain for the right pick.
+
+**On new noise the same pick is an average pair** (asked by `investigator-pairs`; three new draws on all pairs):
+
+| Candidate, named with the truth on the first draw | Area error, first draw | Area error, new draws |
+|---|---|---|
+| Best of 136 | 0.049 | 0.147 |
+| Median candidate | 0.124 | 0.144 |
+| (48,50), chosen by nobody | 0.093 | 0.119 |
+
+**The fair ceiling.** A rule has seen the start pairs, so their noise is kept; only the added pair's noise is drawn anew, six times a candidate.
+Each arm is scored on draws it was not chosen on. Main start, first 16 shapes (the other 48 follow):
+
+| Arm | Area error | Image error |
+|---|---|---|
+| Now, two pairs | 0.311 | 0.528 |
+| Average candidate | 0.139 | 0.360 |
+| Best single pair for all shapes, chosen on the other shapes | 0.111 | 0.327 |
+| (48,50) | 0.110 | 0.319 |
+| Close pair aimed at the fitted centre (no truth) | 0.116 | 0.333 |
+| Best pair of the shape, named with the truth | 0.098 | 0.291 |
+
+- Best of the shape against best single pair: 0.013 lower in area error (95% interval 0.001 to 0.027), 0.037 lower in image error (0.010 to 0.072).
+- Best single pair against the average candidate: 0.028 lower (0.010 to 0.046).
+- One noise draw moves the area error by 0.066; the candidates' true means differ by 0.050.
+- So at three pairs a rule that knew the truth could win about 12% over one good fixed pair. Most of the gain is in not choosing a poor pair.
+- Good fixed pairs are close pairs away from the two start places ((10,14), (10,12), (44,48), (46,48)). Poor ones are wide pairs and pairs beside a start pair.
+
+### 4.4 Stuck searches and what frees them
+
+"Missed" = the fit from the truth passes and lies more than 1 lower in M than every end of the 32 starts. Main start: 11 of 64 shapes.
+In 6 of the 11 the search still found a passing state a little higher (a stalled end in the same valley). In 5 its best end was far higher, and in 2 of those nothing passed.
+
+Each variant searched the 11 missed shapes again with one thing changed:
+
+| Variant | Freed, of 11 | Solves a shape | Note |
+|---|---|---|---|
+| Lowest frequency first, then all five | 0 | 2,600 | the same ends as before, to the digit |
+| Two lowest frequencies first | 0 | 2,900 | the same |
+| All 10 numbers free from the start | 6 | 1,400 | on all 64 shapes it loses 16 that the circle stage finds |
+| Circle, then ellipse, then all | 9 | 4,300 | |
+| 32 more starts around the best end, all free | 9 | 4,200 | keeps every end of the first search |
+
+- The frequency ladder changes nothing: the circle fit lands in the same place either way.
+- What decides the basin is the way from the circle to the outline. An ellipse stage or a second search around the best end frees 9 of 11.
+- The baseline (circle, then all) is kept for the rounds, so every arm has the same search. The count of missed shapes is reported beside each result.
+
+## 5. Poorer data and the valley
+
+Filled when the runs end.

@@ -1,7 +1,10 @@
 """The fair ceiling: what the best possible NEXT pair is worth on average over its own noise. Owner: investigator-fits.
 
-    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.expected run    <run folder> <first seed> <seeds> <draws> <layout>
-    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.expected report <run folder> <layout>
+    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.expected run    <run folder> <first seed> <seeds> <draws> <name>
+    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.expected report <run folder> <name>
+
+``name`` is a start layout of ``round0`` (all five frequencies; its ``pools`` must exist) or a step of ``poorer`` (a
+layout with fewer frequencies; its ``poorer`` files must exist).
 
 ``round0 ceiling`` scores each candidate on one noise draw, so its best candidate is the lowest of 137 noisy outcomes, and
 ``round0 honest`` showed that this pick is an average pair on new noise. Here the data a rule has seen stay as they are
@@ -24,17 +27,29 @@ from time import perf_counter
 
 import numpy as np
 
+from dataclasses import replace
+
 from . import fitter as X
+from . import poorer as P
 from . import round0 as R
 from . import scene as S
 from . import table as T
 
 GROUP = 4
+UNTUNED = {'kept4_5': (30, 32)}                   # the untuned pair of a setting: the next of the fixed order; (48,50) otherwise
 
 
-def run(folder, first, count, draws, name, settings=X.DEFAULT):
-    layout = R.LAYOUTS[name]
-    pools = {row['seed']: row for path in sorted(folder.glob(f'pools_{name}_*.json')) for row in json.loads(path.read_text())}
+def _setting(folder, name):
+    """The start layout, the settings, and the start layout's answer of each seed (chosen without the truth)."""
+    read = lambda pattern: [row for path in sorted(folder.glob(pattern)) for row in json.loads(path.read_text())]
+    if name in R.LAYOUTS:
+        return R.LAYOUTS[name], X.DEFAULT, {row['seed']: R.choose(row['fits']) for row in read(f'pools_{name}_[0-9]*.json')}
+    layout, frequencies = P.STEPS[name]
+    return P.LAYOUTS[layout], replace(X.DEFAULT, frequencies=frequencies), {row['seed']: row['final'] for row in read(f'poorer_{name}_[0-9]*.json')}
+
+
+def run(folder, first, count, draws, name):
+    layout, settings, answers = _setting(folder, name)
     own = R.candidates(layout)
     for seeds in R.groups(first, count, GROUP):
         path = folder/f'expected_{name}_{seeds[0]:04d}.json'
@@ -42,7 +57,7 @@ def run(folder, first, count, draws, name, settings=X.DEFAULT):
             continue
         cases, jobs, out, started = [T.make_case(seed) for seed in seeds], [], [], perf_counter()
         for case in cases:
-            now = R.choose(pools[case.seed]['fits'])
+            now = answers[case.seed]
             starts = np.array([S.numbers(case.truth)]+([] if now is None else [now['q']]))
             noise = [T.unit_noise(case.seed+10000*k) for k in range(1, draws+1)]
             for extra in own:
@@ -84,10 +99,11 @@ def _aimed(own, centre, width):
 
 
 def report(folder, name):
-    rows = [row for path in sorted(folder.glob(f'expected_{name}_*.json')) for row in json.loads(path.read_text())]
+    rows = [row for path in sorted(folder.glob(f'expected_{name}_[0-9]*.json')) for row in json.loads(path.read_text())]
     own, draws = [tuple(pair) for pair in rows[0]['candidates']], rows[0]['draws']
     half, width = draws//2, S.separation(np.array(own))
-    out = dict(layout=name, shapes=len(rows), candidates=len(own), draws=draws)
+    untuned = UNTUNED.get(name, R.UNTUNED)
+    out = dict(layout=name, shapes=len(rows), candidates=len(own), draws=draws, untuned_pair=untuned)
     for key in ('area_error', 'image_error'):
         e = np.array([[[np.nan if v is None else v for v in row] for row in entry[key]] for entry in rows], float)      # shape, candidate, draw
         mean = np.nanmean(e, 2)
@@ -99,13 +115,14 @@ def report(folder, name):
         total = np.nansum(mean, 0)
         fixed_index = np.array([np.nanargmin(total-mean[s]) for s in shapes])                              # the best single pair of the other shapes
         fixed = mean[shapes, fixed_index]
-        average, untuned = np.nanmean(mean, 1), mean[:, own.index(R.UNTUNED)]
-        arms = dict(best_of_the_shape=best, best_single_pair=fixed, average_candidate=average, untuned_48_50=untuned,
+        arms = dict(best_of_the_shape=best, best_single_pair=fixed, average_candidate=np.nanmean(mean, 1),
                     average_close=np.nanmean(mean[:, width <= 4], 1), average_wide=np.nanmean(mean[:, width > 4], 1))
+        if untuned in own:
+            arms['untuned_pair'] = mean[:, own.index(untuned)]
         for label, source in (('fitted', 'fitted_centre'), ('true', 'true_centre')):
             for steps in (2, 4):
                 have = [s for s in shapes if rows[s][source] is not None]
-                picks = np.array([_aimed(own, rows[s][source], steps) if s in have else own.index(R.UNTUNED) for s in shapes])
+                picks = np.array([_aimed(own, rows[s][source], steps) if s in have else fixed_index[s] for s in shapes])
                 arms[f'close_{5*steps}_deg_aimed_at_the_{label}_centre'] = mean[shapes, picks]
         table = {arm: _interval(values) | dict(median=float(np.median(values))) for arm, values in arms.items()}
         table['flattered_best_on_all_draws'] = _interval(flattered)
