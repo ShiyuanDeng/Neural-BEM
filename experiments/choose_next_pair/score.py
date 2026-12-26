@@ -20,19 +20,37 @@ def polygon(state):
     return shapely.Polygon(np.column_stack((z.real, z.imag)))
 
 
+def _raster(a, b, cells=1200):
+    """Areas of two outlines (found only, true only, both) counted on a grid of cells: the last resort, good to about 1e-3."""
+    from matplotlib.path import Path
+    xa, xb = (np.asarray(p.exterior.coords) for p in (a, b))
+    low, high = np.minimum(xa.min(0), xb.min(0)), np.maximum(xa.max(0), xb.max(0))
+    x, y = (low[k]+(np.arange(cells)+.5)*(high[k]-low[k])/cells for k in (0, 1))
+    grid = np.column_stack([g.ravel() for g in np.meshgrid(x, y)])
+    in_a, in_b = (Path(z).contains_points(grid) for z in (xa, xb))
+    cell = np.prod(high-low)/cells**2
+    return float((in_a & ~in_b).sum()*cell), float((in_b & ~in_a).sum()*cell), float((in_a & in_b).sum()*cell)
+
+
 def _parts(found, true):
-    """Areas: found only, true only, both."""
+    """Areas: found only, true only, both.
+
+    Exact for two simple outlines. GEOS's overlay can fail for outlines that touch along a stretch or that cross
+    themselves (a state at the end of a valley need not be simple): then the outlines are repaired, and if that fails
+    too the areas are counted on a grid. It never raises.
+    """
     a, b = polygon(found), polygon(true)
-    for grid in (None, 1e-9, 1e-7, 1e-6):                 # two outlines that touch along a stretch: GEOS's overlay can fail,
-        try:                                              # then the points are put on a grid of that many metres
-            if grid is not None:
-                a, b = (shapely.set_precision(p, grid).buffer(0) for p in (a, b))
-            both = a.intersection(b).area
-            break
+    repairs = (lambda p: p, shapely.make_valid, lambda p: shapely.make_valid(shapely.set_precision(p, 1e-8)))
+    for number, repair in enumerate(repairs):
+        try:
+            if number == 0 and not (a.is_valid and b.is_valid):
+                continue
+            x, y = repair(a), repair(b)
+            both = x.intersection(y).area
+            return max(x.area-both, 0.), max(y.area-both, 0.), both
         except shapely.errors.GEOSException:
-            if grid == 1e-6:
-                raise
-    return max(a.area-both, 0.), max(b.area-both, 0.), both
+            continue
+    return _raster(a, b)
 
 
 def errors(found, truth):

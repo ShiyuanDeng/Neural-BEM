@@ -100,3 +100,15 @@ def test_label_information_runs_from_nothing_to_log_two():
     np.testing.assert_allclose(found[[0, 3]], [0, np.log(2)], atol=1e-6)
     assert found[0] < found[1] < found[2] < found[3]
     np.testing.assert_allclose(found[2], 0.3371, atol=2e-3)                      # two signals 2 sd apart: 0.4864 bits
+
+
+def test_overlap_never_raises_and_the_grid_count_agrees_with_the_exact_areas():
+    from experiments.choose_next_pair import score as E
+    a, b = S.state(np.r_[0., 0., .03, np.zeros(6), np.log(9.)]), S.state(np.r_[.01, 0., .03, .004, 0, .003, 0, 0, .002, np.log(7.)])
+    exact = E._parts(a, b)
+    np.testing.assert_allclose(E._raster(E.polygon(a), E.polygon(b)), exact, rtol=0, atol=2e-3*a.area)
+    crossing = S.state(np.r_[0., 0., .01, .03, 0, .03, .02, 0, .03, np.log(9.)])                          # an outline that crosses itself
+    assert not E.polygon(crossing).is_valid
+    parts = E._parts(crossing, a)
+    assert all(np.isfinite(parts)) and min(parts) >= 0 and np.isfinite(E.image_distance(crossing, a))
+    assert np.isclose(E._parts(a, a)[2], E.polygon(a).area, rtol=1e-9) and E._parts(a, a)[0] < 1e-9*a.area
