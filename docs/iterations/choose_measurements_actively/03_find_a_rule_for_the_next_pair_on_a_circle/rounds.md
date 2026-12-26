@@ -61,3 +61,55 @@ Evidence: `round0_rules_stopped_after_first_step/rows.jsonl` (counts after two p
 **The one change that follows.** The opponent becomes the helper's kept order and free layouts, on the same shapes. The rule that goes on is the raw gap between the valley's two ends; beside it, information gain taken as the mean over the answer and the two ends, since the cause found is "one state is not enough where the fit is unsure".
 
 Evidence: `round1_main_start/` (rows, tables, `predicted.json`), `round0/honest_main.json`, `round0/expected_main_report.json`, `round0/expected_kept4_5_report.json`, `round0/rules_against_ceiling_main.txt`, `checks/blind_main_start.json`.
+
+## Round 2 (26 December, from 04:45 UTC)
+
+The coordinator's reading of round 1, kept: the raw gap's -0.011 is one of seven arms against a weak order; corrected for seven comparisons its interval is [-0.025, +0.003], and on the 41 never-stuck shapes it crosses zero. It is "not yet a gain". Round 2 tests it against the helper's free layouts, on shapes it was not picked on too.
+
+### Part 1: the pick of the third pair, closed
+
+**Tried.** Every rule's third-pair pick scored on `investigator-fits`' fair table (16 shapes, start noise fixed, each of 136 candidates refit on six fresh noise draws of the added pair). Then the strongest rule we could think of, run by `investigator-fits` (`plan.py`): plan by refits. Take a stand-in truth, simulate each candidate's data from it, refit, score against the stand-in, pick the candidate with the lowest mean error. Two versions: the stand-in is the fitted state alone; or the fitted state and up to 16 states of its valley that still fit the two start pairs.
+
+**What happened.** Mean area error after the third pair (`round0/rules_against_expected_main.md`, `round0/plan_main_report.json`):
+
+| Pick | area error | less the fixed pair `(48,50)` [95%] |
+|---|---|---|
+| an average candidate | 0.139 | |
+| the fixed pair `(48,50)` | 0.110 | |
+| the best single pair of the 16 shapes | 0.099 | |
+| the best pair of each shape, with the truth | 0.078 to 0.087 | |
+| information gain | 0.119 | +0.008 [-0.019, +0.042] |
+| information gain aimed at the outline | 0.104 | -0.006 [-0.023, +0.011] |
+| information gain, mean over the answer and the valley's ends | 0.115 | +0.005 [-0.024, +0.039] |
+| the same, aimed at the outline | 0.106 | -0.004 [-0.020, +0.011] |
+| the user's formula on the valley's ends | 0.126 | +0.016 [-0.009, +0.048] |
+| its held version | 0.126 | +0.016 [-0.010, +0.046] |
+| the raw gap between the valley's ends | 0.105 | -0.006 [-0.025, +0.016] |
+| the user's formula as written (2 shapes with two answers) | 0.124 | +0.009 [-0.011, +0.030] |
+| a close pair aimed at the fitted centre | 0.125 | +0.015 [-0.007, +0.041] |
+| the truth's linear model | 0.105 | -0.005 [-0.023, +0.014] |
+| plan by refits, stand-in = the fitted state | 0.134 | +0.024 [-0.006, +0.061] |
+| plan by refits, stand-ins = the fitted state and its valley | 0.110 | +0.000 [-0.022, +0.030] |
+
+1. No pick without the truth is below the fixed pair. The best ones (raw gap, outline information) equal the truth's linear model, and that model itself wins only 0.005 of the 0.02 to 0.03 that exist.
+2. Plan by refits with the fitted state alone is as poor as an average pair (0.134): in its own simulation the answer is already right, so a pair that says nothing scores best. With the valley's states it ranks the candidates better than any linear score (rank correlation with the real table 0.41 against 0.19) and lands exactly on a good fixed pair. It costs 46,700 solves a shape, twelve full searches.
+3. The averaging over the valley did not cure information gain's failure where the fit is unsure (0.115 against 0.119).
+
+**Cause.** After two pairs the fitted state, even with every state its data allow, is too far from the truth to name the shape's own best pair. What the states do tell (avoid the poor pairs) a fixed layout tells as well. The gain that exists at the third pair, 0.139 to 0.110, is the layout's.
+
+### Part 2: when is a per-shape pick worth anything? A linear look
+
+**Tried** (coordinator's question, `room.py`, no fits, reads the truth): 96 new shapes a setting; each candidate scored by the area error that the linear model at the truth predicts after adding it; the best pair of the shape against the best single fixed pair chosen on the other half of the shapes. Settings: noise 5%, 2%, 1%; centres up to 0.17 m from the ring's centre in place of 0.10 m; longer bodies (ellipse part 0.6 of the radius in place of 0.35); third and fifth pair.
+
+**What happened** (`room/room.md`). Room for a per-shape pick, in percent of the fixed pair's error [95%]:
+
+| Bodies | third pair: 5% noise | 2% | 1% | fifth pair: 5% noise | 2% | 1% |
+|---|---|---|---|---|---|---|
+| as now | 15 [12, 18] | 15 [11, 20] | 25 [20, 31] | 10 [8, 13] | 11 [8, 15] | 13 [9, 17] |
+| further out | 25 [21, 30] | 21 [17, 25] | 23 [19, 28] | 13 [12, 16] | 14 [13, 16] | 17 [14, 20] |
+| longer | 16 [13, 21] | 17 [14, 21] | 21 [17, 25] | 11 [9, 13] | 12 [9, 15] | 13 [9, 18] |
+| further out and longer | 27 [22, 32] | 20 [17, 24] | 23 [18, 28] | 15 [12, 18] | 15 [13, 18] | 16 [13, 19] |
+
+In 94 to 98% of the shapes the best pair is 10 or 20 degrees wide. Where fits exist the look agrees with them (as now, 5%: 15% here; 22% and 20% by fits at the third and fifth pair).
+
+**Reading.** Lower noise, bodies further out and longer bodies do not open the room: it stays between a tenth and a quarter. The largest value, bodies further out at the third pair, gets one run with fits (part 5), as a separate case with its own fixed layout.
