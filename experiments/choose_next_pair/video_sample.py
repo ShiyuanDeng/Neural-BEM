@@ -37,11 +37,52 @@ def usable(records):
     return [r for r in records if r['valid'] and r['M'] is not None and np.isfinite(r['M'])]
 
 
+def refits(now, y, eta, starts_of, generator):
+    """``DRAWS`` refits of the data with fresh noise from three pairs on: one end of each, and their misfits."""
+    noise = lambda: eta*(generator.standard_normal(y.shape)+1j*generator.standard_normal(y.shape))
+    kept, misfit = [], []
+    for ends in map(usable, X.fit_many([(now, y+noise(), eta, starts_of(k), None) for k in range(DRAWS)], SETTINGS)):
+        M = np.array([r['M'] for r in ends])
+        weight = np.exp(-(M-M.min())/2)
+        chosen = ends[generator.choice(len(ends), p=weight/weight.sum())]
+        kept.append(np.asarray(chosen['q'], float)), misfit.append(float(chosen['M']))
+    return np.array(kept), misfit
+
+
+def fixed_layout(seed):
+    """The same for the fixed layouts of three to six pairs (arm ``layout:free``), after the rule's own file is made.
+
+    With three pairs both arms have the same pairs and data, so the rule's refits are taken over."""
+    started, generator = perf_counter(), np.random.default_rng([20261226, 10, seed])
+    rows = [json.loads(line) for line in open(OUT/('confirm_a' if seed < 1256 else 'confirm_b')/'rows.jsonl')]
+    saved = {r['n']: r for r in rows if r['seed'] == seed and r['arm'] == 'layout:free'}
+    rule, case = json.loads((OUT/'video'/f'shapes_{seed}.json').read_text()), T.make_case(seed)
+    if saved[3]['pairs'] != rule['pairs'][:3] or not np.allclose(saved[3]['answer']['q'], rule['answers'][2]['q'], atol=1e-6):
+        raise ValueError('The two arms do not start alike.')
+    q, layouts, guesses = [np.load(OUT/'video'/f'shapes_{seed}.npz')['q'][2]], [saved[3]['pairs']], [rule['answers'][2]]
+    records = [rule['refits'][2]]
+    for n in (4, 5, 6):
+        pairs, answer = saved[n]['pairs'], saved[n]['answer']
+        bank = S.draw_starts(seed+10**6, DRAWS*BANK[False]).reshape(DRAWS, -1, S.NUMBERS)
+        kept, misfit = refits(np.array(pairs), case.measure(pairs), case.eta, lambda k: np.vstack([[answer['q']], bank[k], q[-1][k][None]]), generator)
+        q.append(kept), layouts.append(pairs)
+        guesses.append(dict(q=answer['q'], M=answer['M'], source='saved', **E.errors(S.state(answer['q']), case.truth)))
+        records.append(dict(n=n, median_misfit=float(np.median(misfit)), numbers=int(case.count(pairs))))
+        print(seed, 'fixed', records[-1], f"guess M {answer['M']:.1f} area error {guesses[-1]['area_error']:.3f}, {perf_counter()-started:.0f} s", flush=True)
+    np.savez_compressed(OUT/'video'/f'fixed_{seed}.npz', q=np.array(q), truth=S.numbers(case.truth))
+    (OUT/'video'/f'fixed_{seed}.json').write_text(json.dumps(dict(seed=seed, layouts=layouts, answers=guesses, refits=records, draws=DRAWS), indent=1))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('seeds', nargs='+', type=int)
+    parser.add_argument('--fixed', action='store_true', help='the fixed layouts of three to six pairs, for video_compare')
     args = parser.parse_args()
     (OUT/'video').mkdir(exist_ok=True)
+    if args.fixed:
+        for seed in args.seeds:
+            fixed_layout(seed)
+        return
     for seed in args.seeds:
         started, generator = perf_counter(), np.random.default_rng([20261226, 9, seed])
         half = 'confirm_a' if seed < 1256 else 'confirm_b'

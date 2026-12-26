@@ -164,3 +164,8 @@ Seed 1282 has the error path nearest to the rule's median path; seed 1488 is a h
 layout there. The unsure area comes from 200 refits a step with one more draw of the noise. Two halves of the refits agree
 within 2% to 8% of the body's area from three pairs on, and only roughly with one or two pairs (one pair: 13 against 21 body areas
 unsure). It is an illustration and changes no number above. Code: `experiments/choose_next_pair/video_sample.py` and `video.py`.
+
+[`figures/rule_against_fixed_layout.mp4`](figures/rule_against_fixed_layout.mp4) (27 s) puts the rule and the fixed layouts (`layout:free`) side by
+side on seed 1282, from the three pairs they share. Area error at 3, 4, 5, 6 pairs: rule 0.104, 0.061, 0.055, 0.046; fixed 0.104,
+0.102, 0.138, 0.050. The seed is typical for the rule's own error and not for the gap: 11% of the 512 shapes show a bigger win for
+the rule. Code: `video_sample.py --fixed` and `video_compare.py`.
