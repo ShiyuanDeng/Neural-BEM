@@ -17,6 +17,8 @@ Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/`.
 5. **Close pairs are the informative ones.** A truth-based linear look on 64 shapes: the best pair to add is 5 to 25 degrees wide in 59 of 64 shapes and sits on the body's side of the ring (median 28 degrees off its direction). The best single fixed pair reaches 0.77 to 0.87 of the per-shape best in predicted area error.
 6. Speed: 33 starts of one shape take 0.45 s on the GPU alone. Shared by nine processes it was far slower.
 
+**Corrected at 04:15 UTC: items 3 and 4 were mostly luck in the noise.** The "best pick" was the lowest of 136 noisy outcomes. `investigator-fits` scored the picks again on fresh noise (see round 1): the pair that is best on one noise draw is an average pair on the next. On 16 mirrored shapes the user's formula is +0.013 [-0.035, +0.068] from the median pick, information gain -0.030 [-0.063, +0.002] (`round0/rules_against_ceiling_two_wide.txt`); neither is a solid number, and the 64-shape run of the mirrored start replaces them.
+
 **Faults of mine, kept here.**
 
 - The first launch died at once: the fitter ran out of GPU memory at 2176 fits a call (folder `round0_rules_failed_memory`). `investigator-fits` fixed the cause at 03:25.

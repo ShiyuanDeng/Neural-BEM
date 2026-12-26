@@ -115,6 +115,17 @@ What does differ from shape to shape is how hard the shape is: the error follows
 - Decided beforehand: the rule is worth a confirmation if, at a mean of 4 and of 5 pairs, its mean area error is below the fixed count's with a 95% paired interval below zero on the development shapes. The line is then fixed on these 128 shapes and tested on new seeds. The opponent in the confirmation is `layout:free` at the same mean count.
 - It answers the user's second aim (the same precision in less run time). It is a rule for "another pair or stop", not for "which pair": I tell the coordinator before building on it.
 
+## Round 3, written 04:28 UTC: the user's formula where separate answers exist
+
+Why: with five frequencies the pools hold one answer (and the mirror twin on a mirrored start), so the formula has nothing to tell apart. `investigator-fits` counted separate passing minima in poorer but still determined data (16 shapes, 32 starts): one frequency 0.8 GHz, 6 pairs: 1 of 16; 0.4 + 1.2 GHz, 3 pairs: 2 of 16; **one frequency 1.2 GHz, 6 pairs: 7 of 16**, and there the search often ends in the wrong one (median area error 2.3) while a fit from the truth passes in 16 of 16. With one high frequency the range to the body is known up to half a wavelength (6 cm in the ground) only.
+
+- Setting, changed from the main one in ONE thing: the fit and the rules read 1.2 GHz only (`--frequencies 4`). Shapes, ring, noise and fitter as before. Start: the helper's kept six pairs; then 6 added pairs (n = 6 to 12); seeds 0 to 63; 32 starts.
+- Arms: `fixed:kept12`; `random`; `information`; the user's formula as written on the two extreme passing states, `profiled@image/fixed:kept12`; its held and raw versions; `mixture@image/information`; and for several rivals `committee/fixed:kept12`, `committee_profiled/fixed:kept12`, `committee_mixture/information` (every separate passing state; a gap counts only until two states are told apart); `oracle`.
+- Read-outs: mean and median area error over the added pairs, the share of shapes below 0.10 (a body in the wrong minimum counts 2, so the share matters most here), image error, how often each gap rule was triggered, and the same on the shapes where it was triggered at least once.
+- Decided beforehand: the formula has its use here if it is below `fixed:kept12` and not above `information` in mean area error with the paired 95% interval below zero against the fixed order; if `information` does as well, the formula's rivals add nothing that the linear model at the answer does not already hold.
+- Search: the fitter's default. If `investigator-fits`' check of an ellipse stage shows a clear gain in this setting, the round is run again with it for every arm (`--search ellipse`).
+- This scene is ours, not the user's: same bodies, one frequency. It is reported as its own case and never pooled with the five-frequency rounds.
+
 ## Rules
 
 The user's Profiled Gap as written (J and H at state 1, nothing held); the held version (J and H at the rival, disputed quantity held); the raw gap; information gain; the full refitted gap where affordable; random; evenly spaced; farthest; return to the strongest echo; the best fixed layout chosen on development shapes (the main comparison); the best pick with the truth (ceiling only).

@@ -70,6 +70,11 @@ def read_layouts(path):
     LAYOUTS.update({name: {int(n): key(pairs) for n, pairs in by.items()} for name, by in kept.get('layouts', {}).items()})
 
 
+# The numbers held in each stage of a fit (investigator-fits): circle first is the fitter's default; ``ellipse`` frees the
+# ellipse's two numbers between the circle and the whole outline.
+SEARCHES = {'default': X.DEFAULT.stages, 'ellipse': ((3, 4, 5, 6, 7, 8), (5, 6, 7, 8), ())}
+
+
 class Round:
     def __init__(self, seeds, starts, settings, truth_start=True, cases=None):
         self.cases = cases or {seed: T.make_case(seed) for seed in seeds}
@@ -299,6 +304,7 @@ def main():
     parser.add_argument('--device', default=X.DEFAULT.device)
     parser.add_argument('--gpu-gb', type=float, default=4., help='the most GPU memory of this process')
     parser.add_argument('--frequencies', type=int, nargs='*', help='indices of the frequencies that are fitted and scored (default: all five)')
+    parser.add_argument('--search', choices=tuple(SEARCHES), default='default', help='the stages of every fit, the same in every arm')
     parser.add_argument('--resume', action='store_true', help='go on after the last whole step of a run that stopped')
     parser.add_argument('--allow-confirmation', action='store_true', help='seeds from 1000 on: only after the coordinator said go')
     args = parser.parse_args()
@@ -309,13 +315,15 @@ def main():
         read_layouts(args.layouts)
     out = OUT/args.name
     out.mkdir(parents=True, exist_ok=True)
-    settings = X.Settings(device=args.device, gpu_gb=args.gpu_gb, frequencies=tuple(args.frequencies) if args.frequencies else None)
+    settings = X.Settings(device=args.device, gpu_gb=args.gpu_gb, frequencies=tuple(args.frequencies) if args.frequencies else None,
+                          stages=SEARCHES[args.search])
     candidates = S.all_pairs(args.grid)
     commit = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'experiments/choose_next_pair'], capture_output=True, text=True).stdout
     manifest = dict(seeds=args.seeds, arms=args.arms, start=args.start, first=args.first, steps=args.steps, starts=args.starts, grid=args.grid,
                     sequences={k: list(v) for k, v in SEQUENCES.items()}, layouts={k: {str(n): list(p) for n, p in v.items()} for k, v in LAYOUTS.items()},
-                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies))
+                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search,
+                                                   stages=[list(stage) for stage in settings.stages]))
     manifest_file = out/('run_resumed.json' if args.resume and (out/'run.json').exists() else 'run.json')
     manifest_file.write_text(json.dumps(dict(manifest, commit=commit, uncommitted=dirty.split('\n')[:-1]), indent=1))
 
