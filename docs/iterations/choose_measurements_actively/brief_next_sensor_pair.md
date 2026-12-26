@@ -1,6 +1,6 @@
-# Brief for `investigator-pairs`: find a rule for the next sensor pair on a circle
+# Brief for `investigator-pairs` and `investigator-fits`: find a rule for the next sensor pair on a circle
 
-Written 26 December 2026, about 02:50 UTC, by the coordinator (`wA:p1`). You are `investigator-pairs`, a new investigator. You report to the coordinator.
+Written 26 December 2026, about 02:50 UTC, by the coordinator (`wA:p1`). Two new investigators, `investigator-pairs` and `investigator-fits`, work on it side by side and report to the coordinator.
 `investigator-fable` (`wE:p1`) is closing another activity (the stuck cases); do not take over its work.
 
 ## The user's words
@@ -22,6 +22,21 @@ The user's formula, "Profiled Gap":
     a*   = argmax_a S(a)
 
 Its stated limitation: local, linearised, pairwise; no guarantee of the largest uncertainty reduction after the nonlinear inversion.
+
+Added while this was being set up: "if gpu allows then run multiple at once. also you know you can use more than one investigators and them can use more subagents"
+
+## Who does what
+
+| | `investigator-pairs` (lead) | `investigator-fits` |
+|---|---|---|
+| Owns | the rules, the rounds, the confirmation, `plan.md`, `rounds.md`, `results.md` | the fitter, the search for second states, the ceiling, run time, `fits.md` |
+| First | the scene, the shapes, the table of all pairs, the rules' scores | one fast fitter for many shapes and starts at once; time it on CPU and on GPU |
+| Then | which rule picks better, and why one fails | round 0: how often two states survive, what the best possible pick gains, how often a fit is stuck and what frees it |
+
+- One shared code folder, each file with one owner. **Agree the interface in the first minutes** by message (`herdr agent prompt <name>`): how a shape, a pair, the measured table, a fitted state and a fit's outcome are written. `investigator-pairs` commits it, and has the last word if you disagree.
+- Do not wait for each other: until the shared part exists, use a small stand-in.
+- **Both may open subagents** for independent work, such as one a rule family or one a cause of failure. Give each its own files. Do not send out a check you can do in a few calls.
+- **Several runs may go at once** if the machine allows. Measure first: the GPU is worth using only if it is faster for these small systems in a batch, and its Bessel functions must be accurate enough (`torch.special` is known to be wrong near 1e-6). Before each launch tell the other your process, workers and GPU memory; together at most about 20 CPU workers, 28 GB of GPU memory, and 8 GB of main memory left free.
 
 ## The question
 
@@ -70,7 +85,7 @@ No rule reads the truth or the unopened measurements when it picks.
 ## Time and machine
 
 - **About 8 hours in all: aim for the final report by 10:45 UTC on 26 December.** Size the rounds for that: time one case before you quote a total, make early rounds small. A run that is producing results is never stopped because of time; no launcher has a stop on time.
-- 24 threads, 62 GB, GPU free. The stuck-case run (process 271312) still holds 20 workers for its last step; start small until it ends. `nice -n 10`; leave a few threads for the other user; watch memory, not only the worker count. Free disk is 19 GB: warn me under 4 GB, delete nothing.
+- 24 threads, 62 GB, one RTX 5090 with 32 GB, free now. The stuck-case run (process 271312) still holds 20 workers for its last step; start small until it ends. `nice -n 10`; leave a few threads for the other user; watch memory, not only the worker count. Free disk is 19 GB: warn me under 4 GB, delete nothing.
 
 ## How to work
 
@@ -78,8 +93,8 @@ No rule reads the truth or the unopened measurements when it picks.
 - Keep `rounds.md` there: one short entry a round with what was tried, what happened, the cause, and the one change that follows. Failed rounds stay in.
 - New code in a new folder under `experiments/`. Tests only where a mistake would change an answer. Do not touch `solvers/`, nor, until I say the stuck-case run has ended, `experiments/refit_stuck_cases/`, `experiments/quantify_shape_uncertainty/`, `experiments/tell_missed_from_ambiguous/` or `experiments/fit_space_time_shapes/parallel.py`; importing them is fine.
 - **Before a confirmation block is opened:** commit the frozen rule and code, and ask me; Codex checks it and I decide quickly.
-- Message me after each round in five lines or fewer: what was tried, the result, the cause, the next change. Ask me at any time; do not wait for the user.
-- You may open a helper in your own tab (Opus for code). Never approve another agent's permission prompt.
+- `investigator-pairs` messages me after each round in five lines or fewer: what was tried, the result, the cause, the next change. Ask me at any time; do not wait for the user.
+- Pane helpers go in your own tab (Opus for code). Never approve another agent's permission prompt.
 - Commit and push after each run, by path, own files only; the source files in this folder are local and never staged; `AGENTS.md` is not to be edited. No branch or worktree.
-- Your handoff note goes under `handoffs/investigator-pairs/` (see `handoffs/README.md`); keep it current, and hand off at about 300k tokens.
+- Your handoff note goes under `handoffs/<your name>/` (see `handoffs/README.md`); keep it current, and hand off at about 300k tokens.
 - **At the end:** `results.md` with the answer in plain words first, one main figure, every round, and what the result does not show.
