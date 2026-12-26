@@ -107,9 +107,12 @@ The honest ceiling (16 shapes, fresh noise): truth-chosen best pair 0.147, media
 What does differ from shape to shape is how hard the shape is: the error follows the relative noise (rank correlation +0.8) and the fit's own predicted area error (+0.89 at n = 3, no truth read).
 
 - Question: with one fixed order of pairs, does "go on while the fit's own predicted area error is above a line" give a lower mean area error than the same number of pairs for every shape, at the same mean number of pairs? Or the same error with fewer pairs?
-- Run `round2_budget_curves`: one arm `fixed:close12` (10-degree pairs every 30 degrees), seeds 0 to 127, 32 starts, n = 2 to 12. The stop lines are tried afterwards on the saved answers, without new fits.
+- Run `round2_budget_curves`: one arm `fixed:kept12`, seeds 0 to 63 and 200 to 263, 32 starts, n = 2 to 12. The stop lines are tried afterwards on the saved answers, without new fits.
+  `kept12` is `layout-helper`'s kept order of six pairs (chosen by fits on seeds 100 to 163), then six more by a greedy search with the truth's linear model on the same seeds. Changed at 04:12 UTC, before the run: my first order `close12` repeats its three axes from the other side, which the linear model rates 8% worse at 4 to 6 pairs.
+- Run `round1_free_layouts`: `layout:free` (the helper's best layout for each count, 2 to 6) on the same 128 shapes. It is the main opponent of every rule, the stop rule included.
+- The fair ceiling at n = 3 (`investigator-fits`, 16 shapes, start noise fixed, picks scored on fresh noise): with the truth 0.098, best fixed pair 0.111, `(48,50)` 0.110, an average pair 0.139. So a per-shape pick of the third pair can win 12% at most.
 - The predicted area error is `rules.predicted_area_error` at the answer with the answer's own Jacobian: no truth, no unopened pair.
-- Decided beforehand: the rule is worth a confirmation if, at a mean of 4 and of 6 pairs, its mean area error is below the fixed count's with a 95% paired interval below zero on the development shapes. The line is then fixed on seeds 0 to 127 and tested on new seeds.
+- Decided beforehand: the rule is worth a confirmation if, at a mean of 4 and of 5 pairs, its mean area error is below the fixed count's with a 95% paired interval below zero on the development shapes. The line is then fixed on these 128 shapes and tested on new seeds. The opponent in the confirmation is `layout:free` at the same mean count.
 - It answers the user's second aim (the same precision in less run time). It is a rule for "another pair or stop", not for "which pair": I tell the coordinator before building on it.
 
 ## Rules

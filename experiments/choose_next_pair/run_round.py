@@ -41,7 +41,10 @@ OUT = Path('results/active_sensing/2026-12-26_next_pair_on_a_circle')
 SEQUENCES = {'even': ((0, 18), (36, 54), (18, 36), (0, 54), (9, 27), (45, 63), (27, 45), (9, 63)),
              'close': ((0, 2), (24, 26), (48, 50), (12, 14), (36, 38), (60, 62)),
              # the same six, then the six directions between them: 10-degree pairs every 30 degrees round the ring
-             'close12': ((0, 2), (24, 26), (48, 50), (12, 14), (36, 38), (60, 62), (6, 8), (30, 32), (54, 56), (18, 20), (42, 44), (66, 68))}
+             'close12': ((0, 2), (24, 26), (48, 50), (12, 14), (36, 38), (60, 62), (6, 8), (30, 32), (54, 56), (18, 20), (42, 44), (66, 68)),
+             # layout-helper's kept order (its first six, chosen by fits on seeds 100 to 163), then six more by a greedy
+             # search with the truth's linear model on the same seeds (04:12 UTC): for the runs that go beyond six pairs
+             'kept12': ((0, 2), (24, 26), (48, 50), (16, 18), (30, 32), (8, 10), (36, 38), (42, 44), (20, 22), (54, 56), (64, 66), (60, 62))}
 LAYOUTS = {}
 CHUNK = 24                                                # states in one batch of whole tables with Jacobians (4 MB each)
 FITS = 4096                                               # fits in one call of the fitter (it chunks its own solves)
