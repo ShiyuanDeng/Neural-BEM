@@ -2,7 +2,8 @@
 
 Owner: investigator-pairs. Plan: docs/iterations/choose_measurements_actively/05_fit_six_fixed_pairs_at_once_against_the_rule/plan.md.
 
-    PYTHONPATH=solvers:. nice -n 10 python -m experiments.choose_next_pair.six_at_once
+    PYTHONPATH=solvers:. nice -n 10 python -m experiments.choose_next_pair.six_at_once              both optimisations
+    PYTHONPATH=solvers:. nice -n 10 python -m experiments.choose_next_pair.six_at_once --refits     then what the data leave open
 
 Fixed: the six even pairs are all measured before anything starts; one fit of the six together from each of the 308
 circles of ``even_ring.circles``. Rule: the first three pairs are measured before anything starts and fitted together
@@ -15,7 +16,12 @@ off the frozen fitter by running it again with its step limit at 0, 1, 2, ...: t
 the states after each accepted step. The last one is checked against the fit's own end.
 
 Check only, never shown and never used: for the rule's pairs at 4, 5 and 6, a fit from the 308 circles.
+
+``--refits``: the 200 refits with fresh noise of ``even_ring`` for each settled shape's pairs: the fixed six, and the
+rule's three, four, five and six. Saved refits of activity 04 are taken over where the pair list is the same (same
+data, same draws, same circles); the others are made by the same function.
 """
+import argparse
 import json
 import subprocess
 from dataclasses import replace
@@ -29,6 +35,7 @@ from . import rules as R
 from . import scene as S
 from . import score as E
 from . import table as T
+from . import even_ring as A
 from .even_ring import EVEN, RULE, SEED, circles
 from .run_round import OUT, Round, key, next_pair
 
@@ -78,8 +85,8 @@ def from_circles(pairs, case, bank):
 
 
 def checked(states, end):
-    """The path must end where the fit itself ended. Last steps that move no number by 1e-9 are round-off and are cut."""
-    while len(states) > 1 and np.abs(np.array(states[-1]['q'])-np.array(states[-2]['q'])).max() < 1e-9:
+    """The path must end where the fit itself ended. A state beyond the fit's own number of steps is round-off and is cut."""
+    while len(states) > 1 and states[-1]['step'] > end['steps']:
         states.pop()
     gap = float(np.abs(np.array(states[-1]['q'])-np.array(end['q'])).max())
     if gap > 1e-6:
@@ -87,7 +94,35 @@ def checked(states, end):
     return gap
 
 
+def refits(seed):
+    """Refits for the pairs of every settled shape: {'fixed': (200, 10), 'rule': (4, 200, 10)}, taken over where saved."""
+    started, out = perf_counter(), OUT/'six_at_once'
+    note, case, bank = json.loads((out/f'paths_{seed:04d}.json').read_text()), T.make_case(seed), A.refit_bank(seed)
+    saved = {}                                                                   # pair list -> the saved refits of activity 04
+    for arm in ('fixed', 'rule'):
+        rows = json.loads((OUT/'even_ring'/f'{A.name(arm, seed, True)}.json').read_text())['rows']
+        kept = np.load(OUT/'even_ring'/f'{A.name(arm, seed, True)}_refits.npz')
+        for row in rows:
+            saved.setdefault(key(row['pairs']), (kept['q'][row['n']-1], kept['M'][row['n']-1], f"even_ring/{A.name(arm, seed, True)}_refits.npz, count {row['n']}"))
+    q, records = {}, []
+    for label, pairs in [('fixed', note['fixed']['pairs'])]+[(f"rule {stage['n']}", stage['pairs']) for stage in note['rule']]:
+        if key(pairs) in saved:
+            q[label], least, source = saved[key(pairs)]
+            record = dict(taken_over=source, median_misfit=float(np.median(least)))
+        else:
+            q[label], least, record = A.refit_pairs(seed, case, key(pairs), bank)
+        records.append(dict(label=label, pairs=pairs, **record))
+        print(records[-1], flush=True)
+    np.savez_compressed(out/f'refits_{seed:04d}.npz', fixed=q['fixed'], rule=np.array([q[f"rule {stage['n']}"] for stage in note['rule']]), truth=np.array(note['truth']))
+    (out/f'refits_{seed:04d}.json').write_text(json.dumps(dict(seed=seed, draws=A.DRAWS, starts=A.REFIT_STARTS, refits=records, seconds=perf_counter()-started), indent=1))
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--refits', action='store_true')
+    args = parser.parse_args()
+    if args.refits:
+        return refits(SEED)
     started, seed = perf_counter(), SEED
     case, bank, candidates = T.make_case(seed), circles(seed), S.all_pairs(2)
     out = OUT/'six_at_once'

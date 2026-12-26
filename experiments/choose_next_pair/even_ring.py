@@ -135,11 +135,39 @@ def draw(seed, k, pair):
     return parts[:, 0]+1j*parts[:, 1]
 
 
+def refit_pairs(seed, case, pairs, bank):
+    """``DRAWS`` refits of one pair list: (the kept ends (DRAWS, 10), their misfits, a record). ``bank``: (DRAWS, starts, 10) circles."""
+    pairs, n, begun = [tuple(p) for p in pairs], len(pairs), perf_counter()
+    y, line = case.measure(pairs), float(chi2.ppf(.95, case.count(pairs)))
+    noise = case.eta*np.array([np.column_stack([draw(seed, k, pair) for pair in pairs]) for k in range(DRAWS)])
+    jobs = [(np.array(pairs), y+noise[k], case.eta, bank[k], None) for k in range(DRAWS)]
+    pools, each = [], FITS//REFIT_STARTS
+    for at in range(0, DRAWS, each):
+        pools += X.fit_many(jobs[at:at+each], REFIT_SETTINGS)
+    kept, least, valid = [], [], []
+    for k, pool in enumerate(pools):
+        ends = [r for r in pool if r['valid'] and r['M'] is not None and np.isfinite(r['M'])]
+        M = np.array([r['M'] for r in ends])
+        weight = np.exp(-(M-M.min())/2)
+        if n == 1:                                                               # as many unknowns as numbers: every end that fits counts the same
+            weight = (M <= max(M.min(), line)).astype(float)
+        chosen = ends[np.random.default_rng([20261226, 12, seed, n, k]).choice(len(ends), p=weight/weight.sum())]
+        kept.append(chosen['q']), least.append(float(chosen['M'])), valid.append(len(ends))
+    record = dict(n=n, median_misfit=float(np.median(least)), N=int(case.count(pairs)), least_valid_ends=int(min(valid)),
+                  solves=int(sum(r['solves'] for pool in pools for r in pool)), seconds=perf_counter()-begun)
+    return np.array(kept), np.array(least), record
+
+
+def refit_bank(seed):
+    """The circles of each refit: the same in every arm and at every count."""
+    return S.draw_starts(seed+10**6, DRAWS*REFIT_STARTS).reshape(DRAWS, REFIT_STARTS, S.NUMBERS)
+
+
 def refits(arm, seed):
     """``DRAWS`` refits of every count of the arm's saved fits, from circles only. With noise only."""
     started, out = perf_counter(), OUT/'even_ring'
     note, case = json.loads((out/f'{name(arm, seed, True)}.json').read_text()), T.make_case(seed)
-    bank = S.draw_starts(seed+10**6, DRAWS*REFIT_STARTS).reshape(DRAWS, REFIT_STARTS, S.NUMBERS)
+    bank = refit_bank(seed)
     other = out/f"{name('fixed', seed, True)}_refits.npz"                        # the same pairs, draws and circles: taken over
     other = np.load(other) if arm != 'fixed' and other.exists() else None
     q, misfit, records = [], [], []
@@ -149,24 +177,9 @@ def refits(arm, seed):
             q.append(other['q'][n-1]), misfit.append(other['M'][n-1])
             records.append(dict(n=n, taken_over='the fixed arm has the same pairs, draws and circles', median_misfit=float(np.median(misfit[-1]))))
             continue
-        y, begun = case.measure(pairs), perf_counter()
-        noise = case.eta*np.array([np.column_stack([draw(seed, k, pair) for pair in pairs]) for k in range(DRAWS)])
-        jobs = [(np.array(pairs), y+noise[k], case.eta, bank[k], None) for k in range(DRAWS)]
-        pools, each = [], FITS//REFIT_STARTS
-        for at in range(0, DRAWS, each):
-            pools += X.fit_many(jobs[at:at+each], REFIT_SETTINGS)
-        kept, least, valid = [], [], []
-        for k, pool in enumerate(pools):
-            ends = [r for r in pool if r['valid'] and r['M'] is not None and np.isfinite(r['M'])]
-            M = np.array([r['M'] for r in ends])
-            weight = np.exp(-(M-M.min())/2)
-            if n == 1:                                                           # as many unknowns as numbers: every end that fits counts the same
-                weight = (M <= max(M.min(), row['line95'])).astype(float)
-            chosen = ends[np.random.default_rng([20261226, 12, seed, n, k]).choice(len(ends), p=weight/weight.sum())]
-            kept.append(chosen['q']), least.append(float(chosen['M'])), valid.append(len(ends))
-        q.append(np.array(kept)), misfit.append(np.array(least))
-        records.append(dict(n=n, median_misfit=float(np.median(least)), N=row['N'], least_valid_ends=int(min(valid)), solves=int(sum(r['solves'] for pool in pools for r in pool)),
-                            seconds=perf_counter()-begun))
+        kept, least, record = refit_pairs(seed, case, pairs, bank)
+        q.append(kept), misfit.append(least)
+        records.append(record)
         print(arm, seed, records[-1], flush=True)
     np.savez_compressed(out/f'{name(arm, seed, True)}_refits.npz', q=np.array(q), M=np.array(misfit), truth=S.numbers(case.truth))
     (out/f'{name(arm, seed, True)}_refits.json').write_text(json.dumps(dict(seed=seed, arm=arm, draws=DRAWS, starts=REFIT_STARTS, refits=records, seconds=perf_counter()-started), indent=1))
