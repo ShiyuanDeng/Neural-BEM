@@ -116,28 +116,29 @@ Each arm is scored on draws it was not chosen on. Main start, first 16 shapes (t
 | Best single pair for all shapes, chosen on the other shapes | 0.111 | 0.327 |
 | (48,50) | 0.110 | 0.319 |
 | Close pair aimed at the fitted centre (no truth) | 0.116 | 0.333 |
-| Best pair of the shape, named with the truth | 0.098 | 0.291 |
+| Best pair of the shape, named with the truth on three draws | 0.098 | 0.291 |
 
-- Best of the shape against best single pair: 0.013 lower in area error (95% interval 0.001 to 0.027), 0.037 lower in image error (0.010 to 0.072).
-- Best single pair against the average candidate: 0.028 lower (0.010 to 0.046).
+- The best single pair against the average candidate: 0.028 lower (95% interval 0.010 to 0.046).
 - One noise draw moves the area error by 0.066; the candidates' true means differ by 0.050.
-- So at three pairs a rule that knew the truth could win about 12% over one good fixed pair. Most of the gain is in not choosing a poor pair.
 - Good fixed pairs are close pairs away from the two start places ((10,14), (10,12), (44,48), (46,48)). Poor ones are wide pairs and pairs beside a start pair.
-- The best pair of a shape is chosen on three draws, so with noise; chosen and scored on the same six draws it gives 0.073. The true value lies between 0.073 and 0.098.
+- In this table the best pair of a shape is named on three draws, so partly by luck, and 0.098 is too high.
+  The 12 best candidates of each shape got 18 more draws: named on 15 draws and scored on 9 others it gives 0.087; named and scored on all 24, 0.078. The true value lies between.
+- So a rule that knew the truth could win about a fifth over one good fixed pair (0.024 in area error, interval 0.010 to 0.042). Most of the gain over an average pair is in not choosing a poor pair.
 
 **The same ceiling in two other settings** (16 shapes each; `round0/expected_kept4_5_report.json`, `round0/expected_close6_f4_report.json`):
 
 | Setting | Now | Average candidate | One good fixed pair | Best pair of the shape, with the truth | One draw moves it by | Candidates differ by |
 |---|---|---|---|---|---|---|
-| Third pair, five frequencies, start (0,2),(24,26) | 0.311 | 0.139 | 0.110 | 0.098 | 0.066 | 0.050 |
-| Fifth pair, five frequencies, start (0,2),(24,26),(48,50),(16,18) | 0.115 | 0.094 | 0.077 | 0.067 | 0.049 | 0.028 |
-| Seventh pair, 1.2 GHz only, start of six close pairs | 2.98 | 0.280 | 0.105 | 0.113 | 0.49 | 0.42 |
+| Third pair, five frequencies, start (0,2),(24,26) | 0.311 | 0.139 | 0.099 to 0.111 | 0.078 to 0.087 | 0.066 | 0.050 |
+| Fifth pair, five frequencies, start (0,2),(24,26),(48,50),(16,18) | 0.115 | 0.094 | 0.073 to 0.077 | 0.056 to 0.061 | 0.049 | 0.028 |
+| Seventh pair, 1.2 GHz only, start of six close pairs | 2.98 | 0.280 | 0.105 | 0.071 to 0.151 | 0.49 | 0.42 |
 
-(Mean area error. The good fixed pairs are (48,50), (30,32) and (0,24).)
+(Mean area error. Fixed pair: the lower value is the best pair over all 16 shapes, a little flattered; the higher one is (48,50) or (30,32), chosen by nobody. In the last row it is (0,24).
+Best pair of the shape: the lower value is named and scored on the same draws, the higher one on separate draws.)
 
-- With five frequencies the room for a per-shape pick does not grow with more pairs: 0.013 below a good fixed pair at the third pair, 0.010 at the fifth.
+- With five frequencies the room for a per-shape pick is about a fifth of the error at the third pair and at the fifth alike: 0.01 to 0.03 in area error. It does not grow with more pairs.
 - With one high frequency the choice matters a great deal: 0.105 for a good pair, 0.28 for an average one, 0.6 for a poor one.
-  But the good choice is the same for every shape: after six close pairs, a wide pair ((0,24), (36,66), (24,66), (18,54)). The best pair of the shape is no better (0.07 to 0.11).
+  But the good choice is the same for every shape: after six close pairs, a wide pair ((0,24), (36,66), (24,66), (18,54)). The per-shape number is not steady there (heavy tails) and does not clearly beat it.
 - In that setting close pairs are the poor ones (average 0.33 against 0.23 for wide pairs). At five frequencies it is the other way round.
 - Sixteen shapes carry each row, and one heavy shape moves a mean. The intervals are in the report files.
 - Limit: the ceiling's pool holds the truth's basin by construction. The real search misses it in half of the shapes of the last row (section 5).
