@@ -126,6 +126,18 @@ The coordinator's points on round 1: the raw gap's -0.011 is one of seven arms a
 - The stop rule (first part): pairs saved and computing time are reported apart; the rule refits after every pair, a fixed layout fits once.
 - When is a per-shape pick worth anything (coordinator, 04:50): a truth-based linear look, no fits, of the best pair of the shape against the best single fixed pair, for noise of 1, 2 and 5% and for bodies further from the centre or longer; then one run with fits where the room is clearly larger, against a fixed layout chosen for that setting. Changed settings are separate cases.
 
+## Round 2, third part, written 05:07 UTC: bodies further out, a separate case
+
+The linear look (`room.py`, `rounds.md` round 2 part 2) gives the largest room for a per-shape pick to bodies further from the ring's centre: 25% [21, 30] at the third pair against 15% as now. One run with fits there, as the coordinator asked.
+
+- Setting `further out`: truth centres uniform in a disc of 0.17 m in place of 0.10 m; the starts use the same disc. Ring, noise size, frequencies, fitter and lines unchanged. Chosen for a whole process by `NEXT_PAIR_SETTING='further out'`; its clean tables have their own cache and its run names carry `further_out`. Never pooled with the main setting.
+- Fixed layouts for that setting: `layout-helper` chooses them on seeds 100 to 163 as for the main one (`fixed_layouts_further_out.json`): the kept order from `(0,2), (24,26)` and the free layouts for 3 to 6 pairs.
+- Ceiling by fits: `investigator-fits`, seeds 0 to 15, third pair, six draws and the refinement (`round0_further_out/`).
+- Run `round2_further_out_rules`: seeds 0 to 63, start `(0,2), (24,26)`, 4 added pairs, 32 starts. Arms: `layout:free` (the reference), `fixed:kept`, `raw@valley`, `information`, `profiled@valley`, `oracle`.
+- Decided beforehand: a rule is better there if its mean area error over the added pairs is below `layout:free` with the paired 95% interval below zero. If none is, the case says that the larger room of the linear look cannot be reached without the truth, as in the main setting.
+
+Also by `investigator-fits`, in its own files: a greedy sequence that knows the truth (the per-shape best pair by the fair ceiling at each step, n = 3 to 6, against the kept order) to see whether the room adds up over a sequence; and a warm refit (`fitter.fit_next`: one fit from the last answer, the 32-start bank only when the warm fit's misfit is above the median of its chi-square) for the run-time aim. The stop rule's computing time is reported with the bank and with `fit_next`.
+
 ## Round 3, written 04:28 UTC: the user's formula where separate answers exist
 
 Why: with five frequencies the pools hold one answer (and the mirror twin on a mirrored start), so the formula has nothing to tell apart. `investigator-fits` counted separate passing minima in poorer but still determined data (16 shapes, 32 starts): one frequency 0.8 GHz, 6 pairs: 1 of 16; 0.4 + 1.2 GHz, 3 pairs: 2 of 16; **one frequency 1.2 GHz, 6 pairs: 7 of 16**, and there the search often ends in the wrong one (median area error 2.3) while a fit from the truth passes in 16 of 16. With one high frequency the range to the body is known up to half a wavelength (6 cm in the ground) only.
