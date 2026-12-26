@@ -381,3 +381,11 @@ A reading made after the fact, not a test: the rule at five pairs (0.089) is as 
 **Reading.** On shapes it was never tuned on, the rule is more precise than the best fixed layouts found, by 9%, and the gain is the shape's own (its picks lose it on another shape). It is small, it shrinks with the number of pairs, and it costs a fit after every pair. It followed a failed development test (part 4), after a mend of failed searches that every arm shares (part 6); the three development readings before it were +0.003, -0.005 (mended) and -0.004, none separated from zero on 128 shapes.
 
 Evidence: `confirm_a/`, `confirm_b/`, `confirm_a_swapped/`, `confirm_b_swapped/`, `confirm.log`, `checks/blind_full_freeze.json`.
+
+## Corrections after the review of the report (26 December, 07:55 UTC; no number changes)
+
+- **"The two ends of the valley"**, as this log calls them from round 1 on, are two states estimated from a linear model round the fitted answer (`rules.valley_ends`): the answer moved both ways along the direction in which the map changes most for the least rise of the linearised misfit, as far as the 95% line. They are never refitted or checked to fit the data, and 6 of the confirmation's 1,536 picks start from an answer that itself does not pass. `investigator-fits`' valley walk (`valley.py`) is a different thing and is not used by the rule. Found by `reviewer-codex`.
+- "Two answers exist in x% of the pools" means throughout: our search found the answer and another passing state 0.5 or more apart in image. On the mirrored start every shape has a twin by geometry; the search found a far-apart rival in 60 of 64 shapes, 56 of them the twin.
+- The cost of a fixed layout fitted once (about 3,500 solves) is an estimate from the first fits; in the confirmation the fixed layouts were fitted at every count too (8,732 solves against the rule's 8,722). "About 2.5 times the solves" is a projection.
+- The rule at five pairs and the fixed layout at six had similar observed errors; no saving of pairs is claimed.
+- Data and fit come from two programs that share no code (`modal_muller` and `model.py`, agreeing to 1e-8). Every true shape lies inside the fitted family.
