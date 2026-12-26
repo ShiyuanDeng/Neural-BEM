@@ -235,6 +235,23 @@ The user's formula starts from two states that both fit. In this scene, with 5% 
 - two separate states exist only when the layout shares a mirror line, or when the low frequencies are left out;
 - otherwise the doubt is one valley, and its two ends can stand in for the two states (`valley.ends`, used by `investigator-pairs` from round 2).
 
-## 6. Run time of a sequence
+## 6. Run time of a sequence: refit from the last answer
 
-Filled when the warm-refit run ends.
+The user's second aim is the same precision in less run time. After each new pair the rounds search again from 32 starts.
+`warm.py` compares that with refits from the last answer, on the same data: 64 shapes, layout-helper's kept order
+(0,2),(24,26),(48,50),(16,18),(30,32),(8,10) from two to six pairs, five frequencies. Source: `round0/warm4_kept_report.json`.
+Cost is counted in forward solves (one state at 48 nodes with its Jacobian), which does not depend on the load of the machine.
+
+| Search after each new pair | Area error at 3, 4, 5, 6 pairs | Solves for the four added pairs | Share of the bank's cost |
+|---|---|---|---|
+| Bank: 32 starts every step | 0.118, 0.112, 0.091, 0.076 | 13,260 | 100% |
+| Warm only: one fit from the last answer | 0.187, 0.168, 0.162, 0.149 | 74 | 0.6% |
+| Warm; the bank as well when the warm fit does not pass (95% line) | 0.135, 0.113, 0.102, 0.091 | 1,380 | 10% |
+| Warm; the bank as well when the warm fit's M is above the median of its chi-square | 0.122, 0.109, 0.090, 0.076 | 3,820 | 29% |
+
+- Warm alone is not enough: the answer does not follow the new data, and 20 of 64 shapes end without a passing fit.
+- The 95% line as trigger loses precision: 0.015 at six pairs (95% interval 0.009 to 0.023). A warm fit can pass and still sit above the bank's best end.
+- **The median as trigger keeps the bank's precision at every step for 29% of its cost.** Paired gap at six pairs: 0.000 (interval -0.017 to +0.012). The bank is called in 71 of 256 steps.
+- The trigger is the fit's own M, so no truth is read.
+- On the card one full search of a shape takes 0.45 s (section 2), so the saving is about 0.3 s a pair and shape; it counts when many shapes or many candidate refits are run.
+- Limits: one fixed order, five frequencies, development shapes. Not tried at one frequency, where the search is the weak part.
