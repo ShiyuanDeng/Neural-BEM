@@ -265,3 +265,33 @@ Evidence: `round2_budget_curves/` (rows, `predicted.json`, `budget_tables.md`), 
 **Reading.** In this setting the formula as written almost never acts: two answers far apart exist in 7% of the steps, and there its pick changes nothing that can be measured. Made to act always (on the two ends of the valley round the answer) it is a little worse than a fixed layout: the pair where two near states differ most is not the pair that tells most about the outline. The assumption that fails is the formula's first: that the data leave two separate answers. Round 3 looks at the one setting where they do (one frequency).
 
 Evidence: `round1_more_arms/`, `round1_main_start/with_more_arms.md`.
+
+## Round 3: one frequency, where two answers do exist (the user's formula where it can act)
+
+**Tried.** The one setting `investigator-fits` found with real rivals: 1.2 GHz alone. Start: six pairs of a fixed order that mixes wide and close pairs (`mixed12`); then six added pairs, 64 shapes (seeds 0 to 63). First fit from a dense grid of starts, the eight best separate states carried on, so a rival stays in the pool until the data refuse it. Opponent: the same mixed order (the close-only order would lose to anything that picks a wide pair). Arms: the user's formula exactly as written (it acts when the pool holds two passing states 0.5 or more apart in image, else the fixed order), its two variants (held, raw gap), information gain, the mixture's information gain when two answers exist, three committee rules, a random pair, the truth's linear model. Run `round3_one_frequency`, table `round3_one_frequency/report.md`. A changed setting: never pooled with the five-frequency rounds.
+
+**What happened.** Two answers far apart in image exist in 84% of the shapes after the six start pairs (five frequencies: 3 to 9%). The fixed mixed order alone: 45%, 19%, 12%, 8%, 6%, 8% after pairs 7 to 12. Mean area error over the six added pairs, less the fixed mixed order (0.201):
+
+| Arm | difference [95%] | steps where it acted |
+|---|---|---|
+| close pairs only (fixed) | +0.223 [+0.101, +0.346] | |
+| random pair | +0.046 [-0.032, +0.121] | |
+| **the user's formula as written** | **+0.004 [-0.037, +0.043]** | 27% (104 of 384; in 54 of 64 shapes) |
+| held version of the formula | -0.023 [-0.075, +0.021] | 26% |
+| raw gap between the two answers | -0.017 [-0.068, +0.026] | 26% |
+| information gain | -0.021 [-0.080, +0.037] | every step |
+| mixture's information gain, else information gain | -0.033 [-0.086, +0.018] | 28% |
+| committee rules (three) | +0.024, -0.016, -0.006 | 25 to 27% |
+| the truth's linear model (reads the truth) | -0.011 [-0.077, +0.049] | |
+
+1. **No rule is separated from the fixed mixed order**, the user's formula included. The intervals are five times wider than at five frequencies: the error here is carried by wrong answers of 1 or more.
+2. At the first step, on the 54 shapes where the formula acted: its pick leaves a rival in 43% of them, the fixed pair in 54%. So it does what it was made for. But the area error one pair later is not lower: +0.015 [-0.226, +0.255] (held version -0.127 [-0.329, +0.067]).
+3. Only 36% of the answers after six pairs lie in the truth's basin, and in 26 of 64 shapes the whole pool misses it (a dense grid of starts; 128 starts raise it, `fits.md`). One more pair of any mixed kind brings the answer there in 59 to 72%.
+4. Information gain is better at the later pairs: over pairs 10 to 12 it is -0.046 [-0.113, -0.005] and its answer lies in the truth's basin in 97% of the shapes at 12 pairs against 84%. This cut was made after seeing the table: a lead, not a result.
+5. A wide pair matters here: the close-only order is twice as bad, and the formula's picks are over 90 degrees wide in 56% of its steps.
+
+**Cause.** The formula assumes the two answers it compares are the truth and one rival. At one frequency the pool mostly holds several wrong states, and the answer itself is wrong in two of three shapes; the pair where two wrong states differ most removes one of them, not the error. And any wide pair removes rivals almost as fast (54% against 43% left). So even where two answers exist, "tell the two apart" is not the bottleneck: finding the truth's basin is.
+
+**What follows.** The formula is closed for this job: in the main setting it almost never acts (round 2 part 8), and here it acts and gains nothing measurable on 64 shapes. What stays open and outside this job: information gain at one frequency with a better search (lead 4).
+
+Evidence: `round3_one_frequency/` (rows, `report.md`).
