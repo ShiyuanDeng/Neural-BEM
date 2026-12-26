@@ -64,7 +64,8 @@ def main():
         found = dict(pool.map(_picks, [(c['seed'], start, candidates, args.starts, 'cpu') for c in cases]))
     picks, scores = {seed: f[0] for seed, f in found.items()}, {seed: f[1] for seed, f in found.items()}
     table, generator = {}, np.random.default_rng(0)
-    for c in cases:
+    logs = np.log(np.array([number(c['area_error']).mean(1) for c in cases]))    # (shape, candidate): what a pair is worth for a shape
+    for at, c in enumerate(cases):
         named, area, image = [tuple(p) for p in c['candidates']], number(c['area_error']), number(c['image_error'])
         half = generator.permutation(area.shape[1])
         first, second = half[:len(half)//2], half[len(half)//2:]
@@ -74,6 +75,9 @@ def main():
                                 rules={rule: dict(pick=pair, area_error=float(area[named.index(tuple(pair))].mean()), image_error=float(image[named.index(tuple(pair))].mean()),
                                                   place=float(np.mean(area.mean(1) < area[named.index(tuple(pair))].mean()))) for rule, pair in picks[c['seed']].items()},
                                 ranks={rule: _rank(np.array(values), area.mean(1)) for rule, values in scores[c['seed']].items()})
+        others = np.delete(logs, at, 0).mean(0)                                  # the pair's worth for the other shapes: the common part
+        table[c['seed']]['own_ranks'] = {rule: _rank(np.array(values), logs[at]-others) for rule, values in scores[c['seed']].items()}
+        table[c['seed']]['common_rank'] = _rank(-others, logs[at])
     out = D.OUT/'round0'/f'rules_against_expected_{args.layout}.json'
     out.write_text(json.dumps(table, indent=1))
     column = lambda name: np.array([t[name] for t in table.values()])
@@ -81,16 +85,21 @@ def main():
              f'Area error: the fixed pair {untuned} {column("untuned").mean():.3f}; an average candidate {column("average").mean():.3f}; '
              f'the best pair of the shape, named on half of the draws and scored on the others, {column("ceiling").mean():.3f} (named and scored on all: {column("flattered").mean():.3f}).', '',
              '| Rule | shapes with a pick | area error at its pick | less the fixed pair [95%] | image error at its pick | less the fixed pair [95%] | '
-             'share of candidates better than its pick | rank correlation of its scores with the table [95%] |', '|---|---|---|---|---|---|---|---|']
+             "share of candidates better than its pick | rank correlation of its scores with the table [95%] | the same with the shape's own part only [95%] |", '|---|---|---|---|---|---|---|---|---|']
     for rule in RULES:
         own = [(t['rules'][rule], t) for t in table.values() if rule in t['rules']]
         if own:
             a, i = P.interval([o['area_error']-t['untuned'] for o, t in own]), P.interval([o['image_error']-t['untuned_image'] for o, t in own])
             ranks = [t['ranks'][rule] for t in table.values() if t['ranks'].get(rule) is not None]
             r = P.interval(ranks) if len(ranks) > 1 else (np.nan,)*3
+            owns = [t['own_ranks'][rule] for t in table.values() if t['own_ranks'].get(rule) is not None]
+            w = P.interval(owns) if len(owns) > 1 else (np.nan,)*3
             lines.append(f'| `{rule}` | {len(own)} | {np.mean([o["area_error"] for o, _ in own]):.3f} | {a[0]:+.3f} [{a[1]:+.3f}, {a[2]:+.3f}] | '
                          f'{np.mean([o["image_error"] for o, _ in own]):.3f} | {i[0]:+.3f} [{i[1]:+.3f}, {i[2]:+.3f}] | '
-                         f'{np.mean([o["place"] for o, _ in own]):.2f} | {r[0]:+.2f} [{r[1]:+.2f}, {r[2]:+.2f}] |')
+                         f'{np.mean([o["place"] for o, _ in own]):.2f} | {r[0]:+.2f} [{r[1]:+.2f}, {r[2]:+.2f}] | {w[0]:+.2f} [{w[1]:+.2f}, {w[2]:+.2f}] |')
+    common = P.interval([t['common_rank'] for t in table.values() if t['common_rank'] is not None])
+    lines += ['', f"The shape's own part: the logarithm of a candidate's mean area error for the shape, less its mean over the other shapes (investigator-fits' split). "
+              f'The mean ranking of the other shapes alone has a rank correlation of {common[0]:+.2f} [{common[1]:+.2f}, {common[2]:+.2f}] with a shape\'s table.']
     text = '\n'.join(lines)
     (D.OUT/'round0'/f'rules_against_expected_{args.layout}.md').write_text(text+'\n')
     print(text)

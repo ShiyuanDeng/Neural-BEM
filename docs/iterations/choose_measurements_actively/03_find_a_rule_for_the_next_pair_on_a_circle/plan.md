@@ -140,6 +140,14 @@ Where the information rules win and lose, on both seed sets: at the third pair t
 - Added at 05:28 UTC by the coordinator, the line unchanged: (1) a swapped-picks control, run `round2_swapped_picks` after the rule's picks exist: each shape of seeds 264 to 391 gets the pairs 4 to 6 that `information@valley` picked for the shape 37 places further on in the seed list (`swap_picks.py`, arm `given:swapped`); start pairs, noise, starts and carried answer are the shape's own. If the rule beats `layout:free` but not its own swapped picks, the gain is a better spread of pairs and no adaptation, and a better fixed layout would take it. It is wanted before a go for the confirmation and as an arm of the confirmation. (2) The answer from the bank starts only is given beside the main one. (3) The result is reported by number of pairs as well as by the mean: on seeds 200 to 263 nearly all of the gain sat at n = 4 (by n: -0.003, -0.034, -0.003, -0.002).
 - If the primary passes: rule, layout, line and code are frozen in one commit and sent to `reviewer-codex` and the coordinator together; seeds 1000 on stay closed until the coordinator's go.
 
+## Round 2, fifth part, written 06:12 UTC: the search mend, on development shapes
+
+The decisive run failed its line (rounds.md, round 2 part 4). What it taught: the rule is better in most shapes and a few failed searches eat it; a pool without a passing state is seen without the truth. The coordinator's term 1 for a confirmation: turn on the truth-free second search for every arm, on development shapes first, and record what it frees.
+
+- The mend: when no state of a pool passes, the pool is fitted again from `scene.grid_starts(0.015)` (280 circle starts on a 1.5 cm grid in the disc, two permittivities) and the answer is taken over both pools (`run_round --retry grid --grid-spacing 0.015`). The same for every arm, `layout:free` included. It reads the pool's own misfits only.
+- Run `round2_search_mend`: the nine shapes of seeds 264 to 391 that had a pool without a passing state in any arm (266, 319, 321, 324, 333, 358, 362, 363, 388), same settings and arms as `round2_three_fixed_then_rule`, with the mend on. Every other shape of that run is unchanged by construction (the mend acts only on a pool without a passing state), so the mended table of the 128 shapes is the old rows with these nine replaced.
+- Recorded: pools fitted again, pools that then hold a passing state, the area error of each arm before and after, and the primary difference of the 128 shapes with the mend. It is a development number and no test: the line of part 4 stays failed.
+
 ## Round 2, third part, written 05:07 UTC: bodies further out, a separate case
 
 The linear look (`room.py`, `rounds.md` round 2 part 2) gives the largest room for a per-shape pick to bodies further from the ring's centre: 25% [21, 30] at the third pair against 15% as now. One run with fits there, as the coordinator asked.
