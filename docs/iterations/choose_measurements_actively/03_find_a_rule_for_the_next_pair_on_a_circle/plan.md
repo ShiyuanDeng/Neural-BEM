@@ -127,6 +127,17 @@ The coordinator's points on round 1: the raw gap's -0.011 is one of seven arms a
 - The stop rule (first part): pairs saved and computing time are reported apart; the rule refits after every pair, a fixed layout fits once.
 - When is a per-shape pick worth anything (coordinator, 04:50): a truth-based linear look, no fits, of the best pair of the shape against the best single fixed pair, for noise of 1, 2 and 5% and for bodies further from the centre or longer; then one run with fits where the room is clearly larger, against a fixed layout chosen for that setting. Changed settings are separate cases.
 
+## Round 2, fourth part, written 05:27 UTC: three fixed pairs first, then information gain
+
+What `round2_new_shapes` showed (seeds 200 to 263, against `layout:free`, mean over the added pairs): the raw gap +0.003 [-0.009, +0.018], so by the rule written above it is closed; information gain as the mean over the valley -0.011 [-0.018, -0.003]; plain information gain -0.006 [-0.017, +0.010]. Four arms were tried there, so the -0.011 is not yet a result.
+
+Where the information rules win and lose, on both seed sets: at the third pair they are level with or above the fixed pair (0.138 against 0.115 on seeds 0 to 63, 0.165 against 0.165 on 200 to 263; also the fair table), at the fourth and fifth pair they are below the free layouts (plain information gain: 0.098 against 0.112 and 0.082 against 0.091; 0.113 against 0.148 and 0.091 against 0.102). That fits the cause of round 1 (the rule misleads while the fit is unsure) and `investigator-fits`' greedy sequence with the truth (the shape's own best pair differs from the fixed order mainly after the third pair).
+
+- The one change: the rule starts later. Three fixed pairs `(0,2), (24,26), (48,50)` (the free layout of three), then the rule chooses pairs 4, 5 and 6.
+- Run `round2_three_fixed_then_rule`: seeds 264 to 391, 128 development shapes that no run has used; `--start kept --first 3 --steps 3`; 32 starts. Arms: `layout:free` (the reference), `information@valley` (the primary rule), `information` (second), `oracle` (reference only).
+- Decided beforehand: the rule goes to the confirmation if `information@valley` is below `layout:free` in mean area error over n = 4 to 6 with the paired 95% interval below zero on these 128 shapes. `information` is read beside it; if only `information` passes, it is reported as a second look and needs its own repeat. Image error is the second read-out; if area and image disagree in sign, the rule does not go on.
+- If it fails: the fixed layout stays the answer for the pick, and the result is the evidence already listed (one answer, small room, the state too far from the truth).
+
 ## Round 2, third part, written 05:07 UTC: bodies further out, a separate case
 
 The linear look (`room.py`, `rounds.md` round 2 part 2) gives the largest room for a per-shape pick to bodies further from the ring's centre: 25% [21, 30] at the third pair against 15% as now. One run with fits there, as the coordinator asked.
