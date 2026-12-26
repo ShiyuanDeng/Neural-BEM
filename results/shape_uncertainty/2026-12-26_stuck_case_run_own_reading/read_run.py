@@ -65,6 +65,12 @@ for key in misses:
 print(f'   cases: {len(kept)}; whose truth passes: {sum(table[k]["truth_passes"] for k, *_ in kept)}')
 print('   largest change of the lowest S from 20 to 200 starts:', max(abs(both(t)-both(l)) for _, _, t, l, _ in kept))
 print('   cases with a point at 1 start:', sum(o is not None for _, o, *_ in kept), '; largest change from 1 to 20 starts among them:', max(abs(both(o)-both(t)) for _, o, t, _, _ in kept if o))
+print('   of the', sum(table[k]['truth_passes'] for k, *_ in kept), 'cases whose truth passes: with that point from start 0:', sum(o is not None and table[k]['truth_passes'] for k, o, *_ in kept),
+      '; without an allowed start at start 0:', [k for k, o, *_ in kept if o is None])
+print('   another stationary point of the same case (after Codex\'s review), 113 MANY, attempts of starts 0 and 4: name, attempt, outcome, S, area in cm2')
+for x in rows:
+    if x['method'] == 'main' and (x['seed'], x['layout']) == ('113', 'many') and x['name'] in ('start_0000', 'start_0004'):
+        print(f'      {x["name"]} {x["attempt"]:6s} {x["outcome"]}  S {number(x, "S"):.2f}  area {number(x, "area_cm2"):.2f}')
 print('   largest difference between the reference refit and the lowest point at 200:', max(abs(r['S']-both(l)) for _, _, _, l, r in kept))
 print('   reference outcomes:', collections.Counter(r['outcome'] for *_, r in kept))
 over = sorted(both(l)/LIMIT[k[1]] for k, _, _, l, _ in kept)
@@ -76,6 +82,7 @@ print('   such points inside both working tolerances (area error below 0.10, ima
 gaps = lambda keys: sorted(table[k]['gap'] for k in keys)
 got = [k for k, v in table.items() if v['standings']['last'] == 'recovered']
 print(f'   gap of A over the radius: without a candidate min {gaps(misses)[0]:.3f} median {st.median(gaps(misses)):.3f} max {gaps(misses)[-1]:.3f}; recovered min {gaps(got)[0]:.3f} median {st.median(gaps(got)):.3f} max {gaps(got)[-1]:.3f}')
+print('   gap below 7% of the radius: family A in', sum(v['gap'] < 0.07 for v in table.values()), 'cases, the smaller family in', sum(v['gap_small'] < 0.07 for v in table.values()), 'of', len(table))
 print('   the ten cases whose truth fails the check, with the truth\'s S:', sorted((k[0], k[1], round(both(f), 1), table[k]['standings']['last']) for k, f in facts.items() if not f['passes']))
 print('   the 9-number family from the pool of 20: no candidate in', [(x['seed'], x['layout'], round(x['end']['S'], 1) if isinstance(x.get('end'), dict) and 'S' in x['end'] else None) for x in report['wider'] if 20 in x['named_by'] and not x['candidate']])
 
@@ -104,6 +111,11 @@ print('   cases by outcome:', collections.Counter((x['layout'], x['outcome']) fo
 print('   candidate groups a case:', collections.Counter(len(x['candidates']) for x in control))
 groups = [g for x in control for g in x['candidates']]
 print(f'   groups: {len(groups)}; distance to the reference group, in its standard deviations: max {max(g["distance"] for g in groups):.2e}; area ratio to the reference: {min(g["area_ratio_to_reference"] for g in groups):.6f} to {max(g["area_ratio_to_reference"] for g in groups):.6f}')
+print('   groups inside both working tolerances beside the truth (after Codex\'s review):', sum(g['area_error'] < 0.10 and g['image_error'] < 0.35 for g in groups), 'of', len(groups))
+for x in control:
+    for g in x['candidates']:
+        if not (g['area_error'] < 0.10 and g['image_error'] < 0.35):
+            print(f'      outside: {x["seed"]} {x["layout"]} {g["name"]}: S {g["S"]:.2f}, area error {g["area_error"]:.3f}, image error {g["image_error"]:.3f}; its reference {x["reference"]["first"]}: area error {x["reference"]["area_error"]:.3f}, image error {x["reference"]["image_error"]:.3f}')
 print('   lines:', collections.Counter(x['outcome'] for x in rows if x['method'] == 'control'))
 
 print('\n6. TIME OF SINGLE TASKS')

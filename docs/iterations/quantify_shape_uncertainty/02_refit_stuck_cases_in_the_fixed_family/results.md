@@ -3,19 +3,22 @@
 **Written on 26 December 2026 by `investigator-fable`.** The plan is [plan.md](plan.md), frozen at `8bd40f1dd` with the code at `e9f4fe163`; the go is in [the coordinator's decision](decision_plan_coordinator.md) (`33d6cbd6d`).
 **One launch, on E2's 103 stuck cases and 40 control cases.** Not TG-002: E2's simulated line array, by the user's source. The names are the plan's.
 **The tolerances are working ones** (area error below 0.10, image error below 0.35; Codex's, taken by the coordinator). **The user has not set them.** All of it is descriptive.
+**Reviewed by Codex** ([review](review_results_codex.md), `de89783bd`: the seven readings stand, fix the wording) **and accepted by the coordinator** ([decision](decision_results_coordinator.md)). Its five wording items are in this version; no fit was run again. **The activity is closed.**
 
 ## In short
 
-1. **Wrong returns: none. Differing pairs: none.** This holds at every budget, for the refit from E2's end, for the loop from the start circle and for the smaller family. No candidate group of any method misses the tolerances.
+1. **Wrong returns: none. Differing pairs: none.** This holds at every budget, for the refit from E2's end, for the loop from the start circle and for the smaller family. On the stuck cases no candidate group of these methods misses the tolerances.
 2. **At 20 starts the refit gives a checked candidate in 74 of the 103 stuck cases, and all 74 are recovered.** 62 of them come from the end of E2's start 0 alone, in about 1.3 s and 112 factorisations each, before the local check.
    Their area errors are 0.008 to 0.077 and their image errors 0.09 to 0.28. Each case has one candidate group.
-3. **The other 29 cases stay above the limit through all 200 starts.** In each, the lowest point is a checked minimum above the limit **at the right object**: area error 0.017 to 0.083, image error 0.13 to 0.28, permittivity within 2%.
-   The 180 further starts did not lower S in any of them. The refit from the family outline nearest to the truth ends at the same S, to 1e-8.
-4. **From that minimum, the 9-number family passes and is recovered in 27 of the 29.** The truth lies in that family, so this is the largest family advantage there is. The two others are cases whose truth fails the check too.
+3. **The other 29 cases stay above the limit through all 200 starts.** In each, the best point found is a checked minimum above the limit, **close to the simulated object in shape and material**: area error 0.017 to 0.083, image error 0.13 to 0.28, permittivity within 2%.
+   **From 20 to 200 starts there is no material improvement:** the best S agrees within 3e-9. The refit from the family outline nearest to the truth ends at the same S, within 1e-8.
+   This is repeated agreement at the best point found. **It excludes no pass elsewhere.**
+4. **From that point, the 9-number family passes and is recovered in 27 of the 29.** The truth lies in that family, so this is the largest family advantage there is. The two others are 117 and 179 MANY.
 5. **The same loop from the start circle reaches 73 of the same 74 by 20 starts,** but 11 at one start against 62. From scratch the two cost nearly the same at 20 starts.
    **The default method run again passes in 9 cases, the smaller family in 1.**
-6. **Control:** in 40 one-answer cases, 23 gave a candidate from an end that did not pass. Every one is the reference group itself. No differing candidate.
-7. **Reading 7 is met:** 22 of the 93 cases whose truth passes have no candidate of A through the extension, against a line of 10. So the source's directed search is to be discussed. See "The decision that is open".
+6. **Control:** in 40 one-answer cases, 23 gave a candidate from an end that did not pass, so 23 allow a comparison. All 23 match the reference group. No differing candidate.
+   **22 of the 23 meet the recovery limits. 112 MIDDLE does not** (area error 0.155, image error 0.398), in the new group and in the reference alike: agreement can repeat the same error.
+7. **Reading 7 is met:** 22 of the 93 cases whose truth passes have no candidate of A through the extension, against a line of 10. **The source's directed search was discussed and is deferred** (the coordinator's decision). See "Reading 7: discussed and deferred".
 8. **Cost:** 51 core-hours of tasks and 7.5 million factorisations, inside the accepted 40 to 80. Wall time 4 h 39 min on 20 workers, longer than planned: four parts waited for one long task each.
 
 ## The run
@@ -43,8 +46,8 @@
 | 3b | Wrong returns against recovered cases | **0 against 74** |
 | 4 | The four methods, pair by pair | See "The four methods" |
 | 5 | The family | See "The family" |
-| 6 | Control: of 40, with an end to try, with a candidate, with a differing candidate | **40, 23, 0** |
-| 7 | 10 or more of the 93 cases whose truth passes without a candidate of A through the extension | **Met: 22 of 93.** All 22 are misses after the extension; none is a wrong return or a differing pair. The cold arm recovered none of them, the 9-number family all 22 |
+| 6 | Control: of 40, with an end to try, with a candidate, with a differing candidate | **40, 23, 0.** Only the 23 allow a comparison; 22 of them meet the recovery limits |
+| 7 | 10 or more of the 93 cases whose truth passes without a candidate of A through the extension | **Met: 22 of 93.** All 22 are misses after the extension; none is a wrong return or a differing pair. The cold arm and the reference from the truth recovered none of them, so none is a shown search miss; the 9-number family recovered all 22. **Discussed and deferred** |
 
 ## The refits of the stored ends (Part A)
 
@@ -70,16 +73,18 @@
 
 My own reading of the committed files (`results/shape_uncertainty/2026-12-26_stuck_case_run_own_reading/reading.txt`, part 3). The report shows these numbers in separate tables; here they stand side by side.
 
-- **One minimum a case.** The lowest S at 20 starts and at 200 starts agree to 3e-9 in all 29. In the 25 cases with a point at one start, start 0 already gave it.
-- **The reference from the truth ends there too.** The refit from the family outline nearest to the simulated object ends at a stationary point above the limit in all 29, at the same S to 6e-9.
-- **The point is at the right object.** Area error 0.017 to 0.083 (median 0.048), image error 0.13 to 0.28, area ratio 0.98 to 1.02, permittivity ratio 0.98 to 1.02. All 29 lie inside both working tolerances.
+- **No material improvement from 20 to 200 starts.** The best S at 20 starts and at 200 starts agree within 3.1e-9 in all 29.
+- **Start 0 gave that value in 25 of the 29,** and in 18 of the 22 cases of reading 7. In 121 MANY, 127 MANY and 175 on both layouts start 0 had no allowed start.
+- **The reference from the truth agrees.** The refit from the family outline nearest to the simulated object ends at a stationary point above the limit in all 29, at the same S within 6.3e-9.
+- **This is repeated agreement at the best point found, not one basin.** Other stationary points exist: in 113 MANY, start 4 ends at S 28,766 and 71.30 cm², against 109.61 and 45.63 cm² from start 0. A stationary point need not be a minimum.
+- **The best point is close to the simulated object in shape and material.** Area error 0.017 to 0.083 (median 0.048), image error 0.13 to 0.28, area ratio 0.98 to 1.02, permittivity ratio 0.98 to 1.02. All 29 lie inside both working tolerances.
   They are no returns: the data check rejects them, so nothing is counted as recovered.
 - **S is 1.004 to 1.90 times the limit** (median 1.12). Each of the 29 points passed the local check as a minimum.
 - **The gap of A is larger in these cases:** median 0.048 of the radius (0.010 to 0.096), against 0.028 (0.001 to 0.074) in the recovered ones. The ranges overlap, so the gap decides no single case.
 - **22 of the 29 have a truth that passes the check;** 7 do not.
-- **What this does not show:** that no passing point of A exists elsewhere. The plan left that open, and 200 ends and 20 circles are not a proof.
+- **What this does not show:** that no passing point of A exists elsewhere. The plan left that open, and 200 ends and 20 circles exclude no pass elsewhere.
 
-### The 9-number family from that minimum
+### The 9-number family from that point
 
 | Pool that asks | Asked | A checked candidate | Recovered |
 |---|---|---|---|
@@ -88,7 +93,9 @@ My own reading of the committed files (`results/shape_uncertainty/2026-12-26_stu
 | 200 | 29 | 27 | 27 |
 
 - **Its candidates:** area error 0.007 to 0.042, image error 0.083 to 0.202. All 22 cases of reading 7 are among them, and 5 of the 7 whose truth fails.
-- **The two without a candidate:** 117 MANY and 179 MANY, each at S 105.8 against a limit of 101.88. Their truth has S 112.7 and 115.2, so no pass is expected there.
+- **The two without a candidate:** 117 MANY and 179 MANY, each at S 105.8 against a limit of 101.88. Their truth fails the check (S 112.7 and 115.2).
+  That alone does not decide it: five of the seven cases whose truth fails still pass in the wider family.
+- **Freeing c_2 from zero helped on this path.** The fit did not receive the true coefficient, but the family contains the truth by construction.
 - **It cost 0.31 core-hours in all** (79 records, 64,000 factorisations): about 14 s and 800 factorisations for a point with its refit and both local checks.
 - **These successes are in no count of A.** The truth lies in this family; a user would not know which term to add.
 
@@ -133,7 +140,8 @@ Mean work a case at 20 starts (at 1 start in brackets):
 | Smaller | 3% to under 7% | 9 | 0 |
 | Smaller | 7% or more | 93 | 0 |
 
-- **Counts only; no threshold is read from them.**
+- **The bodies favour A.** Its gap is below 7% of the radius in 98 of the 103 cases, against 10 of 103 for the smaller family.
+- **Counts only.** The gap ranges of successes and misses overlap. The counts give no cutoff and say nothing of other shapes.
 - **The references from the truth:** in A a checked, recovered candidate in 74 cases and a point above the limit in 29. These are the same 74 and 29 as the refit's. In the smaller family: 1 and 102.
 - **Search misses:** none for the refit from E2's end, at 20 starts or at its last pool. One for the cold loop (155 MIDDLE).
 
@@ -145,8 +153,11 @@ Mean work a case at 20 starts (at 1 start in brackets):
 | MIDDLE | 20 | 20 | 15 | 0 | 791 |
 | All | 40 | 40 | 23 | 0 | 1,475 |
 
-- **Each of the 23 cases has one candidate group, and it is the reference group:** within 1e-4 standard deviations of it, at the same area to six digits.
-- Of the other 17 cases, 10 end at a point above the limit and 7 at nothing. No passing state without a candidate.
+- **Each of the 23 cases has one candidate group, and it matches the reference group:** within 1e-4 standard deviations of it, at the same area to six digits.
+- Of the other 17 cases, 10 end at a point above the limit and 7 at nothing. No passing state without a candidate. So only 23 of the 40 allow a comparison.
+- **22 of the 23 meet the recovery limits. 112 MIDDLE does not:** its new group (start 184) and the reference (start 135) both have area error 0.155 and image error 0.398, at S 51.1 below the limit of 55.76.
+  **Agreement can repeat the same error,** and agreement in area cannot establish that the answer is unique.
+- **The control says nothing of accuracy.** The accuracy figures of this document are those of the stuck cases' returns.
 
 ## Cost against the estimate
 
@@ -167,7 +178,7 @@ Mean work a case at 20 starts (at 1 start in brackets):
   The smaller family's part took 74 minutes for 6 core-hours: one refit ran 4,164 s (235 MANY, start 7; its outline shrank to under 0.002 cm² at a permittivity of 44 and ended at an edge).
   Other long single tasks: 1,816 s in cold, 1,827 s in the control, 1,352 s in main. All ended at an edge.
 - **Step 1 cost 2.5 times its estimate:** 7.6 s a start on MANY against 3.3 s on the development cases. The median attempt of step 1 took 1.2 s on MANY; a quarter of its time went into the slowest 1% of attempts.
-- **Step 2 changed no outcome and no lowest S.** It was a quarter of the launch's cost.
+- **Step 2 changed no outcome and gave no material improvement of the best S.** It was a quarter of the launch's cost.
 - **Beside E2's own work on these cases:** its 200 starts cost 95.5 core-hours and 6.73 million factorisations, about 65,000 factorisations a case.
   The refit of start 0's end, where it gave the candidate, added 112 factorisations and 1.3 s, and its local check 290 factorisations and about 4 s.
 - **Failed calls** are counted by E2's rule. Default again: 239, in 237 fits. Inside the family loops they are failed trial solves of the line search: 3,258 in step 1 of main, 5,714 in cold.
@@ -190,11 +201,12 @@ Mean work a case at 20 starts (at 1 start in brackets):
 
 - **In 74 of E2's 103 stuck cases, "no pass in 200 starts" was a limit of the default method's search, not of the data.** A passing, checked, recovered point lies one short refit from the end of E2's first or second start in 71 of them.
   **This corrects nothing in E2,** whose labels are defined by the default method's starts.
-- **In the other 29 the fit sits at the right object and the seven-number family does not pass the data check there.** With the truth's own c_2 added it passes in 27.
-  So these cases look like a limit of the family, not of the search. **The run does not prove it:** a passing point of A elsewhere was not excluded.
-- **A return was right whenever there was one,** in this scene: no wrong return in 74, in 73 from the circle, and none in the control. That is a frequency in one scene family, not a guarantee.
-- **The family nearly holds the simulated bodies.** Nothing follows for a shape that no such family holds within a few percent: the TG-002 shapes, several bodies, a body with a hole.
-- **The tolerances are not the user's.** The recovered returns are far inside them (at most 0.077 and 0.280), so the counts would stand for any area tolerance down to 0.08 and any image tolerance down to 0.29.
+- **In the other 29 the best point found is close to the simulated object, and the seven-number family does not pass the data check there.** With c_2 freed it passes in 27: that term helped on this path.
+  The evidence is repeated agreement at the best point found. **It cannot establish one basin, and it excludes no pass of A elsewhere.**
+- **On the stuck cases a return was right whenever there was one:** no wrong return in 74, in 73 from the circle, in 1 of the smaller family. That is a frequency in one scene family, not a guarantee.
+  **The control is not part of this claim:** one of its 23 matching groups misses the recovery limits (112 MIDDLE).
+- **The bodies favour A:** the family nearly holds them. Nothing follows for a shape that no such family holds within a few percent: the TG-002 shapes, several bodies, a body with a hole.
+- **The tolerances are not the user's.** The stuck cases' returns are far inside them (at most 0.077 and 0.280), so their counts would stand for any area tolerance down to 0.08 and any image tolerance down to 0.29. This holds for the stuck cases' returns only.
 - **Budgets above 20 are read under the stopping policy.** The 74 stopped cases were not refitted from their other 180 ends.
 - **One scene family, one body, one noise level, one noise draw a case.** No cause is named for the differences between methods.
 
@@ -203,16 +215,17 @@ Mean work a case at 20 starts (at 1 start in brackets):
 A failed local check, a retry, a differing pair, a wrong return and a fit with lost counts did not occur in this run either: all 387 local checks of the pools passed.
 These paths are still tested on planted records only. A search miss occurred once (155 MIDDLE, cold), and its line in the report is as the tests expect.
 
-## The decision that is open
+## Reading 7: discussed and deferred
 
-Reading 7 says the source's directed search (refits with the area or the permittivity held away from the fit) is to be discussed. What this run adds to that talk:
+Reading 7 says the source's directed search (refits with the area or the permittivity held away from the fit) is to be discussed. It was, by Codex and the coordinator, and **it is deferred** ([decision](decision_results_coordinator.md), item 5).
 
-- **The 22 misses are not in another basin.** Each sits at the right area and permittivity, at the one minimum that 200 ends, start 0 and the truth's own outline all reach. A search that moves the area by 0.6 to 1.6 looks for something these cases do not lack.
-- **What they lack is a term of the outline.** One refit with c_2 from that minimum costs about 13 s and recovers all 22.
-- **Against it:** the 9-number family holds the truth exactly. Which term to add is not known for a real object, and the plan says that neither this count nor these minima show which next search costs less.
-- **Not tested here:** the source's search in the default method's own moving harmonics, which do include higher terms; and the 7 missed ambiguous cases.
+- **All 22 cases already have a checked point close in shape and material,** and the wider family recovers all 22 from it.
+- **So a directed change of the area or the permittivity is a low priority for these cases.** Freeing c_2 at that point costs about 14 s a case.
+- **Against reading more into it:** the wider family holds the truth by construction. Which term to free is not known for a real object, and the plan says that neither this count nor these points show which next search costs less.
+- **Not tested here:** the source's search in the default method's own moving harmonics, and its cost. **The seven missed ambiguous cases of E2 stay open.**
+- **The user hears this and may decide otherwise.**
 
-I recommend no directed search for these 29 cases, and I leave the next step to the coordinator. I start nothing more in this activity: its questions are answered.
+**Left for the user, not started** (the coordinator's decision): whether shapes far from the family (corners, deep concavities) or measured data allow the same rescue, and whether the refit becomes a step after the default method.
 
 ## Evidence
 
@@ -221,7 +234,8 @@ I recommend no directed search for these 29 cases, and I leave the next step to 
 | The report: every table, every case | `results/shape_uncertainty/2026-12-25_refit_stuck_cases_in_the_fixed_family/report.md` |
 | The numbers behind it, written by pinned code | `report.json`, `references.json.gz`, `beside_truth.json.gz` in the same folder |
 | The tables, committed before any truth was read (`54b1513c2`) | `attempts.csv.gz`, `pools.json.gz`, `summary.json`, `goes_on.json`, `control.json`, `wider.json`, `checks.json.gz`, `work.json`, `times.json`, `run.json`, `local_records.sha256`, `launch.log` |
-| My own recount from the raw lines, and the 29 cases side by side | `results/shape_uncertainty/2026-12-26_stuck_case_run_own_reading/reading.txt`, made by `read_run.py` beside it |
+| The reviews | [review_results_codex.md](review_results_codex.md), [decision_results_coordinator.md](decision_results_coordinator.md); before the run [review_plan_codex.md](review_plan_codex.md), [review_code_codex.md](review_code_codex.md), [decision_plan_coordinator.md](decision_plan_coordinator.md) |
+| My own recount from the raw lines, the 29 cases side by side, and the control's groups beside the truth | `results/shape_uncertainty/2026-12-26_stuck_case_run_own_reading/reading.txt`, made by `read_run.py` beside it |
 | The figures | `figures/standings_by_starts.png`, `figures/reach_against_work.png`, `figures/errors_of_the_returns.png` |
 | The code | `experiments/refit_stuck_cases/` at `e9f4fe163`; 82 tests |
 | The dry runs and the recount that preceded the launch | `results/shape_uncertainty/2026-12-25_stuck_case_dry_run_{many,middle}_throwaway/`, `…_recount_throwaway/`, `2026-12-25_stuck_case_recount_comparison/` |
