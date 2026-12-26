@@ -115,3 +115,33 @@ The coordinator's reading of round 1, kept: the raw gap's -0.011 is one of seven
 In 94 to 98% of the shapes the best pair is 10 or 20 degrees wide. Where fits exist the look agrees with them (as now, 5%: 15% here; 22% and 20% by fits at the third and fifth pair).
 
 **Reading.** Lower noise, bodies further out and longer bodies do not open the room: it stays between a tenth and a quarter. The largest value, bodies further out at the third pair, gets one run with fits (part 5), as a separate case with its own fixed layout.
+
+### Part 3: the rules against the helper's free layouts, on the shapes of round 1 and on new shapes
+
+**Tried.** The opponent is now `layout:free`: for each number of pairs the layout `layout-helper` chose on seeds 100 to 163 (run `round1_free_layouts`). Round 1's arms on seeds 0 to 63 against it; then, on seeds 200 to 263 that no rule was picked on, the raw gap on the valley's ends, plain information gain, and information gain as the mean over the answer and the valley's two ends (run `round2_new_shapes`). Start `(0,2), (24,26)`, four added pairs, 32 starts.
+
+**What happened.** Mean area error over the added pairs, less `layout:free` [95%]:
+
+| Arm | seeds 0 to 63 (free: 0.099) | seeds 200 to 263 (free: 0.127) |
+|---|---|---|
+| my fixed close order | +0.004 [-0.006, +0.014] | |
+| a random pair | +0.030 [+0.015, +0.049] | |
+| the user's formula on the valley's ends | +0.008 [+0.002, +0.014] | |
+| the raw gap on the valley's ends | -0.007 [-0.013, -0.000] | +0.003 [-0.009, +0.018] |
+| information gain | -0.001 [-0.010, +0.011] | -0.006 [-0.017, +0.010] |
+| information gain, mean over the valley | (run queued) | -0.011 [-0.018, -0.003] |
+| the same, aimed at the outline | (run queued) | -0.006 [-0.017, +0.006] |
+| the truth's linear model (no rule) | -0.011 [-0.019, -0.003] | |
+
+By number of pairs, mean area error (free layout / information gain / mean over the valley): seeds 0 to 63: n=3 0.115 / 0.138 / -, n=4 0.112 / 0.098 / -, n=5 0.091 / 0.082 / -, n=6 0.080 / 0.075 / -. Seeds 200 to 263: n=3 0.165 / 0.165 / 0.162, n=4 0.148 / 0.113 / 0.114, n=5 0.102 / 0.091 / 0.099, n=6 0.091 / 0.115 / 0.089.
+
+1. **The raw gap is closed.** Its gain on seeds 0 to 63 was the pick among seven arms, as the coordinator said: on new shapes it is at +0.003.
+2. **The user's formula on the valley's ends is above the free layouts** (+0.008 [+0.002, +0.014]).
+3. **Information gain averaged over the valley is below the free layouts on the new shapes**, but it is one of four arms there. The pattern on both seed sets: the information rules lose or tie at the third pair and win at the fourth and fifth.
+4. My fixed close order was not as weak as I wrote in round 1: on these shapes it is +0.004 from the free layouts.
+
+**Cause, as far as known.** The rule needs a fit that is already sure: after two pairs it is not (parts 1 and round 1 item 4), after three it is more so.
+
+**The one change that follows.** Three fixed pairs first, then the rule for pairs 4 to 6, on 128 shapes no run has used (plan, round 2 fourth part).
+
+Evidence: `round1_main_start/tables_against_free_layouts.md`, `round2_new_shapes/tables.md`, `round1_free_layouts/`.
