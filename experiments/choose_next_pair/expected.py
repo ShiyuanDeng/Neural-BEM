@@ -1,6 +1,7 @@
 """The fair ceiling: what the best possible NEXT pair is worth on average over its own noise. Owner: investigator-fits.
 
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.expected run    <run folder> <first seed> <seeds> <draws> <name>
+    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.expected refine <run folder> <first seed> <seeds> <more draws> <name>
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.expected report <run folder> <name>
 
 ``name`` is a start layout of ``round0`` (all five frequencies; its ``pools`` must exist) or a step of ``poorer`` (a
@@ -12,8 +13,13 @@ layout with fewer frequencies; its ``poorer`` files must exist).
 draw k is the clean value plus eta times ``table.unit_noise(seed + 10000 k)`` at that pair.
 
 Each refit has two starts: the fit family's cut of the truth, and the answer of the start layout (from ``pools``, chosen
-without the truth). The final state is chosen from the data alone (``round0.choose``). So this is a ceiling: it reads the
+without the truth). For a step of ``poorer`` the other separate minima of the start's pool are starts too (4 at most),
+so that a rival state stays in the pool until the data refuse it. The final state is chosen from the data alone (``round0.choose``). So this is a ceiling: it reads the
 truth for one start and for the score, and no rule may use it.
+
+The best pair of a shape, chosen on three draws, is chosen with noise and so scores worse than the true best would;
+chosen and scored on the same draws it scores better. ``refine`` narrows that: the best 12 candidates of each shape get
+more draws; the pair is chosen on the first draws and half of the new ones and scored on the other half.
 
 ``report`` compares, each scored on draws it was not chosen on:
 - the best candidate of a shape (chosen on half of the draws, scored on the other half, both ways);
@@ -36,6 +42,9 @@ from . import scene as S
 from . import table as T
 
 GROUP = 4
+KEYS = ('area_error', 'image_error')
+MOST_RIVALS = 4                                   # other minima of the start's pool that are given as starts too
+TOP = 12                                          # candidates of a shape that get more draws in ``refine``
 UNTUNED = {'kept4_5': (30, 32)}                   # the untuned pair of a setting: the next of the fixed order; (48,50) otherwise
 
 
@@ -45,7 +54,36 @@ def _setting(folder, name):
     if name in R.LAYOUTS:
         return R.LAYOUTS[name], X.DEFAULT, {row['seed']: R.choose(row['fits']) for row in read(f'pools_{name}_[0-9]*.json')}
     layout, frequencies = P.STEPS[name]
-    return P.LAYOUTS[layout], replace(X.DEFAULT, frequencies=frequencies), {row['seed']: row['final'] for row in read(f'poorer_{name}_[0-9]*.json')}
+    answers = {}
+    for row in read(f'poorer_{name}_[0-9]*.json'):                              # the final state, and the pool's other separate minima as further starts
+        answers[row['seed']] = None if row['final'] is None else dict(row['final'], rivals=[other['q'] for other in row['others'][:MOST_RIVALS]])
+    return P.LAYOUTS[layout], replace(X.DEFAULT, frequencies=frequencies), answers
+
+
+def _score(cases, chosen, numbers, layout, settings, answers, name):
+    """Refit each case with each of its ``chosen`` candidates added, once for each noise draw of ``numbers``."""
+    jobs, out = [], []
+    for case, own in zip(cases, chosen):
+        now = answers[case.seed]
+        starts = np.array([S.numbers(case.truth)]+([] if now is None else [now['q']]+now.get('rivals', [])))
+        noise = [T.unit_noise(case.seed+10000*k) for k in numbers]
+        for extra in own:
+            pairs = np.array(layout+(tuple(extra),))
+            for draw in noise:
+                y = case.measure(pairs).copy()
+                y[:, -1] = case.clean[:, extra[0], extra[1]]+case.eta*draw[:, extra[0], extra[1]]
+                jobs.append((pairs, y, case.eta, starts))
+        out.append(dict(seed=case.seed, layout=name, candidates=own, draws=len(numbers), draw_numbers=list(numbers), now=R.scored(now, case.truth),
+                        fitted_centre=None if now is None else now['q'][:2], true_centre=S.numbers(case.truth)[:2].tolist()))
+    fits = iter(X.fit_many(jobs, settings))
+    for entry, case, own in zip(out, cases, chosen):
+        finals = [[R.choose(next(fits)) for _ in numbers] for _ in own]
+        errors = [[R.scored(final, case.truth) for final in row] for row in finals]
+        for key in KEYS:
+            entry[key] = [[None if e is None else e[key] for e in row] for row in errors]
+        entry['passes'] = [[bool(final and final['passes']) for final in row] for row in finals]
+        entry['from_truth_chosen'] = [[bool(final and final['start'] == 0) for final in row] for row in finals]
+    return out, len(jobs)
 
 
 def run(folder, first, count, draws, name):
@@ -55,28 +93,33 @@ def run(folder, first, count, draws, name):
         path = folder/f'expected_{name}_{seeds[0]:04d}.json'
         if path.exists():
             continue
-        cases, jobs, out, started = [T.make_case(seed) for seed in seeds], [], [], perf_counter()
-        for case in cases:
-            now = answers[case.seed]
-            starts = np.array([S.numbers(case.truth)]+([] if now is None else [now['q']]))
-            noise = [T.unit_noise(case.seed+10000*k) for k in range(1, draws+1)]
-            for extra in own:
-                pairs = np.array(layout+(extra,))
-                for k in range(draws):
-                    y = case.measure(pairs).copy()
-                    y[:, -1] = case.clean[:, extra[0], extra[1]]+case.eta*noise[k][:, extra[0], extra[1]]
-                    jobs.append((pairs, y, case.eta, starts))
-            out.append(dict(seed=case.seed, layout=name, candidates=own, draws=draws, now=R.scored(now, case.truth),
-                            fitted_centre=None if now is None else now['q'][:2], true_centre=S.numbers(case.truth)[:2].tolist()))
-        fits = iter(X.fit_many(jobs, settings))
-        for entry, case in zip(out, cases):
-            finals = [[R.choose(next(fits)) for _ in range(draws)] for _ in own]
-            errors = [[R.scored(final, case.truth) for final in row] for row in finals]
-            for key in ('area_error', 'image_error'):
-                entry[key] = [[None if e is None else e[key] for e in row] for row in errors]
-            entry['passes'] = [[bool(final and final['passes']) for final in row] for row in finals]
-            entry['from_truth_chosen'] = [[bool(final and final['start'] == 0) for final in row] for row in finals]
-        print(f'expected seeds {seeds} {name}: {perf_counter()-started:.1f} s for {len(jobs)} jobs', flush=True)
+        cases, started = [T.make_case(seed) for seed in seeds], perf_counter()
+        out, jobs = _score(cases, [own]*len(cases), range(1, draws+1), layout, settings, answers, name)
+        print(f'expected seeds {seeds} {name}: {perf_counter()-started:.1f} s for {jobs} jobs', flush=True)
+        path.write_text(json.dumps(out))
+
+
+def _errors(entry, key):
+    return np.array([[np.nan if v is None else v for v in row] for row in entry[key]], float)
+
+
+def refine(folder, first, count, more, name):
+    """More draws for the best candidates of each shape, so that the best pair of a shape is named with little noise.
+
+    The ``TOP`` candidates by mean area error of the first draws, and the same by image error, get ``more`` further draws."""
+    layout, settings, answers = _setting(folder, name)
+    rows = {row['seed']: row for path in sorted(folder.glob(f'expected_{name}_[0-9]*.json')) for row in json.loads(path.read_text())}
+    for seeds in R.groups(first, count, 16):
+        path = folder/f'refined_{name}_{seeds[0]:04d}.json'
+        if path.exists() or not all(seed in rows for seed in seeds):
+            continue
+        cases, chosen, started = [T.make_case(seed) for seed in seeds], [], perf_counter()
+        for seed in seeds:
+            top = {int(n) for key in KEYS for n in np.argsort(np.nanmean(_errors(rows[seed], key), 1))[:TOP]}
+            chosen.append([rows[seed]['candidates'][n] for n in sorted(top)])
+        draws = rows[seeds[0]]['draws']
+        out, jobs = _score(cases, chosen, range(draws+1, draws+more+1), layout, settings, answers, name)
+        print(f'refined seeds {seeds} {name}: {perf_counter()-started:.1f} s for {jobs} jobs', flush=True)
         path.write_text(json.dumps(out))
 
 
@@ -104,8 +147,8 @@ def report(folder, name):
     half, width = draws//2, S.separation(np.array(own))
     untuned = UNTUNED.get(name, R.UNTUNED)
     out = dict(layout=name, shapes=len(rows), candidates=len(own), draws=draws, untuned_pair=untuned)
-    for key in ('area_error', 'image_error'):
-        e = np.array([[[np.nan if v is None else v for v in row] for row in entry[key]] for entry in rows], float)      # shape, candidate, draw
+    for key in KEYS:
+        e = np.array([_errors(entry, key) for entry in rows])                                              # shape, candidate, draw
         mean = np.nanmean(e, 2)
         first, second = np.nanmean(e[:, :, :half], 2), np.nanmean(e[:, :, half:], 2)
         shapes = np.arange(len(rows))
@@ -140,6 +183,26 @@ def report(folder, name):
                         best_single_pairs=[dict(pair=own[n], mean=float(total[n]/len(rows))) for n in ranked[:8]],
                         worst_single_pairs=[dict(pair=own[n], mean=float(total[n]/len(rows))) for n in ranked[-3:]],
                         best_single_pair_chosen={str(own[n]): int(c) for n, c in enumerate(counts) if c})
+    fine = {row['seed']: row for path in sorted(folder.glob(f'refined_{name}_[0-9]*.json')) for row in json.loads(path.read_text())}
+    have = [n for n, entry in enumerate(rows) if entry['seed'] in fine]
+    if have:
+        out['refined'] = dict(shapes=len(have), more_draws=fine[rows[have[0]]['seed']]['draws'], top=TOP)
+        for key in KEYS:
+            e = np.array([_errors(rows[n], key) for n in have])
+            mean, total = np.nanmean(e, 2), np.nansum(np.nanmean(np.array([_errors(entry, key) for entry in rows]), 2), 0)
+            best, flattered, fixed = [], [], []
+            for n, s in zip(have, range(len(have))):
+                entry = fine[rows[n]['seed']]
+                index, new = [own.index(tuple(pair)) for pair in entry['candidates']], _errors(entry, key)
+                cut = new.shape[1]//2
+                chosen_on = np.nanmean(np.concatenate((e[s, index], new[:, :cut]), 1), 1)
+                best.append(np.nanmean(new[int(np.nanargmin(chosen_on)), cut:]))
+                flattered.append(np.nanmin(np.nanmean(np.concatenate((e[s, index], new), 1), 1)))
+                fixed.append(mean[s, np.nanargmin(total-np.nanmean(_errors(rows[n], key), 1))])
+            best, flattered, fixed = np.array(best), np.array(flattered), np.array(fixed)
+            out['refined'][key] = dict(best_of_the_shape=_interval(best), flattered_best_on_all_draws=_interval(flattered), best_single_pair=_interval(fixed),
+                                       average_candidate=_interval(np.nanmean(mean, 1)), best_of_the_shape_minus_best_single_pair=_interval(best-fixed),
+                                       best_of_the_shape_minus_average_candidate=_interval(best-np.nanmean(mean, 1)))
     out['draws_that_pass'] = float(np.mean([entry['passes'] for entry in rows]))
     out['from_truth_start_chosen'] = float(np.mean([entry['from_truth_chosen'] for entry in rows]))
     (folder/f'expected_{name}_report.json').write_text(json.dumps(out, indent=1))
@@ -151,4 +214,4 @@ if __name__ == '__main__':
     if part == 'report':
         print(json.dumps(report(folder, sys.argv[3]), indent=1))
     else:
-        run(folder, int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6])
+        dict(run=run, refine=refine)[part](folder, int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6])

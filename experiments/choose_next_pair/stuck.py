@@ -18,6 +18,7 @@ from time import perf_counter
 import numpy as np
 
 from . import fitter as X
+from . import poorer as P
 from . import round0 as R
 from . import scene as S
 from . import table as T
@@ -57,19 +58,29 @@ def search(variant, pairs, cases, settings):
 
 
 def main(run, layout, variant, everything=False):
-    rows = [row for path in sorted(run.glob(f'pools_{layout}_*.json')) for row in json.loads(path.read_text())]
     lowest = lambda records: min((R.level(r) for r in records if r['valid'] and r['M'] is not None), default=np.inf)
-    missed = {row['seed'] for row in rows if row['from_truth']['passes'] and R.level(row['from_truth']) < lowest(row['fits'])-1.}
+    if layout in R.LAYOUTS:
+        rows = [row for path in sorted(run.glob(f'pools_{layout}_[0-9]*.json')) for row in json.loads(path.read_text())]
+        before = {row['seed']: lowest(row['fits']) for row in rows}
+        pairs, settings = np.array(R.LAYOUTS[layout]), X.DEFAULT
+    else:                                                                  # a step of ``poorer``: fewer frequencies; its files keep the final state only
+        rows = [row for path in sorted(run.glob(f'poorer_{layout}_[0-9]*.json')) for row in json.loads(path.read_text())]
+        before = {row['seed']: lowest([row['final']] if row['final'] else []) for row in rows}
+        pairs, settings = np.array(P.LAYOUTS[P.STEPS[layout][0]]), replace(X.DEFAULT, frequencies=P.STEPS[layout][1])
+    missed = {row['seed'] for row in rows if row['from_truth']['passes'] and R.level(row['from_truth']) < before[row['seed']]-1.}
     own = [row for row in rows if everything or row['seed'] in missed]
-    cases, pairs, started = [T.make_case(row['seed']) for row in own], np.array(R.LAYOUTS[layout]), perf_counter()
-    found = search(variant, pairs, cases, X.DEFAULT)
+    cases, started = [T.make_case(row['seed']) for row in own], perf_counter()
+    found = search(variant, pairs, cases, settings)
     seconds, out = perf_counter()-started, []
-    for row, records in zip(own, found):
-        out.append(dict(seed=row['seed'], was_missed=row['seed'] in missed, from_truth_M=R.level(row['from_truth']), baseline_lowest=lowest(row['fits']),
+    for row, case, records in zip(own, cases, found):
+        errors = R.scored(R.choose(records), case.truth)
+        out.append(dict(seed=row['seed'], was_missed=row['seed'] in missed, from_truth_M=R.level(row['from_truth']), baseline_lowest=before[row['seed']],
                         lowest=lowest(records), reached=bool(lowest(records) <= R.level(row['from_truth'])+1.), passing=sum(r['passes'] for r in records),
-                        ends=len(records), solves=sum(r['solves'] for r in records)))
+                        ends=len(records), solves=sum(r['solves'] for r in records), area_error=None if errors is None else errors['area_error']))
     summary = dict(layout=layout, variant=variant, cases=len(out), missed_before=sum(o['was_missed'] for o in out),
                    freed=sum(o['reached'] for o in out if o['was_missed']), lost=sum(not o['reached'] for o in out if not o['was_missed']),
+                   cases_with_a_passing_end=sum(o['passing'] > 0 for o in out),
+                   median_area_error=float(np.median([np.inf if o['area_error'] is None else o['area_error'] for o in out])),
                    solves_a_case=float(np.mean([o['solves'] for o in out])), seconds=seconds, device=X.DEFAULT.device)
     (run/f'stuck_{layout}_{variant}{"_all" if everything else ""}.json').write_text(json.dumps(dict(summary=summary, cases=out), indent=1))
     print(json.dumps(summary))

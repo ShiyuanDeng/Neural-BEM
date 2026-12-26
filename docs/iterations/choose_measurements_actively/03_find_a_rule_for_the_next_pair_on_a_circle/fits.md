@@ -133,13 +133,14 @@ Each variant searched the 11 missed shapes again with one thing changed:
 
 | Variant | Freed, of 11 | Solves a shape | Note |
 |---|---|---|---|
+| 128 starts in place of 32 | 0 | 14,900 | four times the cost, nothing freed |
 | Lowest frequency first, then all five | 0 | 2,600 | the same ends as before, to the digit |
 | Two lowest frequencies first | 0 | 2,900 | the same |
 | All 10 numbers free from the start | 6 | 1,400 | on all 64 shapes it loses 16 that the circle stage finds |
 | Circle, then ellipse, then all | 9 | 4,300 | |
 | 32 more starts around the best end, all free | 9 | 4,200 | keeps every end of the first search |
 
-- The frequency ladder changes nothing: the circle fit lands in the same place either way.
+- More starts do not help, and the frequency ladder changes nothing: the circle fit lands in the same place either way.
 - What decides the basin is the way from the circle to the outline. An ellipse stage or a second search around the best end frees 9 of 11.
 - The baseline (circle, then all) is kept for the rounds, so every arm has the same search. The count of missed shapes is reported beside each result.
 

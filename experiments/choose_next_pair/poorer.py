@@ -10,6 +10,8 @@ For each case of a step:
 - the pool: 32 starts of the bank, as in round 0; the final state is ``round0.choose`` (data only);
 - its separate minima (``valley.minima``), each besides the best labelled: the mirror twin of the best, in one valley
   with the best (``valley.connected_many``), or another separate minimum;
+- the passing end farthest from the final state in image distance, stationary or not, and whether a passing way joins
+  the two (added 04:20 UTC on 26 December; files written before lack ``far_end``);
 - the valley from the final state (``valley.trace_many``): the largest image distance and area ratio among the states
   that still pass, reached by held refits from the final state.
 
@@ -80,6 +82,16 @@ def run(folder, first, count, starts, steps):
                 rows.append(row)
                 if final is not None and final['passes']:
                     traced.append((row, (pairs, c.measure(pairs), c.eta, np.array(final['q']))))
+                    chosen = S.state(np.array(final['q']))                       # the passing end farthest from the chosen one, stationary or not
+                    apart = [(E.image_distance(chosen, S.state(np.array(r['q']))), r) for r in rest if r['passes'] and r is not final]
+                    if apart:
+                        image, far = max(apart, key=lambda item: item[0])
+                        row['far_end'] = dict(q=far['q'], M=far['M'], image=image, area_ratio=S.state(np.array(far['q'])).area/chosen.area,
+                                              stationary=far['stationary'], kind=None)
+                        if image >= IMAGE_DIFFERENT:
+                            ways.append((row['far_end'], (pairs, c.measure(pairs), c.eta, final['q'], far['q'])))
+                    else:
+                        row['far_end'] = dict(image=0., area_ratio=1., kind=None)
             for (other, _), (joined, highest) in zip(ways, V.connected_many([item for _, item in ways], settings)):
                 other['kind'], other['highest_M_on_the_way'] = 'same valley' if joined else 'separate', highest
             for (row, _), valley in zip(traced, V.trace_many([item for _, item in traced], settings)):
@@ -119,6 +131,10 @@ def report(folder):
             cases_with_another_separate_minimum_far_in_image=_share(separate_far),
             cases_with_further_minima_in_the_same_valley=_share(bool(kinds(row, 'same valley')) for row in own),
             cases_with_minima_not_tested=_share(any(o['kind'] is None for o in row['others']) for row in own),
+            # the same question without asking for a stationary end: is a passing end far from the chosen one, and is there a passing way to it?
+            cases_with_a_far_passing_end=_share(row['far_end']['image'] >= IMAGE_DIFFERENT for row in own if 'far_end' in row),
+            far_end_joined_to_the_chosen_one=_share(row['far_end']['kind'] == 'same valley' for row in own if 'far_end' in row and row['far_end']['image'] >= IMAGE_DIFFERENT),
+            far_end_not_shown_joined=_share(row['far_end']['kind'] == 'separate' for row in own if 'far_end' in row and row['far_end']['image'] >= IMAGE_DIFFERENT),
             valley_cases=len(traced),
             valley_image_quartiles=[float(v) for v in np.quantile(image, [.25, .5, .75])] if len(traced) else None,
             valley_area_ratio_quartiles=[float(v) for v in np.quantile(ratio, [.25, .5, .75])] if len(traced) else None,
