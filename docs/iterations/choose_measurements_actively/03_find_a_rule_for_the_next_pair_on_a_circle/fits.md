@@ -14,7 +14,7 @@ Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter
 4. **The ceiling.** On one noise draw the best next pair looked 68% better than an average one. That was luck: on new noise the same pick is an average pair.
    Scored fairly, a pick that knew the truth wins about a fifth over one good fixed pair, at the third pair and at the fifth alike.
    Planning by refits does not reach it: with the fitted state, its valley or draws from the data as stand-in truths, the pick ends at the fixed pair, at 12 to 20 times the cost of a search.
-   The rule confirmed by `investigator-pairs` (information gain averaged over the valley, `results.md`) wins 9% on 512 unopened shapes, about half of what the truth shows.
+   The rule confirmed by `investigator-pairs` (information gain averaged over the answer and two states a linear step away from it, `results.md`) wins 9% on 512 unopened shapes.
    Over a sequence it does not add up to more: with the truth, four to five pairs do what the fixed order does with six.
 5. **The best pair is the shape's own, but the effect is small.** Four fifths of the true differences between candidate pairs belong to the shape; for a given shape a pair moves the error by about a fifth, less than one noise draw does.
    Where the choice matters most in the mean (1.2 GHz alone, after six close pairs: 0.105 against 0.28 for an average pair) a fixed wide pair already takes it.
@@ -235,8 +235,9 @@ The pick is then the pair with the lowest expected error over what the data allo
 - It does what a sensible rule should: it avoids poor pairs. And it ends at the fixed pair, at the third pair and at the fifth, at 15 to 20 full searches a shape.
 - Three choices of stand-in (the fitted state, its valley, draws from the data) all fail to name the shape's own pair. With 16 shapes a gain of up to an eighth cannot be excluded.
 - Reading: the room the ceiling shows belongs to knowing where the truth lies inside what still fits. The expected value over what fits carries little of it.
-- For comparison, the rule that `investigator-pairs` confirmed on 512 unopened shapes (three fixed pairs, then information gain averaged over the answer and the two ends of its valley) is 9% lower in area error than the free fixed layouts over its whole sequence (`results.md`).
-  That is inside what this 16-shape test could not exclude, and it costs one valley walk a step, not 15 searches.
+- For comparison, the rule that `investigator-pairs` confirmed on 512 unopened shapes (three fixed pairs, then information gain averaged over the answer and two more states) is 9% lower in area error than the free fixed layouts over its whole sequence (`results.md`).
+  Its two more states are linear: the answer moved both ways along the direction of largest map change, to the 95% line of the linearised misfit, with no refit (`rules.valley_ends`; not the valley walk of `valley.py`).
+  That 9% is inside what this 16-shape test could not exclude, and it costs no refit, not 15 searches.
 
 **Does the room add up over a sequence?** (`greedy.py`, `round0/greedy_report.json`; 16 shapes, main start, five frequencies.)
 At each step the oracle tries every candidate as in the fair ceiling and opens the best for that shape. The pair is then measured once with the case's own noise.
@@ -329,7 +330,7 @@ Pairs are the first of the fixed close order (0,2),(24,26),(48,50),(12,14),(36,3
 
 The user's formula starts from two states that both fit. In this scene, with 5% noise and five frequencies from 0.4 to 1.2 GHz:
 - two separate states exist only when the layout shares a mirror line, or when the low frequencies are left out;
-- otherwise the doubt is one valley, and its two ends can stand in for the two states (`valley.ends`, used by `investigator-pairs` from round 2).
+- otherwise the doubt is one valley, and its two ends can stand in for the two states (`valley.ends` gives them by refits; the confirmed rule of `investigator-pairs` uses a linear stand-in for them, `rules.valley_ends`).
 
 ## 6. Run time of a sequence: refit from the last answer
 
