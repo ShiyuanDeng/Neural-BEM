@@ -327,6 +327,8 @@ The trigger was chosen on shapes 0 to 63 and then repeated on shapes 200 to 263 
 | Warm only: one fit from the last answer | 0.369, 0.335, 0.303, 0.297 | 130 | 1% | |
 | Warm; the bank as well when the warm fit does not pass (95% line) | 0.305, 0.163, 0.131, 0.115 | 1,460 | 11% | +0.022 (+0.007 to +0.044) |
 | Warm; the bank as well when the warm fit's M is above the median of its chi-square | 0.299, 0.147, 0.126, 0.105 | 3,100 | 24% | +0.012 (+0.001 to +0.031) |
+| The full bank at the first added pair; then warm, and the bank when M is above the median | 0.286, 0.136, 0.117, 0.092 | 5,030 | 39% | -0.001 (-0.009 to +0.005) |
+| Warm and the first 4 bank starts; the other 28 when the best of those five is above the median | 0.293, 0.141, 0.116, 0.093 | 3,350 | 26% | 0.000 (0.000 to +0.001) |
 
 **Shapes 0 to 63**, where the median was chosen (`round0/warm4_kept_report_0000.json`): bank 0.118, 0.112, 0.091, 0.076; median trigger 0.122, 0.109, 0.090, 0.076 at 29% of the cost, gap at six pairs 0.000 (-0.017 to +0.012).
 
@@ -334,6 +336,9 @@ The trigger was chosen on shapes 0 to 63 and then repeated on shapes 200 to 263 
 - A warm fit can pass and still sit above the bank's best end, so the 95% line as trigger loses 0.02.
 - **The median as trigger costs a quarter of the solves and loses about 0.01 in area error (a tenth) at five and six pairs.** On the shapes it was chosen on it lost nothing; that was partly luck.
 - At the third pair it loses more (0.299 against 0.225): a few shapes whose two-pair answer is far off, and whose warm fit still passes with a low M.
+- The last two rows were added after that loss was seen (`round0/warm6_kept_report_0200.json`, run on the CPU), so these shapes do not test them. From four pairs on they lose nothing, at 26 to 39% of the solves.
+- Every cheap arm loses at the third pair (0.29 to 0.31 against 0.225), even the one that runs the full bank there. The reason is the choice, not the search: the fit carried over from two pairs can have the lowest misfit and still be the worse answer. One or two heavy shapes carry that number.
+- The simpler form, named before its run, is in section 6.1: the full bank at the first fit, then a few starts and the carried answer, no trigger.
 - The trigger is the fit's own M, so no truth is read. `fitter.fit_next` does this; its quantile is an argument.
 - On the card one full search of a shape takes 0.45 s (section 2), so the saving is about 0.3 s a pair and shape. It counts where a rule refits after every pair or tries many candidates.
 - Limits: one fixed order, five frequencies, development shapes. Not tried at one frequency, where the search is the weak part.
