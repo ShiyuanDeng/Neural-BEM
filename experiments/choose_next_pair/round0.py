@@ -1,6 +1,6 @@
 """Round 0, the practice check (plan.md of activity 03): pools, the ceiling, stuck fits. Owner: investigator-fits.
 
-    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.round0 pools   <run folder> <first seed> <seeds> <starts>
+    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.round0 pools   <run folder> <first seed> <seeds> <starts> <layout,layout>
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.round0 ceiling <run folder> <first seed> <seeds> <starts> <layout,layout>
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.round0 report  <run folder>
 
@@ -27,6 +27,7 @@ from . import score as E
 from . import table as T
 
 LAYOUTS = {                                       # start layouts, angle indices of the 5 degree grid
+    'main': ((0, 2), (24, 26)),                   # the main start from 03:40 UTC (investigator-pairs): two close pairs, no shared mirror line
     'two_wide': ((0, 18), (36, 54)),              # the start layout of the rounds (investigator-pairs): two pairs 90 degrees wide
     'two_far': ((0, 24), (36, 60)),               # two pairs 120 degrees wide, on opposite sides
     'three_far': ((0, 24), (24, 48), (0, 48)),    # a triangle of antennas, each pair 120 degrees wide
@@ -35,7 +36,8 @@ LAYOUTS = {                                       # start layouts, angle indices
 CANDIDATE_STEP = 6                                # candidates for the next pair: every pair of 12 angles, 30 degrees apart,
 CLOSE_STEP, CLOSE = 2, (2, 4)                     # and on the 10 degree grid every pair 10 or 20 degrees wide
 IMAGE_DIFFERENT = 0.5                             # image distance from which two maps differ (investigator-pairs' second line)
-GROUP = 4                                         # cases in one batch
+GROUP = 4                                         # cases in one batch of the ceiling
+POOL_GROUP = 16                                   # and of the pools
 KEPT = ('start', 'stop', 'q', 'M', 'M_fine', 'N', 'valid', 'problem', 'passes', 'stationary', 'predicted_drop', 'weakest',
         'at_limit', 'steps', 'solves', 'last_trials')
 
@@ -80,28 +82,28 @@ def image_gap(final, records):
     return max((E.image_distance(chosen, S.state(np.array(r['q']))) for r in records if r['passes'] and r is not final), default=0.)
 
 
-def groups(first, count):
+def groups(first, count, size=GROUP):
     seeds = list(range(first, first+count))
     if not all(seed in S.DEVELOPMENT for seed in seeds):
         raise ValueError('Round 0 reads development seeds only.')
-    return [seeds[low:low+GROUP] for low in range(0, len(seeds), GROUP)]
+    return [seeds[low:low+size] for low in range(0, len(seeds), size)]
 
 
-def pools(run, first, count, starts, settings=X.DEFAULT):
-    for seeds in groups(first, count):
-        path = run/f'pools_{seeds[0]:04d}.json'
-        if path.exists():
-            continue
-        cases, out = [T.make_case(seed) for seed in seeds], []
-        for name, layout in LAYOUTS.items():
-            pairs, started = np.array(layout), perf_counter()
+def pools(run, first, count, starts, layouts, settings=X.DEFAULT):
+    for name in layouts:
+        layout = LAYOUTS[name]
+        for seeds in groups(first, count, POOL_GROUP):
+            path = run/f'pools_{name}_{seeds[0]:04d}.json'
+            if path.exists():
+                continue
+            cases, out, pairs, started = [T.make_case(seed) for seed in seeds], [], np.array(layout), perf_counter()
             fits = X.fit_many([(pairs, case.measure(pairs), case.eta, bank(case, starts)) for case in cases], settings)
             seconds = perf_counter()-started
             for case, records in zip(cases, fits):
                 out.append(dict(seed=case.seed, layout=name, pairs=layout, starts=starts, seconds=seconds/len(cases),
                                 from_truth=kept(records[0]), fits=[kept(r) for r in records[1:]]))
             print(f'pools seeds {seeds} {name}: {seconds:.1f} s', flush=True)
-        path.write_text(json.dumps(out))
+            path.write_text(json.dumps(out))
 
 
 def ceiling(run, first, count, starts, layouts, settings=X.DEFAULT):
@@ -245,4 +247,4 @@ if __name__ == '__main__':
     if part == 'report':
         report(run)
     else:
-        dict(pools=pools, ceiling=ceiling)[part](run, *map(int, sys.argv[3:6]), *([sys.argv[6].split(',')] if part == 'ceiling' else []))
+        dict(pools=pools, ceiling=ceiling)[part](run, *map(int, sys.argv[3:6]), sys.argv[6].split(','))

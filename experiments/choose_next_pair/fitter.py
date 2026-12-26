@@ -23,6 +23,7 @@ the step in their null space, H v = 0, for a refit with a quantity held.
 An end state is checked once more at twice the nodes. It ``passes`` when ``scene.problem`` allows it and M is at most
 the line at both resolutions; it is ``stationary`` when the predicted drop is at most 1e-6 at both.
 """
+import os
 from dataclasses import dataclass
 from time import perf_counter
 
@@ -50,13 +51,14 @@ CIRCLE_FIRST = tuple(range(3, S.NUMBERS-1))        # the numbers beyond centre, 
 @dataclass(frozen=True)
 class Settings:
     nodes: int = M.NODES
-    device: str = 'cuda' if torch.cuda.is_available() else 'cpu'
+    device: str = os.environ.get('NEXT_PAIR_DEVICE', 'cuda' if torch.cuda.is_available() else 'cpu')   # a CPU worker sets the variable
     most_steps: int = 120                         # accepted steps of one fit: of 102 converged fits the longest took 63
     most_trials: int = 300                        # trials of one fit, accepted or not
     chunk: int = 384                              # states in one batched solve: about 6 MB of GPU memory each at 48 nodes
     line: str = 'p95'
     gpu_gb: float = 10.                           # this process takes no more GPU memory; beyond it the chunk is halved
     fine: bool = True                             # check every end at twice the nodes
+    frequencies: object = None                    # indices of the frequencies that are fitted; None: all five
     stages: tuple = (CIRCLE_FIRST, ())            # numbers held in each stage; a stage ends as a fit does, the last one ends the fit
 
 
@@ -65,11 +67,12 @@ _MODELS = {}
 
 
 def model_of(settings, fine=False):
-    key = (settings.nodes*(2 if fine else 1), settings.device)
+    frequencies = None if settings.frequencies is None else tuple(settings.frequencies)
+    key = (settings.nodes*(2 if fine else 1), settings.device, frequencies)
     if key not in _MODELS:
         if torch.device(settings.device).type == 'cuda':
             torch.cuda.set_per_process_memory_fraction(min(1., settings.gpu_gb*2**30/torch.cuda.get_device_properties(0).total_memory))
-        _MODELS[key] = M.Model(key[0], device=key[1])
+        _MODELS[key] = M.Model(key[0], device=key[1], frequencies=frequencies)
     return _MODELS[key]
 
 
@@ -81,10 +84,11 @@ class _Batch:
         jobs = [(S.check_pairs(pairs), np.asarray(y, complex), float(eta), np.asarray(starts, float).reshape(-1, S.NUMBERS),
                  None if not rest or rest[0] is None else np.asarray(rest[0], float).reshape(-1, S.NUMBERS))
                 for pairs, y, eta, starts, *rest in jobs]
-        frequencies = len(S.FREQUENCIES_HZ)
+        frequencies = len(model.frequencies)
         for pairs, y, eta, starts, held in jobs:
-            if y.shape != (frequencies, len(pairs)) or not eta > 0:
-                raise ValueError('Data have the axes (frequency, pair) and eta is positive.')
+            if y.shape != (len(S.FREQUENCIES_HZ), len(pairs)) or not eta > 0:
+                raise ValueError('Data have the axes (frequency, pair), all five frequencies, and eta is positive.')
+        jobs = [(pairs, y[list(model.frequencies)], eta, starts, held) for pairs, y, eta, starts, held in jobs]   # the fitted ones
         most = max(len(job[0]) for job in jobs)
         rows = max((0 if job[4] is None else len(job[4])) for job in jobs)
         ring = S.positions()@[1, 1j]

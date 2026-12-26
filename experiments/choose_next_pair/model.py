@@ -79,10 +79,13 @@ class Solved:
 
 
 class Model:
-    def __init__(self, nodes=NODES, device='cpu', family=S.FAMILY):
+    def __init__(self, nodes=NODES, device='cpu', family=S.FAMILY, frequencies=None):
+        """``frequencies``: indices into ``scene.FREQUENCIES_HZ`` of the ones this model has; all of them by default.
+        Its tables and rows have those frequencies only, in that order."""
         if nodes % 2:
             raise ValueError('An even number of nodes.')
         self.nodes, self.device, self.family = nodes, torch.device(device), F.check_family(family)
+        self.frequencies = tuple(range(len(S.FREQUENCIES_HZ))) if frequencies is None else tuple(int(f) for f in frequencies)
         n, N = nodes//2, nodes
         t = 2*np.pi*np.arange(N)/N
         waves = np.exp(1j*np.outer(t, F.STORED))
@@ -109,7 +112,7 @@ class Model:
         self.kress_0 = float(kress[0])
         self.upper, self.index = put(upper[0]), put(index.ravel())
         self.upper_2 = put(upper[1])
-        self.k_e = put([S.wavenumber(f) for f in S.FREQUENCIES_HZ], REAL)
+        self.k_e = put([S.wavenumber(S.FREQUENCIES_HZ[f]) for f in self.frequencies], REAL)
         self.ring = put(S.positions()@[1, 1j], COMPLEX)
         self.eye = torch.eye(2*N, dtype=COMPLEX, device=self.device)
 
