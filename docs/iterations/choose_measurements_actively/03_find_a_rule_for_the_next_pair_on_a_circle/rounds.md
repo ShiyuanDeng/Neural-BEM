@@ -201,3 +201,24 @@ Evidence: `round2_three_fixed_then_rule/` (rows, `tables.md`), `checks/blind_thr
 **Reading.** The adaptation is real in kind and small in size, as `investigator-fits`' split of the fair table says: the rule's own picks beat its picks for another shape in most shapes, by about a tenth at the later pairs, and one failed search costs more than that. The confirmation on unopened shapes (plan, section "Confirmation") reads this in bands fixed beforehand, with the truth-free mend of failed searches on for every arm.
 
 Evidence: `round2_swapped_picks/` (rows, `against_rule.md`), `layout-helper`'s `layouts.md`.
+
+### Part 6: the search mend, on development shapes (no test: the line of part 4 stays failed)
+
+**Tried.** What part 4 taught: a few failed searches eat the rule's small gain, and a pool without a passing state is seen without the truth. So a truth-free mend, the same for every arm: when no state of a pool passes, fit it again. Two versions on the nine shapes of seeds 264 to 391 that had such a pool: from a grid of 280 circle starts (`round2_search_mend`); and first from 32 starts round the pool's best end with all ten numbers free (`investigator-fits`' remedy from its stuck-search work), then from the grid if still nothing passes (`round2_search_mend_both`). Every other shape is unchanged by construction, so the mended table of the 128 shapes is the old rows with these nine replaced.
+
+**What happened.**
+
+| | grid only | round the best end, then the grid |
+|---|---|---|
+| pools without a passing state, free layouts (n = 4 to 6, nine shapes) | 4 -> 4 | 4 -> 3 |
+| the same, the rule | 9 -> 7 | 9 -> 6 |
+| the rule's area error on the nine shapes at n = 4 | 0.451 -> 0.077 | 0.451 -> 0.077 |
+| the rule less the free layouts, 128 shapes, with the mend | -0.005 [-0.014, +0.006] | -0.005 [-0.014, +0.006] |
+| by number of pairs | -0.003, -0.006, -0.007 | -0.002, -0.006, -0.007 |
+| the truth's linear model less the free layouts | -0.012 [-0.018, -0.005] | -0.011 [-0.018, -0.005] |
+
+The two heavy shapes of part 4 are freed by the grid at their three-pair start (2 of 2 pools then pass); later pools without a passing state mostly stay so (the fit from the truth does not pass there either, or the grid lands in the same place). The second version frees two pools more.
+
+**Reading.** With failed searches mended the rule sits 0.005 below the free layouts on these 128 shapes, about 4%, interval across zero. That is the size the confirmation has to decide on 512 unopened shapes: "more precise", "as good for practice" (inside 0.01), or undecided. The mend frozen for it: round the best end, then the grid, for every arm.
+
+Evidence: `round2_search_mend/`, `round2_search_mend_both/`.
