@@ -37,6 +37,16 @@ and the fixed side first.
   If no end reaches the limit at a count, the lowest-M guess is shown and that is said.
 - **Dropped:** the 200 refits with fresh noise and their two halves.
 
+**Changed again at 13:30 UTC, the user's word through the coordinator: the noise comes back, in both arms.** The
+noise-free fixed side above is run and stays in `results.md` as a finished check; its video and rule side are stopped.
+- **With noise:** seed 1282 with its saved noise (`Case.measure`, as in the confirmation run), the same six even pairs,
+  every measurement kept, the same 308 circle starts and nothing else, answer = the valid end of lowest M. Given back:
+  M with its 95% line, M of the truth on the same pairs, area error, image error. The rule's picks are made again.
+- **Unsure area:** 200 refits a count, each the measured data plus one more draw of the known noise, from its own 32
+  circles and nothing else (the draw of a pair and a refit's circles are the same in both arms and at every count); one
+  end kept as in `video_sample.py`. Two halves (refits 0 to 99, 100 to 199): a count is stable when their unsure areas
+  differ by at most a quarter of their mean; "stable from count n" means at n and at every later count.
+
 Scene, order, starts and the limit do not change after a result is seen. The fixed ring winning is reported as it
 comes out.
 
