@@ -247,3 +247,21 @@ On the shapes the lines were set on it is the same picture (+0.065, +0.013, +0.0
 **What follows.** Closed. For the run-time aim the result that stands is `investigator-fits`': a warm refit with the bank only when the warm fit's misfit is high costs a quarter of the solves for about a tenth more error (its `fits.md`), and 16 starts give the answer of 32 in 158 of 160 shapes.
 
 Evidence: `round2_budget_curves/` (rows, `predicted.json`, `budget_tables.md`), `round1_main_start/budget.md` (the first try on counts 2 to 4: +0.030 [+0.005, +0.058] at a mean of 3 pairs).
+
+### Part 8: the user's formula exactly as written, and two more arms, in the main setting
+
+**Tried.** On the 64 shapes of round 1 (start `(0,2),(24,26)`, four added pairs, five frequencies), against the free layouts on the same shapes (run `round1_more_arms`, table `round1_main_start/with_more_arms.md`): (1) the user's formula as written: it acts only when the pool holds two passing states 0.5 or more apart in image, and takes the pair where they differ most (profiled gap); otherwise the next pair of the fixed close order; (2) a close pair aimed at the fitted centre, in a direction not yet seen; (3) the two-state mixture's information gain on the valley's ends.
+
+**What happened.** Mean area error over the four added pairs, less the free layouts (0.099):
+
+| Arm | difference [95%] | share of steps where two far-apart states existed |
+|---|---|---|
+| the user's formula as written, else the close order | +0.000 [-0.005, +0.005] | 7% |
+| the user's formula on the valley's ends (always acts) | +0.008 [+0.002, +0.014] | 100% |
+| close pair aimed at the fitted centre | +0.002 [-0.007, +0.015] | |
+| mixture's information gain on the valley's ends | -0.006 [-0.013, +0.001] | 100% |
+| the fixed close order alone | +0.004 [-0.006, +0.014] | |
+
+**Reading.** In this setting the formula as written almost never acts: two answers far apart exist in 7% of the steps, and there its pick changes nothing that can be measured. Made to act always (on the two ends of the valley round the answer) it is a little worse than a fixed layout: the pair where two near states differ most is not the pair that tells most about the outline. The assumption that fails is the formula's first: that the data leave two separate answers. Round 3 looks at the one setting where they do (one frequency).
+
+Evidence: `round1_more_arms/`, `round1_main_start/with_more_arms.md`.
