@@ -1,8 +1,9 @@
 # Fits: the fast fitter, second states and the ceiling
 
 Written by `investigator-fits`, 26 December 2026. Plan: [`plan.md`](plan.md). Rounds and rules: `rounds.md` (by `investigator-pairs`).
-Code: `experiments/choose_next_pair/`: `model.py`, `fitter.py`, `valley.py` (the fitter and the valley); `round0.py`, `expected.py`, `greedy.py`, `plan.py` (pools and ceilings);
-`poorer.py`, `stuck.py`, `warm.py` (poorer data, stuck searches, cheap refits); `further.py`, `figure_fits.py`, `test_fits.py`, `gpu_slot.sh`, `queue_fits.sh`.
+Code: `experiments/choose_next_pair/`: `model.py`, `fitter.py`, `valley.py` (the fitter and the valley); `round0.py`, `expected.py`, `shares.py`, `greedy.py`, `plan.py` (pools, ceilings, the plan rule);
+`poorer.py`, `stuck.py` (poorer data, stuck searches); `warm.py`, `starts.py`, `carry.py` (cheaper searches); `further.py`, `figure_fits.py`, `test_fits.py`, `gpu_slot.sh`, `queue_fits.sh`.
+The comparison of rules and the confirmation run are in [`results.md`](results.md), by `investigator-pairs`.
 Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter/`, `round0/`, `round0_further_out/`).
 
 ## In short
@@ -150,9 +151,9 @@ Main start, 64 shapes (`round0/expected_main_report.json`; the first 16 alone ar
 - One noise draw moves the area error by 0.070; the candidates' true means differ by 0.048. So a pair named on few draws is named partly by luck.
 - Good fixed pairs are close pairs away from the two start places: (16,18), (46,48), (10,12), (10,14), (44,48). Poor ones are wide pairs and pairs beside a start pair.
 - A close pair aimed at the fitted centre is no better than an average pair, and worse than a fixed one by 0.018 (0.002 to 0.040). Aimed at the true centre it is the same. The body's side is not what makes a pair good.
-- The first 16 shapes alone gave lower values (fixed pair 0.111, with the truth 0.087) and the same fifth. The rules of `investigator-pairs` and the plan-by-refits rule below were scored on those 16.
+- The first 16 shapes alone gave lower values (fixed pair 0.111, with the truth 0.087) and the same fifth. The first tables of rules (those of `investigator-pairs`, and plan-by-refits below) were scored on those 16.
 
-**The same ceiling in three other settings** (the first 16 shapes each; `round0/expected_kept4_5_report.json`, `round0/expected_close6_f4_report.json`):
+**The same ceiling in three other settings** (the first 16 shapes each unless marked; `round0/expected_kept4_5_report.json`, `round0/expected_close6_f4_report.json`):
 
 | Setting | Now | Average candidate | One good fixed pair | Best pair of the shape, with the truth | One draw moves it by | Candidates differ by |
 |---|---|---|---|---|---|---|
@@ -169,9 +170,9 @@ Best pair of the shape: the lower value is named and scored on the same draws, t
 - With five frequencies the room for a per-shape pick is about a fifth of the error at the third pair and at the fifth alike: 0.01 to 0.03 in area error. It does not grow with more pairs.
 - Bodies further from the middle do not open it either: the same fifth (0.086 against 0.110; `round0_further_out/expected_main_report.json`). The linear look of `investigator-pairs` had suggested a quarter there.
 - With one high frequency the choice matters a great deal: 0.105 for a good pair, 0.28 for an average one, 0.6 for a poor one.
-  But the good choice is the same for every shape: after six close pairs, a wide pair ((0,24), (36,66), (24,66), (18,54)). The per-shape number is not steady there (heavy tails) and does not clearly beat it.
+  A fixed wide pair already takes most of that: after six close pairs (0,24), (36,66), (24,66), (18,54) are good for most shapes. In the mean the per-shape number is not steady there (heavy tails) and does not clearly beat it; on the log scale it is 16% lower (next table).
 - In that setting close pairs are the poor ones (average 0.33 against 0.23 for wide pairs). At five frequencies it is the other way round.
-- Sixteen shapes carry each row, and one heavy shape moves a mean. The intervals are in the report files.
+- Sixteen shapes carry each row but the two marked 64, and one heavy shape moves a mean. The intervals are in the report files.
 - Limit: the ceiling's pool holds the truth's basin by construction. In the 1.2 GHz row the real search misses it in half of the shapes (section 5.2).
 
 **Is the best pair the shape's own, or the same for all shapes?** (`shares.py`, `shares_<name>.json`; read from the tables above.)
@@ -188,7 +189,7 @@ The true differences between candidates are split, on the logarithm of the area 
 
 - **The best pair is the shape's own.** Four fifths or more of the true differences between candidates belong to the shape. This part repeats between two halves of the draws in every shape (correlation 0.55 to 0.67).
   A shape's ranking of the candidates agrees only weakly with the ranking of the other shapes (0.41 at the third pair, 0.24 at the fifth).
-- **But it is small.** For a given shape a pair moves the error by about a fifth, less than one noise draw does. Getting all of it right is worth 16 to 24% over the best fixed pair, on this scale as on the mean.
+- **But it is small.** For a given shape a pair moves the error by about a fifth, less than one noise draw does. Getting all of it right is worth 16 to 25% over the best fixed pair, on this scale as on the mean.
 - So the presumption that the next pair should depend on the shape is right in kind and small in size. A rule has to predict an effect of a fifth from a state that is itself only known to within a valley.
 - At the fifth pair a fixed pair wins nothing over an average one (0%): after four good pairs all that is left is the shape's own.
 
@@ -217,7 +218,7 @@ Fifth pair, after (0,2),(24,26),(48,50),(16,18): the area error is 0.115 there a
 | 16 states drawn from the data | 0.089 | 0.18 | 54,600 |
 | For comparison: (30,32) 0.077, best single pair 0.073, average candidate 0.094, ceiling 0.052 to 0.061 | | | |
 
-- It is worse there, not better: both picks are worth an average pair, and the scores no longer rank the candidates at all.
+- It is no better there: the first two picks are worth an average pair, and the scores no longer rank the candidates at all.
 - At the third pair the rule's 0.41 was what the mean ranking of the other shapes gives too (see the split above): it had found the part common to all shapes and nothing of the shape's own. At the fifth pair there is no common part left to find.
 - So a closer fitted state does not help. What the truth-aided pick uses is where the truth lies inside what still fits, and the data so far do not say that.
 
