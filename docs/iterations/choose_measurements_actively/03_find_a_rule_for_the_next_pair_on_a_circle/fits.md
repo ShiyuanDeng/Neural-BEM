@@ -15,7 +15,7 @@ Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter
    Scored fairly, a pick that knew the truth wins about a fifth over one good fixed pair, at the third pair and at the fifth alike.
    Planning by refits does not reach it: with the fitted state, its valley or draws from the data as stand-in truths, the pick ends at the fixed pair (4% under it at the fifth pair on 64 shapes, -10 to +3), at 12 to 20 times the cost of a search.
    The rule confirmed by `investigator-pairs` (information gain averaged over the answer and two states a linear step away from it, `results.md`) wins 9% on 512 unopened shapes.
-   Over a sequence it does not add up to more: with the truth, four to five pairs do what the fixed order does with six.
+   Over a sequence it does not add up to more: with the truth, a per-shape sequence ends a quarter lower at six pairs (64 shapes), and five pairs do what the fixed order does with six.
 5. **The best pair is the shape's own, but the effect is small.** Four fifths of the true differences between candidate pairs belong to the shape; for a given shape a pair moves the error by about a fifth, less than one noise draw does.
    Where the choice matters most in the mean (1.2 GHz alone, after six close pairs: 0.105 against 0.28 for an average pair) a fixed wide pair already takes it.
 6. **Run time.** After the first fit of a shape, 8 to 16 starts and the carried answer do what 32 starts do, at a quarter to a half of the solves. The first fit needs all 32.
@@ -229,6 +229,7 @@ The pick is then the pair with the lowest expected error over what the data allo
 | Setting | The pick against the fixed pair | Against an average pair | The truth-aided pick against the fixed pair | Rank correlation with the shape's own part |
 |---|---|---|---|---|
 | Third pair, 16 shapes, fixed pair (48,50) | 0% (-14 to +16) | -18% (-27 to -9) | -35% (named and scored on the same draws) | 0.21 |
+| Third pair, 62 shapes (shapes 16 to 63 run later on the card; 2 have no passing start) | +1% (-6 to +8) | -17% (-22 to -13) | -34% (the same); -16% (-21 to -10) named on other draws | 0.18 |
 | Fifth pair, 16 shapes, fixed pair (30,32) | 0% (-12 to +13) | -11% (-16 to -4) | -31% (the same) | 0.09 |
 | Fifth pair, 64 shapes (shapes 16 to 63 run later on the card) | -4% (-10 to +3) | -10% (-14 to -6) | -32% (the same); -25% (-29 to -20) named on other draws | 0.07 |
 
@@ -236,26 +237,28 @@ The pick is then the pair with the lowest expected error over what the data allo
 
 - It does what a sensible rule should: it avoids poor pairs. And it ends at the fixed pair, at the third pair and at the fifth, at 15 to 20 full searches a shape.
 - Three choices of stand-in (the fitted state, its valley, draws from the data) all fail to name the shape's own pair.
-- **On 64 shapes at the fifth pair the pick is 4% under the fixed pair (-10 to +3), where the truth-aided pick is 25% under it.** In the mean: 0.092 against 0.097 for (30,32) and 0.091 for the best single pair chosen on the other shapes.
+- **On 64 shapes the pick is level with the fixed pair at the third pair (+1%, -6 to +8) and 4% under it at the fifth (-10 to +3), where the truth-aided pick is 16% and 25% under it.**
+  In the mean at the fifth pair: 0.092 against 0.097 for (30,32) and 0.091 for the best single pair chosen on the other shapes.
 - Reading: the room the ceiling shows belongs to knowing where the truth lies inside what still fits. The expected value over what fits carries little of it.
 - For comparison, the rule that `investigator-pairs` confirmed on 512 unopened shapes (three fixed pairs, then information gain averaged over the answer and two more states) is 9% lower in area error than the free fixed layouts over its whole sequence (`results.md`).
   Its two more states are linear: the answer moved both ways along the direction of largest map change, to the 95% line of the linearised misfit, with no refit (`rules.valley_ends`; not the valley walk of `valley.py`).
   Its 9% over a whole sequence and the plan's 4% at one step are of one size. It costs no refit, not 15 searches.
 
-**Does the room add up over a sequence?** (`greedy.py`, `round0/greedy_report.json`; 16 shapes, main start, five frequencies.)
+**Does the room add up over a sequence?** (`greedy.py`, `round0/greedy_report.json`; 64 shapes, main start, five frequencies; the first 16 alone are in `greedy_report_first16.json`.)
 At each step the oracle tries every candidate as in the fair ceiling and opens the best for that shape. The pair is then measured once with the case's own noise.
 The other arm opens layout-helper's kept order (48,50), (16,18), (30,32), (8,10). Both arms have the same search: the truth's cut, the last answer and the 32 bank starts.
 
-| Pairs | Oracle sequence, area error (median) | Kept order | Paired gap (95% interval) |
-|---|---|---|---|
-| 3 | 0.083 (0.068) | 0.096 (0.068) | -0.013 (-0.031 to +0.005) |
-| 4 | 0.066 (0.055) | 0.115 (0.077) | -0.049 (-0.116 to -0.008) |
-| 5 | 0.064 (0.044) | 0.070 (0.065) | -0.006 (-0.025 to +0.015) |
-| 6 | 0.049 (0.033) | 0.063 (0.049) | -0.014 (-0.035 to +0.003) |
+| Pairs | Oracle sequence, area error (median) | Kept order | Paired gap (95% interval) | Oracle lower in |
+|---|---|---|---|---|
+| 3 | 0.121 (0.065) | 0.133 (0.089) | -0.011 (-0.029 to +0.008) | 41 of 64 |
+| 4 | 0.104 (0.043) | 0.121 (0.070) | -0.017 (-0.044 to +0.015) | 50 of 64 |
+| 5 | 0.072 (0.033) | 0.094 (0.057) | -0.021 (-0.035 to -0.009) | 49 of 64 |
+| 6 | 0.061 (0.028) | 0.079 (0.044) | -0.018 (-0.034 to -0.004) | 46 of 64 |
 
-- It does not add up to something large. With the truth, a per-shape sequence ends about a fifth lower at six pairs (a third by medians), and at 16 shapes the interval still touches zero.
-- In pairs: the oracle with four to five pairs is where the kept order is with six. So one to two pairs of six is the most a per-shape pick could save.
-- After the first added pair about half of the oracle's picks are wide pairs. The kept order has close pairs only.
+- **With the truth, a per-shape sequence ends about a quarter lower at six pairs** (23% by means, a third by medians; image error 0.222 against 0.261). The gain is there from the fifth pair on.
+- It does not grow beyond that: the room of one step (a fifth) is about the room of the whole sequence. In pairs: the oracle with five pairs is where the kept order is with six.
+- After the first added pair about half of the oracle's picks are wide pairs (close pairs in 48, 39, 38, 30 of 64 shapes at the four steps). The kept order has close pairs only.
+- This is the measure for a rule without the truth: the rule confirmed by `investigator-pairs` wins 9% over its sequence against the free fixed layouts (`results.md`), so roughly two fifths of what the truth shows here. The two numbers have different fixed opponents, so the share is rough.
 
 ### 4.4 Stuck searches and what frees them
 
