@@ -128,34 +128,38 @@ The best candidate was a close pair in 14 of 16 shapes. That looked like a 68% g
 | (48,50), chosen by nobody | 0.093 | 0.119 |
 
 **The fair ceiling.** A rule has seen the start pairs, so their noise is kept; only the added pair's noise is drawn anew, six times a candidate.
-Each arm is scored on draws it was not chosen on. Main start, first 16 shapes (the other 48 follow):
+Each arm is scored on draws it was not chosen on. The 12 best candidates of each shape then got 18 more draws, so that the shape's best pair is not named by luck.
+Main start, 64 shapes (`round0/expected_main_report.json`; the first 16 alone are in `expected_main_report_first16.json`):
 
-| Arm | Area error | Image error |
+| Arm | Area error (95% interval) | Image error |
 |---|---|---|
-| Now, two pairs | 0.311 | 0.528 |
-| Average candidate | 0.139 | 0.360 |
-| Best single pair for all shapes, chosen on the other shapes | 0.111 | 0.327 |
-| (48,50) | 0.110 | 0.319 |
-| Close pair aimed at the fitted centre (no truth) | 0.116 | 0.333 |
-| Best pair of the shape, named with the truth on three draws | 0.098 | 0.291 |
+| Now, two pairs | 0.290 | 0.517 |
+| Average candidate | 0.159 (0.128 to 0.193) | 0.385 |
+| Close pair aimed at the fitted centre (no truth) | 0.155 (0.119 to 0.196) | 0.389 |
+| Best single pair for all shapes, chosen on the other shapes | 0.136 (0.107 to 0.171) | 0.365 |
+| (48,50), chosen by nobody | 0.131 (0.104 to 0.163) | 0.347 |
+| Best pair of the shape with the truth, named on 3 draws, scored on 3 others | 0.117 (0.090 to 0.146) | 0.314 |
+| The same, named on 15 draws, scored on 9 others | 0.107 (0.083 to 0.133) | 0.304 |
+| The same, named and scored on all 24 draws (flattered) | 0.096 | 0.286 |
 
-- The best single pair against the average candidate: 0.028 lower (95% interval 0.010 to 0.046).
-- One noise draw moves the area error by 0.066; the candidates' true means differ by 0.050.
-- Good fixed pairs are close pairs away from the two start places ((10,14), (10,12), (44,48), (46,48)). Poor ones are wide pairs and pairs beside a start pair.
-- In this table the best pair of a shape is named on three draws, so partly by luck, and 0.098 is too high.
-  The 12 best candidates of each shape got 18 more draws: named on 15 draws and scored on 9 others it gives 0.087; named and scored on all 24, 0.078. The true value lies between.
-- So a rule that knew the truth could win about a fifth over one good fixed pair (0.024 in area error, interval 0.010 to 0.042). Most of the gain over an average pair is in not choosing a poor pair.
+- **A pick that knew the truth wins about a fifth over one good fixed pair**: 0.030 lower in area error (interval 0.017 to 0.047), 0.061 lower in image error (0.037 to 0.098).
+- The best single pair against the average candidate: 0.023 lower (0.010 to 0.035). Most of the gain over an average pair is in not choosing a poor pair.
+- One noise draw moves the area error by 0.070; the candidates' true means differ by 0.048. So a pair named on few draws is named partly by luck.
+- Good fixed pairs are close pairs away from the two start places: (16,18), (46,48), (10,12), (10,14), (44,48). Poor ones are wide pairs and pairs beside a start pair.
+- A close pair aimed at the fitted centre is no better than an average pair, and worse than a fixed one by 0.018 (0.002 to 0.040). Aimed at the true centre it is the same. The body's side is not what makes a pair good.
+- The first 16 shapes alone gave lower values (fixed pair 0.111, with the truth 0.087) and the same fifth. The rules of `investigator-pairs` and the plan-by-refits rule below were scored on those 16.
 
-**The same ceiling in three other settings** (16 shapes each; `round0/expected_kept4_5_report.json`, `round0/expected_close6_f4_report.json`):
+**The same ceiling in three other settings** (the first 16 shapes each; `round0/expected_kept4_5_report.json`, `round0/expected_close6_f4_report.json`):
 
 | Setting | Now | Average candidate | One good fixed pair | Best pair of the shape, with the truth | One draw moves it by | Candidates differ by |
 |---|---|---|---|---|---|---|
 | Third pair, five frequencies, start (0,2),(24,26) | 0.311 | 0.139 | 0.099 to 0.111 | 0.078 to 0.087 | 0.066 | 0.050 |
+| The same on all 64 shapes | 0.290 | 0.159 | 0.126 to 0.136 | 0.096 to 0.107 | 0.070 | 0.048 |
 | Fifth pair, five frequencies, start (0,2),(24,26),(48,50),(16,18) | 0.115 | 0.094 | 0.073 to 0.077 | 0.056 to 0.061 | 0.049 | 0.028 |
 | Seventh pair, 1.2 GHz only, start of six close pairs | 2.98 | 0.280 | 0.105 | 0.071 to 0.151 | 0.49 | 0.42 |
 | Third pair, five frequencies, bodies further out (centres up to 0.17 m) | 0.329 | 0.144 | 0.101 to 0.110 | 0.078 to 0.086 | 0.069 | 0.057 |
 
-(Mean area error. Fixed pair: the lower value is the best pair over all 16 shapes, a little flattered; the higher one is (48,50) or (30,32), chosen by nobody. In the last row it is (0,24).
+(Mean area error. Fixed pair: the lower value is the best pair over all shapes of the row, a little flattered; the higher one is (48,50) or (30,32), chosen by nobody, or the pair chosen on the other shapes. In the last row it is (0,24).
 Best pair of the shape: the lower value is named and scored on the same draws, the higher one on separate draws.)
 
 - With five frequencies the room for a per-shape pick is about a fifth of the error at the third pair and at the fifth alike: 0.01 to 0.03 in area error. It does not grow with more pairs.
@@ -320,7 +324,7 @@ Read from the saved pools of round 0, no new solves (`starts.py`, `round0/starts
 ## 7. What this does not show
 
 - **Development shapes only.** Every number here is from seeds 0 to 263. No confirmation shape (seed 1000 and above) was read.
-- **Sixteen shapes carry each ceiling.** The errors have heavy tails, so one shape can move a mean by 0.01 to 0.03. Intervals are in the report files; where a row rests on one shape it is said.
+- **Sixteen shapes carry each ceiling but the first** (the third pair on the main start has 64). The errors have heavy tails, so one shape can move a mean by 0.01 to 0.03. Intervals are in the report files; where a row rests on one shape it is said.
 - **The ceilings are greedy and one step deep.** A pick that looked several pairs ahead could do better than the oracle sequence of section 4.3.
 - **The fit family holds the truth.** Bodies are one outline of orders 0, 1, -1, -2, 2 and the fit has the same ten numbers. Other bodies, two bodies or a wrong background are not covered.
 - **The valley is traced along four directions only** (three weakest and the area). Its spread is a lower bound; the true error lay inside it in 49 of 62 shapes.
