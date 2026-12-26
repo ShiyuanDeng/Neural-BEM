@@ -3,6 +3,7 @@
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.plan run    <run folder> <first seed> <seeds> <name>
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.plan posterior <run folder> <first seed> <seeds> <name>
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.plan report <run folder> <name>
+    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.plan report_log <run folder> <name>
 
 Asked by investigator-pairs (26 December 2026, 04:55 UTC): the linear criteria do not rank the candidates, the refits of
 ``expected`` do. So do what the ceiling does without the truth. For each candidate pair: simulate its data from a
@@ -203,10 +204,71 @@ def report(folder, name):
     return out
 
 
+def _ratio(logs):
+    """Geometric-mean ratio and its 95% interval from 4000 resamples of the shapes."""
+    logs = np.asarray(logs, float)
+    draws = np.random.default_rng(20261226).choice(logs, (4000, len(logs))).mean(1)
+    return dict(mean=float(np.exp(logs.mean())), low=float(np.exp(np.percentile(draws, 2.5))), high=float(np.exp(np.percentile(draws, 97.5))))
+
+
+def report_log(folder, name):
+    """Every variant's pick on the log scale, for all shapes that have it: ``plan_<name>_report_log.json``.
+
+    Ratios are geometric means over shapes of the pick's mean error on the real table, so one heavy shape does not
+    decide. The rank correlations are of the variant's scores with the real table of the shape, whole and after the
+    mean of the other shapes is taken off (the shape's own part, see ``shares.py``).
+    """
+    from scipy.stats import spearmanr
+    table = {row['seed']: row for path in sorted(folder.glob(f'expected_{name}_[0-9]*.json')) for row in json.loads(path.read_text())}
+    sources = dict(fitted={}, valley={}, posterior={})
+    for path in sorted(folder.glob(f'plan_{name}_[0-9]*.json')):
+        for row in json.loads(path.read_text()):
+            if row['planned']:
+                sources['fitted'][row['seed']] = sources['valley'][row['seed']] = row
+    for path in sorted(folder.glob(f'plan_posterior_{name}_[0-9]*.json')):
+        for row in json.loads(path.read_text()):
+            if row['planned']:
+                sources['posterior'][row['seed']] = row
+    seeds = sorted(table)
+    own = [tuple(pair) for pair in table[seeds[0]]['candidates']]
+    untuned = own.index(tuple(EX.UNTUNED.get(name, R.UNTUNED)))
+    errors = np.array([EX._errors(table[seed], 'area_error') for seed in seeds], float)
+    errors = np.where(np.isnan(errors), np.nanmean(errors, 2, keepdims=True), errors)
+    cell, place = np.log(errors.mean(2)), {seed: k for k, seed in enumerate(seeds)}                # shape, candidate
+    out = dict(layout=name, fixed_pair=list(own[untuned]), shapes_in_the_table=len(seeds))
+    for variant, rows in sources.items():
+        have = [seed for seed in seeds if seed in rows]
+        if not have:
+            continue
+        at = np.array([place[seed] for seed in have])
+        picks = np.array([int(np.nanargmin(rows[seed][variant]['area_error'])) for seed in have])
+        pick, fixed, average = cell[at, picks], cell[at, untuned], np.log(errors[at].mean((1, 2)))
+        whole, part = [], []
+        for seed, k in zip(have, at):
+            score = np.array(rows[seed][variant]['area_error'])
+            others = (cell.sum(0)-cell[k])/(len(seeds)-1)
+            whole.append(spearmanr(score, cell[k], nan_policy='omit')[0]), part.append(spearmanr(score, cell[k]-others, nan_policy='omit')[0])
+        out[variant] = dict(shapes=len(have), pick_over_fixed_pair=_ratio(pick-fixed), pick_over_average_pair=_ratio(pick-average),
+                            best_of_the_shape_on_the_same_draws_over_fixed_pair=_ratio(cell[at].min(1)-fixed), pick_lower_than_fixed_pair_in=int((pick < fixed).sum()),
+                            mean_area_error=dict(pick=EX._interval(np.exp(pick)), fixed_pair=EX._interval(np.exp(fixed)), average_candidate=EX._interval(errors[at].mean((1, 2))),
+                                                 pick_minus_fixed_pair=EX._interval(np.exp(pick)-np.exp(fixed))),
+                            rank_correlation=dict(whole_table=float(np.mean(whole)), the_shapes_own_part=float(np.mean(part))),
+                            solves_a_shape=float(np.mean([rows[seed][variant]['solves'] for seed in have])))
+    (folder/f'plan_{name}_report_log.json').write_text(json.dumps(out, indent=1))
+    return out
+
+
 if __name__ == '__main__':
     part, folder = sys.argv[1], Path(sys.argv[2])
     if part == 'report':
         print(json.dumps(report(folder, sys.argv[3]), indent=1))
+    elif part == 'report_log':
+        for variant, entry in report_log(folder, sys.argv[3]).items():
+            if isinstance(entry, dict):
+                a, b, c = entry['pick_over_fixed_pair'], entry['pick_over_average_pair'], entry['mean_area_error']
+                print(f"{variant:10s} {entry['shapes']} shapes: over fixed {a['mean']-1:+.0%} [{a['low']-1:+.0%}, {a['high']-1:+.0%}], over average {b['mean']-1:+.0%} [{b['low']-1:+.0%}, {b['high']-1:+.0%}]; "
+                      f"mean {c['pick']['mean']:.3f} against {c['fixed_pair']['mean']:.3f} (gap {c['pick_minus_fixed_pair']['mean']:+.3f} [{c['pick_minus_fixed_pair']['low']:+.3f}, {c['pick_minus_fixed_pair']['high']:+.3f}]), "
+                      f"average {c['average_candidate']['mean']:.3f}; rank {entry['rank_correlation']['whole_table']:+.2f}, own part {entry['rank_correlation']['the_shapes_own_part']:+.2f}; lower in {entry['pick_lower_than_fixed_pair_in']}")
     elif part == 'posterior':
         posterior(folder, int(sys.argv[3]), int(sys.argv[4]), sys.argv[5])
     else:

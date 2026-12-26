@@ -227,10 +227,10 @@ The pick is then the pair with the lowest expected error over what the data allo
 
 | Setting, 16 shapes | The pick against the fixed pair | Against an average pair | The truth-aided pick against the fixed pair | Rank correlation with the shape's own part |
 |---|---|---|---|---|
-| Third pair, fixed pair (48,50) | 0% (-14 to +17) | -18% (-27 to -10) | -35% (named and scored on the same draws) | 0.21 |
-| Fifth pair, fixed pair (30,32) | 0% (-12 to +12) | -11% (-16 to -4) | -31% (the same) | 0.09 |
+| Third pair, fixed pair (48,50) | 0% (-14 to +16) | -18% (-27 to -9) | -35% (named and scored on the same draws) | 0.21 |
+| Fifth pair, fixed pair (30,32) | 0% (-12 to +13) | -11% (-16 to -4) | -31% (the same) | 0.09 |
 
-(Geometric means over shapes of the pick's mean error on the real table.)
+(Geometric means over shapes of the pick's mean error on the real table; `plan report_log`, `round0/plan_<name>_report_log.json`.)
 
 - It does what a sensible rule should: it avoids poor pairs. And it ends at the fixed pair, at the third pair and at the fifth, at 15 to 20 full searches a shape.
 - Three choices of stand-in (the fitted state, its valley, draws from the data) all fail to name the shape's own pair. With 16 shapes a gain of up to an eighth cannot be excluded.
