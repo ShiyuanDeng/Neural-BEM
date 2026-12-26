@@ -155,3 +155,12 @@ Every rule reads only the measurements taken so far and the fits made from them.
 - Code: `experiments/choose_next_pair/` (`run_round.py`, `rules.py`, `report.py`, `confirm.sh`, `confirm_report.py`, `confirm_check.py`, `check_blind.py`, `budget.py`, `against_expected.py`, `room.py`, `figure.py`; the model, fitter, valley walk and ceilings are `investigator-fits`'; `layouts.py` is `layout-helper`'s).
 - Runs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/`, one folder a run, each with `rows.jsonl`, its manifest and log. The freeze is commit `edc3ff075`.
 - Checks: `checks/blind*.json` (same fits and picks with hidden values scrambled), `test_rules.py` (10 tests).
+
+## Video
+
+[`figures/next_pair_step_by_step.mp4`](figures/next_pair_step_by_step.mp4) (63 s, added by the coordinator after the
+activity closed) shows two shapes of the confirmation run pair by pair: the sensor pairs, the guess and what is still unsure.
+Seed 1282 has the error path nearest to the rule's median path; seed 1488 is a harder one, chosen because the rule lost to the fixed
+layout there. The unsure area comes from 200 refits a step with one more draw of the noise. Two halves of the refits agree
+within 2% to 8% of the body's area from three pairs on, and only roughly with one or two pairs (one pair: 13 against 21 body areas
+unsure). It is an illustration and changes no number above. Code: `experiments/choose_next_pair/video_sample.py` and `video.py`.
