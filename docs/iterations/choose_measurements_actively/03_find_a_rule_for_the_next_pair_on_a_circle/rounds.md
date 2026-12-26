@@ -222,3 +222,28 @@ The two heavy shapes of part 4 are freed by the grid at their three-pair start (
 **Reading.** With failed searches mended the rule sits 0.005 below the free layouts on these 128 shapes, about 4%, interval across zero. That is the size the confirmation has to decide on 512 unopened shapes: "more precise", "as good for practice" (inside 0.01), or undecided. The mend frozen for it: round the best end, then the grid, for every arm.
 
 Evidence: `round2_search_mend/`, `round2_search_mend_both/`.
+
+### Part 7: another pair or stop (the user's second aim: the same precision with less)
+
+**Tried.** One rule for the number of pairs, not for the pick. Go along the kept order (to 12 pairs) and stop a shape as soon as the fit's own predicted area error is below a line; that number reads no truth and followed the real error across shapes with a rank correlation of +0.89 (round 1). Opponent: the same count for every shape, at the same mean count; and the free layout of that count. The line is set on seeds 0 to 63 for a mean of 3, 4, 5, 6 and 8 pairs and tried unchanged on seeds 200 to 263. Run `round2_budget_curves` (128 shapes, `fixed:kept12`, 32 starts), `budget.py`.
+
+**What happened.** The kept order by number of pairs, seeds 0 to 63, mean area error: 0.290, 0.121, 0.112, 0.092, 0.077, 0.078, 0.073, 0.065, 0.059, 0.057, 0.054 at 2 to 12 pairs (median 0.222 to 0.033).
+
+| mean pairs (set on seeds 0 to 63) | on the other 64 shapes: mean pairs | area error: stop rule | same count for all | difference [95%] | share below 0.10: rule, same count |
+|---|---|---|---|---|---|
+| 3 | 3.1 | 0.241 | 0.180 | +0.061 [+0.016, +0.109] | 0.19, 0.44 |
+| 4 | 4.3 | 0.185 | 0.138 | +0.048 [-0.012, +0.117] | 0.38, 0.59 |
+| 5 | 5.5 | 0.135 | 0.104 | +0.031 [+0.001, +0.069] | 0.53, 0.72 |
+| 6 | 6.6 | 0.109 | 0.095 | +0.015 [-0.007, +0.039] | 0.69, 0.72 |
+| 8 | 8.6 | 0.080 | 0.084 | -0.003 [-0.012, +0.004] | 0.77, 0.77 |
+
+On the shapes the lines were set on it is the same picture (+0.065, +0.013, +0.019, +0.014, -0.008).
+
+1. **The stop rule loses at every mean count up to six and ties at eight.** It saves no pairs.
+2. It also costs more computing: it refits after every pair (one pool of 3,350 solves a count), where a fixed layout of n pairs is fitted once.
+
+**Cause.** The mean error is carried by shapes whose answer is wrong while its own linear model says it is sure; the rule stops exactly those early. And the error falls steeply with the first pairs for every shape, so an equal count is already near the best split of a budget.
+
+**What follows.** Closed. For the run-time aim the result that stands is `investigator-fits`': a warm refit with the bank only when the warm fit's misfit is high costs a quarter of the solves for about a tenth more error (its `fits.md`), and 16 starts give the answer of 32 in 158 of 160 shapes.
+
+Evidence: `round2_budget_curves/` (rows, `predicted.json`, `budget_tables.md`), `round1_main_start/budget.md` (the first try on counts 2 to 4: +0.030 [+0.005, +0.058] at a mean of 3 pairs).
