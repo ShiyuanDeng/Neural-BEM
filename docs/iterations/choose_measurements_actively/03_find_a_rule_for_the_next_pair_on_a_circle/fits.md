@@ -123,6 +123,24 @@ Each arm is scored on draws it was not chosen on. Main start, first 16 shapes (t
 - One noise draw moves the area error by 0.066; the candidates' true means differ by 0.050.
 - So at three pairs a rule that knew the truth could win about 12% over one good fixed pair. Most of the gain is in not choosing a poor pair.
 - Good fixed pairs are close pairs away from the two start places ((10,14), (10,12), (44,48), (46,48)). Poor ones are wide pairs and pairs beside a start pair.
+- The best pair of a shape is chosen on three draws, so with noise; chosen and scored on the same six draws it gives 0.073. The true value lies between 0.073 and 0.098.
+
+**The same ceiling in two other settings** (16 shapes each; `round0/expected_kept4_5_report.json`, `round0/expected_close6_f4_report.json`):
+
+| Setting | Now | Average candidate | One good fixed pair | Best pair of the shape, with the truth | One draw moves it by | Candidates differ by |
+|---|---|---|---|---|---|---|
+| Third pair, five frequencies, start (0,2),(24,26) | 0.311 | 0.139 | 0.110 | 0.098 | 0.066 | 0.050 |
+| Fifth pair, five frequencies, start (0,2),(24,26),(48,50),(16,18) | 0.115 | 0.094 | 0.077 | 0.067 | 0.049 | 0.028 |
+| Seventh pair, 1.2 GHz only, start of six close pairs | 2.98 | 0.280 | 0.105 | 0.113 | 0.49 | 0.42 |
+
+(Mean area error. The good fixed pairs are (48,50), (30,32) and (0,24).)
+
+- With five frequencies the room for a per-shape pick does not grow with more pairs: 0.013 below a good fixed pair at the third pair, 0.010 at the fifth.
+- With one high frequency the choice matters a great deal: 0.105 for a good pair, 0.28 for an average one, 0.6 for a poor one.
+  But the good choice is the same for every shape: after six close pairs, a wide pair ((0,24), (36,66), (24,66), (18,54)). The best pair of the shape is no better (0.07 to 0.11).
+- In that setting close pairs are the poor ones (average 0.33 against 0.23 for wide pairs). At five frequencies it is the other way round.
+- Sixteen shapes carry each row, and one heavy shape moves a mean. The intervals are in the report files.
+- Limit: the ceiling's pool holds the truth's basin by construction. The real search misses it in half of the shapes of the last row (section 5).
 
 ### 4.4 Stuck searches and what frees them
 
@@ -146,4 +164,59 @@ Each variant searched the 11 missed shapes again with one thing changed:
 
 ## 5. Poorer data and the valley
 
-Filled when the runs end.
+Question (the coordinator's): besides the mirror twin, is there any other rival? And if the doubt is one valley, how wide is it?
+Source: `round0/poorer_report.json` (code `poorer.py`, `valley.py`). Each shape: 32 starts, then
+- its separate minima: ends that pass and are stationary, at least 0.05 apart in image distance; a minimum beside the best is called separate when five refits held on the line between the two do not all pass;
+- the valley: from the chosen end, refits held at steps along the three weakest directions and the area direction, as long as they pass. The spread is the largest image distance and area ratio among those states.
+
+### 5.1 From the main start, one change at a time
+
+| Data | Real numbers (unknowns: 10) | Shapes | A separate far minimum | Valley, image spread (quartiles) | Valley, area ratio | Median area error |
+|---|---|---|---|---|---|---|
+| (0,2),(24,26), five frequencies | 20 | 64 | 0 | 0.51, 0.66, 0.75 | 1.16, 1.23, 1.41 | 0.22 |
+| three frequencies | 12 | 32 | 1 | 0.56, 0.69, 0.78 | 1.18, 1.23, 1.66 | 0.31 |
+| two frequencies (0.4 and 1.2 GHz) | 8 | 48 | 15 | 0.80, 0.90, 1.09 | 1.40, 1.68, 2.24 | 2.7 |
+| one frequency (0.8 GHz) | 4 | 64 | 64 | 1.10, 1.27, 1.37 | 1.59, 1.93, 2.81 | 2.3 |
+| four pairs, five frequencies | 40 | 16 | 0 | 0.37, 0.44, 0.53 | 1.06, 1.11, 1.22 | 0.08 |
+
+- No mirror twin anywhere: the start has no shared line.
+- **While the data are more than the unknowns there is no second answer, only one valley.** 0 of 64 shapes at five frequencies, 1 of 32 at three.
+- That valley is wide. At two pairs its states differ by 0.66 in image distance (median) and by 1.23 in area, all fitting the data. By the 0.5 line, 48 of 62 shapes hold "two answers" inside one valley.
+- The true error lies inside the valley's reach in 49 of 62 shapes. The valley's spread follows the true image error across shapes (rank correlation +0.53).
+- Rivals appear when the data are fewer than the unknowns (8 or 4 numbers for 10). That is no surprise and no home for a rule.
+- Weak point: only 30 of 64 shapes have a stationary passing end at five frequencies. The others end on the edge of the allowed outlines. For those the count rests on the pool: all passing ends lie within 0.5 of each other in 61 of 64 shapes.
+
+### 5.2 Enough data, few frequencies (asked by `investigator-pairs`)
+
+Pairs are the first of the fixed close order (0,2),(24,26),(48,50),(12,14),(36,38),(60,62),(6,8),(30,32). First 16 shapes.
+"Far end" counts a passing end at least 0.5 from the chosen one with no passing way found to it, stationary or not.
+
+| Frequencies | Pairs | Real numbers | A passing end | A separate far minimum | Far end, no way to it | Median area error |
+|---|---|---|---|---|---|---|
+| 0.8 GHz | 6 | 12 | 16 | 1 | not counted | 0.18 |
+| 0.8 GHz | 8 | 16 | 15 | 0 | not counted | 0.13 |
+| 1.2 GHz | 6 | 12 | 13 | 7 | not counted | 2.3 |
+| 1.2 GHz | 8 | 16 | 7 | 1 | 3 of 7 | 1.9 |
+| 0.4 + 1.2 GHz | 3 | 12 | 16 | 2 | 7 of 16 | 0.20 |
+| 0.4 + 1.2 GHz | 4 | 16 | 16 | 0 | 2 of 16 | 0.15 |
+| 0.4 + 1.2 GHz | 6 | 24 | 14 | 0 | 2 of 14 | 0.10 |
+| 1.0 + 1.2 GHz | 3 | 12 | 13 | 5 | 9 of 13 | 0.31 |
+| 1.0 + 1.2 GHz | 4 | 16 | 9 | 1 | 2 of 9 | 0.94 |
+| 1.0 + 1.2 GHz | 6 | 24 | 11 | 0 | 0 of 11 | 0.08 |
+
+- Separate rivals need a high frequency without a low one. At 0.8 GHz there are none. At 1.2 GHz alone they are in 7 of 16 shapes with six pairs.
+- They go away with more pairs: with two high frequencies, 5 to 9 of 16 at three pairs, none at six.
+- In the same settings the search fails as often as rivals appear: no passing end in 3 to 9 of 16 shapes, though the fit from the truth passes in all 16.
+  At 1.2 GHz with six pairs it misses the truth's basin in 8 of 16; the ends that do pass are wrong answers that fit (area error 2.3).
+- No search variant cures that: ellipse stage frees 1 and loses 2; all free frees 2 and loses 7; a second search around the best end frees 2 and loses none.
+- So one frequency at 1.2 GHz with six pairs is the setting where "two rival states" is true. `investigator-pairs` runs the user's formula there (round 3).
+
+### 5.3 What this says about the presumption
+
+The user's formula starts from two states that both fit. In this scene, with 5% noise and five frequencies from 0.4 to 1.2 GHz:
+- two separate states exist only when the layout shares a mirror line, or when the low frequencies are left out;
+- otherwise the doubt is one valley, and its two ends can stand in for the two states (`valley.ends`, used by `investigator-pairs` from round 2).
+
+## 6. Run time of a sequence
+
+Filled when the warm-refit run ends.

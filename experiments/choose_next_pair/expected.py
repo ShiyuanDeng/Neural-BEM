@@ -158,7 +158,8 @@ def report(folder, name):
         total = np.nansum(mean, 0)
         fixed_index = np.array([np.nanargmin(total-mean[s]) for s in shapes])                              # the best single pair of the other shapes
         fixed = mean[shapes, fixed_index]
-        arms = dict(best_of_the_shape=best, best_single_pair=fixed, average_candidate=np.nanmean(mean, 1),
+        arms = dict(best_of_the_shape=best, best_single_pair=fixed, best_single_pair_of_all_shapes=mean[:, np.nanargmin(total)],      # the second is chosen with the shape itself: a little flattered, but steady
+                    average_candidate=np.nanmean(mean, 1),
                     average_close=np.nanmean(mean[:, width <= 4], 1), average_wide=np.nanmean(mean[:, width > 4], 1))
         if untuned in own:
             arms['untuned_pair'] = mean[:, own.index(untuned)]
