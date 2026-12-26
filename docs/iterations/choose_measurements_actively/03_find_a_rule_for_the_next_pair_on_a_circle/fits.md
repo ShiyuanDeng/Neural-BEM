@@ -15,7 +15,7 @@ Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter
    No rule without the truth has reached that fifth; planning by refits over the valley's states lands on the fixed pair at 12 times the cost of a search.
    Over a sequence it does not add up to more: with the truth, four to five pairs do what the fixed order does with six.
 5. **Where the choice does matter** (1.2 GHz alone, after six close pairs: 0.105 against 0.28 for an average pair) the good choice is the same for every shape: a wide pair.
-6. **Run time.** Refitting warm from the last answer, with the full search only when the fit's own M lies above the median of its chi-square, keeps the precision at 29% of the solves.
+6. **Run time.** Refitting warm from the last answer, with the full search only when the fit's own M lies above the median of its chi-square, costs a quarter of the solves and loses about a tenth in area error.
 7. **Stuck searches.** With five frequencies the 32-start search misses the truth's basin in 11 of 64 shapes; more starts free none, an ellipse stage frees 9 (and loses 3).
 
 ## 1. The fit-side model
@@ -269,20 +269,39 @@ The user's formula starts from two states that both fit. In this scene, with 5% 
 ## 6. Run time of a sequence: refit from the last answer
 
 The user's second aim is the same precision in less run time. After each new pair the rounds search again from 32 starts.
-`warm.py` compares that with refits from the last answer, on the same data: 64 shapes, layout-helper's kept order
-(0,2),(24,26),(48,50),(16,18),(30,32),(8,10) from two to six pairs, five frequencies. Source: `round0/warm4_kept_report.json`.
+`warm.py` compares that with refits from the last answer, on the same data: layout-helper's kept order
+(0,2),(24,26),(48,50),(16,18),(30,32),(8,10) from two to six pairs, five frequencies.
 Cost is counted in forward solves (one state at 48 nodes with its Jacobian), which does not depend on the load of the machine.
 
-| Search after each new pair | Area error at 3, 4, 5, 6 pairs | Solves for the four added pairs | Share of the bank's cost |
-|---|---|---|---|
-| Bank: 32 starts every step | 0.118, 0.112, 0.091, 0.076 | 13,260 | 100% |
-| Warm only: one fit from the last answer | 0.187, 0.168, 0.162, 0.149 | 74 | 0.6% |
-| Warm; the bank as well when the warm fit does not pass (95% line) | 0.135, 0.113, 0.102, 0.091 | 1,380 | 10% |
-| Warm; the bank as well when the warm fit's M is above the median of its chi-square | 0.122, 0.109, 0.090, 0.076 | 3,820 | 29% |
+The trigger was chosen on shapes 0 to 63 and then repeated on shapes 200 to 263 (asked by `investigator-pairs`). The second table is the one to quote.
 
-- Warm alone is not enough: the answer does not follow the new data, and 20 of 64 shapes end without a passing fit.
-- The 95% line as trigger loses precision: 0.015 at six pairs (95% interval 0.009 to 0.023). A warm fit can pass and still sit above the bank's best end.
-- **The median as trigger keeps the bank's precision at every step for 29% of its cost.** Paired gap at six pairs: 0.000 (interval -0.017 to +0.012). The bank is called in 71 of 256 steps.
-- The trigger is the fit's own M, so no truth is read.
-- On the card one full search of a shape takes 0.45 s (section 2), so the saving is about 0.3 s a pair and shape; it counts when many shapes or many candidate refits are run.
+**Shapes 200 to 263** (`round0/warm4_kept_report_0200.json`):
+
+| Search after each new pair | Area error at 3, 4, 5, 6 pairs | Solves for the four added pairs | Share of the bank's cost | Gap to the bank at six pairs (95% interval) |
+|---|---|---|---|---|
+| Bank: 32 starts every step | 0.225, 0.146, 0.114, 0.093 | 12,850 | 100% | |
+| Warm only: one fit from the last answer | 0.369, 0.335, 0.303, 0.297 | 130 | 1% | |
+| Warm; the bank as well when the warm fit does not pass (95% line) | 0.305, 0.163, 0.131, 0.115 | 1,460 | 11% | +0.022 (+0.007 to +0.044) |
+| Warm; the bank as well when the warm fit's M is above the median of its chi-square | 0.299, 0.147, 0.126, 0.105 | 3,100 | 24% | +0.012 (+0.001 to +0.031) |
+
+**Shapes 0 to 63**, where the median was chosen (`round0/warm4_kept_report_0000.json`): bank 0.118, 0.112, 0.091, 0.076; median trigger 0.122, 0.109, 0.090, 0.076 at 29% of the cost, gap at six pairs 0.000 (-0.017 to +0.012).
+
+- Warm alone is not enough: the answer does not follow the new data.
+- A warm fit can pass and still sit above the bank's best end, so the 95% line as trigger loses 0.02.
+- **The median as trigger costs a quarter of the solves and loses about 0.01 in area error (a tenth) at five and six pairs.** On the shapes it was chosen on it lost nothing; that was partly luck.
+- At the third pair it loses more (0.299 against 0.225): a few shapes whose two-pair answer is far off, and whose warm fit still passes with a low M.
+- The trigger is the fit's own M, so no truth is read. `fitter.fit_next` does this; its quantile is an argument.
+- On the card one full search of a shape takes 0.45 s (section 2), so the saving is about 0.3 s a pair and shape. It counts where a rule refits after every pair or tries many candidates.
 - Limits: one fixed order, five frequencies, development shapes. Not tried at one frequency, where the search is the weak part.
+
+## 7. What this does not show
+
+- **Development shapes only.** Every number here is from seeds 0 to 263. No confirmation shape (seed 1000 and above) was read.
+- **Sixteen shapes carry each ceiling.** The errors have heavy tails, so one shape can move a mean by 0.01 to 0.03. Intervals are in the report files; where a row rests on one shape it is said.
+- **The ceilings are greedy and one step deep.** A pick that looked several pairs ahead could do better than the oracle sequence of section 4.3.
+- **The fit family holds the truth.** Bodies are one outline of orders 0, 1, -1, -2, 2 and the fit has the same ten numbers. Other bodies, two bodies or a wrong background are not covered.
+- **The valley is traced along four directions only** (three weakest and the area). Its spread is a lower bound; the true error lay inside it in 49 of 62 shapes.
+- **Separate minima are counted among stationary ends.** Half of the passing ends stop on the edge of the allowed outlines and are not counted; the far-end count of section 5.2 covers those for the later steps only.
+- **The search is not the project's default method.** It is a 32-start bank written for this job. The default path (`modal_muller` with `slider`, one centred start) was not run here.
+- **Times are from one loaded machine.** The card was shared for most runs; only section 2's numbers were taken alone on it.
+

@@ -10,7 +10,11 @@ For each shape the pairs of a fixed order are opened one at a time, from two. Th
 - ``warm_or_bank``: the warm fit, and the bank as well only when the warm fit does not pass (the 95% line);
 - ``warm_or_bank_median``: the same with a tighter line: the bank as well when the warm fit's M lies above the median
   of its chi-square. Added after the first run (files ``warm_kept_00*.json``, three arms, CPU), which showed that a warm
-  fit can pass and still sit higher than the bank's best end. Files of this run: ``warm4_<order>_<first>.json``.
+  fit can pass and still sit higher than the bank's best end. Files of that run: ``warm4_<order>_<first>.json``.
+- ``bank_first_then_median`` and ``warm_plus4_median``: two safer forms, added after the median trigger lost 0.012 in
+  area error on shapes it was not chosen on (200 to 263). The first always runs the bank at the first added pair, when
+  the answer is still loose. The second fits the first four bank starts beside the warm fit at every step and runs the
+  rest of the bank when the best of those five lies above the median. Files of this run: ``warm6_<order>_<first>.json``.
 
 Each arm follows its own chain of answers. The final state is ``round0.choose`` (data only); no search reads the truth, the
 score does. Cost is counted in forward solves (a state at 48 nodes with its Jacobian), which does not depend on the load.
@@ -32,19 +36,21 @@ from . import table as T
 
 ORDERS = {'kept': P.KEPT, 'close12': P.CLOSE12}
 STARTS = 32
-ARMS = ('bank', 'warm', 'warm_or_bank', 'warm_or_bank_median')
+ARMS = ('bank', 'warm', 'warm_or_bank', 'warm_or_bank_median', 'bank_first_then_median', 'warm_plus4_median')
+PREFIX, FEW = 'warm6', 4
 QUANTILE = {'warm_or_bank': 0.95, 'warm_or_bank_median': 0.5}      # the bank is run as well when the warm fit's M lies above this quantile
 ALL_FREE = replace(X.DEFAULT, stages=((),))
 
 
 def run(folder, first, count, name):
     order, seeds = ORDERS[name], R.groups(first, count, count)[0]
-    path = folder/f'warm4_{name}_{first:04d}.json'
+    path = folder/f'{PREFIX}_{name}_{first:04d}.json'
     if path.exists():
         return
     cases = [T.make_case(seed) for seed in seeds]
     banks = [S.draw_starts(case.seed, STARTS) for case in cases]
     solves = lambda records: int(sum(r['solves'] for r in records))
+    good = lambda record, quantile: record['passes'] and R.level(record) <= chi2.ppf(quantile, record['N'])
     last = {arm: [None]*len(cases) for arm in ARMS}
     spent = {arm: np.zeros(len(cases), int) for arm in ARMS}
     out = []
@@ -63,7 +69,15 @@ def run(folder, first, count, name):
             for k in range(len(cases)):
                 if k not in warm:                                                  # two pairs, or no answer so far: the bank
                     chosen[arm].append(chosen['bank'][k]), cost[arm].append(cost['bank'][k])
-                elif arm == 'warm' or (warm[k]['passes'] and R.level(warm[k]) <= chi2.ppf(QUANTILE[arm], warm[k]['N'])):
+                elif arm == 'warm_plus4_median':                                    # the warm fit and the first few bank starts, every step
+                    few = full[k][:FEW]
+                    best = R.choose([warm[k]]+few)
+                    if best is not None and good(best, 0.5):
+                        chosen[arm].append(best), cost[arm].append(warm[k]['solves']+solves(few))
+                    else:
+                        triggered[arm][k] = True
+                        chosen[arm].append(R.choose(full[k]+[warm[k]])), cost[arm].append(warm[k]['solves']+cost['bank'][k])
+                elif arm == 'warm' or (good(warm[k], QUANTILE.get(arm, 0.5)) and not (arm == 'bank_first_then_median' and n == 3)):
                     chosen[arm].append(R.choose([warm[k]])), cost[arm].append(warm[k]['solves'])
                 else:
                     triggered[arm][k] = True
@@ -82,7 +96,7 @@ def run(folder, first, count, name):
 
 def report(folder, name, first=None, count=None):
     """All shapes on disk, or the ``count`` seeds from ``first`` only (their report gets the first seed in its name)."""
-    rows = [row for path in sorted(folder.glob(f'warm4_{name}_[0-9]*.json')) for row in json.loads(path.read_text())]
+    rows = [row for path in sorted(folder.glob(f'{PREFIX}_{name}_[0-9]*.json')) for row in json.loads(path.read_text())]
     if first is not None:
         rows = [row for row in rows if first <= row['seed'] < first+count]
     seeds, counts, out = sorted({row['seed'] for row in rows}), sorted({row['n'] for row in rows}), dict(order=name, pairs=ORDERS[name], steps={})
@@ -108,7 +122,7 @@ def report(folder, name, first=None, count=None):
         for arm in ARMS[2:]:
             entry[f'{arm}_bank_also'] = int(sum(at[seed, n, arm]['bank_also'] for seed in seeds))
         out['steps'][n] = entry
-    (folder/(f'warm4_{name}_report.json' if first is None else f'warm4_{name}_report_{first:04d}.json')).write_text(json.dumps(out, indent=1))
+    (folder/(f'{PREFIX}_{name}_report.json' if first is None else f'{PREFIX}_{name}_report_{first:04d}.json')).write_text(json.dumps(out, indent=1))
     return out
 
 
