@@ -15,7 +15,8 @@ Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter
    Scored fairly, a pick that knew the truth wins about a fifth over one good fixed pair, at the third pair and at the fifth alike.
    No rule without the truth has reached that fifth; planning by refits over the valley's states lands on the fixed pair at 12 times the cost of a search.
    Over a sequence it does not add up to more: with the truth, four to five pairs do what the fixed order does with six.
-5. **Where the choice does matter** (1.2 GHz alone, after six close pairs: 0.105 against 0.28 for an average pair) the good choice is the same for every shape: a wide pair.
+5. **The best pair is the shape's own, but the effect is small.** Four fifths of the true differences between candidate pairs belong to the shape; for a given shape a pair moves the error by about a fifth, less than one noise draw does.
+   Where the choice matters most in the mean (1.2 GHz alone, after six close pairs: 0.105 against 0.28 for an average pair) a fixed wide pair already takes it.
 6. **Run time.** Refitting warm from the last answer, with the full search only when the fit's own M lies above the median of its chi-square, costs a quarter of the solves and loses about a tenth in area error.
 7. **Stuck searches.** With five frequencies the 32-start search misses the truth's basin in 11 of 64 shapes; more starts free none, an ellipse stage frees 9 (and loses 3).
 
@@ -169,6 +170,24 @@ Best pair of the shape: the lower value is named and scored on the same draws, t
 - In that setting close pairs are the poor ones (average 0.33 against 0.23 for wide pairs). At five frequencies it is the other way round.
 - Sixteen shapes carry each row, and one heavy shape moves a mean. The intervals are in the report files.
 - Limit: the ceiling's pool holds the truth's basin by construction. In the 1.2 GHz row the real search misses it in half of the shapes (section 5.2).
+
+**Is the best pair the shape's own, or the same for all shapes?** (`shares.py`, `shares_<name>.json`; read from the tables above.)
+The true differences between candidates are split, on the logarithm of the area error, into a part common to all shapes and the shape's own part. The noise of one draw is taken off.
+
+| Setting | Common to all shapes | The shape's own | A pair moves the error by (common, own) | One noise draw moves it by | Best fixed pair against an average pair | The shape's best pair against the best fixed pair |
+|---|---|---|---|---|---|---|
+| Third pair, 64 shapes | 23% | 77% | 11%, 20% | 30% | -17% (-22 to -13) | -16% (-21 to -10) |
+| Fifth pair, 16 shapes | 9% | 91% | 5%, 15% | 23% | -1% (-8 to +7) | -24% (-33 to -16) |
+| Seventh pair, 1.2 GHz only, 16 shapes | 8% | 92% | 12%, 40% | 46% | -31% (-46 to -15) | -16% (-28 to 0) |
+| Third pair, bodies further out, 16 shapes | 21% | 79% | 13%, 25% | 32% | -17% (-24 to -9) | -17% (-30 to -5) |
+
+(Last two columns: geometric means over shapes, so a few heavy shapes do not decide. The fixed pair is chosen on the other shapes; the shape's pair is named on three draws and scored on three others, so its gain is a little understated.)
+
+- **The best pair is the shape's own.** Four fifths or more of the true differences between candidates belong to the shape. This part repeats between two halves of the draws in every shape (correlation 0.55 to 0.67).
+  A shape's ranking of the candidates agrees only weakly with the ranking of the other shapes (0.41 at the third pair, 0.20 at the fifth).
+- **But it is small.** For a given shape a pair moves the error by about a fifth, less than one noise draw does. Getting all of it right is worth 16 to 24% over the best fixed pair, on this scale as on the mean.
+- So the presumption that the next pair should depend on the shape is right in kind and small in size. A rule has to predict an effect of a fifth from a state that is itself only known to within a valley.
+- At the fifth pair a fixed pair wins nothing over an average one (-1%): after four good pairs all that is left is the shape's own.
 
 **A rule that plans by refits** (asked by `investigator-pairs`; `plan.py`, `round0/plan_main_report.json`). It does what the ceiling does, without the truth:
 simulate each candidate's data from a stand-in truth, keep the start pairs' measured data, refit warm from the fitted state, score against the stand-in.
