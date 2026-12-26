@@ -4,6 +4,7 @@ Owner: investigator-pairs. Plan: docs/iterations/choose_measurements_actively/05
 
     PYTHONPATH=solvers:. nice -n 10 python -m experiments.choose_next_pair.six_at_once              both optimisations
     PYTHONPATH=solvers:. nice -n 10 python -m experiments.choose_next_pair.six_at_once --refits     then what the data leave open
+    PYTHONPATH=solvers:. nice -n 10 python -m experiments.choose_next_pair.six_at_once --same-refits   a check of the refit code
 
 Fixed: the six even pairs are all measured before anything starts; one fit of the six together from each of the 308
 circles of ``even_ring.circles``. Rule: the first three pairs are measured before anything starts and fitted together
@@ -117,12 +118,27 @@ def refits(seed):
     (out/f'refits_{seed:04d}.json').write_text(json.dumps(dict(seed=seed, draws=A.DRAWS, starts=A.REFIT_STARTS, refits=records, seconds=perf_counter()-started), indent=1))
 
 
+def same_refits(seed):
+    """``even_ring.refit_pairs`` was split out of ``even_ring.refits``: it must give activity 04's saved refits again (rule, 4 pairs)."""
+    old = np.load(OUT/'even_ring'/f"{A.name('rule', seed, True)}_refits.npz")
+    pairs = json.loads((OUT/'even_ring'/f"{A.name('rule', seed, True)}.json").read_text())['rows'][3]['pairs']
+    kept, _, record = A.refit_pairs(seed, T.make_case(seed), key(pairs), A.refit_bank(seed))
+    gap = np.abs(kept-old['q'][3]).max(1)
+    note = dict(seed=seed, pairs=pairs, same_to_1e_6=int((gap < 1e-6).sum()), of=len(gap), largest_gap=float(gap.max()),
+                median_misfit=record['median_misfit'], saved_median_misfit=float(np.median(old['M'][3])))
+    (OUT/'six_at_once'/f'same_refits_{seed:04d}.json').write_text(json.dumps(note, indent=1))
+    print(note, flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--refits', action='store_true')
+    parser.add_argument('--same-refits', action='store_true')
     args = parser.parse_args()
     if args.refits:
         return refits(SEED)
+    if args.same_refits:
+        return same_refits(SEED)
     started, seed = perf_counter(), SEED
     case, bank, candidates = T.make_case(seed), circles(seed), S.all_pairs(2)
     out = OUT/'six_at_once'
