@@ -140,7 +140,7 @@ Where the information rules win and lose, on both seed sets: at the third pair t
 - Added at 05:28 UTC by the coordinator, the line unchanged: (1) a swapped-picks control, run `round2_swapped_picks` after the rule's picks exist: each shape of seeds 264 to 391 gets the pairs 4 to 6 that `information@valley` picked for the shape 37 places further on in the seed list (`swap_picks.py`, arm `given:swapped`); start pairs, noise, starts and carried answer are the shape's own. If the rule beats `layout:free` but not its own swapped picks, the gain is a better spread of pairs and no adaptation, and a better fixed layout would take it. It is wanted before a go for the confirmation and as an arm of the confirmation. (2) The answer from the bank starts only is given beside the main one. (3) The result is reported by number of pairs as well as by the mean: on seeds 200 to 263 nearly all of the gain sat at n = 4 (by n: -0.003, -0.034, -0.003, -0.002).
 - If the primary passes: rule, layout, line and code are frozen in one commit and sent to `reviewer-codex` and the coordinator together; seeds 1000 on stay closed until the coordinator's go.
 
-## Round 2, fifth part, written 06:12 UTC: the search mend, on development shapes
+## Round 2, fifth part, written 06:08 UTC: the search mend, on development shapes
 
 The decisive run failed its line (rounds.md, round 2 part 4). What it taught: the rule is better in most shapes and a few failed searches eat it; a pool without a passing state is seen without the truth. The coordinator's term 1 for a confirmation: turn on the truth-free second search for every arm, on development shapes first, and record what it frees.
 

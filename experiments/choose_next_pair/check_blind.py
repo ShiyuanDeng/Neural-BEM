@@ -37,6 +37,7 @@ def paths(seeds, arms, steps, starts, cases, settings, candidates, start='even',
     round_ = D.Round(seeds, starts, settings, truth_start=False, cases=cases)
     round_.many = any(arm.partition('/')[0] in R.MANY_RULES for arm in arms)
     round_.retry_bank = retry
+    round_.retry = 'none' if retry is None else 'both'
     state, seen = D.first_state(seeds, arms, start, first), []
     for step in range(steps+1):
         picks = D.advance(round_, state, step, step == steps, first, candidates)

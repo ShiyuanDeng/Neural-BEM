@@ -21,6 +21,7 @@ pool, ``choose_seconds`` of the pick. A relaunch with the same name goes on afte
 import argparse
 import json
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 from time import perf_counter
 
@@ -89,6 +90,7 @@ class Round:
         self.first_bank = None                                                   # a dense bank for the fits without a warm start
         self.carry = 1                                                           # separate fitted states that start the next fit
         self.retry_bank = None                                                   # a second bank for a pool with no passing state
+        self.retry = 'none'                                                      # none, grid, around or both (around, then the grid)
         self.pools, self.scores = {}, {}
 
     # --- fits ---------------------------------------------------------------------------------------
@@ -113,19 +115,41 @@ class Round:
                 truth = records.pop() if self.truth_start else None             # never in the pool
                 self.pools[one] = dict(pool=records, truth=truth, bank=bank)
         print(f'  {len(jobs)} jobs fitted in {perf_counter()-started:.0f} s', flush=True)
-        again = [] if self.retry_bank is None else [one for one in wanted if not any(r['passes'] for r in self.pools[one]['pool'])]
-        if again:                                                                # truth-free: it reads the pool's own misfits only
-            started, each = perf_counter(), max(1, FITS//len(self.retry_bank))
-            jobs = [(np.array(pairs), self.cases[seed].measure(pairs), self.cases[seed].eta, self.retry_bank, None) for seed, pairs, _ in again]
-            for at in range(0, len(jobs), each):
-                for one, records in zip(again[at:at+each], X.fit_many(jobs[at:at+each], self.settings)):
-                    pool = self.pools[one]['pool']
-                    first = 1+max(r['start'] for r in pool)+(1 if self.truth_start else 0)
-                    for r in records:
-                        r['start'] += first
-                    pool.extend(records)
-                    self.pools[one]['retried'] = True
-            print(f'  {len(jobs)} jobs without a passing state fitted again from {len(self.retry_bank)} starts in {perf_counter()-started:.0f} s', flush=True)
+        if self.retry in ('around', 'both'):                                     # investigator-fits' remedy: 32 starts round the best end, all numbers free
+            self._again(wanted, self._around, replace(self.settings, stages=((),)), 'around the best end')
+        if self.retry in ('grid', 'both') and self.retry_bank is not None:
+            self._again(wanted, lambda one: self.retry_bank, self.settings, 'the grid')
+
+    def _around(self, one):
+        """32 starts round the pool's valid end of lowest misfit (spread 0.004 on the nine outline numbers, 0.2 on the log
+        permittivity), or None if no end is valid. It reads the seed, the number of pairs and the pool only."""
+        seed, pairs, _ = one
+        first = R.judge(self.pools[one]['pool'])['first']
+        if first is None:
+            return None
+        spread = np.r_[np.full(S.NUMBERS-1, 0.004), 0.2]
+        generator = np.random.default_rng([20261226, 6, seed, len(pairs)])
+        return np.array(self.pools[one]['pool'][first]['q'])+spread*generator.standard_normal((32, S.NUMBERS))
+
+    def _again(self, wanted, bank_of, settings, label):
+        """Fit the pools without a passing state again from ``bank_of(pool key)``; the new ends join the pool. Truth-free:
+        it reads the pool's own misfits only. The same for every arm."""
+        again = [(one, bank_of(one)) for one in wanted if not any(r['passes'] for r in self.pools[one]['pool'])]
+        again = [(one, bank) for one, bank in again if bank is not None]
+        if not again:
+            return
+        started, each = perf_counter(), max(1, FITS//max(len(bank) for _, bank in again))
+        jobs = [(np.array(one[1]), self.cases[one[0]].measure(one[1]), self.cases[one[0]].eta, bank, None) for one, bank in again]
+        for at in range(0, len(jobs), each):
+            for (one, _), records in zip(again[at:at+each], X.fit_many(jobs[at:at+each], settings)):
+                pool = self.pools[one]['pool']
+                first = 1+max(r['start'] for r in pool)+(1 if self.truth_start else 0)
+                for r in records:
+                    r['start'] += first
+                pool.extend(records)
+                self.pools[one]['retried'] = (self.pools[one].get('retried') or [])+[label]
+        freed = sum(any(r['passes'] for r in self.pools[one]['pool']) for one, _ in again)
+        print(f'  {len(jobs)} jobs without a passing state fitted again from {label}: {freed} now pass, {perf_counter()-started:.0f} s', flush=True)
 
     # --- scores of the state rules ----------------------------------------------------------------------
 
@@ -244,7 +268,7 @@ class Round:
                    two_answers_image=by_image['triggered'],
                    stops={stop: sum(r['stop'] == stop for r in pool) for stop in X.STOPS}, stationary=sum(r['stationary'] for r in pool),
                    fit_seconds=float(sum(r['seconds'] for r in pool)), fit_solves=int(sum(r['solves'] for r in pool)),
-                   relative_noise=case.eta/T.echo(case.clean), retried=bool(self.pools[one].get('retried', False)))
+                   relative_noise=case.eta/T.echo(case.clean), retried=bool(self.pools[one].get('retried')), retries=self.pools[one].get('retried') or [])
         if said['first'] is not None:
             answer = pool[said['first']]
             out.update(answer=dict(q=answer['q'], M=answer['M'], start=answer['start'], passes=answer['passes'], stationary=answer['stationary'],
@@ -364,7 +388,8 @@ def main():
     parser.add_argument('--first-bank', choices=('random', 'grid'), default='random', help='grid: the first fit of a shape starts from scene.grid_starts')
     parser.add_argument('--carry', type=int, default=1, help='separate fitted states of a pool that start the next fit (1: the answer only)')
     parser.add_argument('--grid-spacing', type=float, default=0.015, help='metres between the centres of the grid starts')
-    parser.add_argument('--retry', choices=('none', 'grid'), default='none', help='a pool with no passing state is fitted again from the grid starts; the same for every arm')
+    parser.add_argument('--retry', choices=('none', 'grid', 'around', 'both'), default='none',
+                        help='a pool with no passing state is fitted again: from 32 starts round its best end with all numbers free, from the grid starts, or both in that order; the same for every arm')
     parser.add_argument('--resume', action='store_true', help='go on after the last whole step of a run that stopped')
     parser.add_argument('--allow-confirmation', action='store_true', help='seeds from 1000 on: only after the coordinator said go')
     args = parser.parse_args()
@@ -397,7 +422,8 @@ def main():
     round_ = Round(seeds, args.starts, settings)
     round_.many = any(arm.partition('/')[0] in R.MANY_RULES for arm in args.arms)
     round_.carry = args.carry
-    if args.retry == 'grid':
+    round_.retry = args.retry
+    if args.retry in ('grid', 'both'):
         round_.retry_bank = S.grid_starts(args.grid_spacing)
     if args.first_bank == 'grid':
         round_.first_bank = S.grid_starts(args.grid_spacing)
