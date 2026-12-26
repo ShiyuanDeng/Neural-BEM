@@ -297,12 +297,17 @@ Source: `round0/poorer_report.json` (code `poorer.py`, `valley.py`). Each shape:
 | two frequencies (0.4 and 1.2 GHz) | 8 | 48 | 15 | 0.80, 0.90, 1.09 | 1.40, 1.68, 2.24 | 2.7 |
 | one frequency (0.8 GHz) | 4 | 64 | 64 | 1.10, 1.27, 1.37 | 1.59, 1.93, 2.81 | 2.3 |
 | four pairs, five frequencies | 40 | 64 | 0 | 0.36, 0.41, 0.55 | 1.07, 1.11, 1.17 | 0.07 |
+| one start pair (0,2), five frequencies | 10 | 32 | 0 | 1.22, 1.41, 1.41 | 1.10, 1.25, 1.33 | 1.9 |
+| three close pairs (0,3),(24,27),(48,51), five frequencies | 30 | 32 | 0 | 0.43, 0.48, 0.59 | 1.09, 1.16, 1.24 | 0.08 |
+| mirrored start (0,18),(36,54), five frequencies | 20 | 32 | 0 besides the twin | 0.79, 0.94, 1.22 | 1.21, 1.28, 1.43 | 1.3 |
 
 - No mirror twin anywhere: the start has no shared line.
 - **While the data are more than the unknowns there is no second answer, only one valley.** 0 of 64 shapes at five frequencies, 1 of 32 at three.
 - That valley is wide. At two pairs its states differ by 0.66 in image distance (median) and by 1.23 in area, all fitting the data. By the 0.5 line, 48 of 62 shapes hold "two answers" inside one valley.
 - The true error lies inside the valley's reach in 49 of 62 shapes. The valley's spread follows the true image error across shapes (rank correlation +0.53).
 - Rivals appear when the data are fewer than the unknowns (8 or 4 numbers for 10). That is no surprise and no home for a rule.
+- With one start pair there is no separate rival either: the valley itself then reaches maps that do not overlap at all (1.41 is two disjoint maps of one size), with the area known to a quarter. One pair fixes the size, not the place.
+- With the mirrored start the valley is wider than without (0.94 against 0.66) and the twin is found as a separate minimum in 7 of 32 pools.
 - Weak point: only 30 of 64 shapes have a stationary passing end at five frequencies. The others end on the edge of the allowed outlines. For those the count rests on the pool: all passing ends lie within 0.5 of each other in 61 of 64 shapes.
 
 ### 5.2 Enough data, few frequencies (asked by `investigator-pairs`)
