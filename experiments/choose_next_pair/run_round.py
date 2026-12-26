@@ -39,6 +39,7 @@ OUT = Path('results/active_sensing/2026-12-26_next_pair_on_a_circle')
 SEQUENCES = {'even': ((0, 18), (36, 54), (18, 36), (0, 54), (9, 27), (45, 63), (27, 45), (9, 63))}
 LAYOUTS = {}
 CHUNK = 24                                                # states in one batch of whole tables with Jacobians (4 MB each)
+FITS = 512                                                # fits in one call of the fitter
 STUCK = 1.0                                               # the truth start ends this much lower in M: the search missed it
 
 
@@ -62,8 +63,8 @@ def read_layouts(path):
 
 
 class Round:
-    def __init__(self, seeds, starts, settings, truth_start=True):
-        self.cases = {seed: T.make_case(seed) for seed in seeds}
+    def __init__(self, seeds, starts, settings, truth_start=True, cases=None):
+        self.cases = cases or {seed: T.make_case(seed) for seed in seeds}
         self.bank = {seed: S.draw_starts(seed, starts) for seed in seeds}
         self.count, self.settings, self.truth_start = starts, settings, truth_start
         self.pools, self.scores = {}, {}
@@ -81,10 +82,11 @@ class Round:
             if self.truth_start:
                 extra.append(S.numbers(case.truth))
             jobs.append((np.array(pairs), case.measure(pairs), case.eta, np.vstack((self.bank[seed], *extra)), None))
-        started = perf_counter()
-        for one, records in zip(wanted, X.fit_many(jobs, self.settings)):
-            truth = records.pop() if self.truth_start else None                 # never in the pool
-            self.pools[one] = dict(pool=records, truth=truth)
+        started, each = perf_counter(), max(1, FITS//len(jobs[0][3]))
+        for at in range(0, len(jobs), each):                                     # the fitter's eigenvalue step needs 6 MB of GPU memory a fit
+            for one, records in zip(wanted[at:at+each], X.fit_many(jobs[at:at+each], self.settings)):
+                truth = records.pop() if self.truth_start else None             # never in the pool
+                self.pools[one] = dict(pool=records, truth=truth)
         print(f'  {len(jobs)} jobs fitted in {perf_counter()-started:.0f} s', flush=True)
 
     # --- scores of the state rules ----------------------------------------------------------------------
@@ -200,6 +202,42 @@ def next_pair(arm, one, step, round_, candidates, generator):
     return simple(fallback), fallback, False
 
 
+def first_state(seeds, arms, start, first):
+    return {(seed, arm): dict(pairs=SEQUENCES[start][:first], warm=None) for seed in seeds for arm in arms}
+
+
+def advance(round_, state, step, last, first, candidates, oracle=False):
+    """Fit every arm's pairs, then let each arm pick its next pair. Returns {(seed, arm): (pool key, the pick's record)}.
+
+    Nothing here reads the truth, except the ``oracle`` arm's score and the fit from the truth that ``Round`` adds for the
+    diagnosis; ``check_blind`` runs it with both off on cases whose hidden values are scrambled.
+    """
+    for (seed, arm), now in state.items():
+        if arm.startswith('layout:'):
+            now['pairs'] = LAYOUTS[arm[7:]][first+step]
+        now['one'] = (seed, now['pairs'], None if now['warm'] is None else tuple(now['warm']))
+    round_.fit([now['one'] for now in state.values()])
+    reads_states = lambda arm: not arm.startswith(('fixed:', 'layout:')) and arm.partition('/')[0] not in R.SIMPLE_RULES
+    if not last:
+        round_.score([now['one'] for (seed, arm), now in state.items() if reads_states(arm)], candidates, oracle)
+    picks = {}
+    for (seed, arm), now in state.items():
+        one, pick = now['one'], {}
+        if not last and not arm.startswith('layout:'):
+            chosen = perf_counter()
+            pair, by, triggered = next_pair(arm, one, step, round_, candidates, np.random.default_rng([20261226, 4, seed, step]))
+            scores = round_.scores.get(one, {}) if reads_states(arm) else {}
+            pick = dict(next=list(pair), picked_by=by, gap_triggered=triggered, choose_seconds=perf_counter()-chosen+scores.get('seconds', 0.),
+                        choose_states=scores.get('states', 0), **{name: scores[name] for name in ('existing_gap_area', 'existing_gap_image') if name in scores})
+            now['pairs'] = now['pairs']+(pair,)
+        pool = round_.pools[one]['pool']
+        answer = R.judge(pool)['first']
+        now['warm'] = None if answer is None else pool[answer]['q']
+        picks[seed, arm] = (one, pick)
+    round_.scores.clear()
+    return picks
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('name')
@@ -231,40 +269,16 @@ def main():
     (out/'run.json').write_text(json.dumps(dict(manifest, commit=commit, uncommitted=dirty.split('\n')[:-1]), indent=1))
 
     round_ = Round(seeds, args.starts, settings)
-    start = SEQUENCES[args.start][:args.first]
-    state = {(seed, arm): dict(pairs=start, warm=None) for seed in seeds for arm in args.arms}
+    state = first_state(seeds, args.arms, args.start, args.first)
     lines = out/'rows.jsonl'
     if lines.exists():
         raise SystemExit(f'{lines} exists: a name is used once.')
-    oracle = 'oracle' in args.arms
     for step in range(args.steps+1):
         started = perf_counter()
-        for (seed, arm), now in state.items():
-            if arm.startswith('layout:'):
-                now['pairs'] = LAYOUTS[arm[7:]][args.first+step]
-            now['one'] = (seed, now['pairs'], None if now['warm'] is None else tuple(now['warm']))
-        round_.fit([now['one'] for now in state.values()])
-        last = step == args.steps
-        needs_scores = [now['one'] for (seed, arm), now in state.items()
-                        if not last and not arm.startswith(('fixed:', 'layout:')) and arm.partition('/')[0] not in R.SIMPLE_RULES]
-        round_.score(needs_scores, candidates, oracle)
+        picks = advance(round_, state, step, step == args.steps, args.first, candidates, 'oracle' in args.arms)
         with lines.open('a') as file:
-            for (seed, arm), now in state.items():
-                row = dict(round_.row(now['one']), arm=arm, step=step)
-                if not last and not arm.startswith('layout:'):
-                    generator = np.random.default_rng([20261226, 4, seed, step])
-                    chosen = perf_counter()
-                    pair, by, triggered = next_pair(arm, now['one'], step, round_, candidates, generator)
-                    scores = round_.scores.get(now['one'], {})
-                    uses = not arm.startswith('fixed:') and arm.partition('/')[0] not in R.SIMPLE_RULES
-                    row.update(next=list(pair), picked_by=by, gap_triggered=triggered,
-                               choose_seconds=perf_counter()-chosen+(scores.get('seconds', 0.) if uses else 0.),
-                               choose_states=scores.get('states', 0) if uses else 0)
-                    row.update({name: scores[name] for name in ('existing_gap_area', 'existing_gap_image') if name in scores})
-                    now['pairs'] = now['pairs']+(pair,)
-                now['warm'] = row.get('answer', {}).get('q')
-                file.write(json.dumps(row)+'\n')
-        round_.scores.clear()
+            for (seed, arm), (one, pick) in picks.items():
+                file.write(json.dumps(dict(round_.row(one), arm=arm, step=step, **pick))+'\n')
         print(f'step {step}: {len(state)} lines, {perf_counter()-started:.0f} s', flush=True)
 
 
