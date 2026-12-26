@@ -150,3 +150,30 @@ By number of pairs, mean area error (free layout / information gain / mean over 
 **The one change that follows.** Three fixed pairs first, then the rule for pairs 4 to 6, on 128 shapes no run has used (plan, round 2 fourth part).
 
 Evidence: `round1_main_start/tables_against_free_layouts.md`, `round2_new_shapes/tables.md`, `round1_free_layouts/`.
+
+### Part 4: three fixed pairs first, then the rule, on 128 shapes no run had used
+
+**Tried.** The one change that part 3 pointed to: the rule starts later. Three fixed pairs `(0,2), (24,26), (48,50)`, then information gain as the mean over the answer and the valley's two ends chooses pairs 4, 5 and 6. Seeds 264 to 391, 32 starts. Opponent: the free layout of each count. The primary arm and its line were written in the plan before the run (below `layout:free` in mean area error over n = 4 to 6, paired 95% interval below zero).
+
+**What happened** (run `round2_three_fixed_then_rule`, 06:03 UTC). Mean / median area error / share of shapes below 0.10:
+
+| Arm | n=4 | n=5 | n=6 | mean over n = 4 to 6 | less the free layouts [95%] | image error, less the free layouts [95%] |
+|---|---|---|---|---|---|---|
+| free layout of each count | 0.126 / 0.091 / 0.56 | 0.112 / 0.071 / 0.64 | 0.101 / 0.064 / 0.63 | 0.113 | | |
+| information gain, mean over the valley (primary) | 0.150 / 0.076 / 0.65 | 0.106 / 0.064 / 0.65 | 0.094 / 0.062 / 0.66 | 0.117 | +0.003 [-0.011, +0.021] | -0.005 [-0.025, +0.020] |
+| information gain | 0.152 / 0.076 / 0.64 | 0.108 / 0.064 / 0.64 | 0.094 / 0.053 / 0.66 | 0.118 | +0.005 [-0.010, +0.022] | -0.002 [-0.023, +0.022] |
+| the truth's linear model (no rule) | 0.121 / 0.072 / 0.62 | 0.097 / 0.063 / 0.67 | 0.086 / 0.058 / 0.70 | 0.101 | -0.012 [-0.018, -0.005] | -0.021 [-0.034, -0.008] |
+
+With the answer from the bank starts only: the primary +0.002 [-0.011, +0.019], information gain +0.004 [-0.009, +0.020], the truth's linear model -0.005 [-0.014, +0.005].
+
+1. **The primary fails its line.** The rule is level with the free layouts: +0.003 [-0.011, +0.021]. By the plan it does not go to a confirmation.
+2. **By number of pairs:** +0.024 at the fourth pair, -0.006 at the fifth, -0.007 at the sixth. The gain at n = 4 that carried the result on seeds 200 to 263 is not there on new shapes; it was the one weak draw the coordinator pointed at.
+3. **Where the fourth pair's loss comes from.** The rule's medians are better (0.076 against 0.091 at n = 4) and it is better in 60% of the shapes, but its picks leave the search stuck more often: 8 shapes against 3 at n = 4, and two of them (seeds 266, 363) end with no passing state and an area error of 1.5 and 1.8 above the fixed layout. Those two shapes are the whole +0.024. On the 115 shapes where neither arm is stuck or without a passing state: -0.001 [-0.014, +0.014] at n = 4, -0.008 [-0.023, +0.008] at n = 5, -0.009 [-0.020, +0.002] at n = 6.
+4. **Diagnosis with the truth:** if every stuck search had found the end of the fit from the truth, the free layouts would give 0.128, 0.113, 0.101 and the rule 0.129, 0.107, 0.094: a difference of 0.004, about 4%.
+5. **The pick with the truth's linear model wins 0.012 of 0.113** (a tenth; 13 to 15% at the fifth and sixth pair). That is the most a rule of this kind could reach, and the rule reaches less than half of it.
+
+**Cause.** The same as before, now with three pairs known: the fitted state and its valley are not near enough to the truth for the linear model around them to name the shape's own best pair; where they are (later pairs), the room itself is a tenth of the error.
+
+**What follows.** For the pick at five frequencies the answer is a fixed layout. The swapped-picks control still runs on these shapes (does the rule's better median come from the shape or from a better spread of pairs?). Open lines: the stop rule, one frequency where separate answers exist (round 3), the mirrored start, a fixed order with one wide pair (`layout-helper`).
+
+Evidence: `round2_three_fixed_then_rule/` (rows, `tables.md`), `checks/blind_three_fixed.json` (same: true).
