@@ -345,6 +345,7 @@ def main():
     parser.add_argument('--search', choices=tuple(SEARCHES), default='default', help='the stages of every fit, the same in every arm')
     parser.add_argument('--first-bank', choices=('random', 'grid'), default='random', help='grid: the first fit of a shape starts from scene.grid_starts')
     parser.add_argument('--carry', type=int, default=1, help='separate fitted states of a pool that start the next fit (1: the answer only)')
+    parser.add_argument('--grid-spacing', type=float, default=0.015, help='metres between the centres of the grid starts')
     parser.add_argument('--resume', action='store_true', help='go on after the last whole step of a run that stopped')
     parser.add_argument('--allow-confirmation', action='store_true', help='seeds from 1000 on: only after the coordinator said go')
     args = parser.parse_args()
@@ -362,7 +363,7 @@ def main():
     dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'experiments/choose_next_pair'], capture_output=True, text=True).stdout
     manifest = dict(seeds=args.seeds, arms=args.arms, start=args.start, first=args.first, steps=args.steps, starts=args.starts, grid=args.grid,
                     sequences={k: list(v) for k, v in SEQUENCES.items()}, layouts={k: {str(n): list(p) for n, p in v.items()} for k, v in LAYOUTS.items()},
-                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search, first_bank=args.first_bank, carry=args.carry,
+                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search, first_bank=args.first_bank, carry=args.carry, grid_spacing=args.grid_spacing,
                                                    stages=[list(stage) for stage in settings.stages]))
     manifest_file = out/('run_resumed.json' if args.resume and (out/'run.json').exists() else 'run.json')
     manifest_file.write_text(json.dumps(dict(manifest, commit=commit, uncommitted=dirty.split('\n')[:-1]), indent=1))
@@ -371,7 +372,7 @@ def main():
     round_.many = any(arm.partition('/')[0] in R.MANY_RULES for arm in args.arms)
     round_.carry = args.carry
     if args.first_bank == 'grid':
-        round_.first_bank = S.grid_starts()
+        round_.first_bank = S.grid_starts(args.grid_spacing)
     state = first_state(seeds, args.arms, args.start, args.first)
     lines, first_step = out/'rows.jsonl', 0
     if lines.exists():                                                           # go on after the last whole step

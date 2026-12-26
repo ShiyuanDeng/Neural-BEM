@@ -143,9 +143,10 @@ def main():
     rows = read(args.name)
     for other in args.also:
         have, steps = {r['arm'] for r in rows}, {r['step'] for r in rows}
-        new = [r for r in read(other) if r['arm'] not in have]
-        if {r['seed'] for r in new} != {r['seed'] for r in rows}:
-            raise SystemExit(f'{other} has other shapes than {args.name}.')
+        seeds = {r['seed'] for r in rows}
+        new = [r for r in read(other) if r['arm'] not in have and r['seed'] in seeds]
+        if {r['seed'] for r in new} != seeds:
+            raise SystemExit(f'{other} lacks shapes of {args.name}.')
         rows += [r for r in new if r['step'] in steps]
     if args.steps is not None:
         rows = [r for r in rows if r['step'] <= args.steps]
