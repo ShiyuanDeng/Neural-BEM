@@ -1,0 +1,18 @@
+  64 jobs fitted in 44 s
+step 0: 896 lines, 60 s
+Traceback (most recent call last):
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 272, in <module>
+    main()
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 246, in main
+    round_.fit([now['one'] for now in state.values()])
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 85, in fit
+    for one, records in zip(wanted, X.fit_many(jobs, self.settings)):
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/fitter.py", line 187, in fit_many
+    d, free, Hs, gs, drop, slope, weakest, at_limit = _local(q[run], H[run], g[run], batch.held[run], holds[stage[run]])
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/fitter.py", line 147, in _local
+    values, vectors = torch.linalg.eigh(Hs)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 12.33 GiB. GPU 0 has a total capacity of 31.36 GiB of which 11.46 GiB is free. Including non-PyTorch memory, this process has 932.00 MiB memory in use. Process 402983 has 18.97 GiB memory in use. Of the allocated memory 175.86 MiB is allocated by PyTorch, and 80.14 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

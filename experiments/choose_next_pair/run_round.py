@@ -36,10 +36,13 @@ from . import table as T
 
 OUT = Path('results/active_sensing/2026-12-26_next_pair_on_a_circle')
 # Evenly spaced, untuned: transmitters at 0, 180, 90, 270, 45, 225, 135, 315 degrees, the receiver 90 degrees on.
-SEQUENCES = {'even': ((0, 18), (36, 54), (18, 36), (0, 54), (9, 27), (45, 63), (27, 45), (9, 63))}
+# 'even' starts with two pairs that share a mirror line (i+j = 18 mod 72): every shape has an exact mirror twin there.
+# Close pairs, untuned: 10 degrees wide, transmitters at 0, 120, 240, then 60, 180, 300 degrees. No shared mirror line.
+SEQUENCES = {'even': ((0, 18), (36, 54), (18, 36), (0, 54), (9, 27), (45, 63), (27, 45), (9, 63)),
+             'close': ((0, 2), (24, 26), (48, 50), (12, 14), (36, 38), (60, 62))}
 LAYOUTS = {}
 CHUNK = 24                                                # states in one batch of whole tables with Jacobians (4 MB each)
-FITS = 512                                                # fits in one call of the fitter
+FITS = 4096                                               # fits in one call of the fitter (it chunks its own solves)
 STUCK = 1.0                                               # the truth start ends this much lower in M: the search missed it
 
 
@@ -83,7 +86,7 @@ class Round:
                 extra.append(S.numbers(case.truth))
             jobs.append((np.array(pairs), case.measure(pairs), case.eta, np.vstack((self.bank[seed], *extra)), None))
         started, each = perf_counter(), max(1, FITS//len(jobs[0][3]))
-        for at in range(0, len(jobs), each):                                     # the fitter's eigenvalue step needs 6 MB of GPU memory a fit
+        for at in range(0, len(jobs), each):
             for one, records in zip(wanted[at:at+each], X.fit_many(jobs[at:at+each], self.settings)):
                 truth = records.pop() if self.truth_start else None             # never in the pool
                 self.pools[one] = dict(pool=records, truth=truth)
@@ -97,7 +100,6 @@ class Round:
         The gap rules are scored twice: against the rival by area, and under the names ``<rule>@image`` against the rival
         by image distance. The states' tables come from the fit's own model, a batch at a time.
         """
-        model = X.model_of(self.settings)
         need = []
         for one in dict.fromkeys(wanted):
             if one in self.scores:
@@ -111,8 +113,16 @@ class Round:
             need.append((one, states))
             if not states:
                 self.scores[one] = dict(seconds=0., states=0)
+        self._ends = {}
+        self._tables(need, lambda one, tables: self._score(one, tables, candidates))
+        ends = [(one, dict(minus=minus, plus=plus)) for one, (minus, plus, _) in self._ends.items()]
+        self._tables(ends, lambda one, tables: self._valley(one, tables, candidates))
+
+    def _tables(self, need, use):
+        """Whole tables with Jacobians of the named states of each job, a batch at a time; ``use(job, tables)`` as soon as a job is whole."""
+        model = X.model_of(self.settings)
         flat = [(one, name, np.array(q)) for one, states in need for name, q in states.items()]
-        tables = {}
+        tables, sizes = {}, {one: len(states) for one, states in need}
         for at in range(0, len(flat), CHUNK):
             part = flat[at:at+CHUNK]
             started = perf_counter()
@@ -120,9 +130,20 @@ class Round:
             share = (perf_counter()-started)/len(part)
             for (one, name, q), a, b in zip(part, table, jacobian):
                 tables.setdefault(one, {})[name] = (q, a, b, share)
-            for one, states in need:                                             # score and drop the tables as soon as a job is whole
-                if one in tables and len(tables[one]) == len(states):
-                    self._score(one, tables.pop(one), candidates)
+            for one in [one for one in tables if len(tables[one]) == sizes[one]]:
+                use(one, tables.pop(one))
+
+    def _valley(self, one, tables, candidates):
+        """The gap rules on the two ends of the valley around state 1, under the names ``<rule>@valley``."""
+        seed, pairs, _ = one
+        case, started = self.cases[seed], perf_counter()
+        minus, plus = tables['minus'][:3], tables['plus'][:3]
+        scores = R.state_scores(np.array(pairs), candidates, case.eta, minus, plus, R.GAP_RULES, hold='line')
+        own = self.scores[one]
+        own.update({f'{rule}@valley': values for rule, values in scores.items()})
+        own.update(valley_seconds=perf_counter()-started+tables['minus'][3]+tables['plus'][3],
+                   valley=dict(halved=self._ends[one][2], image_distance=E.image_distance(S.state(minus[0]), S.state(plus[0])),
+                               area_ratio=S.state(plus[0]).area/S.state(minus[0]).area))
 
     def _score(self, one, tables, candidates):
         seed, pairs, _ = one
@@ -137,6 +158,9 @@ class Round:
             for by in ('area', 'image'):
                 if by in fitted:
                     out[f'existing_gap_{by}'] = float(np.sum(R.stacked(fitted[by][1]-first[1], np.array(pairs), case.eta)**2))
+            pool = self.pools[one]['pool']
+            answer = pool[R.judge(pool)['first']]
+            self._ends[one] = R.valley_ends(first[0], R.stacked(first[2], np.array(pairs), case.eta), answer['M'], answer['N'])
         seconds = perf_counter()-started+sum(t[3] for t in fitted.values())
         if 'truth' in tables:                                                    # reads the truth: a reference only
             q, _, jacobian, _ = tables['truth']
@@ -227,8 +251,11 @@ def advance(round_, state, step, last, first, candidates, oracle=False):
             chosen = perf_counter()
             pair, by, triggered = next_pair(arm, one, step, round_, candidates, np.random.default_rng([20261226, 4, seed, step]))
             scores = round_.scores.get(one, {}) if reads_states(arm) else {}
-            pick = dict(next=list(pair), picked_by=by, gap_triggered=triggered, choose_seconds=perf_counter()-chosen+scores.get('seconds', 0.),
-                        choose_states=scores.get('states', 0), **{name: scores[name] for name in ('existing_gap_area', 'existing_gap_image') if name in scores})
+            valley = '@valley' in arm and 'valley' in scores                    # the valley's two states are paid by the arms that name it
+            pick = dict(next=list(pair), picked_by=by, gap_triggered=triggered,
+                        choose_seconds=perf_counter()-chosen+scores.get('seconds', 0.)+(scores['valley_seconds'] if valley else 0.),
+                        choose_states=scores.get('states', 0)+2*valley,
+                        **{name: scores[name] for name in ('existing_gap_area', 'existing_gap_image', 'valley') if name in scores})
             now['pairs'] = now['pairs']+(pair,)
         pool = round_.pools[one]['pool']
         answer = R.judge(pool)['first']
@@ -250,6 +277,7 @@ def main():
     parser.add_argument('--grid', type=int, default=2, help='candidates: all pairs of every grid-th angle')
     parser.add_argument('--layouts', help='a JSON file with more sequences and layouts')
     parser.add_argument('--device', default=X.DEFAULT.device)
+    parser.add_argument('--gpu-gb', type=float, default=4., help='the most GPU memory of this process')
     parser.add_argument('--allow-confirmation', action='store_true', help='seeds from 1000 on: only after the coordinator said go')
     args = parser.parse_args()
     seeds = parse_seeds(args.seeds)
@@ -259,7 +287,7 @@ def main():
         read_layouts(args.layouts)
     out = OUT/args.name
     out.mkdir(parents=True, exist_ok=True)
-    settings = X.Settings(device=args.device)
+    settings = X.Settings(device=args.device, gpu_gb=args.gpu_gb)
     candidates = S.all_pairs(args.grid)
     commit = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'experiments/choose_next_pair'], capture_output=True, text=True).stdout

@@ -26,8 +26,15 @@ Scores of a candidate pair a, in noise units (rows are real parts then imaginary
   the variance of log area; ``outline_information``: minus the area error that the linear model predicts after the
   candidate (the mean size of the outline's normal move, times the perimeter, over the area). These need an inverse,
   so they have the weak prior P of ``PRIOR``; the gap rules have none.
+
+When the pool has one answer and no rival, the doubt is a valley around it and not a second state. ``valley_ends`` makes
+two states for the gap rules there: from state 1, both ways along the direction that changes the map most for one
+unit of misfit, as far as the misfit stays under the line in the linear model. The gap rules on these two states have
+the names ``<rule>@valley``.
 """
 import numpy as np
+from scipy.linalg import eigh
+from scipy.stats import chi2
 
 from experiments.quantify_shape_uncertainty import family as F
 
@@ -148,6 +155,35 @@ def outline_information(A, J, q, prior=PRIOR):
     """Minus the predicted area error after each candidate."""
     H = A.T@A+np.diag(1/prior**2)
     return -predicted_area_error(np.linalg.inv(H+np.einsum('crp,crq->cpq', J, J)), q)
+
+
+def map_change(q):
+    """W with v^T W v = the squared relative change of the map for a small change v of q: the mean squared normal move of
+    the outline over the squared mean radius, plus the squared relative change of the rise of the permittivity."""
+    q = np.asarray(q, float)
+    moves, now = F.normal_moves(q, S.FAMILY)[0], S.state(q)
+    t = 2*np.pi*np.arange(F.NODES)/F.NODES
+    speed = np.abs(np.exp(1j*np.outer(t, F.STORED))@(1j*F.STORED*now.coefficients))
+    W = np.zeros((len(q), len(q)))
+    W[:-1, :-1] = moves.T@(moves*(speed/speed.sum())[:, None])/(now.area/np.pi)
+    W[-1, -1] = (now.permittivity/(now.permittivity-S.BACKGROUND_PERMITTIVITY))**2
+    return W
+
+
+def valley_ends(q, A, M, count, prior=PRIOR, least=1.0):
+    """(q_minus, q_plus, steps halved): the ends of the valley around state 1 along the direction of largest map change.
+
+    Linear model: the misfit rises by v^T (A^T A + P) v, and may rise to the 95% line of the count (by ``least`` at least,
+    when state 1 itself is near or above the line). The direction is the top eigenvector of the map change against that
+    rise. An end that is not an allowed state is moved halfway back, up to 12 times.
+    """
+    q = np.asarray(q, float)
+    H = A.T@A+np.diag(1/prior**2)
+    u = eigh(map_change(q), H)[1][:, -1]                                         # u^T H u = 1
+    reach, halved = np.sqrt(max(float(chi2.ppf(.95, count))-M, least)), 0
+    while halved < 12 and (S.problem(q-reach*u) is not None or S.problem(q+reach*u) is not None):
+        reach, halved = reach/2, halved+1
+    return q-reach*u, q+reach*u, halved
 
 
 def state_scores(pairs, candidates, eta, first, rival=None, rules=STATE_RULES, hold='area'):
