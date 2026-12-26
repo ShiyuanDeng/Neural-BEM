@@ -39,6 +39,7 @@ GRID = 2
 MAIN = Path(__file__).with_name('fixed_layouts.json')      # the main setting's choice
 STARTS = 32
 SETTINGS = X.Settings(gpu_gb=4.)
+RETRY = None if S.SETTING == 'as now' else 0.025           # further out: a pool with no passing end is fitted again from the start grid of this spacing
 POINTS = 64                                               # outline points of the predicted area error
 
 
@@ -190,15 +191,24 @@ def name(pairs):
 
 
 def kept_rows():
-    return [json.loads(line) for path in sorted(OUT.glob('fits*.jsonl')) for line in path.read_text().splitlines()]
+    """One row a (layout, seed). With ``RETRY`` on, a row that had the second search replaces one that had not."""
+    rows = [json.loads(line) for path in sorted(OUT.glob('fits*.jsonl')) for line in path.read_text().splitlines()]
+    return list({(r['layout'], r['seed']): r for r in sorted(rows, key=lambda r: r.get('retried', False))}.values())
+
+
+def whole(row):
+    """Whether a row is what the rules of its setting ask for: a pool with no passing end needs the second search."""
+    return RETRY is None or row['passing'] > 0 or row.get('retried', False)
 
 
 def fit(layouts, seeds, own=0, parts=1, tag=''):
     """Fit each layout on each seed; rows that exist are skipped. ``parts`` processes share the jobs, each with a file of its own."""
     if not set(seeds) <= set(CHOICE) | set(CHECK):
         raise ValueError('Only seeds 100 to 199 are read here.')
-    done, layouts = {(r['layout'], r['seed']) for r in kept_rows()}, [RR.key(sorted(map(tuple, p))) for p in layouts]
+    done, layouts = {(r['layout'], r['seed']) for r in kept_rows() if whole(r)}, [RR.key(sorted(map(tuple, p))) for p in layouts]
     round_ = RR.Round(seeds, STARTS, SETTINGS)
+    if RETRY is not None:
+        round_.retry_bank = S.grid_starts(RETRY)
     todo = [(seed, pairs, None) for pairs in dict.fromkeys(layouts) for seed in seeds if (name(pairs), seed) not in done]
     todo.sort(key=lambda one: len(one[1]))                                       # a batch is padded to its longest list
     todo = todo[own::parts]
@@ -210,7 +220,7 @@ def fit(layouts, seeds, own=0, parts=1, tag=''):
         with (OUT/f'fits_{"cpu_" if cpu else ""}{tag}{own}.jsonl').open('a') as file:
             for one in part:
                 row = round_.row(one)
-                file.write(json.dumps(dict(layout=name(one[1]), **row))+'\n')
+                file.write(json.dumps(dict(row, layout=name(one[1]), retried=round_.pools[one].get('retried', False)))+'\n')
         round_.pools.clear()
     print(f'{len(todo)} jobs in {perf_counter()-started:.0f} s', flush=True)
 
@@ -229,14 +239,15 @@ def table(layouts, seeds):
         area, image = (np.array([min(r['answer'][k], CAP) if 'answer' in r else CAP for r in rows]) for k in ('area_error', 'image_error'))
         found = np.array([min(r['truth_start']['area_error'], CAP) if r.get('stuck', False) else a for r, a in zip(rows, area)])
         out.append(dict(layout=name(pairs), n=len(pairs), shapes=len(rows), mean=area.mean(), found=found.mean(), se=area.std(ddof=1)/np.sqrt(len(area)), median=np.median(area),
-                        below=(area < BELOW).mean(), image=image.mean(), stuck=np.mean([r.get('stuck', False) for r in rows])))
+                        below=(area < BELOW).mean(), image=image.mean(), stuck=np.mean([r.get('stuck', False) for r in rows]),
+                        retried=np.mean([r.get('retried', False) for r in rows]), no_pass=np.mean([r['passing'] == 0 for r in rows]), whole=all(map(whole, rows))))
     return sorted(out, key=lambda r: (r['n'], -r['shapes'], r['mean']))
 
 
 def show(rows):
-    print('| n | layout | shapes | area mean (s.e.) | median | below 0.10 | image mean | stuck | area mean if found |\n|---|---|---|---|---|---|---|---|---|')
+    print('| n | layout | shapes | area mean (s.e.) | median | below 0.10 | image mean | stuck | area mean if found | second search | no passing end |\n|---|---|---|---|---|---|---|---|---|---|---|')
     for r in rows:
-        print(f'| {r["n"]} | {r["layout"]} | {r["shapes"]} | {r["mean"]:.3f} ({r["se"]:.3f}) | {r["median"]:.3f} | {r["below"]:.2f} | {r["image"]:.3f} | {r["stuck"]:.2f} | {r["found"]:.3f} |')
+        print(f'| {r["n"]} | {r["layout"]} | {r["shapes"]} | {r["mean"]:.3f} ({r["se"]:.3f}) | {r["median"]:.3f} | {r["below"]:.2f} | {r["image"]:.3f} | {r["stuck"]:.2f} | {r["found"]:.3f} | {r["retried"]:.2f} | {r["no_pass"]:.2f}{"" if r["whole"] else " (second search missing)"} |')
 
 
 def main():
