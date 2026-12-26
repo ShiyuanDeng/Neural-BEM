@@ -133,11 +133,11 @@ In 94 to 98% of the shapes the best pair is 10 or 20 degrees wide. Where fits ex
 | the user's formula on the valley's ends | +0.008 [+0.002, +0.014] | |
 | the raw gap on the valley's ends | -0.007 [-0.013, -0.000] | +0.003 [-0.009, +0.018] |
 | information gain | -0.001 [-0.010, +0.011] | -0.006 [-0.017, +0.010] |
-| information gain, mean over the valley | (run queued) | -0.011 [-0.018, -0.003] |
-| the same, aimed at the outline | (run queued) | -0.006 [-0.017, +0.006] |
+| information gain, mean over the valley | -0.006 [-0.012, +0.001] | -0.011 [-0.018, -0.003] |
+| the same, aimed at the outline | -0.002 [-0.011, +0.008] | -0.006 [-0.017, +0.006] |
 | the truth's linear model (no rule) | -0.011 [-0.019, -0.003] | |
 
-By number of pairs, mean area error (free layout / information gain / mean over the valley): seeds 0 to 63: n=3 0.115 / 0.138 / -, n=4 0.112 / 0.098 / -, n=5 0.091 / 0.082 / -, n=6 0.080 / 0.075 / -. Seeds 200 to 263: n=3 0.165 / 0.165 / 0.162, n=4 0.148 / 0.113 / 0.114, n=5 0.102 / 0.091 / 0.099, n=6 0.091 / 0.115 / 0.089.
+By number of pairs, mean area error (free layout / information gain / mean over the valley): seeds 0 to 63: n=3 0.115 / 0.138 / 0.130, n=4 0.112 / 0.098 / 0.092, n=5 0.091 / 0.082 / 0.079, n=6 0.080 / 0.075 / 0.073 (the valley mean on these seeds: run `round2_valley_mean`, 05:49 UTC; its image error is -0.013 [-0.023, -0.001] from the free layouts). Seeds 200 to 263: n=3 0.165 / 0.165 / 0.162, n=4 0.148 / 0.113 / 0.114, n=5 0.102 / 0.091 / 0.099, n=6 0.091 / 0.115 / 0.089.
 
 1. **The raw gap is closed.** Its gain on seeds 0 to 63 was the pick among seven arms, as the coordinator said: on new shapes it is at +0.003.
 2. **The user's formula on the valley's ends is above the free layouts** (+0.008 [+0.002, +0.014]).
