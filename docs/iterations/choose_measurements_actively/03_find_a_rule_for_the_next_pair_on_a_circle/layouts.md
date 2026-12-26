@@ -30,7 +30,7 @@ Chosen on seeds 100 to 163 (64 shapes) and committed (`9f0cc796f`) before the ch
 
 The start pairs cost little: the free and the kept layout are the same at 3 and 4 pairs, and at 5 and 6 they differ by less than 0.02 in both sets, with the sign changing at 6.
 
-**Kept from the old start** 0-18, 36-54 (it has a mirror twin): not finished, so there is no `kept_mirror` in the file.
+**Kept from the old start** 0-18, 36-54 (it has a mirror twin): stopped at 4 pairs, as `investigator-pairs` decided; there is no `kept_mirror` in the file.
 With a third pair it reaches 0.256 (16-22) or 0.277 (16-18), and with 16-22 and 26-30 it reaches 0.149, against 0.117 and 0.099 from the main start.
 
 ## How they were found
