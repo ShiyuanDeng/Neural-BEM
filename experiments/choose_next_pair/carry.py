@@ -2,6 +2,7 @@
 
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.carry run    <run folder> <first seed> <seeds> <order>
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.carry report <run folder> <order> [<first seed> <seeds>]
+    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.carry timing <run folder> <first seed> <seeds> <order>
 
 Asked for the confirmation's freeze (26 December 2026, 06:10 UTC): ``starts.py`` read from saved pools that 16 starts
 give the answer of 32 at two and three pairs, without a carried answer and on the shapes the bank was first tried on.
@@ -99,8 +100,38 @@ def report(folder, name, first=None, count=None):
     return out
 
 
+def timing(folder, first, count, name, pairs_open=5):
+    """Seconds a shape for one refit with ``pairs_open`` pairs: 32 starts, and 16, 8 or 4 with the carried answer.
+
+    Take it alone on the card. The carried answer is the 32-start answer of the step before. ``carry_timing.json``.
+    """
+    from time import perf_counter
+    order, seeds = W.ORDERS[name], R.groups(first, count, count)[0]
+    cases = [T.make_case(seed) for seed in seeds]
+    banks = [S.draw_starts(case.seed, 32) for case in cases]
+    before, pairs = np.array(order[:pairs_open-1]), np.array(order[:pairs_open])
+    last = [R.choose(records) for records in X.fit_many([(before, case.measure(before), case.eta, bank) for case, bank in zip(cases, banks)])]
+    data = [case.measure(pairs) for case in cases]
+    out = dict(order=name, shapes=len(cases), pairs=pairs_open, device=str(X.model_of(X.DEFAULT).device) if hasattr(X.model_of(X.DEFAULT), 'device') else None, arms={})
+    for label, k, carries in (('bank32', 32, False), ('bank16_carry', 16, True), ('bank8_carry', 8, True), ('bank4_carry', 4, True)):
+        best = np.inf
+        for _ in range(3):                                                           # the best of three, the first warms up
+            started = perf_counter()
+            fits = X.fit_many([(pairs, y, case.eta, bank[:k]) for case, y, bank in zip(cases, data, banks)])
+            warm = X.fit_many([(pairs, y, case.eta, np.array(now['q'])[None]) for case, y, now in zip(cases, data, last) if now is not None], ALL_FREE) if carries else []
+            best = min(best, perf_counter()-started)
+        solves = sum(r['solves'] for records in fits+warm for r in records)
+        out['arms'][label] = dict(seconds_a_shape=best/len(cases), solves_a_shape=solves/len(cases))
+    (folder/'carry_timing.json').write_text(json.dumps(out, indent=1))
+    return out
+
+
 if __name__ == '__main__':
     part, folder = sys.argv[1], Path(sys.argv[2])
+    if part == 'timing':
+        out = timing(folder, int(sys.argv[3]), int(sys.argv[4]), sys.argv[5])
+        print({arm: (round(v['seconds_a_shape'], 3), round(v['solves_a_shape'])) for arm, v in out['arms'].items()})
+        sys.exit()
     if part == 'report':
         out = report(folder, sys.argv[3], *(int(v) for v in sys.argv[4:6]))
         print(out['shapes'], 'shapes', out['first_seed'], 'to', out['last_seed'])
