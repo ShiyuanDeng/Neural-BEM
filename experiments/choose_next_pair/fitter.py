@@ -1,0 +1,263 @@
+"""Many fits in one batch: damped Gauss-Newton on the numbers q, from many starts, for many cases at once.
+
+Owner: investigator-fits. Brief: docs/iterations/choose_measurements_actively/brief_next_sensor_pair.md.
+
+    M(q) = sum |F(q) - y|^2 / eta^2      over the pairs of the job and the five frequencies, N real numbers
+
+A job is (pairs, y, eta, starts): the pair list (n, 2), its data (F, n), the noise size of one real number and the starts
+(m, p). ``fit_many`` puts every start of every job in one batch, so one step of all fits is one batched solve
+(``model.Model``, on the GPU when there is one). It reads the measured numbers of the job's own pairs and nothing else:
+never the truth, never a pair that is not in the job.
+
+The loop is ``quantify_shape_uncertainty.refit.minimise`` for a batch: a step solves (H + damping diag H) step = -g with
+H = J^T J; the damping grows tenfold while the trial is not allowed, not solved or not lower in M, and falls to 0.3 of
+itself after an accepted step. A fit ends when the predicted further drop g^T H^-1 g is at most 1e-8, when no damping
+below 1e12 gives a lower M, or at the step limit. All frequencies enter at once, with no ladder and no warm-up, and the
+outline moves only inside the family: this fitter favours bodies that the family holds, and has nothing for a body
+that needs another topology. It is not the project's default method (``modal_muller`` + ``slider``).
+
+Two things differ from ``refit``. The permittivity stays inside the fit's range: a trial beyond a limit is put on it, and
+while the slope of M pushes outward the permittivity is held there (``at_limit``). And rows ``held`` (k, p) of a job hold
+the step in their null space, H v = 0, for a refit with a quantity held.
+
+An end state is checked once more at twice the nodes. It ``passes`` when ``scene.problem`` allows it and M is at most
+the line at both resolutions; it is ``stationary`` when the predicted drop is at most 1e-6 at both.
+"""
+from dataclasses import dataclass
+from time import perf_counter
+
+import numpy as np
+import torch
+from scipy.stats import chi2
+
+from . import model as M
+from . import scene as S
+
+STOP_DROP, MINIMUM_DROP = 1e-8, 1e-6              # predicted further drop of M: the loop stops; the end is stationary
+FIRST_DAMPING, LEAST_DAMPING, MOST_DAMPING = 1e-3, 1e-12, 1e12
+CONVERGED, STALLED, LONG, NO_START, FAILED = STOPS = (
+    'predicted drop below 1e-8', 'no decreasing step', 'step limit', 'start not allowed', 'solve failed')
+RUNNING = -1
+LINES = {'p95': lambda count: float(chi2.ppf(.95, count)), 'p99': lambda count: float(chi2.ppf(.99, count)),
+         'discrepancy': lambda count: 1.21*count}
+INSIDE = 1e-9                                     # a permittivity on a limit sits this far inside it, in log
+CUT = 1e-12                                       # eigenvalues of H with unit diagonal below this share of the largest count as blind
+
+
+CIRCLE_FIRST = tuple(range(3, S.NUMBERS-1))        # the numbers beyond centre, radius and permittivity
+
+
+@dataclass(frozen=True)
+class Settings:
+    nodes: int = M.NODES
+    device: str = 'cuda' if torch.cuda.is_available() else 'cpu'
+    most_steps: int = 120                         # accepted steps of one fit: of 102 converged fits the longest took 63
+    most_trials: int = 300                        # trials of one fit, accepted or not
+    chunk: int = 1024                             # states in one batched solve: about 6 MB of GPU memory each at 48 nodes
+    line: str = 'p95'
+    fine: bool = True                             # check every end at twice the nodes
+    stages: tuple = (CIRCLE_FIRST, ())            # numbers held in each stage; a stage ends as a fit does, the last one ends the fit
+
+
+DEFAULT = Settings()
+_MODELS = {}
+
+
+def model_of(settings, fine=False):
+    key = (settings.nodes*(2 if fine else 1), settings.device)
+    if key not in _MODELS:
+        _MODELS[key] = M.Model(key[0], device=key[1])
+    return _MODELS[key]
+
+
+class _Batch:
+    """Every (job, start) as one item: its antennas, data, weights, noise size and held rows, on the device."""
+
+    def __init__(self, jobs, model):
+        device, put = model.device, lambda a, kind: torch.as_tensor(np.asarray(a), dtype=kind, device=model.device)
+        jobs = [(S.check_pairs(pairs), np.asarray(y, complex), float(eta), np.asarray(starts, float).reshape(-1, S.NUMBERS),
+                 None if not rest or rest[0] is None else np.asarray(rest[0], float).reshape(-1, S.NUMBERS))
+                for pairs, y, eta, starts, *rest in jobs]
+        frequencies = len(S.FREQUENCIES_HZ)
+        for pairs, y, eta, starts, held in jobs:
+            if y.shape != (frequencies, len(pairs)) or not eta > 0:
+                raise ValueError('Data have the axes (frequency, pair) and eta is positive.')
+        most = max(len(job[0]) for job in jobs)
+        rows = max((0 if job[4] is None else len(job[4])) for job in jobs)
+        ring = S.positions()@[1, 1j]
+        antennas, data, weight, eta, held, self.job, self.start = [], [], [], [], [], [], []
+        for number, (pairs, y, size, starts, hold) in enumerate(jobs):
+            padded = np.concatenate((pairs, np.repeat(pairs[:1], most-len(pairs), 0)))     # a pair of weight 0 repeats the first
+            values = np.concatenate((y, np.zeros((frequencies, most-len(pairs)))), 1)
+            rows_held = np.zeros((rows+1+S.NUMBERS, S.NUMBERS))                             # then the permittivity's row and the stage's rows
+            if hold is not None:
+                rows_held[:len(hold)] = hold
+            for start in range(len(starts)):
+                antennas.append(np.concatenate((ring[padded[:, 0]], ring[padded[:, 1]])))
+                data.append(values)
+                weight.append(np.arange(most) < len(pairs))
+                eta.append(size)
+                held.append(rows_held)
+                self.job.append(number)
+                self.start.append(start)
+        self.antennas, self.data = put(antennas, M.COMPLEX), put(data, M.COMPLEX)
+        self.weight, self.eta, self.held = put(weight, M.REAL), put(eta, M.REAL), put(held, M.REAL)
+        self.q = put(np.concatenate([job[3] for job in jobs]), M.REAL)
+        self.count = [2*frequencies*len(jobs[number][0]) for number in self.job]
+        self.pairs = most
+        self.sources = torch.arange(most, device=device)
+
+    def evaluate(self, model, q, items, chunk):
+        """M (b,), H (b, p, p), g (b, p) and whether the solve can be trusted (b,), for the states q of the items."""
+        out = []
+        for low in range(0, len(q), chunk):
+            own = items[low:low+chunk]
+            s = model.solve(q[low:low+chunk], self.antennas[own], strict=False)
+            field, J = model.rows(s, self.sources, self.sources+self.pairs, jacobian=True)
+            scale = (self.weight[own]/self.eta[own, None])[:, None, :]
+            residual, J = (field-self.data[own])*scale, J*scale[..., None]
+            r = torch.cat((residual.real, residual.imag), 1).flatten(1)
+            J = torch.cat((J.real, J.imag), 1).flatten(1, 2)
+            misfit, H, g = (r**2).sum(1), J.transpose(1, 2)@J, (J.transpose(1, 2)@r[..., None])[..., 0]
+            solved = (s.residual <= M.RESIDUAL) & torch.isfinite(misfit) & torch.isfinite(H).flatten(1).all(1)
+            out.append((torch.where(solved, misfit, torch.inf), H.nan_to_num(0., 0., 0.), g.nan_to_num(0., 0., 0.), solved))
+        return tuple(torch.cat(parts) for parts in zip(*out))
+
+
+LOW, HIGH = (float(np.log(limit)) for limit in S.FIT_PERMITTIVITY)
+
+
+def _local(q, H, g, held, frozen):
+    """The step problem with unit diagonal, inside the held rows, the stage's held numbers ``frozen`` (b, p) and the
+    permittivity's limit.
+
+    Returns the scale d (b, p), the projected H and g, the predicted drop, the largest slope, the weakest singular value of
+    the free directions, and whether the permittivity is held at a limit.
+    """
+    p = q.shape[1]
+    at_limit = ((q[:, -1] >= HIGH-2*INSIDE) & (g[:, -1] < 0)) | ((q[:, -1] <= LOW+2*INSIDE) & (g[:, -1] > 0))
+    d = torch.sqrt(torch.diagonal(H, dim1=1, dim2=2)).clamp_min(1e-300)
+    rows = held.clone()
+    rows[:, -p-1, -1] = at_limit.to(M.REAL)
+    rows[:, -p:, :] = torch.diag_embed(frozen.to(M.REAL))
+    rows = rows/d[:, None, :]
+    free = torch.eye(p, dtype=M.REAL, device=q.device)-torch.linalg.pinv(rows)@rows
+    Hs, gs = free@(H/(d[:, :, None]*d[:, None, :]))@free, (free@(g/d)[..., None])[..., 0]
+    Hs = (Hs+Hs.transpose(1, 2))/2
+    values, vectors = torch.linalg.eigh(Hs)
+    along = (vectors.transpose(1, 2)@gs[..., None])[..., 0]
+    kept = values > CUT*values[:, -1:]
+    drop = torch.where(kept, along**2/values.clamp_min(1e-300), 0.).sum(1)
+    blind = (p-torch.linalg.matrix_rank(free, hermitian=True)).clamp(0, p-1)     # directions that are held
+    weakest = torch.sqrt(torch.gather(values, 1, blind[:, None])[:, 0].clamp_min(0.))
+    return d, free, Hs, gs, drop, gs.abs().amax(1), weakest, at_limit
+
+
+def fit_many(jobs, settings=DEFAULT):
+    """Fit every start of every job. Returns one list a job with one outcome dict a start, in the starts' order."""
+    started, model = perf_counter(), model_of(settings)
+    with torch.no_grad():
+        batch = _Batch(jobs, model)
+        q, B, device = batch.q.clone(), len(batch.q), model.device
+        p = q.shape[1]
+        everything = torch.arange(B, device=device)
+        q[:, -1] = q[:, -1].clamp(LOW+INSIDE, HIGH-INSIDE)
+        status = torch.full((B,), RUNNING, device=device)
+        status[~model.allowed(q)] = STOPS.index(NO_START)
+        misfit = torch.full((B,), torch.inf, dtype=M.REAL, device=device)
+        H, g = torch.zeros((B, p, p), dtype=M.REAL, device=device), torch.zeros((B, p), dtype=M.REAL, device=device)
+        run = (status == RUNNING).nonzero()[:, 0]
+        if len(run):
+            misfit[run], H[run], g[run], solved = batch.evaluate(model, q[run], run, settings.chunk)
+            status[run[~solved]] = STOPS.index(FAILED)
+        start_misfit = misfit.clone()
+        damping = torch.full((B,), FIRST_DAMPING, dtype=M.REAL, device=device)
+        steps, trials = torch.zeros(B, dtype=torch.long, device=device), (status == RUNNING).long()
+        last = torch.zeros((B, 3), dtype=torch.long, device=device)              # trials since the last accepted step:
+        REFUSED, NOT_LOWER, UNSOLVED = 0, 1, 2                                   # not allowed, not lower in M, solve not trusted
+        eye = torch.eye(p, dtype=M.REAL, device=device)
+        holds = torch.zeros((len(settings.stages), p), dtype=torch.bool, device=device)
+        for number, numbers_held in enumerate(settings.stages):
+            holds[number, list(numbers_held)] = True
+        stage, final = torch.zeros(B, dtype=torch.long, device=device), len(settings.stages)-1
+        while True:
+            run = (status == RUNNING).nonzero()[:, 0]
+            if not len(run):
+                break
+            d, free, Hs, gs, drop, slope, weakest, at_limit = _local(q[run], H[run], g[run], batch.held[run], holds[stage[run]])
+            ends = torch.full((len(run),), RUNNING, device=device)
+            ends[damping[run] >= MOST_DAMPING] = STOPS.index(STALLED)
+            ends[(steps[run] >= settings.most_steps) | (trials[run] >= settings.most_trials)] = STOPS.index(LONG)
+            ends[drop <= STOP_DROP] = STOPS.index(CONVERGED)
+            onward = (ends != RUNNING) & (stage[run] < final) & (ends != STOPS.index(LONG))   # a stage ends: release the next numbers
+            stage[run[onward]] += 1
+            damping[run[onward]] = FIRST_DAMPING
+            last[run[onward]] = 0
+            status[run[~onward]] = ends[~onward]
+            go = (ends == RUNNING)
+            run, d, free, Hs, gs = run[go], d[go], free[go], Hs[go], gs[go]
+            if not len(run):
+                continue
+            step = torch.linalg.solve(Hs+damping[run, None, None]*eye, -gs[..., None])
+            trial = q[run]+(free@step)[..., 0]/d
+            trial[:, -1] = trial[:, -1].clamp(LOW+INSIDE, HIGH-INSIDE)
+            allowed = model.allowed(trial)
+            last[run[~allowed], REFUSED] += 1
+            tried, better = run[allowed], torch.zeros(len(run), dtype=torch.bool, device=device)
+            if len(tried):
+                new_misfit, new_H, new_g, solved = batch.evaluate(model, trial[allowed], tried, settings.chunk)
+                trials[tried] += 1
+                lower = solved & (new_misfit < misfit[tried])
+                last[tried[~solved], UNSOLVED] += 1
+                last[tried[solved & ~lower], NOT_LOWER] += 1
+                moved = tried[lower]
+                q[moved], misfit[moved], H[moved], g[moved] = trial[allowed][lower], new_misfit[lower], new_H[lower], new_g[lower]
+                steps[moved] += 1
+                last[moved] = 0
+                better[allowed.nonzero()[:, 0][lower]] = True
+            damping[run] = torch.where(better, (0.3*damping[run]).clamp_min(LEAST_DAMPING), 10*damping[run])
+        # --- the ends -------------------------------------------------------------------------------
+        ended = (status != STOPS.index(NO_START)) & (status != STOPS.index(FAILED))
+        drop, slope, weakest = (torch.full((B,), torch.nan, dtype=M.REAL, device=device) for _ in range(3))
+        at_limit = torch.zeros(B, dtype=torch.bool, device=device)
+        own = ended.nonzero()[:, 0]
+        if len(own):
+            _, _, _, _, drop[own], slope[own], weakest[own], at_limit[own] = _local(q[own], H[own], g[own], batch.held[own], holds[stage[own]])
+        misfit_fine, drop_fine = misfit.clone(), drop.clone()
+        if settings.fine and len(own):
+            fine = model_of(settings, fine=True)
+            fine_misfit, fine_H, fine_g, solved = batch.evaluate(fine, q[own], own, max(1, settings.chunk//4))
+            misfit_fine[own] = fine_misfit
+            drop_fine[own] = torch.where(solved, _local(q[own], fine_H, fine_g, batch.held[own], holds[stage[own]])[4], torch.nan)
+        if device.type == 'cuda':
+            torch.cuda.synchronize()
+        numbers = {name: value.cpu().numpy() for name, value in dict(
+            q=q, misfit=misfit, misfit_fine=misfit_fine, drop=drop, drop_fine=drop_fine, slope=slope, weakest=weakest,
+            at_limit=at_limit, steps=steps, trials=trials, status=status, start_misfit=start_misfit, last=last).items()}
+    seconds, total = perf_counter()-started, max(int(numbers['trials'].sum()), 1)
+    line, out = LINES[settings.line], [[] for _ in jobs]
+    for item in range(B):
+        end, count = numbers['q'][item], batch.count[item]
+        stop = STOPS[numbers['status'][item]]
+        record = dict(start=batch.start[item], stop=stop, q=end.tolist(), N=count, steps=int(numbers['steps'][item]),
+                      solves=int(numbers['trials'][item]), seconds=seconds*int(numbers['trials'][item])/total)
+        if stop in (NO_START, FAILED):
+            out[batch.job[item]].append(dict(record, valid=False, problem=stop, passes=False, stationary=False, M=None))
+            continue
+        problem = S.problem(end)
+        values = [float(numbers[name][item]) for name in ('misfit', 'misfit_fine', 'drop', 'drop_fine')]
+        checked = np.isfinite(values).all()
+        out[batch.job[item]].append(dict(
+            record, state=S.state(end).record(), M=values[0], M_fine=values[1], start_M=float(numbers['start_misfit'][item]),
+            valid=problem is None, problem=problem,
+            passes=bool(problem is None and checked and max(values[:2]) <= line(count)),
+            stationary=bool(checked and max(values[2:]) <= MINIMUM_DROP),
+            predicted_drop=values[2], predicted_drop_fine=values[3], gradient_norm=float(numbers['slope'][item]),
+            weakest=float(numbers['weakest'][item]), at_limit=bool(numbers['at_limit'][item]),
+            last_trials=dict(zip(('refused', 'not_lower', 'failed'), map(int, numbers['last'][item])))))
+    return out
+
+
+def fit(pairs, y, eta, starts, settings=DEFAULT, held=None):
+    """One job: the outcomes of its starts, in order."""
+    return fit_many([(pairs, y, eta, starts, held)], settings)[0]
