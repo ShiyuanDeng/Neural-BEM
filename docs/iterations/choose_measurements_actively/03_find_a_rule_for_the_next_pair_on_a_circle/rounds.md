@@ -114,7 +114,11 @@ The coordinator's reading of round 1, kept: the raw gap's -0.011 is one of seven
 
 In 94 to 98% of the shapes the best pair is 10 or 20 degrees wide. Where fits exist the look agrees with them (as now, 5%: 15% here; 22% and 20% by fits at the third and fifth pair).
 
-**Reading.** Lower noise, bodies further out and longer bodies do not open the room: it stays between a tenth and a quarter. The largest value, bodies further out at the third pair, gets one run with fits (part 5), as a separate case with its own fixed layout.
+**Reading.** Lower noise, bodies further out and longer bodies do not open the room: it stays between a tenth and a quarter.
+
+**The largest value checked by fits** (05:38 UTC, `investigator-fits`, `round0_further_out/expected_main_report.json`): bodies further out, third pair, 16 shapes, six draws and the refinement, as a separate case. An average candidate 0.144; `(48,50)` 0.109; the best single pair chosen on the other shapes 0.110; the best pair of each shape with the truth 0.086 [0.064, 0.112] (0.078 named and scored on all draws). Paired gap to the best single pair -0.024 [-0.037, -0.012]. So by fits the room further out is the same fifth as in the main setting (0.086 against 0.110 there, 0.087 against 0.111 here), not the quarter of the linear look. The pools there: no rival in 16 of 16; the search misses the truth's basin in 3 of 16. `layout-helper` found the same from its side: its linear screen misleads there because a few stuck searches decide the mean.
+
+**What follows.** The run of the rules in the further-out setting was planned only for a setting where the room is clearly larger. By fits it is not, so that run is not made. The room is about a fifth in every setting we could build near the user's shapes: this is one of the two pieces of evidence against the presumption that the next pair should depend on the shape.
 
 ### Part 3: the rules against the helper's free layouts, on the shapes of round 1 and on new shapes
 

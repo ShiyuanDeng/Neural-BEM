@@ -149,6 +149,7 @@ The linear look (`room.py`, `rounds.md` round 2 part 2) gives the largest room f
 - Ceiling by fits: `investigator-fits`, seeds 0 to 15, third pair, six draws and the refinement (`round0_further_out/`).
 - Run `round2_further_out_rules`: seeds 0 to 63, start `(0,2), (24,26)`, 4 added pairs, 32 starts. Arms: `layout:free` (the reference), `fixed:kept`, `raw@valley`, `information`, `profiled@valley`, `oracle`.
 - Decided beforehand: a rule is better there if its mean area error over the added pairs is below `layout:free` with the paired 95% interval below zero. If none is, the case says that the larger room of the linear look cannot be reached without the truth, as in the main setting.
+- Changed at 05:39 UTC, before the run: the ceiling by fits came first and shows the same fifth as in the main setting (0.086 against 0.110), not a quarter. The condition for this run (a setting where the room is clearly larger) is not met, so `round2_further_out_rules` is not run. The helper's layouts and the ceiling of that setting are kept as evidence.
 
 Also by `investigator-fits`, in its own files: a greedy sequence that knows the truth (the per-shape best pair by the fair ceiling at each step, n = 3 to 6, against the kept order) to see whether the room adds up over a sequence; and a warm refit (`fitter.fit_next`: one fit from the last answer, the 32-start bank only when the warm fit's misfit is above the median of its chi-square) for the run-time aim. The stop rule's computing time is reported with the bank and with `fit_next`.
 
