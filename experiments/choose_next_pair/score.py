@@ -23,7 +23,15 @@ def polygon(state):
 def _parts(found, true):
     """Areas: found only, true only, both."""
     a, b = polygon(found), polygon(true)
-    both = a.intersection(b).area
+    for grid in (None, 1e-9, 1e-7, 1e-6):                 # two outlines that touch along a stretch: GEOS's overlay can fail,
+        try:                                              # then the points are put on a grid of that many metres
+            if grid is not None:
+                a, b = (shapely.set_precision(p, grid).buffer(0) for p in (a, b))
+            both = a.intersection(b).area
+            break
+        except shapely.errors.GEOSException:
+            if grid == 1e-6:
+                raise
     return max(a.area-both, 0.), max(b.area-both, 0.), both
 
 

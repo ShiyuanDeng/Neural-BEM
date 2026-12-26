@@ -216,6 +216,12 @@ def next_pair(arm, one, step, round_, candidates, generator):
 
     if rule.startswith('fixed:') or rule in R.SIMPLE_RULES:
         return simple(rule), rule, None
+    if rule in R.CHEAP_RULES:                                                    # the answer's centre, no table
+        pool = round_.pools[one]['pool']
+        first = R.judge(pool)['first']
+        if first is None:
+            return simple('farthest'), 'farthest (no score)', None
+        return tuple(candidates[R.pick(R.aimed_scores(pool[first]['q'], np.array(pairs), candidates), candidates, pairs)].tolist()), rule, None
     scores = round_.scores[one]
     if rule in scores:
         return tuple(candidates[R.pick(scores[rule], candidates, pairs)].tolist()), rule, rule.partition('@')[0] in R.GAP_RULES or None
@@ -241,7 +247,7 @@ def advance(round_, state, step, last, first, candidates, oracle=False):
             now['pairs'] = LAYOUTS[arm[7:]][first+step]
         now['one'] = (seed, now['pairs'], None if now['warm'] is None else tuple(now['warm']))
     round_.fit([now['one'] for now in state.values()])
-    reads_states = lambda arm: not arm.startswith(('fixed:', 'layout:')) and arm.partition('/')[0] not in R.SIMPLE_RULES
+    reads_states = lambda arm: not arm.startswith(('fixed:', 'layout:')) and arm.partition('/')[0] not in R.SIMPLE_RULES+R.CHEAP_RULES
     if not last:
         round_.score([now['one'] for (seed, arm), now in state.items() if reads_states(arm)], candidates, oracle)
     picks = {}
@@ -278,6 +284,7 @@ def main():
     parser.add_argument('--layouts', help='a JSON file with more sequences and layouts')
     parser.add_argument('--device', default=X.DEFAULT.device)
     parser.add_argument('--gpu-gb', type=float, default=4., help='the most GPU memory of this process')
+    parser.add_argument('--resume', action='store_true', help='go on after the last whole step of a run that stopped')
     parser.add_argument('--allow-confirmation', action='store_true', help='seeds from 1000 on: only after the coordinator said go')
     args = parser.parse_args()
     seeds = parse_seeds(args.seeds)
@@ -298,10 +305,23 @@ def main():
 
     round_ = Round(seeds, args.starts, settings)
     state = first_state(seeds, args.arms, args.start, args.first)
-    lines = out/'rows.jsonl'
-    if lines.exists():
-        raise SystemExit(f'{lines} exists: a name is used once.')
-    for step in range(args.steps+1):
+    lines, first_step = out/'rows.jsonl', 0
+    if lines.exists():                                                           # go on after the last whole step
+        if not args.resume:
+            raise SystemExit(f'{lines} exists: a name is used once, or give --resume.')
+        kept = [json.loads(line) for line in lines.read_text().splitlines()]
+        whole = [s for s in sorted({r['step'] for r in kept}) if sum(r['step'] == s for r in kept) == len(state)]
+        first_step = len(whole)
+        if whole != list(range(first_step)):
+            raise SystemExit(f'{lines} has steps out of order.')
+        kept = [r for r in kept if r['step'] < first_step]
+        lines.write_text(''.join(json.dumps(r)+'\n' for r in kept))
+        for r in kept:
+            if r['step'] == first_step-1:
+                state[r['seed'], r['arm']] = dict(pairs=key(r['pairs'])+((tuple(r['next']),) if 'next' in r else ()),
+                                                  warm=r['answer']['q'] if 'answer' in r else None)
+        print(f'resumed after step {first_step-1}', flush=True)
+    for step in range(first_step, args.steps+1):
         started = perf_counter()
         picks = advance(round_, state, step, step == args.steps, args.first, candidates, 'oracle' in args.arms)
         with lines.open('a') as file:

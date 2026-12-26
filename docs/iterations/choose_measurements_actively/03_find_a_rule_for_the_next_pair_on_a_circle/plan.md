@@ -71,6 +71,35 @@ If there is no rival or nothing to gain, the scene or the start changes (fewer f
 - Confirmation: one primary claim, precision: lower area error than the free best fixed layout, 95% paired interval below zero. Speed is a second claim with an allowed loss in area error fixed beforehand; the number is proposed after the development rounds.
 - Test still owed before round 1: with the opened values fixed, changing hidden values changes no pool and no pick.
 
+## Round 1, written 03:50 UTC after round 0 ([`rounds.md`](rounds.md))
+
+What round 0 changed:
+
+- **Start layouts.** Main start `(0,2),(24,26)`: two close pairs with different mirror lines, so no rule wins by the symmetry alone.
+  The mirrored start `(0,18),(36,54)` stays as a separate case with its own table; there the honest opponents are "any pair that breaks the mirror" and the free fixed layout. The two are never pooled.
+- **Two answers** now means two passing states whose image distance is 0.5 or more (`rules.IMAGE_LINE`); the area ratio stands beside it. Each rival is labelled mirror twin or other (`valley.rivals`).
+- **One valley.** Where the pool holds one answer, the gap rules take the two ends of the valley around it, in the direction that changes the map most (`rules.valley_ends`, linear; `valley.ends` by refits is the next step). Names: `<rule>@valley`.
+
+Arms, main start, development seeds 0 to 63, 32 starts, 4 added pairs, candidates on the 10-degree grid:
+
+| Arm | What it is |
+|---|---|
+| `fixed:close` | close pairs spread round the ring, in a fixed order; the reference until `layout-helper`'s best fixed layouts arrive |
+| `random` | a random free pair |
+| `information`, `outline_information` | information gain at the answer: all ten numbers, and aimed at the outline's map |
+| `profiled@valley`, `held@valley`, `raw@valley` | the user's formula, its held version and the raw gap, on the valley's two ends |
+| `profiled@image/fixed:close` | the user's formula as written, on two passing states that differ in image; `fixed:close` where there is no rival. Its line shows how often it was triggered |
+| `mixture@valley` | information gain for the doubt "one of two states, each with its own valley": the gap counts only until the two are told apart |
+| `aimed` | the cheap rule (coordinator, 03:35): the 10-degree pair nearest to the fitted centre, in a direction not within 30 degrees of a measured pair's. It reads the answer's centre and no table |
+| `oracle` | a pick made with the truth's linear model; a reference, not a rule |
+
+- Runs: `round1_main_start` (8 arms) and `round1_more_arms` (`aimed`, `profiled@image/fixed:close`, `mixture@valley`), the same shapes, starts and noise; one report over both.
+- Mirrored start: `round0_mirrored_start`, 64 shapes, 2 added pairs, the gap rules on the image rival.
+- The fixed layouts (`fixed:kept`, `layout:free` for each total number of pairs) join when `layout-helper` delivers; the free one is the main comparison.
+- Ceiling on the main start (`investigator-fits`): the best of 137 candidates is flattered by luck, so the pick made with the truth is scored again on 3 fresh noise draws ("honest ceiling"), beside the median candidate and `(48,50)`.
+- Decided beforehand: a rule goes on to the next round if its mean area error over the added pairs is at or below `fixed:close` and its image error is not worse; else its failure gets one of the five causes and one change.
+- GPU: one queue (`gpu_slot.sh`, `investigator-fits`), two jobs at once. Run times in the report are taken alone on the card, in a separate timing run.
+
 ## Rules
 
 The user's Profiled Gap as written (J and H at state 1, nothing held); the held version (J and H at the rival, disputed quantity held); the raw gap; information gain; the full refitted gap where affordable; random; evenly spaced; farthest; return to the strongest echo; the best fixed layout chosen on development shapes (the main comparison); the best pick with the truth (ceiling only).

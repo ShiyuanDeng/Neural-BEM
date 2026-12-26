@@ -109,8 +109,20 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('name')
     parser.add_argument('--reference', default='fixed:even')
+    parser.add_argument('--also', nargs='*', default=[], help='other runs on the same shapes, starts and noise: their arms are added')
+    parser.add_argument('--steps', type=int, help='read only the steps up to this one (a run that is not finished)')
     args = parser.parse_args()
     rows = read(args.name)
+    for other in args.also:
+        have, steps = {r['arm'] for r in rows}, {r['step'] for r in rows}
+        new = [r for r in read(other) if r['arm'] not in have]
+        if {r['seed'] for r in new} != {r['seed'] for r in rows}:
+            raise SystemExit(f'{other} has other shapes than {args.name}.')
+        rows += [r for r in new if r['step'] in steps]
+    if args.steps is not None:
+        rows = [r for r in rows if r['step'] <= args.steps]
+    whole = set.intersection(*({r['step'] for r in rows if r['arm'] == arm} for arm in {r['arm'] for r in rows}))
+    rows = [r for r in rows if r['step'] in whole]                               # the steps every arm has
     free = unstuck(rows)
     parts = [text(rows, args.reference, title='All shapes'),
              text(rows, args.reference, keep=set(free), title='Shapes where no arm was stuck') if len(free) > 1 else '',

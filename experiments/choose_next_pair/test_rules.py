@@ -83,3 +83,20 @@ def test_errors_of_circles():
     np.testing.assert_allclose(found['image_error'], np.sqrt(.3), atol=1e-9)
     assert E.differs(small, large) and not E.differs(small, S.State.circle(0, .031, 9.))
     assert E.errors(small, small)['image_error'] < 1e-12
+
+
+def test_aimed_rule_picks_a_close_pair_on_the_fitted_side_in_an_unseen_direction():
+    candidates, pairs = S.all_pairs(2), np.array([[0, 2], [24, 26]])
+    q = np.r_[0.08*np.cos(np.radians(100)), 0.08*np.sin(np.radians(100)), .03, np.zeros(6), np.log(9.)]   # the answer sits towards 100 degrees
+    scores = R.aimed_scores(q, pairs, candidates)
+    best = candidates[R.pick(scores, candidates, pairs)]
+    assert S.separation([best])[0] == R.CLOSE and best.tolist() == [18, 20]      # 95 degrees is nearest; 125 is seen, as is 5
+    assert np.isfinite(scores).sum() == 36-2*5                                   # 36 close pairs, less those within 30 degrees of 5 or 125
+    np.testing.assert_allclose(np.angle(R.direction([[0, 2], [70, 0], [0, 36]])[:2], deg=True), [5, -5], atol=1e-9)
+
+
+def test_label_information_runs_from_nothing_to_log_two():
+    found = R.label_information([0., 1., 4., 400.])
+    np.testing.assert_allclose(found[[0, 3]], [0, np.log(2)], atol=1e-6)
+    assert found[0] < found[1] < found[2] < found[3]
+    np.testing.assert_allclose(found[2], 0.3371, atol=2e-3)                      # two signals 2 sd apart: 0.4864 bits

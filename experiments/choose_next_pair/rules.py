@@ -27,6 +27,10 @@ Scores of a candidate pair a, in noise units (rows are real parts then imaginary
   candidate (the mean size of the outline's normal move, times the perimeter, over the area). These need an inverse,
   so they have the weak prior P of ``PRIOR``; the gap rules have none.
 
+``mixture``, added after round 0: the information gain when the doubt is "state 1 or state 2, each with its own valley".
+It is the information about which of the two (at most log 2, reached once the Profiled Gap is large) plus the mean of the
+two states' own information gains. So the gap counts only until the two are told apart.
+
 When the pool has one answer and no rival, the doubt is a valley around it and not a second state. ``valley_ends`` makes
 two states for the gap rules there: from state 1, both ways along the direction that changes the map most for one
 unit of misfit, as far as the misfit stays under the line in the linear model. The gap rules on these two states have
@@ -42,10 +46,12 @@ from . import scene as S
 from . import score as E
 
 PRIOR = np.r_[np.full(S.NUMBERS-1, 0.05), np.log(S.FIT_PERMITTIVITY[1]/S.FIT_PERMITTIVITY[0])/2]   # one prior unit: metres, log permittivity
-GAP_RULES = ('profiled', 'held', 'raw')
+GAP_RULES = ('profiled', 'held', 'raw', 'mixture')
 IMAGE_LINE = 0.5                                          # image distance from which two maps differ
 STATE_RULES = GAP_RULES+('information', 'area_information', 'outline_information')
 SIMPLE_RULES = ('random', 'even', 'farthest', 'echo')
+CHEAP_RULES = ('aimed',)                                  # read the answer's centre and no table
+CLOSE, UNSEEN = 2, 6                                      # a close pair is 10 degrees wide; a direction within 30 degrees of a measured pair's is seen
 
 
 # --- the pool -------------------------------------------------------------------------------------
@@ -138,6 +144,17 @@ def area_information(A, J, g, prior=PRIOR):
     return g@np.linalg.inv(H)@g-np.einsum('p,cpq,q->c', g, after, g)
 
 
+_NODES, _WEIGHTS = np.polynomial.hermite_e.hermegauss(60)
+
+
+def label_information(gap):
+    """The information, in nats, that data give about which of two equally likely states is true, when the states' predictions
+    are ``gap`` apart (a squared distance in noise units): 0 for no gap, log 2 for a large one."""
+    d = np.sqrt(np.maximum(np.asarray(gap, float), 0))[..., None]
+    lost = (np.logaddexp(0, -d**2/2-d*_NODES)*_WEIGHTS).sum(-1)/np.sqrt(2*np.pi)
+    return np.log(2)-lost
+
+
 def predicted_area_error(C, q):
     """The area error (missing plus excess over the area) that covariances C (..., p, p) of q predict in the linear model.
 
@@ -210,9 +227,12 @@ def state_scores(pairs, candidates, eta, first, rival=None, rules=STATE_RULES, h
         out['raw'] = np.einsum('cr,cr->c', d, d)
     if 'profiled' in rules:
         out['profiled'] = profiled(A, J, d)
+    A2, J2 = stacked(jacobian2, pairs, eta), pair_rows(jacobian2, candidates, eta)
     if 'held' in rules:
         Z = held_back(F.log_area_gradient(q2, S.FAMILY) if hold == 'area' else (np.asarray(q2)-np.asarray(q1))/PRIOR**2)
-        out['held'] = profiled(stacked(jacobian2, pairs, eta)@Z, pair_rows(jacobian2, candidates, eta)@Z, -d)
+        out['held'] = profiled(A2@Z, J2@Z, -d)
+    if 'mixture' in rules:
+        out['mixture'] = label_information(profiled(A, J, d))+(information(A, J)+information(A2, J2))/2
     return out
 
 
@@ -239,10 +259,41 @@ def simple_scores(rule, pairs, y, candidates, generator=None):
     raise ValueError(f'No rule {rule}.')
 
 
+def direction(pairs):
+    """The direction of each pair's middle as a unit complex number (0 for two opposite antennas)."""
+    pairs = np.asarray(pairs).reshape(-1, 2)
+    middle = np.exp(1j*S.angle(pairs[:, 0]))+np.exp(1j*S.angle(pairs[:, 1]))
+    size = np.abs(middle)
+    return np.where(size > 1e-9, middle/np.maximum(size, 1e-9), 0)
+
+
+def aimed_scores(q, pairs, candidates, unseen=UNSEEN):
+    """The cheap rule: the close pair nearest to the fitted centre, in a direction not yet seen.
+
+    Only pairs ``CLOSE`` grid steps wide have a score. A direction counts as seen within ``unseen`` grid steps of the
+    middle of a measured pair; if that leaves no close pair, the width of "seen" is halved. The score is minus the
+    distance from the pair's middle on the ring to the centre of the answer (never the true centre).
+    """
+    q, candidates = np.asarray(q, float), np.asarray(candidates)
+    own, seen = direction(candidates), direction(pairs)
+    close = S.separation(candidates) == CLOSE
+    turn = np.abs(np.angle(own[:, None]/np.where(seen == 0, 1, seen)[None, :]))*S.ANGLES/(2*np.pi)
+    turn[:, seen == 0] = np.inf
+    distance = np.abs(S.RING_RADIUS*own-complex(q[0], q[1]))
+    while True:
+        free = close & (turn.min(1) >= unseen-1e-6)
+        if free.any() or unseen < 1:
+            return np.where(free, -distance, -np.inf)
+        unseen /= 2
+
+
 def pick(scores, candidates, pairs):
     """The index of the candidate of highest score that is not measured yet (ties: the first)."""
     used = {tuple(p) for p in np.asarray(pairs).reshape(-1, 2).tolist()}
     free = np.array([tuple(c) not in used for c in np.asarray(candidates).tolist()])
     if not free.any():
         raise ValueError('Every candidate is measured.')
-    return int(np.argmax(np.where(free, scores, -np.inf)))
+    scores = np.where(free, scores, -np.inf)
+    if not np.isfinite(scores).any():                     # a rule that scores no free candidate: the first free one
+        return int(np.argmax(free))
+    return int(np.argmax(scores))

@@ -24,7 +24,8 @@ from . import rules as R
 from . import run_round as D
 from . import scene as S
 
-RULES = ('profiled', 'held', 'raw', 'profiled@image', 'held@image', 'raw@image', 'information', 'area_information', 'outline_information', 'oracle')
+RULES = ('profiled', 'held', 'raw', 'profiled@image', 'held@image', 'raw@image', 'profiled@valley', 'held@valley', 'raw@valley',
+         'information', 'area_information', 'outline_information', 'aimed', 'oracle')
 
 
 def read(layout):
@@ -43,12 +44,13 @@ def main():
     parser.add_argument('layout')
     parser.add_argument('pairs', nargs='+', help='the start layout, each pair as i,j')
     parser.add_argument('--starts', type=int, default=32)
+    parser.add_argument('--device', default='cpu', help='small job: the CPU by default')
     args = parser.parse_args()
     start = D.key([list(map(int, p.split(','))) for p in args.pairs])
     rows = read(args.layout)
     seeds = sorted({r['seed'] for r in rows})
     error = lambda r, name: min(r['errors'][name], P.CAP) if r.get('errors') else P.CAP
-    round_ = D.Round(seeds, args.starts, X.Settings(), truth_start=False)
+    round_ = D.Round(seeds, args.starts, X.Settings(device=args.device), truth_start=False)
     table, picked = {}, {}
     for seed in seeds:
         own = [r for r in rows if r['seed'] == seed and r['added'] is not None]
@@ -62,27 +64,32 @@ def main():
         table[seed] = dict(before=before, best=float(after['area_error'].min()), median=float(np.median(after['area_error'])),
                            mean=float(after['area_error'].mean()), triggered_area=said['area']['triggered'], triggered_image=said['image']['triggered'],
                            best_pair=candidates[int(np.argmin(after['area_error']))].tolist(), rules={})
+        answer = said['area']['first']
+        if answer is not None:
+            scores['aimed'] = R.aimed_scores(round_.pools[one]['pool'][answer]['q'], np.array(start), candidates)
         for rule in RULES:
-            if rule not in scores:
+            if rule not in scores or not np.isfinite(scores[rule]).any():
                 continue
             at = R.pick(scores[rule], candidates, start)
-            table[seed]['rules'][rule] = dict(rank=float(spearmanr(scores[rule], -after['area_error'])[0]), pick=candidates[at].tolist(),
+            finite = np.isfinite(scores[rule])
+            table[seed]['rules'][rule] = dict(rank=float(spearmanr(scores[rule][finite], -after['area_error'][finite])[0]), pick=candidates[at].tolist(),
                                               area_error=float(after['area_error'][at]), image_error=float(after['image_error'][at]),
                                               place=int((after['area_error'] < after['area_error'][at]).sum()))
         round_.scores.clear()
-    out = D.OUT/'round0_rules'/f'against_ceiling_{args.layout}.json'
+    out = D.OUT/'round0'/f'rules_against_ceiling_{args.layout}.json'
     out.write_text(json.dumps(table, indent=1))
     values = lambda name: np.array([t[name] for t in table.values()])
     print(f'{len(seeds)} shapes, start {start}: area error before {values("before").mean():.3f}; after the best pick {values("best").mean():.3f}, '
           f'the median pick {values("median").mean():.3f}, an average pick {values("mean").mean():.3f}')
     print(f'triggered by area {values("triggered_area").mean():.2f}, by image {values("triggered_image").mean():.2f}')
-    print('| Rule | shapes with a score | mean rank correlation | area error at its pick | image error at its pick | median place of its pick among the candidates |')
-    print('|---|---|---|---|---|---|')
+    print('| Rule | shapes with a score | mean rank correlation | area error at its pick | less the median pick [95%] | image error at its pick | median place of its pick |')
+    print('|---|---|---|---|---|---|---|')
     for rule in RULES:
-        own = [t['rules'][rule] for t in table.values() if rule in t['rules']]
+        own = [(t['rules'][rule], t['median']) for t in table.values() if rule in t['rules']]
         if own:
-            print(f'| `{rule}` | {len(own)} | {np.mean([o["rank"] for o in own]):+.2f} | {np.mean([o["area_error"] for o in own]):.3f} | '
-                  f'{np.mean([o["image_error"] for o in own]):.3f} | {np.median([o["place"] for o in own]):.0f} |')
+            d = P.interval([o['area_error']-median for o, median in own])
+            print(f'| `{rule}` | {len(own)} | {np.mean([o["rank"] for o, _ in own]):+.2f} | {np.mean([o["area_error"] for o, _ in own]):.3f} | '
+                  f'{d[0]:+.3f} [{d[1]:+.3f}, {d[2]:+.3f}] | {np.mean([o["image_error"] for o, _ in own]):.3f} | {np.median([o["place"] for o, _ in own]):.0f} |')
 
 
 if __name__ == '__main__':

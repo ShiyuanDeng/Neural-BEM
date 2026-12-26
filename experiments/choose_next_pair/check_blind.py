@@ -33,9 +33,9 @@ class Scrambled:
         self.measure, self.count = case.measure, case.count
 
 
-def paths(seeds, arms, steps, starts, cases, settings, candidates):
+def paths(seeds, arms, steps, starts, cases, settings, candidates, start='even'):
     round_ = D.Round(seeds, starts, settings, truth_start=False, cases=cases)
-    state, seen = D.first_state(seeds, arms, 'even', 2), []
+    state, seen = D.first_state(seeds, arms, start, 2), []
     for step in range(steps+1):
         picks = D.advance(round_, state, step, step == steps, 2, candidates)
         seen.append({f'{seed} {arm}': dict(pairs=list(one[1]), next=pick.get('next'), by=pick.get('picked_by'),
@@ -49,13 +49,17 @@ def main():
     parser.add_argument('--steps', type=int, default=2)
     parser.add_argument('--starts', type=int, default=8)
     parser.add_argument('--out')
+    parser.add_argument('--start', default='even', help='the start sequence: even (mirrored) or close (main)')
+    parser.add_argument('--device', help='cpu for a small check beside the GPU queue')
     args = parser.parse_args()
-    seeds, settings, candidates = D.parse_seeds(args.seeds), X.Settings(), S.all_pairs(2)
-    arms = ['fixed:even', 'random', 'farthest', 'echo', 'information', 'area_information', 'outline_information']
-    arms += [f'{rule}{by}/fixed:even' for rule in R.GAP_RULES for by in ('', '@image')]
+    settings = X.Settings(device=args.device) if args.device else X.Settings()
+    seeds, candidates = D.parse_seeds(args.seeds), S.all_pairs(2)
+    arms = [f'fixed:{args.start}', 'random', 'farthest', 'echo', 'aimed', 'information', 'area_information', 'outline_information']
+    arms += [f'{rule}{by}/fixed:{args.start}' for rule in R.GAP_RULES for by in ('', '@image')]
+    arms += [f'{rule}@valley' for rule in R.GAP_RULES]
     cases = {seed: T.make_case(seed) for seed in seeds}
-    open_run = paths(seeds, arms, args.steps, args.starts, cases, settings, candidates)
-    blind = paths(seeds, arms, args.steps, args.starts, {seed: Scrambled(case) for seed, case in cases.items()}, settings, candidates)
+    open_run = paths(seeds, arms, args.steps, args.starts, cases, settings, candidates, args.start)
+    blind = paths(seeds, arms, args.steps, args.starts, {seed: Scrambled(case) for seed, case in cases.items()}, settings, candidates, args.start)
     picks = sum(len(step) for step in open_run)
     triggered = sum(now['by'] is not None and '/' not in now['by'] and now['by'].partition('@')[0] in R.GAP_RULES for step in open_run for now in step.values())
     for number, (a, b) in enumerate(zip(open_run, blind)):
@@ -64,7 +68,7 @@ def main():
             if not same:
                 print(f'DIFFERENT at step {number}, {name}: {a[name]["pairs"]} -> {a[name]["next"]} against {b[name]["pairs"]} -> {b[name]["next"]}')
                 sys.exit(1)
-    result = dict(seeds=args.seeds, arms=arms, steps=args.steps, starts=args.starts, pools_and_picks_compared=picks, gap_rule_picks=int(triggered), same=True)
+    result = dict(seeds=args.seeds, start=args.start, arms=arms, steps=args.steps, starts=args.starts, pools_and_picks_compared=picks, gap_rule_picks=int(triggered), same=True)
     print(json.dumps(result))
     if args.out:
         open(args.out, 'w').write(json.dumps(result, indent=1))
