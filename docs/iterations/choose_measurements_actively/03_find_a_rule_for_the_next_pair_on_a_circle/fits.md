@@ -17,7 +17,8 @@ Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter
    Over a sequence it does not add up to more: with the truth, four to five pairs do what the fixed order does with six.
 5. **The best pair is the shape's own, but the effect is small.** Four fifths of the true differences between candidate pairs belong to the shape; for a given shape a pair moves the error by about a fifth, less than one noise draw does.
    Where the choice matters most in the mean (1.2 GHz alone, after six close pairs: 0.105 against 0.28 for an average pair) a fixed wide pair already takes it.
-6. **Run time.** Refitting warm from the last answer, with the full search only when the fit's own M lies above the median of its chi-square, costs a quarter of the solves and loses about a tenth in area error.
+6. **Run time.** After the first fit of a shape, 8 to 16 starts and the carried answer do what 32 starts do, at a quarter to a half of the solves. The first fit needs all 32.
+   One fit from the last answer alone is not enough; with the full search only when its M lies above the median of its chi-square it costs a quarter and loses about a tenth.
 7. **Stuck searches.** With five frequencies the 32-start search misses the truth's basin in 11 of 64 shapes; more starts free none, an ellipse stage frees 9 (and loses 3).
 
 ![Three kinds of doubt: a mirror twin, one wide valley, separate rivals](figures/fits_three_kinds_of_doubt.png)
@@ -203,6 +204,19 @@ Third pair, 16 shapes, picks scored on the real table:
 - With the valley's states it avoids poor pairs, but it lands on a good fixed pair and wins none of the fifth, at 12 times the cost of a full search.
 - So after two pairs the fitted state, even with its valley, is too far from the truth to name the shape's own best pair.
 
+**The same rule later in the sequence** (`round0/plan_kept4_5_report.json`). If the fitted state is the weak point, the rule should do better once it is closer.
+Fifth pair, after (0,2),(24,26),(48,50),(16,18): the area error is 0.115 there against 0.31 after two pairs. Same 16 shapes, picks scored on the real table of that setting:
+
+| Stand-in truths | Area error | Rank correlation with the real table | Solves a shape |
+|---|---|---|---|
+| The fitted state alone, 4 draws | 0.095 | -0.08 | 13,100 |
+| The fitted state and up to 16 states of its valley | 0.097 | 0.15 | 33,200 |
+| For comparison: (30,32) 0.077, best single pair 0.073, average candidate 0.094, ceiling 0.052 to 0.061 | | | |
+
+- It is worse there, not better: both picks are worth an average pair, and the scores no longer rank the candidates at all.
+- At the third pair the rule's 0.41 was what the mean ranking of the other shapes gives too (see the split above): it had found the part common to all shapes and nothing of the shape's own. At the fifth pair there is no common part left to find.
+- So a closer fitted state does not help. What the truth-aided pick uses is where the truth lies inside what still fits, and the data so far do not say that.
+
 **Does the room add up over a sequence?** (`greedy.py`, `round0/greedy_report.json`; 16 shapes, main start, five frequencies.)
 At each step the oracle tries every candidate as in the fair ceiling and opens the best for that shape. The pair is then measured once with the case's own noise.
 The other arm opens layout-helper's kept order (48,50), (16,18), (30,32), (8,10). Both arms have the same search: the truth's cut, the last answer and the 32 bank starts.
@@ -326,19 +340,36 @@ The trigger was chosen on shapes 0 to 63 and then repeated on shapes 200 to 263 
 
 ### 6.1 How many starts the search needs
 
-Read from the saved pools of round 0, no new solves (`starts.py`, `round0/starts_report.json`). The bank is drawn at random, so its first k starts are a search with k starts.
+**Read from saved pools** (`starts.py`, `round0/starts_report.json`; no new solves). The bank is drawn at random, so its first k starts are a search with k starts.
 
-| Start layout | Shapes | Same answer as 32 starts, with 1, 2, 4, 8, 16 starts | Mean area error with 8, 16, 32 starts | Solves with 16, 32 starts |
-|---|---|---|---|---|
-| main (0,2),(24,26) | 64 | 17, 32, 43, 56, 64 | 0.620, 0.290, 0.290 | 1,850, 3,700 |
-| three close pairs (0,3),(24,27),(48,51) | 48 | 13, 26, 37, 44, 47 | 0.467, 0.177, 0.140 | 1,740, 3,450 |
-| three wide pairs (0,24),(24,48),(0,48) | 48 | 23, 40, 47, 47, 47 | 0.278, 0.278, 0.278 | 1,690, 3,440 |
+| Start layout | Shapes | Same answer as 32 starts, with 1, 2, 4, 8, 16 starts | Mean area error with 8, 16, 32 starts |
+|---|---|---|---|
+| main (0,2),(24,26) | 64 | 17, 32, 43, 56, 64 | 0.620, 0.290, 0.290 |
+| three close pairs (0,3),(24,27),(48,51) | 48 | 13, 26, 37, 44, 47 | 0.467, 0.177, 0.140 |
+| three wide pairs (0,24),(24,48),(0,48) | 48 | 23, 40, 47, 47, 47 | 0.278, 0.278, 0.278 |
 
 - One start reaches the search's answer in about a quarter of the shapes with close pairs, and in half with wide pairs.
-- **Sixteen starts give the answer of 32 in 158 of 160 shapes, at half the cost.** Eight starts lose 8 of 64 shapes on the main start, and those cost a great deal (0.62 against 0.29).
-- 128 starts free none of the shapes that 32 miss (section 4.4). So between 16 and 128 the number of starts changes almost nothing; what is missed is missed by the stages, not by too few starts.
-- The two mirrored layouts are left out: there the choice between the twins is a coin toss at any number of starts.
-- Limit: read at two and three pairs only, on the shapes the bank size was first tried on.
+- On these shapes 16 starts gave the answer of 32 in 158 of 160. 128 starts free none of the shapes that 32 miss (section 4.4).
+
+**Checked over a sequence, on other shapes** (`carry.py`, `round0/carry_kept_report_0200.json`; shapes 200 to 263, the kept order from three to six pairs).
+Every arm chooses among the ends of its first k bank starts and, if it carries, one fit from its own last answer. The 32 bank fits of a step are shared.
+
+| Search | Area error at 3, 4, 5, 6 pairs | Solves for the three added pairs | Gap to the first row at six pairs (95% interval) |
+|---|---|---|---|
+| 32 starts every step | 0.225, 0.146, 0.114, 0.093 | 9,510 | |
+| 32 every step and the carried answer | 0.225, 0.147, 0.115, 0.094 | 9,570 | +0.001 (0.000 to +0.004) |
+| 32 at the first fit, then 16 and the carried answer | 0.225, 0.130, 0.115, 0.094 | 4,850 | +0.001 (0.000 to +0.004) |
+| 32 at the first fit, then 8 and the carried answer | 0.225, 0.132, 0.115, 0.093 | 2,430 | +0.000 (0.000 to +0.001) |
+| 32 at the first fit, then 4 and the carried answer | 0.225, 0.134, 0.121, 0.098 | 1,250 | +0.005 (0.000 to +0.014) |
+| 32 at the first fit, then the carried answer only | 0.225, 0.201, 0.193, 0.183 | 60 | +0.090 (+0.011 to +0.228) |
+| 16 every step and the carried answer | 0.289, 0.199, 0.122, 0.094 | | first fit loses 3 shapes of 64 |
+| 8 every step and the carried answer | 0.503, 0.376, 0.306, 0.120 | | first fit loses 6 shapes of 64 |
+
+- **The first fit of a shape needs the full bank.** With 16 starts it lost 3 of 64 of these shapes (0.289 against 0.225). So the 158 of 160 above was too kind.
+- **After the first fit, 8 to 16 starts and the carried answer do what 32 do**, at a quarter to a half of the solves. Four starts lose a little; the carried answer alone loses a great deal.
+- The carried answer is chosen in 22 to 32 of 64 shapes a step: it often has the lowest misfit.
+- This is what the confirmation run of `investigator-pairs` uses: 32 starts at the first fit, then 16 and the carried answer.
+- Limit: one fixed order, five frequencies. The arms were named before the run; "8 is enough" was read off afterwards and is being checked on shapes 300 to 363.
 
 ## 7. What this does not show
 
