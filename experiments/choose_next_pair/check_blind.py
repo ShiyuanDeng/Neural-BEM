@@ -43,6 +43,7 @@ def paths(seeds, arms, steps, starts, cases, settings, candidates, start='even',
     for step in range(steps+1):
         picks = D.advance(round_, state, step, step == steps, first, candidates)
         seen.append({f'{seed} {arm}': dict(pairs=list(one[1]), next=pick.get('next'), by=pick.get('picked_by'),
+                                           retries=list(round_.pools[one].get('retried') or []),
                                            q=[r['q'] for r in round_.pools[one]['pool']]) for (seed, arm), (one, pick) in picks.items()})
     return seen
 
@@ -59,14 +60,18 @@ def main():
     parser.add_argument('--arms', nargs='*', help='check these arms in place of the usual list')
     parser.add_argument('--later-starts', type=int, help='bank starts of every fit after the first of a shape')
     parser.add_argument('--retry', action='store_true', help='with the second search from a coarse grid when no state passes')
+    parser.add_argument('--grid-spacing', type=float, default=0.07, help='metres between the grid starts of the second search (the freeze: 0.015)')
+    parser.add_argument('--layouts', help="a file of fixed layouts, as run_round's, for the arms layout:<name> and the start 'kept'")
     args = parser.parse_args()
     settings = X.Settings(device=args.device) if args.device else X.Settings()
     seeds, candidates = D.parse_seeds(args.seeds), S.all_pairs(2)
+    if args.layouts:
+        D.read_layouts(args.layouts)
     arms = [f'fixed:{args.start}', 'random', 'farthest', 'echo', 'aimed', 'information', 'area_information', 'outline_information']
     arms += [f'{rule}{by}/fixed:{args.start}' for rule in R.GAP_RULES for by in ('', '@image')]
     arms += [f'{rule}@valley' for rule in R.GAP_RULES]
     arms = args.arms or arms
-    retry = S.grid_starts(0.07) if args.retry else None
+    retry = S.grid_starts(args.grid_spacing) if args.retry else None
     cases = {seed: T.make_case(seed) for seed in seeds}
     open_run = paths(seeds, arms, args.steps, args.starts, cases, settings, candidates, args.start, args.first, retry, args.later_starts)
     blind = paths(seeds, arms, args.steps, args.starts, {seed: Scrambled(case) for seed, case in cases.items()}, settings, candidates, args.start, args.first, retry, args.later_starts)
@@ -74,11 +79,14 @@ def main():
     triggered = sum(now['by'] is not None and '/' not in now['by'] and now['by'].partition('@')[0] in R.GAP_RULES for step in open_run for now in step.values())
     for number, (a, b) in enumerate(zip(open_run, blind)):
         for name in a:
-            same = a[name]['pairs'] == b[name]['pairs'] and a[name]['next'] == b[name]['next'] and np.allclose(a[name]['q'], b[name]['q'], rtol=0, atol=1e-9)
+            same = (a[name]['pairs'] == b[name]['pairs'] and a[name]['next'] == b[name]['next'] and a[name]['retries'] == b[name]['retries']
+                    and np.shape(a[name]['q']) == np.shape(b[name]['q']) and np.allclose(a[name]['q'], b[name]['q'], rtol=0, atol=1e-9))
             if not same:
                 print(f'DIFFERENT at step {number}, {name}: {a[name]["pairs"]} -> {a[name]["next"]} against {b[name]["pairs"]} -> {b[name]["next"]}')
                 sys.exit(1)
-    result = dict(seeds=args.seeds, start=args.start, first=args.first, retry=args.retry, later_starts=args.later_starts, arms=arms, steps=args.steps, starts=args.starts, pools_and_picks_compared=picks, gap_rule_picks=int(triggered), same=True)
+    again = sorted({(name, tuple(now['retries'])) for step in open_run for name, now in step.items() if now['retries']})
+    result = dict(seeds=args.seeds, start=args.start, first=args.first, retry=args.retry, later_starts=args.later_starts, grid_spacing=args.grid_spacing if args.retry else None, grid_starts=None if retry is None else len(retry),
+                  pools_fitted_again=len([1 for step in open_run for now in step.values() if now['retries']]), fitted_again=[[name, list(stages)] for name, stages in again], arms=arms, steps=args.steps, starts=args.starts, pools_and_picks_compared=picks, gap_rule_picks=int(triggered), same=True)
     print(json.dumps(result))
     if args.out:
         open(args.out, 'w').write(json.dumps(result, indent=1))

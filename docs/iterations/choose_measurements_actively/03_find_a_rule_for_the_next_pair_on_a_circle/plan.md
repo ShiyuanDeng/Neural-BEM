@@ -241,3 +241,14 @@ Frozen from this commit until the confirmation's report is written; nothing in t
 
 Expected time from the dry run: 35 to 40 minutes on two GPU slots. If the run breaks, it is resumed with `--resume` from its last whole step, never restarted under a new name, and the break is reported.
 
+
+### Before the launch, written 07:19 UTC (the coordinator's go of 07:16 UTC with three conditions; `reviewer-codex`' review of edc3ff075)
+
+The review found no leak into picks, answers or retries, the same search for every arm, and no seed from 1000 on in any cache, manifest or saved row. It asked for what follows. No frozen code file changes; the freeze stays commit edc3ff075.
+
+1. **The error of the primary is the frozen one**: the area error cut at 2 for each shape and count, and a missing answer counts as 2 (`report.CAP`). That capped mean decides the reading. The mean with the values as they are, and the numbers of missing answers and of cut values, stand right beside it as a second read-out, from a separate script (`confirm_check.py`, not a frozen file). If the two disagree in reading, `results.md` says so in its first lines.
+2. The frozen grid of 0.015 m gives **276** starts, not 280 as written above.
+3. **No reading of the verdict before a completeness check**: exactly 8,192 unique (seed, arm, count) rows = 512 seeds x 4 arms x counts 3 to 6, every seed 1000 to 1511 in every arm, and exit 0 of both halves and both swapped runs (`confirm_check.py <the four runs> --seeds 1000-1511`). `confirm.sh` does not stop on a failed half and `confirm_report.py` drops missing seeds silently, so a report written on fewer rows is void: the broken run is resumed with `--resume` and the report made again.
+4. **Labels.** "Two answers" means the answer and another passing state 0.5 or more apart in image, not any two passing states. The report's column "fitted again from the grid" counts a pool fitted again in either stage of the mend (round the best end, or the grid); `confirm_check.py` gives the split. The "bank-only" answer has 16 bank starts at the counts 4 to 6.
+5. **Blind check at the full freeze** (the earlier two ran at 8 and 4 starts with a coarse grid): three fixed pairs, 32 then 16 starts, both stages of the mend with the grid of 0.015 m, arms `layout:free`, `information@valley`, `random`, development seeds 266, 363, 392, 393, 456 (266 and 363 need the second search). Output `checks/blind_full_freeze.json`. If it is not the same: no launch, and the coordinator is told.
+6. Launch once, no stop on time. Nothing is tuned after the first row is seen. Seeds from 1512 on stay closed.
