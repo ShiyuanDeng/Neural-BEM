@@ -87,6 +87,7 @@ class Round:
         self.many = False                                                        # whether the rules for several rivals are scored
         self.first_bank = None                                                   # a dense bank for the fits without a warm start
         self.carry = 1                                                           # separate fitted states that start the next fit
+        self.retry_bank = None                                                   # a second bank for a pool with no passing state
         self.pools, self.scores = {}, {}
 
     # --- fits ---------------------------------------------------------------------------------------
@@ -111,6 +112,19 @@ class Round:
                 truth = records.pop() if self.truth_start else None             # never in the pool
                 self.pools[one] = dict(pool=records, truth=truth, bank=bank)
         print(f'  {len(jobs)} jobs fitted in {perf_counter()-started:.0f} s', flush=True)
+        again = [] if self.retry_bank is None else [one for one in wanted if not any(r['passes'] for r in self.pools[one]['pool'])]
+        if again:                                                                # truth-free: it reads the pool's own misfits only
+            started, each = perf_counter(), max(1, FITS//len(self.retry_bank))
+            jobs = [(np.array(pairs), self.cases[seed].measure(pairs), self.cases[seed].eta, self.retry_bank, None) for seed, pairs, _ in again]
+            for at in range(0, len(jobs), each):
+                for one, records in zip(again[at:at+each], X.fit_many(jobs[at:at+each], self.settings)):
+                    pool = self.pools[one]['pool']
+                    first = 1+max(r['start'] for r in pool)+(1 if self.truth_start else 0)
+                    for r in records:
+                        r['start'] += first
+                    pool.extend(records)
+                    self.pools[one]['retried'] = True
+            print(f'  {len(jobs)} jobs without a passing state fitted again from {len(self.retry_bank)} starts in {perf_counter()-started:.0f} s', flush=True)
 
     # --- scores of the state rules ----------------------------------------------------------------------
 
@@ -229,7 +243,7 @@ class Round:
                    two_answers_image=by_image['triggered'],
                    stops={stop: sum(r['stop'] == stop for r in pool) for stop in X.STOPS}, stationary=sum(r['stationary'] for r in pool),
                    fit_seconds=float(sum(r['seconds'] for r in pool)), fit_solves=int(sum(r['solves'] for r in pool)),
-                   relative_noise=case.eta/T.echo(case.clean))
+                   relative_noise=case.eta/T.echo(case.clean), retried=bool(self.pools[one].get('retried', False)))
         if said['first'] is not None:
             answer = pool[said['first']]
             out.update(answer=dict(q=answer['q'], M=answer['M'], start=answer['start'], passes=answer['passes'], stationary=answer['stationary'],
@@ -346,6 +360,7 @@ def main():
     parser.add_argument('--first-bank', choices=('random', 'grid'), default='random', help='grid: the first fit of a shape starts from scene.grid_starts')
     parser.add_argument('--carry', type=int, default=1, help='separate fitted states of a pool that start the next fit (1: the answer only)')
     parser.add_argument('--grid-spacing', type=float, default=0.015, help='metres between the centres of the grid starts')
+    parser.add_argument('--retry', choices=('none', 'grid'), default='none', help='a pool with no passing state is fitted again from the grid starts; the same for every arm')
     parser.add_argument('--resume', action='store_true', help='go on after the last whole step of a run that stopped')
     parser.add_argument('--allow-confirmation', action='store_true', help='seeds from 1000 on: only after the coordinator said go')
     args = parser.parse_args()
@@ -363,7 +378,7 @@ def main():
     dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'experiments/choose_next_pair'], capture_output=True, text=True).stdout
     manifest = dict(seeds=args.seeds, arms=args.arms, start=args.start, first=args.first, steps=args.steps, starts=args.starts, grid=args.grid,
                     sequences={k: list(v) for k, v in SEQUENCES.items()}, layouts={k: {str(n): list(p) for n, p in v.items()} for k, v in LAYOUTS.items()},
-                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search, first_bank=args.first_bank, carry=args.carry, grid_spacing=args.grid_spacing,
+                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search, first_bank=args.first_bank, carry=args.carry, grid_spacing=args.grid_spacing, retry=args.retry,
                                                    stages=[list(stage) for stage in settings.stages]))
     if S.SETTING != 'as now' and S.SETTING_TAG not in args.name:
         raise SystemExit(f'The setting is {S.SETTING!r}: put {S.SETTING_TAG!r} in the run name, it is a separate case.')
@@ -375,6 +390,8 @@ def main():
     round_ = Round(seeds, args.starts, settings)
     round_.many = any(arm.partition('/')[0] in R.MANY_RULES for arm in args.arms)
     round_.carry = args.carry
+    if args.retry == 'grid':
+        round_.retry_bank = S.grid_starts(args.grid_spacing)
     if args.first_bank == 'grid':
         round_.first_bank = S.grid_starts(args.grid_spacing)
     state = first_state(seeds, args.arms, args.start, args.first)
