@@ -316,3 +316,28 @@ The rule less its picks for another shape: -0.007 [-0.016, +0.004], better in 64
 **Reading.** The third set of unused development shapes gives the same picture as the mended 128 of part 6: the rule about 0.004 to 0.005 below the fixed layouts (3 to 4%), not separated from zero on 128 shapes; adapting to the shape is worth about 0.006. The confirmation on 512 shapes can decide between "more precise" and "as good for practice".
 
 Evidence: `dry_confirm_a/`, `dry_confirm_b/`, `dry_confirm_a_swapped/`, `dry_confirm_b_swapped/`, `dry_confirm.log`.
+
+## The mirrored start again, on 64 shapes (the solid number round 0 owed)
+
+**Tried.** Round 0's start `(0,18), (36,54)`, whose two pairs share a mirror line, on 64 shapes (seeds 0 to 63), two added pairs, 32 starts, nine arms. Run `round0_mirrored_gpu` (the first relaunch `round0_mirrored_start` died in my overlap code; two tries on the CPU were far too slow, their parts are in `round0_mirrored_cpu`). A separate case, never pooled with the main start. The fixed order here (`fixed:even`) is my own, not a searched layout.
+
+**What happened.** After the two start pairs 94% of the shapes have two answers far apart in image; 56 of the 60 rivals are the exact mirror twin. Mean area error over the two added pairs, less the fixed order (0.191; 1.115 before any added pair):
+
+| Arm | n=3 | n=4 | difference [95%] | steps where it acted |
+|---|---|---|---|---|
+| fixed order | 0.199 | 0.182 | | |
+| random pair | 0.266 | 0.191 | +0.038 [+0.003, +0.076] | |
+| farthest pair | 0.367 | 0.171 | +0.078 [+0.027, +0.133] | |
+| **the user's formula as written** | 0.224 | 0.167 | **+0.005 [-0.024, +0.034]** | 55% |
+| its held version | 0.202 | 0.162 | -0.009 [-0.031, +0.012] | 52% |
+| raw gap between the two answers | 0.228 | 0.156 | +0.001 [-0.024, +0.024] | 55% |
+| information gain | 0.201 | 0.110 | -0.035 [-0.068, -0.001] | every step |
+| information gain aimed at the outline | 0.188 | 0.114 | -0.040 [-0.065, -0.017] | every step |
+| the truth's linear model (reads the truth) | 0.183 | 0.104 | -0.047 [-0.072, -0.024] | |
+
+1. Here the formula has what it asks for: two answers in nearly every shape, and it acts at the first step almost always. It gains nothing over a fixed third pair. Any pair with another mirror line removes the twin (16% of the shapes keep a far-apart rival after the fixed third pair), so the pair that separates the twins most buys nothing more.
+2. Information gain is better than this fixed order, and nearly as good as the truth's linear model. But the order was not searched: `layout-helper` found better third pairs from this start, and the comparison that counts for a claim is against the best fixed layout, as in round 2.
+
+**Reading.** The mirror twin is the cleanest case of "two answers", and it is removed by geometry, not by a rule: do not let the pairs share a mirror line. The formula's first assumption holds here and its second fails: telling the two apart is easy, and it is not what limits the error.
+
+Evidence: `round0_mirrored_gpu/` (rows, `report.md`).

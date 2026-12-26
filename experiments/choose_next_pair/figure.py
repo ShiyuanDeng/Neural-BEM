@@ -42,11 +42,12 @@ def style(axis, title, detail):
     axis.text(0, 1.035, detail, transform=axis.transAxes, fontsize=8.5, color=MUTED, va='bottom')
 
 
-def by_pairs(axis, decisive, control):
-    rows = P.read(decisive)+(P.read(control) if control and (OUT/control/'rows.jsonl').exists() else [])
+def by_pairs(axis, decisive, control, detail):
+    rows = [r for name in list(decisive)+list(control or []) if (OUT/name/'rows.jsonl').exists() for r in P.read(name)]
     seeds = sorted({r['seed'] for r in rows})
     arms = [('layout:free', 'fixed layout of each count', BLUE, '-'), ('information@valley', 'rule: information gain,\nmean over the valley', GREEN, '-'),
-            ('given:swapped', "control: another shape's picks", ORANGE, '-'), ('oracle', "truth's linear model (reads the truth)", MUTED, (0, (6, 4)))]
+            ('given:swapped', "control: another shape's picks", ORANGE, '-'), ('random', 'control: random pairs', AMBER, '-'),
+            ('oracle', "truth's linear model (reads the truth)", MUTED, (0, (6, 4)))]
     ends = []
     for arm, name, colour, dash in arms:
         own = [r for r in rows if r['arm'] == arm]
@@ -58,21 +59,26 @@ def by_pairs(axis, decisive, control):
         if arm != 'oracle':
             axis.plot(counts, means, 'o', color=colour, ms=7, mec=SURFACE, mew=2, zorder=4)
         ends.append((means[-1], f'{means[-1]:.3f}', colour))
-    ends.sort()
-    low = [e[0] for e in ends]
-    for k in range(1, len(low)):                                                 # end labels a little apart, never stacked on each other
-        low[k] = max(low[k], low[k-1]+0.004)
-    for (value, text, colour), y in zip(ends, low):
-        axis.annotate(text, (6, value), xytext=(9, (y-value)*2600), textcoords='offset points', fontsize=8.5, color=INK, va='center')
     axis.set_xticks([3, 4, 5, 6])
     axis.set_xlim(2.8, 6.45)
     axis.set_ylim(0, None)
+    ends.sort()
+    points = axis.get_position().height*axis.figure.get_figheight()*72/axis.get_ylim()[1]     # points of paper for one unit of error
+    low = [e[0] for e in ends]
+    for k in range(1, len(low)):                                                 # end labels 11 points apart at least, never stacked
+        low[k] = max(low[k], low[k-1]+11/points)
+    for (value, text, colour), y in zip(ends, low):
+        axis.annotate(text, (6, value), xytext=(9, (y-value)*points), textcoords='offset points', fontsize=8.5, color=INK, va='center')
     axis.set_xlabel('number of pairs (the first three are fixed)', fontsize=9, color=MUTED)
     axis.set_ylabel('mean area error', fontsize=9, color=MUTED)
     axis.grid(axis='y', color=SPINE, lw=0.6, alpha=0.6)
     axis.set_axisbelow(True)
-    axis.legend(frameon=False, fontsize=8, labelcolor=INK, loc='upper right', handlelength=2.2)
-    style(axis, 'Pairs 4 to 6: the rule against fixed layouts', f'{len(seeds)} development shapes no run had used; lower is better')
+    axis.legend(frameon=False, fontsize=8, labelcolor=INK, loc='lower left', handlelength=2.2)
+    at = {(r['arm'], r['n'], r['seed']): r for r in rows}
+    if all((arm, n, seed) in at for arm in ('layout:free', 'information@valley') for n in (4, 5, 6) for seed in seeds):
+        gap = P.interval([np.mean([P.value(at['information@valley', n, seed], 'area_error')-P.value(at['layout:free', n, seed], 'area_error') for n in (4, 5, 6)]) for seed in seeds])
+        axis.text(0.98, 0.97, f'rule less fixed layouts, pairs 4 to 6:\n{gap[0]:+.3f} [{gap[1]:+.3f}, {gap[2]:+.3f}] (95%)', transform=axis.transAxes, ha='right', va='top', fontsize=8.5, color=INK)
+    style(axis, 'Pairs 4 to 6: the rule against fixed layouts', detail.format(shapes=len(seeds)))
 
 
 def third_pair(axis):
@@ -133,17 +139,19 @@ def room(axis):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--decisive', default='round2_three_fixed_then_rule')
-    parser.add_argument('--control', default='round2_swapped_picks')
+    parser.add_argument('--decisive', nargs='+', default=['round2_three_fixed_then_rule'], help='the runs of panel A (disjoint seeds)')
+    parser.add_argument('--control', nargs='*', default=['round2_swapped_picks'], help='runs with the swapped picks of the same shapes')
+    parser.add_argument('--detail', default='{shapes} development shapes no run had used; lower is better', help="panel A's second line")
+    parser.add_argument('--foot', default='development shapes only', help='what the shapes of the figure are, for the foot line')
     parser.add_argument('--name', default='next_pair_on_a_circle.png')
     args = parser.parse_args()
     plt.rcParams.update({'font.family': 'DejaVu Sans', 'axes.edgecolor': SPINE})
     figure, axes = plt.subplots(1, 3, figsize=(17.5, 5.6), facecolor=SURFACE, gridspec_kw=dict(width_ratios=(1, 1.05, 1.05), wspace=0.62))
-    if (OUT/args.decisive/'rows.jsonl').exists():
-        by_pairs(axes[0], args.decisive, args.control)
+    if (OUT/args.decisive[0]/'rows.jsonl').exists():
+        by_pairs(axes[0], args.decisive, args.control, args.detail)
     third_pair(axes[1])
     room(axes[2])
-    figure.text(0.012, 0.012, 'One body on a ring of 72 antenna places, five frequencies, 5% noise; development shapes only; saved fits, no new solves. '
+    figure.text(0.012, 0.012, 'One body on a ring of 72 antenna places, five frequencies, 5% noise; '+args.foot+'; saved fits, no new solves. '
                 'Area error = (missing + excess area) / true area.', fontsize=8, color=MUTED)
     figure.subplots_adjust(left=0.05, right=0.985, top=0.84, bottom=0.2)
     FIGURES.mkdir(parents=True, exist_ok=True)
