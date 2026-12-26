@@ -1,0 +1,42 @@
+  64 jobs fitted in 71 s
+step 0: 512 lines, 82 s
+  430 jobs fitted in 475 s
+step 1: 512 lines, 524 s
+  501 jobs fitted in 491 s
+Traceback (most recent call last):
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 328, in <module>
+    for (seed, arm), (one, pick) in picks.items():
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 320, in main
+    if r['step'] == first_step-1:
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 246, in advance
+    if arm.startswith('layout:'):
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 119, in score
+    self._tables(ends, lambda one, tables: self._valley(one, tables, candidates))
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 134, in _tables
+    use(one, tables.pop(one))
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 119, in <lambda>
+    self._tables(ends, lambda one, tables: self._valley(one, tables, candidates))
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 145, in _valley
+    valley=dict(halved=self._ends[one][2], image_distance=E.image_distance(S.state(minus[0]), S.state(plus[0])),
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/score.py", line 55, in image_distance
+    only_first, only_second, both = _parts(first, second)
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/score.py", line 29, in _parts
+    a, b = (shapely.set_precision(p, grid).buffer(0) for p in (a, b))
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/score.py", line 29, in <genexpr>
+    a, b = (shapely.set_precision(p, grid).buffer(0) for p in (a, b))
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/site-packages/shapely/decorators.py", line 77, in wrapped
+    return func(*args, **kwargs)
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/site-packages/shapely/_geometry.py", line 814, in set_precision
+    return lib.set_precision(geometry, grid_size, np.intc(mode), **kwargs)
+shapely.errors.GEOSException: TopologyException: side location conflict at -0.025477 0.028379999999999999. This can occur if the input geometry is invalid.
+resumed after step 1
+  501 jobs fitted in 406 s
+step 2: 512 lines, 479 s
+  506 jobs fitted in 442 s
+step 3: 512 lines, 517 s
+  508 jobs fitted in 492 s
+step 4: 512 lines, 502 s

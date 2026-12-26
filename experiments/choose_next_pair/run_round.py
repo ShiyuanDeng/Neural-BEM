@@ -44,9 +44,13 @@ SEQUENCES = {'even': ((0, 18), (36, 54), (18, 36), (0, 54), (9, 27), (45, 63), (
              'close12': ((0, 2), (24, 26), (48, 50), (12, 14), (36, 38), (60, 62), (6, 8), (30, 32), (54, 56), (18, 20), (42, 44), (66, 68)),
              # layout-helper's kept order (its first six, chosen by fits on seeds 100 to 163), then six more by a greedy
              # search with the truth's linear model on the same seeds (04:12 UTC): for the runs that go beyond six pairs
-             'kept12': ((0, 2), (24, 26), (48, 50), (16, 18), (30, 32), (8, 10), (36, 38), (42, 44), (20, 22), (54, 56), (64, 66), (60, 62))}
+             'kept12': ((0, 2), (24, 26), (48, 50), (16, 18), (30, 32), (8, 10), (36, 38), (42, 44), (20, 22), (54, 56), (64, 66), (60, 62)),
+             # for 1.2 GHz alone: the kept six, then six more by the same greedy search at that frequency (04:37 UTC). It adds
+             # two wide pairs first, as investigator-fits' ceiling by fits says a fixed order must there.
+             'mixed12': ((0, 2), (24, 26), (48, 50), (16, 18), (30, 32), (8, 10), (0, 26), (6, 56), (36, 38), (58, 60), (42, 44), (64, 66))}
 LAYOUTS = {}
 CHUNK = 24                                                # states in one batch of whole tables with Jacobians (4 MB each)
+NEAR = 0.10                                                                      # image distance within which two ends are one basin (diagnosis)
 FITS = 4096                                               # fits in one call of the fitter (it chunks its own solves)
 STUCK = 1.0                                               # the truth start ends this much lower in M: the search missed it
 
@@ -81,6 +85,8 @@ class Round:
         self.bank = {seed: S.draw_starts(seed, starts) for seed in seeds}
         self.count, self.settings, self.truth_start = starts, settings, truth_start
         self.many = False                                                        # whether the rules for several rivals are scored
+        self.first_bank = None                                                   # a dense bank for the fits without a warm start
+        self.carry = 1                                                           # separate fitted states that start the next fit
         self.pools, self.scores = {}, {}
 
     # --- fits ---------------------------------------------------------------------------------------
@@ -91,16 +97,19 @@ class Round:
         if not wanted:
             return
         jobs = []
+        banks = []
         for seed, pairs, warm in wanted:
-            case, extra = self.cases[seed], ([np.array(warm)] if warm is not None else [])
+            case, extra = self.cases[seed], ([np.atleast_2d(np.array(warm))] if warm is not None else [])
             if self.truth_start:
                 extra.append(S.numbers(case.truth))
-            jobs.append((np.array(pairs), case.measure(pairs), case.eta, np.vstack((self.bank[seed], *extra)), None))
-        started, each = perf_counter(), max(1, FITS//len(jobs[0][3]))
+            bank = self.first_bank if warm is None and self.first_bank is not None else self.bank[seed]
+            banks.append(len(bank))
+            jobs.append((np.array(pairs), case.measure(pairs), case.eta, np.vstack((bank, *extra)), None))
+        started, each = perf_counter(), max(1, FITS//max(len(job[3]) for job in jobs))
         for at in range(0, len(jobs), each):
-            for one, records in zip(wanted[at:at+each], X.fit_many(jobs[at:at+each], self.settings)):
+            for one, bank, records in zip(wanted[at:at+each], banks[at:at+each], X.fit_many(jobs[at:at+each], self.settings)):
                 truth = records.pop() if self.truth_start else None             # never in the pool
-                self.pools[one] = dict(pool=records, truth=truth)
+                self.pools[one] = dict(pool=records, truth=truth, bank=bank)
         print(f'  {len(jobs)} jobs fitted in {perf_counter()-started:.0f} s', flush=True)
 
     # --- scores of the state rules ----------------------------------------------------------------------
@@ -156,6 +165,9 @@ class Round:
         scores = R.state_scores(np.array(pairs), candidates, case.eta, minus, plus, R.GAP_RULES, hold='line')
         own = self.scores[one]
         own.update({f'{rule}@valley': values for rule, values in scores.items()})
+        # information gain as the mean over the answer and the valley's two ends, in place of the answer alone
+        ends = [R.state_scores(np.array(pairs), candidates, case.eta, end, None, R.MEAN_RULES) for end in (minus, plus)]
+        own.update({f'{rule}@valley': (own[rule]+ends[0][rule]+ends[1][rule])/3 for rule in R.MEAN_RULES if rule in own})
         own.update(valley_seconds=perf_counter()-started+tables['minus'][3]+tables['plus'][3],
                    valley=dict(halved=self._ends[one][2], image_distance=E.image_distance(S.state(minus[0]), S.state(plus[0])),
                                area_ratio=S.state(plus[0]).area/S.state(minus[0]).area))
@@ -188,6 +200,27 @@ class Round:
 
     # --- one line a pool --------------------------------------------------------------------------------
 
+    def carried(self, one):
+        """What starts the next fit of this arm: the answer, and with ``carry`` above 1 the other separate valid states of
+        the pool in the order of their misfit (each ``NEAR`` or more from those before it). No truth."""
+        pool = self.pools[one]['pool']
+        answer = R.judge(pool)['first']
+        if answer is None:
+            return None
+        if self.carry <= 1:
+            return tuple(pool[answer]['q'])
+        valid = sorted((k for k, r in enumerate(pool) if r['valid'] and r['M'] is not None and np.isfinite(r['M'])),
+                       key=lambda k: (pool[k]['M'], pool[k]['start']))
+        kept, states = [], []
+        for k in valid:
+            state = S.state(pool[k]['q'])
+            if all(E.image_distance(state, other) >= NEAR for other in states):
+                kept.append(tuple(pool[k]['q']))
+                states.append(state)
+                if len(kept) == self.carry:
+                    break
+        return tuple(kept)
+
     def row(self, one):
         seed, pairs, _ = one
         case, pool, truth = self.cases[seed], self.pools[one]['pool'], self.pools[one]['truth']
@@ -201,7 +234,7 @@ class Round:
             answer = pool[said['first']]
             out.update(answer=dict(q=answer['q'], M=answer['M'], start=answer['start'], passes=answer['passes'], stationary=answer['stationary'],
                                    **E.errors(S.state(answer['q']), case.truth)))
-            bank = R.judge([r for r in pool if r['start'] < self.count])['first']
+            bank = R.judge([r for r in pool if r['start'] < self.pools[one]['bank']])['first']
             if bank is not None:
                 out['answer_bank'] = dict(M=pool[bank]['M'], **E.errors(S.state(pool[bank]['q']), case.truth))
             if said['rival'] is not None:
@@ -217,6 +250,11 @@ class Round:
         if truth is not None and truth['valid'] and truth['M'] is not None:
             out['truth_start'] = dict(M=truth['M'], passes=truth['passes'], **E.errors(S.state(truth['q']), case.truth))
             out['stuck'] = bool(said['first'] is None or truth['M'] < pool[said['first']]['M']-STUCK)
+            end = S.state(truth['q'])                                            # diagnosis only: does the pool hold the basin of the fit from the truth?
+            near = [E.image_distance(S.state(r['q']), end) for r in pool if r['valid'] and r['M'] is not None]
+            out['pool_holds_truth_basin'] = bool(near and min(near) < NEAR)
+            if said['first'] is not None:
+                out['answer_in_truth_basin'] = bool(E.image_distance(S.state(pool[said['first']]['q']), end) < NEAR)
         return out
 
 
@@ -264,7 +302,7 @@ def advance(round_, state, step, last, first, candidates, oracle=False):
     for (seed, arm), now in state.items():
         if arm.startswith('layout:'):
             now['pairs'] = LAYOUTS[arm[7:]][first+step]
-        now['one'] = (seed, now['pairs'], None if now['warm'] is None else tuple(now['warm']))
+        now['one'] = (seed, now['pairs'], now['warm'])
     round_.fit([now['one'] for now in state.values()])
     reads_states = lambda arm: not arm.startswith(('fixed:', 'layout:')) and arm.partition('/')[0] not in R.SIMPLE_RULES+R.CHEAP_RULES
     if not last:
@@ -282,9 +320,9 @@ def advance(round_, state, step, last, first, candidates, oracle=False):
                         choose_states=scores.get('states', 0)+2*valley,
                         **{name: scores[name] for name in ('existing_gap_area', 'existing_gap_image', 'valley', 'separate') if name in scores})
             now['pairs'] = now['pairs']+(pair,)
-        pool = round_.pools[one]['pool']
-        answer = R.judge(pool)['first']
-        now['warm'] = None if answer is None else pool[answer]['q']
+        now['warm'] = round_.carried(one)
+        if round_.carry > 1 and now['warm'] is not None:
+            pick['carried'] = [list(q) for q in now['warm']]
         picks[seed, arm] = (one, pick)
     round_.scores.clear()
     return picks
@@ -305,6 +343,8 @@ def main():
     parser.add_argument('--gpu-gb', type=float, default=4., help='the most GPU memory of this process')
     parser.add_argument('--frequencies', type=int, nargs='*', help='indices of the frequencies that are fitted and scored (default: all five)')
     parser.add_argument('--search', choices=tuple(SEARCHES), default='default', help='the stages of every fit, the same in every arm')
+    parser.add_argument('--first-bank', choices=('random', 'grid'), default='random', help='grid: the first fit of a shape starts from scene.grid_starts')
+    parser.add_argument('--carry', type=int, default=1, help='separate fitted states of a pool that start the next fit (1: the answer only)')
     parser.add_argument('--resume', action='store_true', help='go on after the last whole step of a run that stopped')
     parser.add_argument('--allow-confirmation', action='store_true', help='seeds from 1000 on: only after the coordinator said go')
     args = parser.parse_args()
@@ -322,13 +362,16 @@ def main():
     dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'experiments/choose_next_pair'], capture_output=True, text=True).stdout
     manifest = dict(seeds=args.seeds, arms=args.arms, start=args.start, first=args.first, steps=args.steps, starts=args.starts, grid=args.grid,
                     sequences={k: list(v) for k, v in SEQUENCES.items()}, layouts={k: {str(n): list(p) for n, p in v.items()} for k, v in LAYOUTS.items()},
-                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search,
+                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search, first_bank=args.first_bank, carry=args.carry,
                                                    stages=[list(stage) for stage in settings.stages]))
     manifest_file = out/('run_resumed.json' if args.resume and (out/'run.json').exists() else 'run.json')
     manifest_file.write_text(json.dumps(dict(manifest, commit=commit, uncommitted=dirty.split('\n')[:-1]), indent=1))
 
     round_ = Round(seeds, args.starts, settings)
     round_.many = any(arm.partition('/')[0] in R.MANY_RULES for arm in args.arms)
+    round_.carry = args.carry
+    if args.first_bank == 'grid':
+        round_.first_bank = S.grid_starts()
     state = first_state(seeds, args.arms, args.start, args.first)
     lines, first_step = out/'rows.jsonl', 0
     if lines.exists():                                                           # go on after the last whole step
@@ -343,8 +386,8 @@ def main():
         lines.write_text(''.join(json.dumps(r)+'\n' for r in kept))
         for r in kept:
             if r['step'] == first_step-1:
-                state[r['seed'], r['arm']] = dict(pairs=key(r['pairs'])+((tuple(r['next']),) if 'next' in r else ()),
-                                                  warm=r['answer']['q'] if 'answer' in r else None)
+                warm = tuple(map(tuple, r['carried'])) if 'carried' in r else tuple(r['answer']['q']) if 'answer' in r else None
+                state[r['seed'], r['arm']] = dict(pairs=key(r['pairs'])+((tuple(r['next']),) if 'next' in r else ()), warm=warm)
         print(f'resumed after step {first_step-1}', flush=True)
     for step in range(first_step, args.steps+1):
         started = perf_counter()

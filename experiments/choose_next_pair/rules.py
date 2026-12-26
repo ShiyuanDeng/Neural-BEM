@@ -52,6 +52,7 @@ STATE_RULES = GAP_RULES+('information', 'area_information', 'outline_information
 SIMPLE_RULES = ('random', 'even', 'farthest', 'echo')
 MANY_RULES = ('committee', 'committee_profiled', 'committee_mixture')   # the gap rules for more than two rivals
 MOST_RIVALS = 6
+MEAN_RULES = ('information', 'outline_information')        # as ``<rule>@valley``: the mean over the answer and the valley's two ends
 CHEAP_RULES = ('aimed',)                                  # read the answer's centre and no table
 CLOSE, UNSEEN = 2, 6                                      # a close pair is 10 degrees wide; a direction within 30 degrees of a measured pair's is seen
 

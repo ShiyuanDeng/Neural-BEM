@@ -144,3 +144,15 @@ def draw_starts(seed, count):
     q[:, 0], q[:, 1], q[:, 2] = centre.real, centre.imag, generator.uniform(*RADIUS, size=count)
     q[:, -1] = generator.uniform(*np.log(FIT_PERMITTIVITY), size=count)
     return q
+
+
+def grid_starts(spacing=0.015, radius=0.03, permittivities=(6., 11.)):
+    """A dense, fixed bank of starts for data with separate minima (one high frequency): circles of one radius with the
+    centre on a square grid of that spacing inside the truth's disc, once for each permittivity. It reads nothing."""
+    steps = np.arange(-CENTRE_RADIUS, CENTRE_RADIUS+spacing/2, spacing)
+    x, y = (g.ravel() for g in np.meshgrid(steps, steps))
+    inside = np.hypot(x, y) <= CENTRE_RADIUS
+    q = np.zeros((inside.sum()*len(permittivities), NUMBERS))
+    q[:, 0], q[:, 1], q[:, 2] = np.tile(x[inside], len(permittivities)), np.tile(y[inside], len(permittivities)), radius
+    q[:, -1] = np.repeat(np.log(permittivities), inside.sum())
+    return q

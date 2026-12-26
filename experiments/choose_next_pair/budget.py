@@ -57,17 +57,18 @@ def predict(name, arm, workers=4):
     print(f'{len(todo)} answers predicted, {len(own)} kept in {path}')
 
 
-def curves(name, arm, seeds=None):
+def curves(name, arm, seeds=None, guessed=True):
     """(seeds, counts, area error, image error, predicted area error), arrays (shapes, counts). No answer: the cap, predicted infinite."""
     rows = [r for r in P.read(name) if r['arm'] == arm and (seeds is None or r['seed'] in seeds)]
-    kept = json.loads((OUT/name/'predicted.json').read_text())[arm]
+    kept = json.loads((OUT/name/'predicted.json').read_text())[arm] if guessed else {}
     seeds, counts = sorted({r['seed'] for r in rows}), sorted({r['n'] for r in rows})
     area, image, guess = (np.full((len(seeds), len(counts)), value) for value in (CAP, CAP, np.inf))
     for r in rows:
         at = seeds.index(r['seed']), counts.index(r['n'])
         if 'answer' in r:
             area[at], image[at] = min(r['answer']['area_error'], CAP), min(r['answer']['image_error'], CAP)
-            guess[at] = kept[f'{r["seed"]} {r["n"]}']['predicted_area_error']
+            if guessed:
+                guess[at] = kept[f'{r["seed"]} {r["n"]}']['predicted_area_error']
     return seeds, np.array(counts), area, image, guess
 
 
@@ -84,8 +85,12 @@ def same_count(values, counts, mean_count):
     return (1-weight)*values[:, low]+weight*values[:, low+1]
 
 
-def compare(counts, area, image, guess, line):
-    """The stop rule of one line against the same count for all at its own mean count."""
+def compare(counts, area, image, guess, line, against=None):
+    """The stop rule of one line against the same count for all at its own mean count.
+
+    ``against``: (counts, area, image) of another arm on the same shapes, the best fixed layout of each count; the rule
+    is then also set against that arm at the rule's mean count, where its counts reach.
+    """
     at = stops(guess, line)
     rows, used = np.arange(len(at)), counts[at]
     out = dict(line=float(line), mean_count=float(used.mean()), most=int(used.max()), share_at_last=float((at == len(counts)-1).mean()),
@@ -95,6 +100,9 @@ def compare(counts, area, image, guess, line):
         out[name] = dict(rule=float(own.mean()), same_count=float(other.mean()), difference=P.interval(own-other),
                          rule_median=float(np.median(own)), same_count_median=float(np.median(other)),
                          rule_below=float((own < P.BELOW).mean()), same_count_below=float((other < P.BELOW).mean()))
+        if against is not None and against[0][0] <= used.mean() <= against[0][-1]:
+            best = same_count(against[1 if name == 'area' else 2], against[0], used.mean())
+            out[name].update(layout=float(best.mean()), layout_difference=P.interval(own-best))
     return out
 
 
@@ -109,13 +117,15 @@ def line_for(counts, guess, mean_count):
 
 
 def text(found, title):
-    lines = [f'### {title}', '', '| line | mean pairs | area error: rule | same count | difference [95%] | image error: rule | same count | difference [95%] | median area: rule, same | below 0.10: rule, same | at the last count |',
-             '|---|---|---|---|---|---|---|---|---|---|---|']
+    lines = [f'### {title}', '', '| line | mean pairs | area error: rule | same count | difference [95%] | best layout | difference [95%] | image error: rule | same count | difference [95%] | best layout | difference [95%] | below 0.10: rule, same | at the last count |',
+             '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+    cell = lambda d: f'{d[0]:+.3f} [{d[1]:+.3f}, {d[2]:+.3f}]'
     for f in found:
         a, i = f['area'], f['image']
-        lines.append(f'| {f["line"]:.3f} | {f["mean_count"]:.2f} | {a["rule"]:.3f} | {a["same_count"]:.3f} | {a["difference"][0]:+.3f} [{a["difference"][1]:+.3f}, {a["difference"][2]:+.3f}] | '
-                     f'{i["rule"]:.3f} | {i["same_count"]:.3f} | {i["difference"][0]:+.3f} [{i["difference"][1]:+.3f}, {i["difference"][2]:+.3f}] | '
-                     f'{a["rule_median"]:.3f}, {a["same_count_median"]:.3f} | {a["rule_below"]:.2f}, {a["same_count_below"]:.2f} | {f["share_at_last"]:.2f} |')
+        layout = lambda x: f'{x["layout"]:.3f} | {cell(x["layout_difference"])}' if 'layout' in x else '- | -'
+        lines.append(f'| {f["line"]:.3f} | {f["mean_count"]:.2f} | {a["rule"]:.3f} | {a["same_count"]:.3f} | {cell(a["difference"])} | {layout(a)} | '
+                     f'{i["rule"]:.3f} | {i["same_count"]:.3f} | {cell(i["difference"])} | {layout(i)} | '
+                     f'{a["rule_below"]:.2f}, {a["same_count_below"]:.2f} | {f["share_at_last"]:.2f} |')
     return '\n'.join(lines+[''])
 
 
@@ -128,6 +138,8 @@ def main():
     parser.add_argument('--tune', help='seeds on which the lines are set (default: all of the run)')
     parser.add_argument('--test', help='other seeds of the run on which those lines are then read')
     parser.add_argument('--means', type=float, nargs='*', default=[3, 4, 5, 6, 8])
+    parser.add_argument('--against', help='<run>:<arm> of the best fixed layout of each count on the same shapes, e.g. round1_free_layouts:layout:free')
+    parser.add_argument('--lines', type=float, nargs='*', help='frozen lines to read, in place of lines set here')
     args = parser.parse_args()
     if args.what == 'predict':
         return predict(args.name, args.arm, args.workers)
@@ -139,13 +151,24 @@ def main():
              '| median area error | ' + ' | '.join(f'{v:.3f}' for v in np.median(area, 0)) + ' |',
              '| mean image error | ' + ' | '.join(f'{v:.3f}' for v in image.mean(0)) + ' |',
              '| median predicted area error | ' + ' | '.join(f'{v:.3f}' for v in np.median(guess, 0)) + ' |', '']
-    lines = [line_for(counts, guess, mean) for mean in args.means]
-    found = [compare(counts, area, image, guess, line) for line in lines]
-    parts.append(text(found, f'Lines set on these {len(seeds)} shapes for a mean of {args.means} pairs'))
+    def opponent(keep):
+        if not args.against:
+            return None
+        run, _, arm = args.against.partition(':')
+        seeds2, counts2, area2, image2, _ = curves(run, arm, keep, guessed=False)
+        return counts2, area2, image2
+
+    other = opponent(set(seeds))
+    if other is not None:
+        parts += ['| best layout of each count | ' + ' | '.join(f'{v:.3f}' for v in other[1].mean(0)) + f' | (counts {other[0][0]} to {other[0][-1]}, mean area error)', '']
+    lines = args.lines or [line_for(counts, guess, mean) for mean in args.means]
+    found = [compare(counts, area, image, guess, line, other) for line in lines]
+    parts.append(text(found, f'Frozen lines {lines}' if args.lines else f'Lines set on these {len(seeds)} shapes for a mean of {args.means} pairs'))
     result = dict(seeds=len(seeds), counts=counts.tolist(), tuned=found)
     if args.test:
-        seeds2, counts2, area2, image2, guess2 = curves(args.name, args.arm, set(parse_seeds(args.test)))
-        tested = [compare(counts2, area2, image2, guess2, line) for line in lines]
+        keep = set(parse_seeds(args.test))
+        seeds2, counts2, area2, image2, guess2 = curves(args.name, args.arm, keep)
+        tested = [compare(counts2, area2, image2, guess2, line, opponent(keep)) for line in lines]
         parts.append(text(tested, f'The same lines on {len(seeds2)} other shapes'))
         result['tested'] = tested
     out = '\n'.join(parts)

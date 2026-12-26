@@ -29,3 +29,35 @@ Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/`.
 **The one change that follows.** The main start has no shared mirror line: `(0,2), (24,26)`. "Two answers" is judged by image distance, with the area ratio beside it. The mirrored start stays a separate case with its own table and is never pooled with the main one.
 
 Evidence: `round0_rules_stopped_after_first_step/rows.jsonl` (counts after two pairs), `round0_rules_stopped_after_first_step/against_ceiling_two_wide.json`, `round0/` (ceiling and pools, `investigator-fits`), `checks/blind.json`.
+
+## Round 1, the main start (26 December, 03:35 to 04:45 UTC)
+
+**Tried.** Start `(0,2), (24,26)`: two close pairs, no shared mirror line. 64 development shapes (seeds 0 to 63), 32 starts, five frequencies, four added pairs. Eight arms on the same shapes, starts and noise: my fixed close order `fixed:close`, a random pair, information gain (all numbers, and aimed at the outline), the user's formula with its held and raw versions on the two ends of the valley around the answer, and a pick made with the truth's linear model. Beside it, by `investigator-fits`: the ceiling scored on fresh noise.
+
+**What happened.** Mean area error (64 shapes; run `round1_main_start`, tables in its `tables.md`):
+
+| Arm | n=3 | n=4 | n=5 | n=6 | mean over the added pairs | less `fixed:close` [95%] | image error, less `fixed:close` [95%] |
+|---|---|---|---|---|---|---|---|
+| `fixed:close` | 0.121 | 0.107 | 0.099 | 0.087 | 0.103 | | |
+| a random pair | 0.163 | 0.146 | 0.116 | 0.093 | 0.130 | +0.026 [+0.015, +0.040] | +0.043 [+0.022, +0.075] |
+| information gain | 0.138 | 0.098 | 0.082 | 0.075 | 0.098 | -0.005 [-0.019, +0.010] | -0.007 [-0.031, +0.026] |
+| information gain aimed at the outline | 0.143 | 0.104 | 0.086 | 0.076 | 0.102 | -0.001 [-0.014, +0.012] | -0.002 [-0.023, +0.023] |
+| the user's formula on the valley's two ends | 0.146 | 0.117 | 0.089 | 0.078 | 0.107 | +0.004 [-0.005, +0.013] | +0.003 [-0.010, +0.017] |
+| its held version | 0.135 | 0.110 | 0.100 | 0.088 | 0.108 | +0.005 [-0.009, +0.022] | +0.009 [-0.014, +0.043] |
+| the raw gap between the valley's two ends | 0.122 | 0.097 | 0.078 | 0.074 | 0.093 | -0.011 [-0.020, -0.001] | -0.018 [-0.033, -0.004] |
+| a pick with the truth's linear model (no rule) | 0.142 | 0.085 | 0.067 | 0.062 | 0.089 | -0.014 [-0.024, -0.006] | -0.027 [-0.041, -0.015] |
+
+1. **Two answers hardly exist here.** Pools of the fixed order with two passing states 0.5 or more apart in image: 5% of shapes after two pairs, then 9%, 6%, 5%, 2%. By the 1.3 area line: 3% and below. So the formula as written (two fitted rivals) has almost nothing to act on; its line above is the version on the valley's ends, which always has two states.
+2. **The honest ceiling: most of round 0's "something to gain" was luck.** `investigator-fits` chose the best of 136 third pairs with the truth and scored it again on fresh noise (16 shapes, start noise fixed, six draws a candidate, twelve finalists with 24 draws). Area error after the third pair: an average candidate 0.139; the best single fixed pair 0.111; `(48,50)` 0.110; the best pair of each shape 0.078 to 0.087. One noise draw moves a shape's error by 0.066, more than the candidates' true means differ (0.050). So a per-shape pick of the third pair has about a fifth to win over one good fixed pair, and two thirds of the win over an average pair is "pick a good fixed pair". At the fifth pair the room is 13% by means (0.067 against 0.077). A close pair aimed at the fitted centre gets 0.116: no better than the fixed pair.
+3. **No rule finds that fifth at the third pair.** Scored by the six-draw means (`round0/rules_against_ceiling_main.txt` and the recount by expected error): raw gap on the valley's ends 0.105, information gain aimed at the outline 0.104, the truth's linear model 0.105, information gain 0.119, the aimed close pair 0.125, the user's formula on the valley's ends 0.126, against 0.110 for `(48,50)`. None is separated from the fixed pair.
+4. **Where the rules lose.** By quarter of the fit's own predicted area error after two pairs (lowest to highest), information gain less the fixed pair at n = 3: -0.006, -0.007, +0.028, +0.056. The rules pick close pairs on the body's side (median 30 degrees off its direction), which helps where the fit is already sure and hurts where it is not; there the third view from a new side is worth more.
+5. **The limit is noise, not the search.** At n = 3 a fit started from the truth has the same error as the 32-start search (0.126 against 0.121), and the error follows the shape's relative noise (rank correlation +0.8). The fit's own predicted area error (linear model at the answer, no truth) follows the real error with rank correlation +0.89 at n = 3.
+6. **My fixed order was a weak opponent from the fourth pair on.** `fixed:close` repeats its three directions from the opposite side. `layout-helper`'s kept order and free layouts are better there (its `layouts.md`); they are the opponents from here on. The gains of the raw gap and of the truth's linear model in the table are against the weak order.
+
+**Faults of mine, kept here.** The run died twice in my scoring, not in the fits: an outline at a valley end crossed itself and the polygon overlay raised. Each time one fitted step was lost and the run waited in the GPU queue again (`--resume` now goes on after the last whole step; the overlap code repairs the outline or counts on a grid and never raises; a test covers it).
+
+**Cause.** For the user's formula on the valley's ends: wrong target. It keeps only the part of the gap that the other nine numbers cannot absorb, which is one direction of doubt; the error is spread over several. For information gain: the shortcut is wrong where the fit is unsure (item 4), and the room is small (item 2). For the aimed close pair: nothing to gain at n = 3.
+
+**The one change that follows.** The opponent becomes the helper's kept order and free layouts, on the same shapes. The rule that goes on is the raw gap between the valley's two ends; beside it, information gain taken as the mean over the answer and the two ends, since the cause found is "one state is not enough where the fit is unsure".
+
+Evidence: `round1_main_start/` (rows, tables, `predicted.json`), `round0/honest_main.json`, `round0/expected_main_report.json`, `round0/expected_kept4_5_report.json`, `round0/rules_against_ceiling_main.txt`, `checks/blind_main_start.json`.
