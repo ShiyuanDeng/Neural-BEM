@@ -1,0 +1,272 @@
+"""One round: every arm adds pairs one at a time to the same start layout, on the same shapes, starts and data.
+
+Owner: investigator-pairs. Plan: docs/iterations/choose_measurements_actively/03_find_a_rule_for_the_next_pair_on_a_circle/plan.md.
+
+    PYTHONPATH=solvers:. nice -n 10 python -m experiments.choose_next_pair.run_round <name> --seeds 0-31 --steps 4 \
+        --arms fixed:even random farthest echo information outline_information profiled held raw oracle
+
+An arm is a rule name, or ``rule/fallback`` for a gap rule (``profiled``, ``held``, ``raw``): the fallback picks when the
+pool has no rival. ``fixed:<name>`` follows a sequence of ``SEQUENCES``; ``layout:<name>`` measures the whole layout of
+``LAYOUTS[name][n]`` for each number of pairs n, with no pair kept from one n to the next. ``oracle`` reads the truth
+(the linear model's predicted area error at the truth): a reference, not a rule.
+
+Every step of every arm is fitted by ``fitter.fit_many`` from the same starts: the first ``--starts`` of the shape's start
+bank, and the arm's answer of the step before (start index ``--starts``). The answer of a pool is its valid state of
+lowest misfit (``rules.judge``); ``answer_bank`` is the same without the warm start. A fit from the truth is added to every
+job for the diagnosis of stuck searches only: it is taken out before the pool is judged, and no arm sees it.
+
+One line a (seed, arm, step) goes to ``<out>/<name>/rows.jsonl``. Work: ``fit_seconds`` and ``fit_solves`` of the step's
+pool, ``choose_seconds`` of the pick. A relaunch with the same name goes on after the last finished step.
+"""
+import argparse
+import json
+import subprocess
+from pathlib import Path
+from time import perf_counter
+
+import numpy as np
+
+from experiments.quantify_shape_uncertainty import family as F
+
+from . import fitter as X
+from . import rules as R
+from . import scene as S
+from . import score as E
+from . import table as T
+
+OUT = Path('results/active_sensing/2026-12-26_next_pair_on_a_circle')
+# Evenly spaced, untuned: transmitters at 0, 180, 90, 270, 45, 225, 135, 315 degrees, the receiver 90 degrees on.
+SEQUENCES = {'even': ((0, 18), (36, 54), (18, 36), (0, 54), (9, 27), (45, 63), (27, 45), (9, 63))}
+LAYOUTS = {}
+CHUNK = 24                                                # states in one batch of whole tables with Jacobians (4 MB each)
+STUCK = 1.0                                               # the truth start ends this much lower in M: the search missed it
+
+
+def key(pairs):
+    return tuple(map(tuple, np.asarray(pairs, int).reshape(-1, 2).tolist()))
+
+
+def parse_seeds(text):
+    seeds = []
+    for part in text.split(','):
+        low, _, high = part.partition('-')
+        seeds += range(int(low), int(high or low)+1)
+    return seeds
+
+
+def read_layouts(path):
+    """Sequences and layouts of a JSON file: {"sequences": {name: [[i, j], ...]}, "layouts": {name: {"3": [[i, j], ...]}}}."""
+    kept = json.loads(Path(path).read_text())
+    SEQUENCES.update({name: key(pairs) for name, pairs in kept.get('sequences', {}).items()})
+    LAYOUTS.update({name: {int(n): key(pairs) for n, pairs in by.items()} for name, by in kept.get('layouts', {}).items()})
+
+
+class Round:
+    def __init__(self, seeds, starts, settings, truth_start=True):
+        self.cases = {seed: T.make_case(seed) for seed in seeds}
+        self.bank = {seed: S.draw_starts(seed, starts) for seed in seeds}
+        self.count, self.settings, self.truth_start = starts, settings, truth_start
+        self.pools, self.scores = {}, {}
+
+    # --- fits ---------------------------------------------------------------------------------------
+
+    def fit(self, wanted):
+        """Fit the (seed, pairs, warm) that have no pool yet, all in one batch."""
+        wanted = [w for w in dict.fromkeys(wanted) if w not in self.pools]
+        if not wanted:
+            return
+        jobs = []
+        for seed, pairs, warm in wanted:
+            case, extra = self.cases[seed], ([np.array(warm)] if warm is not None else [])
+            if self.truth_start:
+                extra.append(S.numbers(case.truth))
+            jobs.append((np.array(pairs), case.measure(pairs), case.eta, np.vstack((self.bank[seed], *extra)), None))
+        started = perf_counter()
+        for one, records in zip(wanted, X.fit_many(jobs, self.settings)):
+            truth = records.pop() if self.truth_start else None                 # never in the pool
+            self.pools[one] = dict(pool=records, truth=truth)
+        print(f'  {len(jobs)} jobs fitted in {perf_counter()-started:.0f} s', flush=True)
+
+    # --- scores of the state rules ----------------------------------------------------------------------
+
+    def score(self, wanted, candidates, oracle=False):
+        """The state rules' scores of every candidate for each (seed, pairs, warm), kept in ``self.scores``.
+
+        The gap rules are scored twice: against the rival by area, and under the names ``<rule>@image`` against the rival
+        by image distance. The states' tables come from the fit's own model, a batch at a time.
+        """
+        model = X.model_of(self.settings)
+        need = []
+        for one in dict.fromkeys(wanted):
+            if one in self.scores:
+                continue
+            pool = self.pools[one]['pool']
+            said = {by: R.judge(pool, by) for by in ('area', 'image')}
+            states = {} if said['area']['first'] is None else {'first': pool[said['area']['first']]['q']}
+            states.update({by: pool[said[by]['rival']]['q'] for by in said if said[by]['triggered']})
+            if oracle:
+                states['truth'] = S.numbers(self.cases[one[0]].truth).tolist()
+            need.append((one, states))
+            if not states:
+                self.scores[one] = dict(seconds=0., states=0)
+        flat = [(one, name, np.array(q)) for one, states in need for name, q in states.items()]
+        tables = {}
+        for at in range(0, len(flat), CHUNK):
+            part = flat[at:at+CHUNK]
+            started = perf_counter()
+            table, jacobian = model.jacobian_table(np.array([q for _, _, q in part]))
+            share = (perf_counter()-started)/len(part)
+            for (one, name, q), a, b in zip(part, table, jacobian):
+                tables.setdefault(one, {})[name] = (q, a, b, share)
+            for one, states in need:                                             # score and drop the tables as soon as a job is whole
+                if one in tables and len(tables[one]) == len(states):
+                    self._score(one, tables.pop(one), candidates)
+
+    def _score(self, one, tables, candidates):
+        seed, pairs, _ = one
+        case, started, out = self.cases[seed], perf_counter(), {}
+        fitted = {name: t for name, t in tables.items() if name != 'truth'}
+        if 'first' in fitted:
+            first = fitted['first'][:3]
+            out = R.state_scores(np.array(pairs), candidates, case.eta, first, fitted['area'][:3] if 'area' in fitted else None)
+            if 'image' in fitted:
+                other = R.state_scores(np.array(pairs), candidates, case.eta, first, fitted['image'][:3], R.GAP_RULES, hold='line')
+                out.update({f'{rule}@image': values for rule, values in other.items()})
+            for by in ('area', 'image'):
+                if by in fitted:
+                    out[f'existing_gap_{by}'] = float(np.sum(R.stacked(fitted[by][1]-first[1], np.array(pairs), case.eta)**2))
+        seconds = perf_counter()-started+sum(t[3] for t in fitted.values())
+        if 'truth' in tables:                                                    # reads the truth: a reference only
+            q, _, jacobian, _ = tables['truth']
+            A, J = R.stacked(jacobian, np.array(pairs), case.eta), R.pair_rows(jacobian, candidates, case.eta)
+            out['oracle'] = R.outline_information(A, J, q)
+        self.scores[one] = dict(out, seconds=seconds, states=len(fitted))
+
+    # --- one line a pool --------------------------------------------------------------------------------
+
+    def row(self, one):
+        seed, pairs, _ = one
+        case, pool, truth = self.cases[seed], self.pools[one]['pool'], self.pools[one]['truth']
+        said, by_image = R.judge(pool), R.judge(pool, 'image')
+        out = dict(seed=seed, n=len(pairs), pairs=[list(p) for p in pairs], **{k: v for k, v in said.items() if k not in ('first', 'rival')},
+                   two_answers_image=by_image['triggered'],
+                   stops={stop: sum(r['stop'] == stop for r in pool) for stop in X.STOPS}, stationary=sum(r['stationary'] for r in pool),
+                   fit_seconds=float(sum(r['seconds'] for r in pool)), fit_solves=int(sum(r['solves'] for r in pool)),
+                   relative_noise=case.eta/T.echo(case.clean))
+        if said['first'] is not None:
+            answer = pool[said['first']]
+            out.update(answer=dict(q=answer['q'], M=answer['M'], start=answer['start'], passes=answer['passes'], stationary=answer['stationary'],
+                                   **E.errors(S.state(answer['q']), case.truth)))
+            bank = R.judge([r for r in pool if r['start'] < self.count])['first']
+            if bank is not None:
+                out['answer_bank'] = dict(M=pool[bank]['M'], **E.errors(S.state(pool[bank]['q']), case.truth))
+            if said['rival'] is not None:
+                rival = pool[said['rival']]
+                out['rival'] = dict(q=rival['q'], M=rival['M'], **E.errors(S.state(rival['q']), case.truth),
+                                    image_distance=E.image_distance(S.state(answer['q']), S.state(rival['q'])))
+            if by_image['rival'] is not None or (answer['passes'] and by_image['passing'] > 1):
+                others = [S.state(r['q']) for r in pool if r['passes']]
+                out['widest_image_distance'] = float(max(E.image_distance(S.state(answer['q']), other) for other in others))
+            if by_image['rival'] is not None:
+                rival = pool[by_image['rival']]
+                out['rival_image'] = dict(q=rival['q'], M=rival['M'], **E.errors(S.state(rival['q']), case.truth))
+        if truth is not None and truth['valid'] and truth['M'] is not None:
+            out['truth_start'] = dict(M=truth['M'], passes=truth['passes'], **E.errors(S.state(truth['q']), case.truth))
+            out['stuck'] = bool(said['first'] is None or truth['M'] < pool[said['first']]['M']-STUCK)
+        return out
+
+
+def next_pair(arm, one, step, round_, candidates, generator):
+    """(pair, what picked it, whether a gap rule was triggered) for a sequential arm."""
+    seed, pairs, _ = one
+    rule, _, fallback = arm.partition('/')
+    case = round_.cases[seed]
+
+    def simple(name):
+        if name.startswith('fixed:'):
+            return next(p for p in SEQUENCES[name[6:]] if p not in pairs)
+        scores = R.simple_scores(name, np.array(pairs), case.measure(pairs), candidates, generator)
+        return tuple(candidates[R.pick(scores, candidates, pairs)].tolist())
+
+    if rule.startswith('fixed:') or rule in R.SIMPLE_RULES:
+        return simple(rule), rule, None
+    scores = round_.scores[one]
+    if rule in scores:
+        return tuple(candidates[R.pick(scores[rule], candidates, pairs)].tolist()), rule, rule.partition('@')[0] in R.GAP_RULES or None
+    if not fallback:                                                             # no valid state at all, or a gap rule without a fallback
+        return simple('farthest'), 'farthest (no score)', False if rule.partition('@')[0] in R.GAP_RULES else None
+    if fallback in scores:
+        return tuple(candidates[R.pick(scores[fallback], candidates, pairs)].tolist()), fallback, False
+    return simple(fallback), fallback, False
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('name')
+    parser.add_argument('--seeds', default='0-15')
+    parser.add_argument('--arms', nargs='+', required=True)
+    parser.add_argument('--start', default='even', help='the sequence whose first pairs every sequential arm starts with')
+    parser.add_argument('--first', type=int, default=2, help='the number of start pairs')
+    parser.add_argument('--steps', type=int, default=4, help='pairs added after the start')
+    parser.add_argument('--starts', type=int, default=32)
+    parser.add_argument('--grid', type=int, default=2, help='candidates: all pairs of every grid-th angle')
+    parser.add_argument('--layouts', help='a JSON file with more sequences and layouts')
+    parser.add_argument('--device', default=X.DEFAULT.device)
+    parser.add_argument('--allow-confirmation', action='store_true', help='seeds from 1000 on: only after the coordinator said go')
+    args = parser.parse_args()
+    seeds = parse_seeds(args.seeds)
+    if max(seeds) >= S.CONFIRMATION_1[0] and not args.allow_confirmation:
+        raise SystemExit('Seeds from 1000 on are confirmation blocks.')
+    if args.layouts:
+        read_layouts(args.layouts)
+    out = OUT/args.name
+    out.mkdir(parents=True, exist_ok=True)
+    settings = X.Settings(device=args.device)
+    candidates = S.all_pairs(args.grid)
+    commit = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'experiments/choose_next_pair'], capture_output=True, text=True).stdout
+    manifest = dict(seeds=args.seeds, arms=args.arms, start=args.start, first=args.first, steps=args.steps, starts=args.starts, grid=args.grid,
+                    sequences={k: list(v) for k, v in SEQUENCES.items()}, layouts={k: {str(n): list(p) for n, p in v.items()} for k, v in LAYOUTS.items()},
+                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps))
+    (out/'run.json').write_text(json.dumps(dict(manifest, commit=commit, uncommitted=dirty.split('\n')[:-1]), indent=1))
+
+    round_ = Round(seeds, args.starts, settings)
+    start = SEQUENCES[args.start][:args.first]
+    state = {(seed, arm): dict(pairs=start, warm=None) for seed in seeds for arm in args.arms}
+    lines = out/'rows.jsonl'
+    if lines.exists():
+        raise SystemExit(f'{lines} exists: a name is used once.')
+    oracle = 'oracle' in args.arms
+    for step in range(args.steps+1):
+        started = perf_counter()
+        for (seed, arm), now in state.items():
+            if arm.startswith('layout:'):
+                now['pairs'] = LAYOUTS[arm[7:]][args.first+step]
+            now['one'] = (seed, now['pairs'], None if now['warm'] is None else tuple(now['warm']))
+        round_.fit([now['one'] for now in state.values()])
+        last = step == args.steps
+        needs_scores = [now['one'] for (seed, arm), now in state.items()
+                        if not last and not arm.startswith(('fixed:', 'layout:')) and arm.partition('/')[0] not in R.SIMPLE_RULES]
+        round_.score(needs_scores, candidates, oracle)
+        with lines.open('a') as file:
+            for (seed, arm), now in state.items():
+                row = dict(round_.row(now['one']), arm=arm, step=step)
+                if not last and not arm.startswith('layout:'):
+                    generator = np.random.default_rng([20261226, 4, seed, step])
+                    chosen = perf_counter()
+                    pair, by, triggered = next_pair(arm, now['one'], step, round_, candidates, generator)
+                    scores = round_.scores.get(now['one'], {})
+                    uses = not arm.startswith('fixed:') and arm.partition('/')[0] not in R.SIMPLE_RULES
+                    row.update(next=list(pair), picked_by=by, gap_triggered=triggered,
+                               choose_seconds=perf_counter()-chosen+(scores.get('seconds', 0.) if uses else 0.),
+                               choose_states=scores.get('states', 0) if uses else 0)
+                    row.update({name: scores[name] for name in ('existing_gap_area', 'existing_gap_image') if name in scores})
+                    now['pairs'] = now['pairs']+(pair,)
+                now['warm'] = row.get('answer', {}).get('q')
+                file.write(json.dumps(row)+'\n')
+        round_.scores.clear()
+        print(f'step {step}: {len(state)} lines, {perf_counter()-started:.0f} s', flush=True)
+
+
+if __name__ == '__main__':
+    main()

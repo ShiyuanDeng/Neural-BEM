@@ -7,11 +7,12 @@ Antennas sit on a grid of ``ANGLES`` angles. A pair is (i, j): transmitter at an
 The field is reciprocal, so (j, i) is the same number and is not a second measurement; i = j is not allowed.
 
 A shape and a fitted state are E2's ``State`` (outline coefficients c_-K..c_K and the permittivity). A fit works in
-the numbers q of family A of quantify_shape_uncertainty: x0, y0, r, Re/Im c_-1, Re/Im c_-2, log permittivity.
+the 10 numbers q of family C of quantify_shape_uncertainty: x0, y0, r, Re/Im c_-1, Re/Im c_-2, Re/Im c_2, log permittivity.
 
 Truths are E2's distribution (band-2 outlines, mean radius 0.02 to 0.04 m), with the centre drawn in a disc of
 ``CENTRE_RADIUS`` around the ring's centre and the permittivity below 4 times the background (the user: contrast < 4).
-The truth has c_2, which family A has not: the fit's family does not hold the truth exactly.
+Family C holds every band-2 outline, so the truth lies in the fit's family. Family A (no c_2) does not hold it: cutting
+c_2 from the truth of seed 0 leaves an area error of 0.15 and moves the table by 2 noise sizes (26 December 2026).
 
 Tables have the axes (frequency, i, j) and are complex scattered fields. Data of a pair list have the axes
 (frequency, pair), as E2's ``Case.data``.
@@ -23,8 +24,8 @@ from experiments.quantify_shape_uncertainty import family as F
 from experiments.tell_missed_from_ambiguous import line_scene as L
 
 State = L.State
-FAMILY = F.A
-NUMBERS = F.size(FAMILY)                                  # 8
+FAMILY = F.C
+NUMBERS = F.size(FAMILY)                                  # 10
 BACKGROUND_PERMITTIVITY = L.BACKGROUND_PERMITTIVITY       # 4
 FREQUENCIES_HZ = L.FREQUENCIES_HZ                         # 0.4 to 1.2 GHz, five
 RING_RADIUS = 0.30
@@ -135,7 +136,7 @@ def draw_truth(seed):
 
 
 def draw_starts(seed, count):
-    """Random starts q, (count, 8): circles with the centre in the truth's disc, E2's radius range, permittivity
+    """Random starts q, (count, 10): circles with the centre in the truth's disc, E2's radius range, permittivity
     log-uniform over the fit's range. They read the seed only, never the truth."""
     generator = np.random.default_rng([20261226, 3, seed])
     centre = CENTRE_RADIUS*np.sqrt(generator.uniform(size=count))*np.exp(2j*np.pi*generator.uniform(size=count))

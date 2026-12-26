@@ -1,0 +1,85 @@
+"""Checks where a mistake would change an answer: the user's formula, the reading of a pool, the data and the errors.
+
+    PYTHONPATH=solvers:. python -m pytest experiments/choose_next_pair/test_rules.py -q
+"""
+import numpy as np
+
+from experiments.choose_next_pair import rules as R
+from experiments.choose_next_pair import scene as S
+from experiments.choose_next_pair import score as E
+from experiments.choose_next_pair import table as T
+
+
+def direct(A, J, d):
+    """The Profiled Gap by plain least squares on the stacked system, one candidate at a time."""
+    out = []
+    for block, gap in zip(J, d):
+        whole, right = np.vstack((A, block)), np.r_[np.zeros(len(A)), gap]
+        v = np.linalg.lstsq(whole, right, rcond=None)[0]
+        out.append(np.sum((whole@v-right)**2))
+    return np.array(out)
+
+
+def test_profiled_gap_is_the_least_squares_minimum_and_the_formula():
+    generator = np.random.default_rng(1)
+    A, J, d = generator.normal(size=(30, 10)), generator.normal(size=(7, 10, 10)), generator.normal(size=(7, 10))
+    A[:, -1] *= 1e-3                                                             # columns of other sizes, as metres and log permittivity
+    found = R.profiled(A, J, d)
+    np.testing.assert_allclose(found, direct(A, J, d), rtol=1e-9)
+    H = A.T@A                                                                    # the user's second form, H with an inverse
+    written = [gap@np.linalg.solve(np.eye(10)+block@np.linalg.solve(H, block.T), gap) for block, gap in zip(J, d)]
+    np.testing.assert_allclose(found, written, rtol=1e-8)
+
+
+def test_profiled_gap_when_the_measured_rows_leave_directions_free():
+    generator = np.random.default_rng(2)
+    A, J, d = generator.normal(size=(4, 10)), generator.normal(size=(5, 4, 10)), generator.normal(size=(5, 4))
+    np.testing.assert_allclose(R.profiled(A, J, d), 0, atol=1e-12)               # 8 rows, 10 numbers: v reaches any d_a
+    A = np.vstack((A, A, generator.normal(size=(3, 10))))                        # rank 7: 3 directions are free
+    J, d = generator.normal(size=(5, 6, 10)), generator.normal(size=(5, 6))
+    found = R.profiled(A, J, d)
+    np.testing.assert_allclose(found, direct(A, J, d), rtol=1e-9)
+    assert (found > 1e-6).all() and (found < np.einsum('cr,cr->c', d, d)).all()
+
+
+def test_held_directions_leave_the_quantity():
+    g = np.random.default_rng(3).normal(size=10)
+    Z = R.held_back(g)
+    assert Z.shape == (10, 9)
+    np.testing.assert_allclose(g@Z, 0, atol=1e-14)
+    np.testing.assert_allclose(Z.T@Z, np.eye(9), atol=1e-14)
+
+
+def record(q, M, start, passes=True, valid=True):
+    return dict(q=list(q), M=M, start=start, passes=passes, valid=valid)
+
+
+def test_judge_reads_the_pool_from_the_data_alone():
+    circle = lambda radius: np.r_[0., 0., radius, np.zeros(6), np.log(9.)]
+    pool = [record(circle(.030), 12., 0), record(circle(.031), 10., 1), record(circle(.040), 11., 2), record(circle(.020), 9., 3, passes=False),
+            record(circle(.050), np.nan, 4, valid=False)]
+    said = R.judge(pool)
+    assert (said['first'], said['rival'], said['passing'], said['valid']) == (3, None, 3, 4)   # the answer fails the check: no gap rule
+    pool[3] = record(circle(.020), 13., 3)
+    said = R.judge(pool)
+    assert (said['first'], said['rival'], said['two_answers'], said['first_has_rival']) == (1, 3, True, True)   # the farthest in log area
+    assert R.judge(pool[:2])['triggered'] is False                               # two states, the same answer
+    assert R.judge([pool[4]])['first'] is None
+
+
+def test_noise_is_fixed_by_the_pair_and_reads_no_other_value():
+    noise = T.unit_noise(5)
+    np.testing.assert_array_equal(noise, noise.transpose(0, 2, 1))
+    assert not np.array_equal(noise, T.unit_noise(6))
+    pairs = S.all_pairs(6)
+    assert len(pairs) == 66 and S.check_pairs(pairs) is not None
+    np.testing.assert_allclose(R.apart([[0, 6]], [[6, 0], [0, 12], [70, 6]])[0], [0, 6, 2])
+
+
+def test_errors_of_circles():
+    small, large = S.State.circle(.01+.02j, .03, 9.), S.State.circle(.01+.02j, .03*np.sqrt(1.3), 9.)
+    found = E.errors(large, small)
+    np.testing.assert_allclose([found['area_error'], found['excess'], found['missing']], [.3, .3, 0], atol=1e-9)
+    np.testing.assert_allclose(found['image_error'], np.sqrt(.3), atol=1e-9)
+    assert E.differs(small, large) and not E.differs(small, S.State.circle(0, .031, 9.))
+    assert E.errors(small, small)['image_error'] < 1e-12

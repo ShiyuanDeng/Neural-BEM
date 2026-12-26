@@ -18,13 +18,14 @@ The job ends with a rule that does better on shapes it was never tuned on, or wi
 | Body | one, uniform background of permittivity 4, body 5 to 15 (ratio below 4) | user: contrast below 4 |
 | Shapes | E2's draw: band-2 outline, mean radius 0.02 to 0.04 m; centre uniform in a 0.10 m disc | mine, near E2 |
 | Frequencies | E2's five, 0.4 to 1.2 GHz; a pair gives 10 real numbers | mine |
-| Noise | 5%: one size a case, 5% of the RMS of the clean real numbers of all pairs | user: 5% |
-| Fit | 8 numbers: family A of `quantify_shape_uncertainty` (centre, radius, ellipse, three-lobed part) and log permittivity | ours |
+| Noise | 5%: ONE absolute size for every shape, 4.445e-4, which is 5% of the typical echo of development seeds 0 to 63 | user: 5%; coordinator: one size |
+| Fit | 10 numbers: family C of `quantify_shape_uncertainty` (centre, radius, ellipse, both second-order parts) and log permittivity | ours |
 | Valid state | simple outline, within 0.22 m of the centre, permittivity 4.2 to 16 | ours |
 | Passes | valid and misfit at most the 95% chi-square point of the count (E2's line) | E2's |
-| Differ | areas 1.3 times apart or more (E2's) ; the image distance is reported beside it | E2's |
+| Differ | areas 1.3 times apart or more (E2's); also counted by the image distance of the two maps, 0.5 or more | E2's; mine |
 
-- The truth has a `c_2` term that family A has not. The fit favours bodies inside the family; truths are not.
+- Changed at 02:58 UTC, before any run: family C instead of A. The truth has a `c_2` term that family A has not; cutting it from seed 0 left an area error of 0.15 and moved the table by 2 noise sizes. With C every truth lies in the fit's family, so the fit favours these bodies.
+- The noise size is the same for every shape, like a receiver's floor, so it tells nothing about unopened pairs. A shape's relative noise is then 2.6% to 25% (median 5%) and is reported.
 - Data: `modal_muller` in table mode, checked at twice its resolution and against nodal Kress at 256 nodes, both to 1e-8.
   Fit: `investigator-fits`' own batched nodal model at another node count. So data and fits share neither route nor node count.
 - No rule reads the truth or a pair that is not yet measured: a rule gets `case.measure(pairs)` only.
@@ -33,7 +34,7 @@ The job ends with a rule that does better on shapes it was never tuned on, or wi
 
 | File | Owner | Holds |
 |---|---|---|
-| `scene.py`, `table.py`, `score.py`, `rules.py`, round scripts | `investigator-pairs` | scene, truths, starts, data, errors, the rules |
+| `scene.py`, `table.py`, `score.py`, `rules.py`, `standin.py`, `run_round.py`, `report.py`, `test_rules.py` | `investigator-pairs` | scene, truths, starts, data, errors, the rules |
 | `model.py`, `fitter.py`, their round-0 scripts | `investigator-fits` | `predict`, `jacobian_table`, `fit`, `fit_many` |
 
 Interface, agreed by message at 02:50 UTC:
@@ -43,8 +44,8 @@ Interface, agreed by message at 02:50 UTC:
 - Data of a pair list: axes (frequency, pair). Real rows: real parts, then imaginary parts (`scene.rows`).
 - `model.predict(q)` gives (F, 72, 72), a batch (B, F, 72, 72); `model.jacobian_table(q)` gives (F, 72, 72, 8).
 - `fitter.fit(pairs, y, eta, starts, settings)` and `fit_many(jobs)` return one record a start:
-  `q, state, M, N, valid, problem, passes, stationary, predicted_drop, gradient_norm, iterations, solves, seconds, start, stop`.
-- Until `model.py` exists the rules use a stand-in: `modal_muller` with its own derivative.
+  `q, state, M, N, valid, problem, passes, stationary, predicted_drop, gradient_norm, steps, solves, seconds, start, stop` and more.
+- The rules read state tables from `model.jacobian_table`; `table.modal_jacobian` (the data's route) is the stand-in and second opinion.
 
 ## Round 0, the practice check
 
@@ -57,6 +58,18 @@ Development seeds only, small first (16 shapes, then more if the time for one ca
 
 `investigator-fits` runs 1 to 4 with its fitter. I build the data, the errors and the rules, and score every rule on the same pools.
 If there is no rival or nothing to gain, the scene or the start changes (fewer frequencies, smaller bodies, other start pairs), with the reason written down.
+
+## Decided after the reviews (coordinator, 03:00 to 03:10 UTC), for round 1 on
+
+- Best fixed layout: chosen for each total number of pairs, once with the common start pairs kept and once with all pairs free. Both are shown; the free one is the main comparison.
+- Read-outs: area error first, image error second with its own interval. If they disagree, the claim is on area error and the disagreement is reported as a limit of the rule; a rule that is worse in image error is not called better.
+- Beside each mean: the median, the share of shapes with area error below 0.10, and the same comparison on the shapes where no arm was stuck.
+- The answer of a pool is its valid state of lowest misfit, in every arm, without the truth. A rule's extra starts and solves count in its run time.
+- A rival is named from the data alone: passing states ordered by misfit, then start index; "two answers" compares the extremes; how often the best-fitting state itself has a rival is reported. Zero passing states, no rival and an invalid end all leave the shape in the comparison (the rule's fallback picks).
+- The user's formula: both Jacobians at state 1, every number free, no prior and no damping; checked against plain least squares, a rank-deficient case included (`test_rules.py`). It has its own line in every round's table, with the share of picks where it was triggered.
+- Starts: one bank a shape, drawn once and sliced. Noise fixed by shape and pair. Each arm is refitted on its own pairs and pays its own time.
+- Confirmation: one primary claim, precision: lower area error than the free best fixed layout, 95% paired interval below zero. Speed is a second claim with an allowed loss in area error fixed beforehand; the number is proposed after the development rounds.
+- Test still owed before round 1: with the opened values fixed, changing hidden values changes no pool and no pick.
 
 ## Rules
 
