@@ -97,7 +97,7 @@ def main(run, figures):
     row = {row['seed']: row for row in read('poorer_close6_f4_[0-9]*.json')}[15]
     truth, final = S.draw_truth(15), S.state(np.array(row['final']['q']))
     panel(axes[2], 'Separate rivals', 'six close pairs, 1.2 GHz only:\nseparate minima fit; one is near the truth',
-          f"shape 15: the lowest misfit belongs to a body\n{final.area/truth.area:.0f} times too large. Separate rivals in 7 of 16\nshapes here.", P.LAYOUTS['close6'], (0., 0.), 0.2, 'upper right')
+          f"shape 15: the lowest misfit belongs to a body\n{final.area/truth.area:.0f} times too large. Separate rivals in 14 of 32\nshapes here.", P.LAYOUTS['close6'], (0., 0.), 0.2, 'upper right')
     outline(axes[2], truth, MUTED, dashed=True), outline(axes[2], final, ANSWER)
     for other in row['others']:
         outline(axes[2], S.state(np.array(other['q'])), OTHER, width=1.6)

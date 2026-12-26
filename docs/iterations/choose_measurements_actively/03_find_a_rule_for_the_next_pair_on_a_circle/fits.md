@@ -10,7 +10,7 @@ Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter
 1. **Fitter.** A batched fit on the card does one full 32-start search of a shape in 0.45 s (10.6 s on one CPU thread). Its fields agree with the data route to 2e-12 noise sizes.
 2. **Mirror twin.** Pairs with the same i + j share a mirror line; a layout that shares one cannot tell the body from its mirror image. Area cannot see it; the image can.
 3. **Two rival states are rare here.** Without a shared mirror line: 3 of 160 shapes. With five frequencies the doubt is one wide valley (image spread 0.66 at two pairs), not two answers.
-   Separate rivals appear only when the low frequencies are left out (1.2 GHz alone: 7 of 16 shapes with six pairs).
+   Separate rivals appear only when the low frequencies are left out (1.2 GHz alone: 14 of 32 shapes with six pairs).
 4. **The ceiling.** On one noise draw the best next pair looked 68% better than an average one. That was luck: on new noise the same pick is an average pair.
    Scored fairly, a pick that knew the truth wins about a fifth over one good fixed pair, at the third pair and at the fifth alike.
    Planning by refits does not reach it: with the fitted state, its valley or draws from the data as stand-in truths, the pick ends at the fixed pair, at 12 to 20 times the cost of a search.
@@ -290,7 +290,7 @@ Source: `round0/poorer_report.json` (code `poorer.py`, `valley.py`). Each shape:
 | three frequencies | 12 | 32 | 1 | 0.56, 0.69, 0.78 | 1.18, 1.23, 1.66 | 0.31 |
 | two frequencies (0.4 and 1.2 GHz) | 8 | 48 | 15 | 0.80, 0.90, 1.09 | 1.40, 1.68, 2.24 | 2.7 |
 | one frequency (0.8 GHz) | 4 | 64 | 64 | 1.10, 1.27, 1.37 | 1.59, 1.93, 2.81 | 2.3 |
-| four pairs, five frequencies | 40 | 16 | 0 | 0.37, 0.44, 0.53 | 1.06, 1.11, 1.22 | 0.08 |
+| four pairs, five frequencies | 40 | 64 | 0 | 0.36, 0.41, 0.55 | 1.07, 1.11, 1.17 | 0.07 |
 
 - No mirror twin anywhere: the start has no shared line.
 - **While the data are more than the unknowns there is no second answer, only one valley.** 0 of 64 shapes at five frequencies, 1 of 32 at three.
@@ -301,26 +301,26 @@ Source: `round0/poorer_report.json` (code `poorer.py`, `valley.py`). Each shape:
 
 ### 5.2 Enough data, few frequencies (asked by `investigator-pairs`)
 
-Pairs are the first of the fixed close order (0,2),(24,26),(48,50),(12,14),(36,38),(60,62),(6,8),(30,32). First 16 shapes.
-"Far end" counts a passing end at least 0.5 from the chosen one with no passing way found to it, stationary or not.
+Pairs are the first of the fixed close order (0,2),(24,26),(48,50),(12,14),(36,38),(60,62),(6,8),(30,32). Shapes 0 to 31.
+"Far end" counts a passing end at least 0.5 from the chosen one with no passing way found to it, stationary or not (for the first three rows on shapes 16 to 31 only).
 
-| Frequencies | Pairs | Real numbers | A passing end | A separate far minimum | Far end, no way to it | Median area error |
+| Frequencies | Pairs | Real numbers | A passing end, of 32 | A separate far minimum, of 32 | Far end, no way to it | Median area error |
 |---|---|---|---|---|---|---|
-| 0.8 GHz | 6 | 12 | 16 | 1 | not counted | 0.18 |
-| 0.8 GHz | 8 | 16 | 15 | 0 | not counted | 0.13 |
-| 1.2 GHz | 6 | 12 | 13 | 7 | not counted | 2.3 |
-| 1.2 GHz | 8 | 16 | 7 | 1 | 3 of 7 | 1.9 |
-| 0.4 + 1.2 GHz | 3 | 12 | 16 | 2 | 7 of 16 | 0.20 |
-| 0.4 + 1.2 GHz | 4 | 16 | 16 | 0 | 2 of 16 | 0.15 |
-| 0.4 + 1.2 GHz | 6 | 24 | 14 | 0 | 2 of 14 | 0.10 |
-| 1.0 + 1.2 GHz | 3 | 12 | 13 | 5 | 9 of 13 | 0.31 |
-| 1.0 + 1.2 GHz | 4 | 16 | 9 | 1 | 2 of 9 | 0.94 |
-| 1.0 + 1.2 GHz | 6 | 24 | 11 | 0 | 0 of 11 | 0.08 |
+| 0.8 GHz | 6 | 12 | 32 | 3 | 8 of 16 | 0.22 |
+| 0.8 GHz | 8 | 16 | 31 | 0 | 2 of 16 | 0.13 |
+| 1.2 GHz | 6 | 12 | 25 | 14 | 10 of 12 | 1.9 |
+| 1.2 GHz | 8 | 16 | 17 | 3 | 7 of 17 | 1.5 |
+| 0.4 + 1.2 GHz | 3 | 12 | 32 | 2 | 12 of 32 | 0.18 |
+| 0.4 + 1.2 GHz | 4 | 16 | 32 | 1 | 6 of 32 | 0.17 |
+| 0.4 + 1.2 GHz | 6 | 24 | 30 | 1 | 4 of 30 | 0.09 |
+| 1.0 + 1.2 GHz | 3 | 12 | 25 | 10 | 16 of 25 | 0.35 |
+| 1.0 + 1.2 GHz | 4 | 16 | 22 | 3 | 6 of 22 | 0.18 |
+| 1.0 + 1.2 GHz | 6 | 24 | 23 | 1 | 2 of 23 | 0.08 |
 
-- Separate rivals need a high frequency without a low one. At 0.8 GHz there are none. At 1.2 GHz alone they are in 7 of 16 shapes with six pairs.
-- They go away with more pairs: with two high frequencies, 5 to 9 of 16 at three pairs, none at six.
-- In the same settings the search fails as often as rivals appear: no passing end in 3 to 9 of 16 shapes, though the fit from the truth passes in all 16.
-  At 1.2 GHz with six pairs it misses the truth's basin in 8 of 16; the ends that do pass are wrong answers that fit (area error 2.3).
+- Separate rivals need a high frequency without a low one. At 0.8 GHz there are few (3 of 32, none with eight pairs). At 1.2 GHz alone they are in 14 of 32 shapes with six pairs.
+- They go away with more pairs: with two high frequencies, 10 of 32 at three pairs, 3 at four, 1 at six.
+- In the same settings the search fails as often as rivals appear: no passing end in 7 to 15 of 32 shapes, though the fit from the truth passes in all 32.
+  At 1.2 GHz with six pairs it misses the truth's basin in 8 of the first 16; the ends that do pass are wrong answers that fit (area error 2.3 there). The next three lines are from those 16 shapes.
 - The stage order does not cure that: ellipse stage frees 1 and loses 2; all free frees 2 and loses 7; a second search around the best end frees 2 and loses none.
   More starts help here: with 128 the truth's basin is found in 12 of 16 and the median area error falls from 2.3 to 1.2, at four times the cost.
 - The wrong ends are real rivals: several centimetres off, larger and weaker bodies. In 3 of 16 shapes one fits better than the fit from the truth.
