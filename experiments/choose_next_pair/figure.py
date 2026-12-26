@@ -26,8 +26,8 @@ SURFACE, INK, MUTED, SPINE = '#fcfcfb', '#0b0b0b', '#52514e', '#c9c8c2'
 BLUE, ORANGE, GREEN, AMBER = '#2a78d6', '#eb6834', '#1baf7a', '#eda100'
 FIGURES = Path('docs/iterations/choose_measurements_actively/03_find_a_rule_for_the_next_pair_on_a_circle/figures')
 
-RULE_NAMES = {'information': 'information gain', 'information@valley': 'information gain,\nmean over the valley',
-              'profiled@valley': "the user's formula\non the valley's ends", 'raw@valley': "raw gap between\nthe valley's ends",
+RULE_NAMES = {'information': 'information gain', 'information@valley': 'information gain, mean over the\nanswer and two nearby states',
+              'profiled@valley': "the user's formula\non two nearby states", 'raw@valley': "raw gap between\ntwo nearby states",
               'aimed': 'close pair aimed at\nthe fitted centre', 'oracle': "truth's linear model\n(reads the truth)"}
 
 
@@ -45,7 +45,7 @@ def style(axis, title, detail):
 def by_pairs(axis, decisive, control, detail):
     rows = [r for name in list(decisive)+list(control or []) if (OUT/name/'rows.jsonl').exists() for r in P.read(name)]
     seeds = sorted({r['seed'] for r in rows})
-    arms = [('layout:free', 'fixed layout of each count', BLUE, '-'), ('information@valley', 'rule: information gain,\nmean over the valley', GREEN, '-'),
+    arms = [('layout:free', 'fixed layout of each count', BLUE, '-'), ('information@valley', 'rule: information gain, mean over\nthe answer and two nearby states', GREEN, '-'),
             ('given:swapped', "control: another shape's picks", ORANGE, '-'), ('random', 'control: random pairs', AMBER, '-'),
             ('oracle', "truth's linear model (reads the truth)", MUTED, (0, (6, 4)))]
     ends = []
@@ -70,7 +70,7 @@ def by_pairs(axis, decisive, control, detail):
     for (value, text, colour), y in zip(ends, low):
         axis.annotate(text, (6, value), xytext=(9, (y-value)*points), textcoords='offset points', fontsize=8.5, color=INK, va='center')
     axis.set_xlabel('number of pairs (the first three are fixed)', fontsize=9, color=MUTED)
-    axis.set_ylabel('mean area error', fontsize=9, color=MUTED)
+    axis.set_ylabel('mean area error (each value cut at 2)', fontsize=9, color=MUTED)
     axis.grid(axis='y', color=SPINE, lw=0.6, alpha=0.6)
     axis.set_axisbelow(True)
     axis.legend(frameon=False, fontsize=8, labelcolor=INK, loc='lower left', handlelength=2.2)
@@ -78,7 +78,7 @@ def by_pairs(axis, decisive, control, detail):
     if all((arm, n, seed) in at for arm in ('layout:free', 'information@valley') for n in (4, 5, 6) for seed in seeds):
         gap = P.interval([np.mean([P.value(at['information@valley', n, seed], 'area_error')-P.value(at['layout:free', n, seed], 'area_error') for n in (4, 5, 6)]) for seed in seeds])
         axis.text(0.98, 0.97, f'rule less fixed layouts, pairs 4 to 6:\n{gap[0]:+.3f} [{gap[1]:+.3f}, {gap[2]:+.3f}] (95%)', transform=axis.transAxes, ha='right', va='top', fontsize=8.5, color=INK)
-    style(axis, 'Pairs 4 to 6: the rule against fixed layouts', detail.format(shapes=len(seeds)))
+    style(axis, 'A  Pairs 4 to 6: the rule against fixed layouts', detail.format(shapes=len(seeds)))
 
 
 def third_pair(axis):
@@ -95,7 +95,6 @@ def third_pair(axis):
     average = np.mean([t['average']-t['untuned'] for t in table.values()])
     at = np.arange(len(rows))[::-1]
     axis.axvline(0, color=MUTED, lw=1.5, ls=(0, (6, 4)), zorder=1)
-    axis.text(0, len(rows)-0.42, 'fixed pair (48,50)', fontsize=8, color=MUTED, ha='center', va='bottom')
     for y, (name, mean, low, high, reads_truth) in zip(at, rows):
         colour = MUTED if reads_truth else BLUE
         axis.plot([low, high], [y, y], color=colour, lw=2, solid_capstyle='round', zorder=2)
@@ -111,7 +110,7 @@ def third_pair(axis):
     axis.set_xlabel('area error after the third pair, less the fixed pair [95%]', fontsize=9, color=MUTED)
     axis.grid(axis='x', color=SPINE, lw=0.6, alpha=0.6)
     axis.set_axisbelow(True)
-    style(axis, 'Third pair: no pick beats one good fixed pair', f'{len(table)} shapes, each pick scored on six fresh noise draws; left of the line is better')
+    style(axis, 'B  Third pair: no pick beats one good fixed pair', f'{len(table)} shapes, six fresh noise draws a pick; dashed: the fixed pair (48,50); left is better')
 
 
 def room(axis):
@@ -134,7 +133,7 @@ def room(axis):
     axis.set_xlabel("room for a per-shape pick, % of the best fixed pair's error [95%]", fontsize=9, color=MUTED)
     axis.grid(axis='x', color=SPINE, lw=0.6, alpha=0.6)
     axis.set_axisbelow(True)
-    style(axis, 'How much a per-shape pick could win', 'third pair, linear model at the truth, 96 shapes a setting')
+    style(axis, 'C  How much a per-shape pick could win', 'third pair, linear model at the truth, 96 shapes a setting')
 
 
 def main():

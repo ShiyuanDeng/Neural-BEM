@@ -239,6 +239,8 @@ Frozen from this commit until the confirmation's report is written; nothing in t
 | Lines | `confirm_report.py` | primary and bands as above; `BAND = 0.01`; `COUNTS = (4, 5, 6)`; 10,000 resamples |
 | Launcher | `confirm.sh` with its defaults | dry run on development seeds 392 to 519: rounds.md, "Dry run" |
 
+Correction after the run (`reviewer-codex`, 07:55 UTC; no number changes): the rule's "two ends of its valley" are two states estimated from a linear model round the answer (`rules.valley_ends`), never refitted or checked to fit the data; `valley.py` is not used by the rule.
+
 Expected time from the dry run: 35 to 40 minutes on two GPU slots. If the run breaks, it is resumed with `--resume` from its last whole step, never restarted under a new name, and the break is reported.
 
 
