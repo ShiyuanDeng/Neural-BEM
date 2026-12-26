@@ -181,3 +181,23 @@ With the answer from the bank starts only: the primary +0.002 [-0.011, +0.019], 
 **What follows.** For the pick at five frequencies the answer is a fixed layout. The swapped-picks control still runs on these shapes (does the rule's better median come from the shape or from a better spread of pairs?). Open lines: the stop rule, one frequency where separate answers exist (round 3), the mirrored start, a fixed order with one wide pair (`layout-helper`).
 
 Evidence: `round2_three_fixed_then_rule/` (rows, `tables.md`), `checks/blind_three_fixed.json` (same: true).
+
+### Part 5: the swapped-picks control, and a fixed order with a wide pair
+
+**Tried.** (1) The coordinator's control on the 128 shapes of part 4: each shape gets the pairs 4 to 6 that the rule picked for the shape 37 places further on; start pairs, noise, starts and the carried answer are the shape's own (run `round2_swapped_picks`). It tells adaptation from "a good spread of pairs". (2) `layout-helper`, by fits on seeds 100 to 163: the kept order with one wide pair (60, 90, 120 or 150 degrees) at the fourth or at the sixth place, because the greedy sequence with the truth picks wide pairs in half of the shapes after the third pair.
+
+**What happened.** Mean / median area error / share below 0.10:
+
+| Arm | n=4 | n=5 | n=6 | mean over n = 4 to 6 |
+|---|---|---|---|---|
+| free layout of each count | 0.126 / 0.091 / 0.56 | 0.112 / 0.071 / 0.64 | 0.101 / 0.064 / 0.63 | 0.113 |
+| the rule's own picks | 0.150 / 0.076 / 0.65 | 0.106 / 0.064 / 0.65 | 0.094 / 0.062 / 0.66 | 0.117 |
+| the rule's picks for another shape | 0.134 / 0.088 / 0.55 | 0.121 / 0.078 / 0.63 | 0.110 / 0.066 / 0.61 | 0.122 |
+
+1. The rule's own picks less another shape's picks: -0.005 [-0.020, +0.012]; better in 64% of the shapes. At the fifth and sixth pair its own picks are 0.015 lower (0.106 against 0.121, 0.094 against 0.110); at the fourth the two shapes with failed searches turn it round.
+2. Another shape's picks less the free layouts: +0.008 [-0.001, +0.019]. So the rule's picks are no better spread than the fixed layout; what the rule has over the fixed layout at the fifth and sixth pair comes from the shape.
+3. Wide pairs (`layouts.md`): at the fourth place all four are worse (0.114 to 0.134 against 0.099 at n = 4, and still worse at n = 5 and 6). At the sixth place they tie (0.077 to 0.086 against 0.081; the best -0.003 [-0.013, +0.004]). No fixed order with a wide pair wins; `fixed_layouts.json` is unchanged.
+
+**Reading.** The adaptation is real in kind and small in size, as `investigator-fits`' split of the fair table says: the rule's own picks beat its picks for another shape in most shapes, by about a tenth at the later pairs, and one failed search costs more than that. The confirmation on unopened shapes (plan, section "Confirmation") reads this in bands fixed beforehand, with the truth-free mend of failed searches on for every arm.
+
+Evidence: `round2_swapped_picks/` (rows, `against_rule.md`), `layout-helper`'s `layouts.md`.
