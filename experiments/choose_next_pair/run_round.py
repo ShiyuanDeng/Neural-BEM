@@ -72,6 +72,7 @@ class Round:
         self.cases = cases or {seed: T.make_case(seed) for seed in seeds}
         self.bank = {seed: S.draw_starts(seed, starts) for seed in seeds}
         self.count, self.settings, self.truth_start = starts, settings, truth_start
+        self.many = False                                                        # whether the rules for several rivals are scored
         self.pools, self.scores = {}, {}
 
     # --- fits ---------------------------------------------------------------------------------------
@@ -110,6 +111,10 @@ class Round:
             said = {by: R.judge(pool, by) for by in ('area', 'image')}
             states = {} if said['area']['first'] is None else {'first': pool[said['area']['first']]['q']}
             states.update({by: pool[said[by]['rival']]['q'] for by in said if said[by]['triggered']})
+            if self.many:                                                        # every separate answer besides state 1
+                apart = R.separate(pool)
+                if len(apart) > 1 and apart[0] == said['area']['first']:
+                    states.update({f'apart{number}': pool[k]['q'] for number, k in enumerate(apart[1:], 1)})
             if oracle:
                 states['truth'] = S.numbers(self.cases[one[0]].truth).tolist()
             need.append((one, states))
@@ -157,6 +162,9 @@ class Round:
             if 'image' in fitted:
                 other = R.state_scores(np.array(pairs), candidates, case.eta, first, fitted['image'][:3], R.GAP_RULES, hold='line')
                 out.update({f'{rule}@image': values for rule, values in other.items()})
+            apart = [fitted[name][:3] for name in sorted(fitted) if name.startswith('apart')]
+            if apart:
+                out.update(R.committee_scores(np.array(pairs), candidates, case.eta, [first]+apart), separate=1+len(apart))
             for by in ('area', 'image'):
                 if by in fitted:
                     out[f'existing_gap_{by}'] = float(np.sum(R.stacked(fitted[by][1]-first[1], np.array(pairs), case.eta)**2))
@@ -209,6 +217,7 @@ def next_pair(arm, one, step, round_, candidates, generator):
     seed, pairs, _ = one
     rule, _, fallback = arm.partition('/')
     case = round_.cases[seed]
+    gap_rule = rule.partition('@')[0] in R.GAP_RULES+R.MANY_RULES
 
     def simple(name):
         if name.startswith('fixed:'):
@@ -226,9 +235,9 @@ def next_pair(arm, one, step, round_, candidates, generator):
         return tuple(candidates[R.pick(R.aimed_scores(pool[first]['q'], np.array(pairs), candidates), candidates, pairs)].tolist()), rule, None
     scores = round_.scores[one]
     if rule in scores:
-        return tuple(candidates[R.pick(scores[rule], candidates, pairs)].tolist()), rule, rule.partition('@')[0] in R.GAP_RULES or None
+        return tuple(candidates[R.pick(scores[rule], candidates, pairs)].tolist()), rule, gap_rule or None
     if not fallback:                                                             # no valid state at all, or a gap rule without a fallback
-        return simple('farthest'), 'farthest (no score)', False if rule.partition('@')[0] in R.GAP_RULES else None
+        return simple('farthest'), 'farthest (no score)', False if gap_rule else None
     if fallback in scores:
         return tuple(candidates[R.pick(scores[fallback], candidates, pairs)].tolist()), fallback, False
     return simple(fallback), fallback, False
@@ -263,7 +272,7 @@ def advance(round_, state, step, last, first, candidates, oracle=False):
             pick = dict(next=list(pair), picked_by=by, gap_triggered=triggered,
                         choose_seconds=perf_counter()-chosen+scores.get('seconds', 0.)+(scores['valley_seconds'] if valley else 0.),
                         choose_states=scores.get('states', 0)+2*valley,
-                        **{name: scores[name] for name in ('existing_gap_area', 'existing_gap_image', 'valley') if name in scores})
+                        **{name: scores[name] for name in ('existing_gap_area', 'existing_gap_image', 'valley', 'separate') if name in scores})
             now['pairs'] = now['pairs']+(pair,)
         pool = round_.pools[one]['pool']
         answer = R.judge(pool)['first']
@@ -308,6 +317,7 @@ def main():
     manifest_file.write_text(json.dumps(dict(manifest, commit=commit, uncommitted=dirty.split('\n')[:-1]), indent=1))
 
     round_ = Round(seeds, args.starts, settings)
+    round_.many = any(arm.partition('/')[0] in R.MANY_RULES for arm in args.arms)
     state = first_state(seeds, args.arms, args.start, args.first)
     lines, first_step = out/'rows.jsonl', 0
     if lines.exists():                                                           # go on after the last whole step

@@ -112,3 +112,22 @@ def test_overlap_never_raises_and_the_grid_count_agrees_with_the_exact_areas():
     parts = E._parts(crossing, a)
     assert all(np.isfinite(parts)) and min(parts) >= 0 and np.isfinite(E.image_distance(crossing, a))
     assert np.isclose(E._parts(a, a)[2], E.polygon(a).area, rtol=1e-9) and E._parts(a, a)[0] < 1e-9*a.area
+
+
+def test_committee_of_two_orders_the_candidates_as_the_gap_and_saturates():
+    generator = np.random.default_rng(5)
+    gaps = generator.uniform(0, 30, size=40)
+    two = np.zeros((2, 2, 40))
+    two[0, 1] = two[1, 0] = gaps
+    found = R.told_apart(two)
+    assert (np.argsort(found) == np.argsort(gaps)).all() and found.max() < np.log(2)
+    far = np.full((4, 4, 3), 1e4)
+    far[np.arange(4), np.arange(4)] = 0
+    np.testing.assert_allclose(R.told_apart(far), np.log(4), atol=1e-9)
+    np.testing.assert_allclose(R.told_apart(np.zeros((3, 3, 5))), 0, atol=1e-12)
+    # three states: a pair that splits all three beats a pair that splits one from two with a far larger gap
+    three = np.zeros((3, 3, 2))
+    three[:, :, 0] = 40*(1-np.eye(3))
+    three[0, 1:, 1] = three[1:, 0, 1] = 4000
+    found = R.told_apart(three)
+    assert found[0] > found[1]

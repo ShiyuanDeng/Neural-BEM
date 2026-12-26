@@ -105,12 +105,40 @@ def practice(rows, arm):
     return '\n'.join(lines)
 
 
+def rival_kinds(rows, reference, near=0.05):
+    """Per step of the reference arm: how often the pool has a rival by image, and whether that rival is the mirror twin
+    of the answer (within ``near`` in image distance), where the pairs share a mirror line. For the mirrored start."""
+    from . import scene as S, score as E, valley as V
+    lines = ['| n | pairs share a mirror line | rival by image | of those: the mirror twin | another state | median distance of the rival from the exact twin |', '|---|---|---|---|---|---|']
+    kinds = {}
+    for step in sorted({r['step'] for r in rows}):
+        own = [r for r in rows if r['arm'] == reference and r['step'] == step]
+        shared = rival = twins = 0
+        apart = []
+        for r in own:
+            angle = V.mirror_angle(r['pairs'])
+            shared += angle is not None
+            if 'rival_image' not in r:
+                continue
+            rival += 1
+            if angle is not None:
+                distance = E.image_distance(S.state(r['rival_image']['q']), V.mirrored(S.state(r['answer']['q']), angle))
+                apart.append(distance)
+                twins += distance < near
+                kinds[r['seed'], step] = 'twin' if distance < near else 'other'
+            else:
+                kinds[r['seed'], step] = 'other'
+        lines.append(f'| {own[0]["n"]} | {shared} of {len(own)} | {rival} | {twins} | {rival-twins} | {np.median(apart) if apart else float("nan"):.3f} |')
+    return '\n'.join(lines), kinds
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('name')
     parser.add_argument('--reference', default='fixed:even')
     parser.add_argument('--also', nargs='*', default=[], help='other runs on the same shapes, starts and noise: their arms are added')
     parser.add_argument('--steps', type=int, help='read only the steps up to this one (a run that is not finished)')
+    parser.add_argument('--rivals', action='store_true', help='also label each rival: mirror twin or another state')
     args = parser.parse_args()
     rows = read(args.name)
     for other in args.also:
@@ -128,6 +156,13 @@ def main():
              text(rows, args.reference, keep=set(free), title='Shapes where no arm was stuck') if len(free) > 1 else '',
              text(rows, args.reference, answer='answer_bank', title='All shapes, answer from the bank starts only'),
              f'### Pools of `{args.reference}`', '', practice(rows, args.reference), '']
+    if args.rivals:
+        table, kinds = rival_kinds(rows, args.reference)
+        parts += [f'### Rivals of `{args.reference}`', '', table, '']
+        for kind in ('twin', 'other'):
+            keep = {seed for (seed, step), k in kinds.items() if step == 0 and k == kind}
+            if len(keep) > 1:
+                parts.append(text(rows, args.reference, keep=keep, title=f'Shapes whose first rival is {"the mirror twin" if kind == "twin" else "another state"}'))
     out = '\n'.join(parts)
     (OUT/args.name/'tables.md').write_text(out)
     print(out)

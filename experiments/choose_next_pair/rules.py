@@ -50,6 +50,8 @@ GAP_RULES = ('profiled', 'held', 'raw', 'mixture')
 IMAGE_LINE = 0.5                                          # image distance from which two maps differ
 STATE_RULES = GAP_RULES+('information', 'area_information', 'outline_information')
 SIMPLE_RULES = ('random', 'even', 'farthest', 'echo')
+MANY_RULES = ('committee', 'committee_profiled', 'committee_mixture')   # the gap rules for more than two rivals
+MOST_RIVALS = 6
 CHEAP_RULES = ('aimed',)                                  # read the answer's centre and no table
 CLOSE, UNSEEN = 2, 6                                      # a close pair is 10 degrees wide; a direction within 30 degrees of a measured pair's is seen
 
@@ -91,6 +93,22 @@ def judge(pool, by='area'):
         if out['two_answers']:
             out.update(rival=rival, triggered=True, first_has_rival=own)
     return out
+
+
+def separate(pool, most=MOST_RIVALS):
+    """The separate answers of a pool, as indices: the passing states in the order of their misfit, each one kept when
+    its map is ``IMAGE_LINE`` or more from every one kept before it. The first is the pool's answer when that passes."""
+    passing = sorted((k for k, r in enumerate(pool) if r['valid'] and r['passes'] and r['M'] is not None and np.isfinite(r['M'])),
+                     key=lambda k: (pool[k]['M'], pool[k]['start']))
+    kept, states = [], []
+    for k in passing:
+        state = S.state(pool[k]['q'])
+        if all(E.image_distance(state, other) >= IMAGE_LINE for other in states):
+            kept.append(k)
+            states.append(state)
+            if len(kept) == most:
+                break
+    return kept
 
 
 # --- rows -----------------------------------------------------------------------------------------
@@ -233,6 +251,43 @@ def state_scores(pairs, candidates, eta, first, rival=None, rules=STATE_RULES, h
         out['held'] = profiled(A2@Z, J2@Z, -d)
     if 'mixture' in rules:
         out['mixture'] = label_information(profiled(A, J, d))+(information(A, J)+information(A2, J2))/2
+    return out
+
+
+def told_apart(gaps):
+    """How well a pair tells K equally likely states apart, from their gaps (K, K, candidates) in noise units squared:
+    the pairwise lower bound of the information about which state is true, -mean_k log mean_l exp(-gap_kl / 8).
+    It is 0 without gaps and log K once every two states are far apart, so a gap counts only until two states are told
+    apart. For two states it orders the candidates as the gap itself does."""
+    return -np.log(np.exp(-np.asarray(gaps)/8).mean(1)).mean(0)
+
+
+def committee_scores(pairs, candidates, eta, states, rules=MANY_RULES):
+    """The gap rules for several rivals. ``states``: (q, table, jacobian) of each separate answer of the pool.
+
+    ``committee`` uses the raw gap of every two states, ``committee_profiled`` the user's Profiled Gap of state l seen
+    from state k (J and H at state k, every number free), ``committee_mixture`` adds the mean information gain inside the
+    states. With two states the first two pick as ``raw`` and as the two-sided ``profiled`` do.
+    """
+    rows = [pair_rows(table, candidates, eta) for _, table, _ in states]
+    A = [stacked(jacobian, pairs, eta) for _, _, jacobian in states]
+    J = [pair_rows(jacobian, candidates, eta) for _, _, jacobian in states]
+    count = len(states)
+    raw, gap = np.zeros((2, count, count, len(rows[0])))
+    for k in range(count):
+        for l in range(count):
+            if k != l:
+                d = rows[l]-rows[k]
+                raw[k, l] = np.einsum('cr,cr->c', d, d)
+                if 'committee_profiled' in rules or 'committee_mixture' in rules:
+                    gap[k, l] = profiled(A[k], J[k], d)
+    out = {}
+    if 'committee' in rules:
+        out['committee'] = told_apart(raw)
+    if 'committee_profiled' in rules:
+        out['committee_profiled'] = told_apart(gap)
+    if 'committee_mixture' in rules:
+        out['committee_mixture'] = told_apart(gap)+np.mean([information(A[k], J[k]) for k in range(count)], 0)
     return out
 
 
