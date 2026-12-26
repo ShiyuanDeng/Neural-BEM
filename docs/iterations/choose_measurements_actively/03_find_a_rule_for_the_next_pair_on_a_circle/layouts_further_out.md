@@ -1,6 +1,6 @@
 # Fixed layouts for bodies further out
 
-Written 26 December 2026, 05:50 UTC, by `layout-helper`. A short note: `investigator-pairs` closed this setting (the best pick of each shape gains no more here than in the main one), so there is no check on seeds 164 to 199.
+Written 26 December 2026, 05:43 UTC, by `layout-helper`. A short note: `investigator-pairs` closed this setting (the best pick of each shape gains no more here than in the main one), so there is no check on seeds 164 to 199.
 Setting: centres up to 0.17 m from the ring's centre in place of 0.10 m; all else as in [`layouts.md`](layouts.md).
 File: [`fixed_layouts_further_out.json`](../../../../experiments/choose_next_pair/fixed_layouts_further_out.json).
 
@@ -18,7 +18,7 @@ Chosen by the lowest mean area error over seeds 100 to 163, 20 layouts fitted. A
 | 6, free | 0-2, 6-8, 12-14, 18-20, 24-28, 32-34 (the main setting's) | 0.074 (0.007) | 0.062 | 5% | 2% |
 | 6, kept | adds 18-20 | 0.081 (0.008) | 0.061 | 5% | 2% |
 
-The main setting's kept order gives 0.165, 0.134, 0.099, 0.082 here at 3 to 6 pairs: worse at 3 and 4, equal at 5 and 6.
+The main setting's kept order gives 0.165, 0.134, 0.099, 0.082 here at 3 to 6 pairs: worse at 4 (difference 0.029 [0.007, 0.053]), within noise at 3 and 6; 5 was not compared shape by shape.
 
 ## Stuck searches can decide the mean
 
