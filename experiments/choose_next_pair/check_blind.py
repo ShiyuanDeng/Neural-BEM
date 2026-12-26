@@ -33,11 +33,12 @@ class Scrambled:
         self.measure, self.count = case.measure, case.count
 
 
-def paths(seeds, arms, steps, starts, cases, settings, candidates, start='even', first=2, retry=None):
+def paths(seeds, arms, steps, starts, cases, settings, candidates, start='even', first=2, retry=None, later=None):
     round_ = D.Round(seeds, starts, settings, truth_start=False, cases=cases)
     round_.many = any(arm.partition('/')[0] in R.MANY_RULES for arm in arms)
     round_.retry_bank = retry
     round_.retry = 'none' if retry is None else 'both'
+    round_.later = later
     state, seen = D.first_state(seeds, arms, start, first), []
     for step in range(steps+1):
         picks = D.advance(round_, state, step, step == steps, first, candidates)
@@ -56,6 +57,7 @@ def main():
     parser.add_argument('--device', help='cpu for a small check beside the GPU queue')
     parser.add_argument('--first', type=int, default=2, help='the number of start pairs')
     parser.add_argument('--arms', nargs='*', help='check these arms in place of the usual list')
+    parser.add_argument('--later-starts', type=int, help='bank starts of every fit after the first of a shape')
     parser.add_argument('--retry', action='store_true', help='with the second search from a coarse grid when no state passes')
     args = parser.parse_args()
     settings = X.Settings(device=args.device) if args.device else X.Settings()
@@ -66,8 +68,8 @@ def main():
     arms = args.arms or arms
     retry = S.grid_starts(0.07) if args.retry else None
     cases = {seed: T.make_case(seed) for seed in seeds}
-    open_run = paths(seeds, arms, args.steps, args.starts, cases, settings, candidates, args.start, args.first, retry)
-    blind = paths(seeds, arms, args.steps, args.starts, {seed: Scrambled(case) for seed, case in cases.items()}, settings, candidates, args.start, args.first, retry)
+    open_run = paths(seeds, arms, args.steps, args.starts, cases, settings, candidates, args.start, args.first, retry, args.later_starts)
+    blind = paths(seeds, arms, args.steps, args.starts, {seed: Scrambled(case) for seed, case in cases.items()}, settings, candidates, args.start, args.first, retry, args.later_starts)
     picks = sum(len(step) for step in open_run)
     triggered = sum(now['by'] is not None and '/' not in now['by'] and now['by'].partition('@')[0] in R.GAP_RULES for step in open_run for now in step.values())
     for number, (a, b) in enumerate(zip(open_run, blind)):
@@ -76,7 +78,7 @@ def main():
             if not same:
                 print(f'DIFFERENT at step {number}, {name}: {a[name]["pairs"]} -> {a[name]["next"]} against {b[name]["pairs"]} -> {b[name]["next"]}')
                 sys.exit(1)
-    result = dict(seeds=args.seeds, start=args.start, first=args.first, retry=args.retry, arms=arms, steps=args.steps, starts=args.starts, pools_and_picks_compared=picks, gap_rule_picks=int(triggered), same=True)
+    result = dict(seeds=args.seeds, start=args.start, first=args.first, retry=args.retry, later_starts=args.later_starts, arms=arms, steps=args.steps, starts=args.starts, pools_and_picks_compared=picks, gap_rule_picks=int(triggered), same=True)
     print(json.dumps(result))
     if args.out:
         open(args.out, 'w').write(json.dumps(result, indent=1))
