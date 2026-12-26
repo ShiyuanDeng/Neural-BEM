@@ -100,6 +100,18 @@ Arms, main start, development seeds 0 to 63, 32 starts, 4 added pairs, candidate
 - Decided beforehand: a rule goes on to the next round if its mean area error over the added pairs is at or below `fixed:close` and its image error is not worse; else its failure gets one of the five causes and one change.
 - GPU: one queue (`gpu_slot.sh`, `investigator-fits`), two jobs at once. Run times in the report are taken alone on the card, in a separate timing run.
 
+## Round 2, first part, written 04:05 UTC: does the fit know which shapes are still unsure?
+
+Why: three results say that WHICH pair comes third hardly depends on the shape.
+The honest ceiling (16 shapes, fresh noise): truth-chosen best pair 0.147, median pair 0.144, fixed `(48,50)` 0.119. Round 1 at n = 3: no rule below the fixed pair, medians all near 0.09. A fit from the truth has the same error as the search.
+What does differ from shape to shape is how hard the shape is: the error follows the relative noise (rank correlation +0.8) and the fit's own predicted area error (+0.89 at n = 3, no truth read).
+
+- Question: with one fixed order of pairs, does "go on while the fit's own predicted area error is above a line" give a lower mean area error than the same number of pairs for every shape, at the same mean number of pairs? Or the same error with fewer pairs?
+- Run `round2_budget_curves`: one arm `fixed:close12` (10-degree pairs every 30 degrees), seeds 0 to 127, 32 starts, n = 2 to 12. The stop lines are tried afterwards on the saved answers, without new fits.
+- The predicted area error is `rules.predicted_area_error` at the answer with the answer's own Jacobian: no truth, no unopened pair.
+- Decided beforehand: the rule is worth a confirmation if, at a mean of 4 and of 6 pairs, its mean area error is below the fixed count's with a 95% paired interval below zero on the development shapes. The line is then fixed on seeds 0 to 127 and tested on new seeds.
+- It answers the user's second aim (the same precision in less run time). It is a rule for "another pair or stop", not for "which pair": I tell the coordinator before building on it.
+
 ## Rules
 
 The user's Profiled Gap as written (J and H at state 1, nothing held); the held version (J and H at the rival, disputed quantity held); the raw gap; information gain; the full refitted gap where affordable; random; evenly spaced; farthest; return to the strongest echo; the best fixed layout chosen on development shapes (the main comparison); the best pick with the truth (ceiling only).

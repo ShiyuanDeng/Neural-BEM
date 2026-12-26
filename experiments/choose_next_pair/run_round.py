@@ -39,7 +39,9 @@ OUT = Path('results/active_sensing/2026-12-26_next_pair_on_a_circle')
 # 'even' starts with two pairs that share a mirror line (i+j = 18 mod 72): every shape has an exact mirror twin there.
 # Close pairs, untuned: 10 degrees wide, transmitters at 0, 120, 240, then 60, 180, 300 degrees. No shared mirror line.
 SEQUENCES = {'even': ((0, 18), (36, 54), (18, 36), (0, 54), (9, 27), (45, 63), (27, 45), (9, 63)),
-             'close': ((0, 2), (24, 26), (48, 50), (12, 14), (36, 38), (60, 62))}
+             'close': ((0, 2), (24, 26), (48, 50), (12, 14), (36, 38), (60, 62)),
+             # the same six, then the six directions between them: 10-degree pairs every 30 degrees round the ring
+             'close12': ((0, 2), (24, 26), (48, 50), (12, 14), (36, 38), (60, 62), (6, 8), (30, 32), (54, 56), (18, 20), (42, 44), (66, 68))}
 LAYOUTS = {}
 CHUNK = 24                                                # states in one batch of whole tables with Jacobians (4 MB each)
 FITS = 4096                                               # fits in one call of the fitter (it chunks its own solves)
@@ -284,6 +286,7 @@ def main():
     parser.add_argument('--layouts', help='a JSON file with more sequences and layouts')
     parser.add_argument('--device', default=X.DEFAULT.device)
     parser.add_argument('--gpu-gb', type=float, default=4., help='the most GPU memory of this process')
+    parser.add_argument('--frequencies', type=int, nargs='*', help='indices of the frequencies that are fitted and scored (default: all five)')
     parser.add_argument('--resume', action='store_true', help='go on after the last whole step of a run that stopped')
     parser.add_argument('--allow-confirmation', action='store_true', help='seeds from 1000 on: only after the coordinator said go')
     args = parser.parse_args()
@@ -294,14 +297,15 @@ def main():
         read_layouts(args.layouts)
     out = OUT/args.name
     out.mkdir(parents=True, exist_ok=True)
-    settings = X.Settings(device=args.device, gpu_gb=args.gpu_gb)
+    settings = X.Settings(device=args.device, gpu_gb=args.gpu_gb, frequencies=tuple(args.frequencies) if args.frequencies else None)
     candidates = S.all_pairs(args.grid)
     commit = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'experiments/choose_next_pair'], capture_output=True, text=True).stdout
     manifest = dict(seeds=args.seeds, arms=args.arms, start=args.start, first=args.first, steps=args.steps, starts=args.starts, grid=args.grid,
                     sequences={k: list(v) for k, v in SEQUENCES.items()}, layouts={k: {str(n): list(p) for n, p in v.items()} for k, v in LAYOUTS.items()},
-                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps))
-    (out/'run.json').write_text(json.dumps(dict(manifest, commit=commit, uncommitted=dirty.split('\n')[:-1]), indent=1))
+                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies))
+    manifest_file = out/('run_resumed.json' if args.resume and (out/'run.json').exists() else 'run.json')
+    manifest_file.write_text(json.dumps(dict(manifest, commit=commit, uncommitted=dirty.split('\n')[:-1]), indent=1))
 
     round_ = Round(seeds, args.starts, settings)
     state = first_state(seeds, args.arms, args.start, args.first)
