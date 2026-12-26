@@ -2,6 +2,7 @@
 
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.round0 pools   <run folder> <first seed> <seeds> <starts> <layout,layout>
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.round0 ceiling <run folder> <first seed> <seeds> <starts> <layout,layout>
+    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.round0 honest  <run folder> <first seed> <seeds> <starts> <layout>
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.round0 report  <run folder>
 
 ``pools``: for each development case and each start layout, fit from the bank of starts and once from the truth. The fit
@@ -9,6 +10,9 @@ from the truth is for the stuck-fit count only; no pool and no choice reads it.
 ``ceiling``: for each case and layout, add each pair of a coarse candidate set in turn, refit from the same bank, choose
 the final state without the truth, and score it with the truth.
 Both write one file a group of cases and skip a group whose file exists. ``report`` reads them and reads the truth.
+``honest`` (asked by investigator-pairs): the best of many refits is flattered, being the lowest of many noisy outcomes.
+So the ceiling's best candidate of a case, its median candidate and one untuned close pair are each scored again on
+``FRESH`` new noise draws for all their pairs, refitted from the same bank. It reads the truth to name the candidates.
 
 The final state of a pool is chosen from the data alone: among the ends that pass, the lowest M (the larger of the two
 resolutions); if none passes, the same among the valid ends; if there is no valid end, there is no answer and the case
@@ -136,6 +140,42 @@ def ceiling(run, first, count, starts, layouts, settings=X.DEFAULT):
             path.write_text(json.dumps(out))
 
 
+FRESH = 3                                         # new noise draws: the clean table plus eta times unit_noise(seed + 10000 k)
+UNTUNED = (48, 50)                                # a close pair that no result chose: the third of three even close pairs
+
+
+def honest(run, first, count, starts, layouts, settings=X.DEFAULT):
+    name, = layouts
+    layout = LAYOUTS[name]
+    rows = [row for path in sorted(run.glob(f'ceiling_{name}_*.json')) for row in json.loads(path.read_text())]
+    out, jobs, keys = [], [], []
+    for seed in range(first, first+count):
+        added = [row for row in rows if row['seed'] == seed and row['added'] is not None and row['errors'] is not None]
+        if not added:
+            continue
+        case, ranked = T.make_case(seed), sorted(added, key=lambda row: row['errors']['area_error'])
+        picks = dict(best=ranked[0], median=ranked[len(ranked)//2], untuned=next(row for row in added if tuple(row['added']) == UNTUNED))
+        entry = dict(seed=seed, layout=name, picks={kind: dict(added=row['added'], own=row['errors'], fresh=[]) for kind, row in picks.items()})
+        out.append(entry)
+        for kind, row in picks.items():
+            pairs = np.array(layout+(tuple(row['added']),))
+            for k in range(1, FRESH+1):
+                noisy = case.clean+case.eta*T.unit_noise(seed+10000*k)
+                jobs.append((pairs, noisy[:, pairs[:, 0], pairs[:, 1]], case.eta, S.draw_starts(seed, starts)))
+                keys.append((entry, kind, case.truth))
+    for (entry, kind, truth), records in zip(keys, X.fit_many(jobs, settings)):
+        entry['picks'][kind]['fresh'].append(scored(choose(records), truth))
+    summary = {}
+    for kind in ('best', 'median', 'untuned'):
+        for key in ('area_error', 'image_error'):
+            own = np.array([entry['picks'][kind]['own'][key] for entry in out])
+            fresh = np.array([[np.nan if e is None else e[key] for e in entry['picks'][kind]['fresh']] for entry in out])
+            summary[f'{kind}_{key}'] = dict(own_noise_mean=float(own.mean()), fresh_noise_mean=float(np.nanmean(fresh)),
+                                            fresh_noise_median=float(np.nanmedian(fresh)), no_answer=int(np.isnan(fresh).sum()))
+    (run/f'honest_{name}.json').write_text(json.dumps(dict(seeds=len(out), fresh=FRESH, untuned=UNTUNED, summary=summary, cases=out), indent=1))
+    print(json.dumps(summary, indent=1))
+
+
 # --- the report (reads the truth) --------------------------------------------------------------------
 
 
@@ -247,4 +287,4 @@ if __name__ == '__main__':
     if part == 'report':
         report(run)
     else:
-        dict(pools=pools, ceiling=ceiling)[part](run, *map(int, sys.argv[3:6]), sys.argv[6].split(','))
+        dict(pools=pools, ceiling=ceiling, honest=honest)[part](run, *map(int, sys.argv[3:6]), sys.argv[6].split(','))
