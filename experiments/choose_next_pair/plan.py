@@ -1,6 +1,7 @@
 """A rule that plans by refits: the ceiling's method with stand-in truths, no truth read. Owner: investigator-fits.
 
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.plan run    <run folder> <first seed> <seeds> <name>
+    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.plan posterior <run folder> <first seed> <seeds> <name>
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.plan report <run folder> <name>
 
 Asked by investigator-pairs (26 December 2026, 04:55 UTC): the linear criteria do not rank the candidates, the refits of
@@ -15,6 +16,14 @@ Two choices of stand-in truths:
 - ``valley``: the fitted state and the states of its valley that still fit the start data (``valley.trace_many``:
   half-way to each end and each end, both ways along four directions; 17 at most), one noise draw each. A pair then
   scores well when it tells those states apart.
+
+A third choice, added after both failed (06:15 UTC), with its own part ``posterior`` and its own files:
+
+- ``posterior``: the valley's states are the far ends of what still fits, not typical states. Here the stand-ins are
+  drawn from the data instead: the start data plus fresh noise, refitted from the fitted state (randomised maximum
+  likelihood; for a linear model these are draws of the posterior). ``POSTERIOR_DRAWS`` stand-ins, one noise draw each.
+  The pick is then the pair with the lowest expected error over what the data so far allow: the best a rule without
+  the truth can aim at.
 
 ``report`` scores each variant's pick on the table of ``expected`` (the real truth, fresh noise), beside the fixed
 pair and the ceiling. A shape whose fitted state does not pass has no valley; the rule then takes the untuned pair.
@@ -86,9 +95,78 @@ def run(folder, first, count, name):
         path.write_text(json.dumps(list(out.values())))
 
 
+POSTERIOR_DRAWS = 16
+
+
+def posterior(folder, first, count, name):
+    """The plan with stand-ins drawn from the data. Files ``plan_posterior_<name>_<seed>.json``."""
+    layout, settings, answers = EX._setting(folder, name)
+    if settings.frequencies is not None:
+        raise ValueError('The plan is written for all five frequencies.')
+    own, start, warm, model = R.candidates(layout), np.array(layout), replace(settings, stages=((),)), X.model_of(settings)
+    for seeds in R.groups(first, count, GROUP):
+        path = folder/f'plan_posterior_{name}_{seeds[0]:04d}.json'
+        if path.exists():
+            continue
+        cases, started = [T.make_case(seed) for seed in seeds], perf_counter()
+        fitted = [answers[case.seed] for case in cases]
+        have = [k for k, now in enumerate(fitted) if now is not None and now['passes']]
+        generators = {k: np.random.default_rng([20261226, 7, cases[k].seed]) for k in have}        # the plan's own noise, not the case's
+        again = []
+        for k in have:
+            y = cases[k].measure(start)
+            for _ in range(POSTERIOR_DRAWS):
+                draw = generators[k].standard_normal(y.shape+(2,))
+                again.append((start, y+cases[k].eta*(draw[..., 0]+1j*draw[..., 1]), cases[k].eta, np.array(fitted[k]['q'])[None]))
+        drawn = X.fit_many(again, warm) if again else []
+        jobs, keys, out = [], [], {case.seed: dict(seed=case.seed, layout=name, candidates=own, planned=False) for case in cases}
+        for place, k in enumerate(have):
+            case, q = cases[k], np.array(fitted[k]['q'])
+            records = [records[0] for records in drawn[place*POSTERIOR_DRAWS:(place+1)*POSTERIOR_DRAWS]]
+            states = [np.array(record['q']) for record in records if record['valid']]
+            if not states:
+                continue
+            here, truth = S.state(q), case.truth
+            away = [E.errors(S.state(state), here) for state in states]
+            out[case.seed].update(planned=True, stand_ins=len(states), draw_solves=int(sum(record['solves'] for record in records)),
+                                  stand_ins_from_the_fitted_state=dict(area_error=float(np.mean([e['area_error'] for e in away])), image_error=float(np.mean([e['image_error'] for e in away]))),
+                                  truth_from_the_fitted_state={key: float(E.errors(here, truth)[key]) for key in EX.KEYS})
+            tables = model.predict(np.array(states))
+            for c, extra in enumerate(own):
+                pairs = np.array(layout+(extra,))
+                measured = case.measure(pairs)
+                for b, state in enumerate(states):
+                    y = measured.copy()
+                    draw = generators[k].standard_normal((len(y), 2))
+                    y[:, -1] = tables[b][:, extra[0], extra[1]]+case.eta*(draw[:, 0]+1j*draw[:, 1])
+                    jobs.append((pairs, y, case.eta, q[None]))
+                    keys.append((case.seed, c, b))
+            out[case.seed]['states'] = [state.tolist() for state in states]
+        fits = X.fit_many(jobs, warm) if jobs else []
+        scores = {}
+        for (seed, c, b), records in zip(keys, fits):
+            record = records[0]
+            errors = E.errors(S.state(np.array(record['q'])), S.state(np.array(out[seed]['states'][b]))) if record['valid'] else None
+            entry = scores.setdefault(seed, dict(area=[[] for _ in own], image=[[] for _ in own], solves=0))
+            entry['area'][c].append(np.nan if errors is None else errors['area_error'])
+            entry['image'][c].append(np.nan if errors is None else errors['image_error'])
+            entry['solves'] += record['solves']
+        for seed, entry in scores.items():
+            out[seed]['posterior'] = dict(area_error=[float(np.nanmean(v)) for v in entry['area']], image_error=[float(np.nanmean(v)) for v in entry['image']],
+                                          each_stand_in=dict(area_error=[[float(x) for x in v] for v in entry['area']]),
+                                          solves=int(entry['solves'])+out[seed]['draw_solves'])
+        print(f'plan posterior seeds {seeds} {name}: {perf_counter()-started:.1f} s for {len(jobs)} warm fits', flush=True)
+        path.write_text(json.dumps(list(out.values())))
+
+
 def report(folder, name):
     from scipy.stats import spearmanr
     plans = {row['seed']: row for path in sorted(folder.glob(f'plan_{name}_[0-9]*.json')) for row in json.loads(path.read_text())}
+    drawn = {row['seed']: row for path in sorted(folder.glob(f'plan_posterior_{name}_[0-9]*.json')) for row in json.loads(path.read_text())}
+    variants = VARIANTS+(('posterior',) if drawn and all(seed in drawn for seed in plans) else ())
+    for seed, row in drawn.items():
+        if seed in plans and row['planned']:
+            plans[seed]['posterior'] = row['posterior']
     rows = [row for path in sorted(folder.glob(f'expected_{name}_[0-9]*.json')) for row in json.loads(path.read_text()) if row['seed'] in plans]
     own = [tuple(pair) for pair in rows[0]['candidates']]
     untuned = own.index(tuple(EX.UNTUNED.get(name, R.UNTUNED)))
@@ -99,11 +177,11 @@ def report(folder, name):
         arms = dict(untuned_pair=mean[:, untuned], best_single_pair_of_all_shapes=mean[:, np.argmin(mean.sum(0))], average_candidate=mean.mean(1),
                     flattered_best_of_the_shape=mean.min(1))
         ranks = {}
-        for variant in VARIANTS:
+        for variant in variants:
             picks, agree = [], []
             for row in rows:
                 plan = plans[row['seed']]
-                if plan['planned']:
+                if plan['planned'] and variant in plan:
                     score = np.array(plan[variant][key])
                     picks.append(int(np.nanargmin(score)))
                     agree.append(spearmanr(score, mean[len(picks)-1], nan_policy='omit')[0])
@@ -113,9 +191,14 @@ def report(folder, name):
             ranks[variant] = dict(mean_rank_correlation_with_the_real_table=float(np.mean(agree)), picks=[own[n] for n in picks])
         table = {arm: EX._interval(values) | dict(median=float(np.median(values))) for arm, values in arms.items()}
         gaps = {f'plan_{variant}_minus_{other}': EX._interval(arms[f'plan_{variant}']-arms[other])
-                for variant in VARIANTS for other in ('untuned_pair', 'best_single_pair_of_all_shapes', 'average_candidate')}
+                for variant in variants for other in ('untuned_pair', 'best_single_pair_of_all_shapes', 'average_candidate')}
         out[key] = dict(arms=table, gaps=gaps, ranks=ranks)
-    out['solves_a_shape'] = {variant: float(np.mean([plans[row['seed']][variant]['solves'] for row in rows if plans[row['seed']]['planned']])) for variant in VARIANTS}
+    out['solves_a_shape'] = {variant: float(np.mean([plans[row['seed']][variant]['solves'] for row in rows if plans[row['seed']]['planned'] and variant in plans[row['seed']]])) for variant in variants}
+    if 'posterior' in variants:
+        both = [drawn[row['seed']] for row in rows if drawn[row['seed']]['planned']]
+        out['posterior_draws'] = dict(shapes=len(both), stand_ins=float(np.mean([row['stand_ins'] for row in both])),
+                                      stand_ins_from_the_fitted_state={key: float(np.mean([row['stand_ins_from_the_fitted_state'][key] for row in both])) for key in EX.KEYS},
+                                      truth_from_the_fitted_state={key: float(np.mean([row['truth_from_the_fitted_state'][key] for row in both])) for key in EX.KEYS})
     (folder/f'plan_{name}_report.json').write_text(json.dumps(out, indent=1))
     return out
 
@@ -124,5 +207,7 @@ if __name__ == '__main__':
     part, folder = sys.argv[1], Path(sys.argv[2])
     if part == 'report':
         print(json.dumps(report(folder, sys.argv[3]), indent=1))
+    elif part == 'posterior':
+        posterior(folder, int(sys.argv[3]), int(sys.argv[4]), sys.argv[5])
     else:
         run(folder, int(sys.argv[3]), int(sys.argv[4]), sys.argv[5])
