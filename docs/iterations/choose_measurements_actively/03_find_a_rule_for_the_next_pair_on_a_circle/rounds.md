@@ -295,3 +295,24 @@ Evidence: `round1_more_arms/`, `round1_main_start/with_more_arms.md`.
 **What follows.** The formula is closed for this job: in the main setting it almost never acts (round 2 part 8), and here it acts and gains nothing measurable on 64 shapes. What stays open and outside this job: information gain at one frequency with a better search (lead 4).
 
 Evidence: `round3_one_frequency/` (rows, `report.md`).
+
+## Dry run of the confirmation's own commands (development shapes; a reading, no line)
+
+**Tried.** `confirm.sh` exactly as frozen, on development seeds 392 to 519 (128 shapes no run had used): three fixed pairs, then pairs 4 to 6; arms free layouts, the rule (`information@valley`), its picks for another shape, random pairs; 32 bank starts at the first fit, then 16 and the carried answer; the mend on (32 starts round the best end, then the grid, when no state passes). Runs `dry_confirm_a`, `dry_confirm_b` and their `_swapped`; report `dry_confirm_a/confirmation.md`. Purpose: the run's time and a test of the whole path to the report.
+
+**What happened.** Mean area error by number of pairs and over n = 4 to 6:
+
+| Arm | n=4 | n=5 | n=6 | mean | less the free layouts [95%] |
+|---|---|---|---|---|---|
+| free layout of each count | 0.119 | 0.104 | 0.099 | 0.107 | |
+| the rule | 0.116 | 0.104 | 0.091 | 0.104 | -0.004 [-0.012, +0.005] |
+| the rule's picks for another shape | 0.128 | 0.108 | 0.095 | 0.110 | +0.003 [-0.007, +0.013] |
+| random pairs | 0.141 | 0.139 | 0.129 | 0.136 | +0.029 [+0.016, +0.043] |
+
+The rule less its picks for another shape: -0.007 [-0.016, +0.004], better in 64% of the shapes. The rule better than the free layouts in 61% of the shapes. The mend was called in 0 to 2 pools of 128 a count. Two answers far apart in image: 1% of the pools at three pairs, 2 to 8% later. By the confirmation's bands this reading would be "undecided" (the lower end is at -0.012).
+
+**Time.** A half of 64 shapes took 232 to 382 s, its swapped picks 109 to 123 s, with another job on the card. So the 512 shapes need about 35 to 40 minutes on two slots, tables included.
+
+**Reading.** The third set of unused development shapes gives the same picture as the mended 128 of part 6: the rule about 0.004 to 0.005 below the fixed layouts (3 to 4%), not separated from zero on 128 shapes; adapting to the shape is worth about 0.006. The confirmation on 512 shapes can decide between "more precise" and "as good for practice".
+
+Evidence: `dry_confirm_a/`, `dry_confirm_b/`, `dry_confirm_a_swapped/`, `dry_confirm_b_swapped/`, `dry_confirm.log`.

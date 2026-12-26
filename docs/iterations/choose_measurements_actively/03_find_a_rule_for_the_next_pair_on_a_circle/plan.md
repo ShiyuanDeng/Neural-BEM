@@ -214,7 +214,7 @@ It follows a failed development test (round 2 part 4), and `results.md` says so 
 
 - Shapes: seeds 1000 to 1511, 512 shapes, opened once. Setting unchanged: one body, the ring of 72 places, five frequencies, the fixed noise size.
 - Three fixed pairs `(0,2), (24,26), (48,50)`, then pairs 4 to 6.
-- Arms: `layout:free` (the reference: `fixed_layouts.json`, free layouts of 4, 5 and 6 pairs); `information@valley` (the rule: information gain of a candidate pair as the mean over the answer and the two ends of its valley; the pair of highest score among all pairs at least 10 degrees wide that are not yet measured); `given:swapped` (each shape gets the pairs the rule picked for the shape 37 places further on in its run's seed list; `swap_picks.py`); `random` (a random pair each step).
+- Arms: `layout:free` (the reference: `fixed_layouts.json`, free layouts of 4, 5 and 6 pairs); `information@valley` (the rule: information gain of a candidate pair as the mean over the answer and the two ends of its valley; the pair of highest score among the 630 pairs of every second place, 10 to 180 degrees wide, that are not yet measured); `given:swapped` (each shape gets the pairs the rule picked for the shape 37 places further on in its run's seed list; `swap_picks.py`); `random` (a random pair each step).
 - Search, the same for every arm: the fitter's default stages; the answer of a pool is its valid state of lowest misfit; the next fit starts from the bank and the carried answer; when no state of a pool passes, the pool is fitted again (the mend). Bank size and the mend's stages are fixed at the freeze from the development checks (`round2_search_mend`, `round2_search_mend_both`, `investigator-fits`' check of 16 starts with a carried answer) and written here before the run.
 - The mend, fixed at 06:25 UTC from `round2_search_mend_both` (rounds.md, round 2 part 6): when no state of a pool passes, 32 starts round its best end with all ten numbers free, then the grid of 280 circle starts if still nothing passes (`--retry both --grid-spacing 0.015`). On the 128 development shapes it moved the rule from +0.003 to -0.005 [-0.014, +0.006] against the free layouts.
 - The bank, fixed at 06:58 UTC from `investigator-fits`' carry check on seeds 200 to 263 (`round0/carry_kept_report_0200.json`): 32 bank starts at a shape's first fit (the three fixed pairs), then 16 bank starts and the carried answer at every later fit (`--starts 32 --later-starts 16`). At six pairs it gave +0.001 [0.000, +0.004] against 32 starts every step, for half the solves after the first fit. 16 starts at the first fit lost 3 of 64 shapes, so the first fit keeps 32. The same for every arm; a free layout's fit also starts from the answer of the layout before it.
@@ -222,4 +222,22 @@ It follows a failed development test (round 2 part 4), and `results.md` says so 
 - PRIMARY, one: `information@valley` less `layout:free`, mean area error over n = 4 to 6, paired 95% interval over the 512 shapes (10,000 resamples). Bands fixed now: interval wholly below zero = the rule is more precise, and we state the size; wholly inside -0.01 to +0.01 = as good for practice; both can hold; anything else = undecided, and we say undecided.
 - Second read-outs, named as such: `layout:free` against `random`; the rule against its swapped picks; the share of shapes where the rule is better; medians; image error; the answer from the bank starts only; the result by number of pairs; the share of pools with two answers 0.5 or more apart in image, with its upper 95% limit, for these layouts and five frequencies only.
 - Code: `confirm.sh` (two halves of 256 shapes, one a GPU slot; the swapped picks follow each half), `confirm_report.py` (the bands and the read-outs). Rule, layouts, search, lines and report code are frozen in one commit; `reviewer-codex` checks it; then the coordinator's go.
-- Blind check before the freeze: `check_blind` on the three-pair start with the frozen arms and the mend on.
+- Blind check before the freeze: `check_blind` on the three-pair start with the frozen arms and the mend on. Done: `checks/blind_confirmation_arms.json` and, with 16 later starts, `checks/blind_frozen_search.json`: hidden values scrambled, 27 pools and picks compared each, the same.
+
+### The freeze, 07:15 UTC
+
+Frozen from this commit until the confirmation's report is written; nothing in the list changes after the go.
+
+| What | Where | Value |
+|---|---|---|
+| Shapes | `confirm.sh` | seeds 1000 to 1255 and 1256 to 1511, the truth draw and noise of `scene.py`, `table.py` as they are |
+| Start | `run_round.py --start kept --first 3` | pairs (0,2), (24,26), (48,50) |
+| Reference | `fixed_layouts.json`, arm `layout:free` | n=4: (0,2),(16,18),(24,26),(48,50); n=5: (0,2),(6,8),(12,14),(24,26),(64,66); n=6: (0,2),(6,8),(12,14),(18,20),(24,28),(32,34) |
+| Rule | `rules.py`, arm `information@valley`; `valley.py` | information gain of each candidate pair at the answer and at the two ends of its valley, the mean of the three; the highest among the 630 pairs of every second place (`--grid 2`, the default) not yet measured |
+| Controls | arms `given:swapped` (`swap_picks.py --shift 37`, within each half), `random` | |
+| Search | `fitter.py` default settings; `--starts 32 --later-starts 16 --retry both --grid-spacing 0.015` | answer = valid state of lowest misfit |
+| Lines | `confirm_report.py` | primary and bands as above; `BAND = 0.01`; `COUNTS = (4, 5, 6)`; 10,000 resamples |
+| Launcher | `confirm.sh` with its defaults | dry run on development seeds 392 to 519: rounds.md, "Dry run" |
+
+Expected time from the dry run: 35 to 40 minutes on two GPU slots. If the run breaks, it is resumed with `--resume` from its last whole step, never restarted under a new name, and the break is reported.
+
