@@ -1,4 +1,4 @@
-"""The swapped-picks control (the coordinator, 26 December 05:30 UTC): each shape gets the pairs a rule picked for ANOTHER shape.
+"""The swapped-picks control (the coordinator, 26 December 05:27 UTC): each shape gets the pairs a rule picked for ANOTHER shape.
 
 Owner: investigator-pairs. It reads the rows of a finished run and writes, for the arm ``given:<name>`` of ``run_round``,
 the whole pair sequence of each seed: the sequence the rule's arm ended with on the seed ``shift`` places further on in the
