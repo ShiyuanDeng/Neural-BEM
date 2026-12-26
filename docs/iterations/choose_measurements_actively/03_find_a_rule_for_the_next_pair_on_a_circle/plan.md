@@ -207,3 +207,16 @@ Every arm has the same fitter, starts and data. Work spent on choosing is counte
 
 The circle; precision and/or run time as the aim; shapes near BRG's or E2's; contrast below 4; about 8 hours without asking between rounds; the Profiled Gap formula; several runs at once if the GPU pays.
 Everything else in the table above is ours and may change between rounds, with the reason in `rounds.md`.
+
+## Confirmation, written 06:12 UTC (terms: the coordinator's message of 06:10 UTC; it opens only on its go)
+
+It follows a failed development test (round 2 part 4), and `results.md` says so and counts every rule tried. Its use: to say on unopened shapes whether the rule is more precise than fixed layouts, as good for practice, or undecided.
+
+- Shapes: seeds 1000 to 1511, 512 shapes, opened once. Setting unchanged: one body, the ring of 72 places, five frequencies, the fixed noise size.
+- Three fixed pairs `(0,2), (24,26), (48,50)`, then pairs 4 to 6.
+- Arms: `layout:free` (the reference: `fixed_layouts.json`, free layouts of 4, 5 and 6 pairs); `information@valley` (the rule: information gain of a candidate pair as the mean over the answer and the two ends of its valley; the pair of highest score among all pairs at least 10 degrees wide that are not yet measured); `given:swapped` (each shape gets the pairs the rule picked for the shape 37 places further on in its run's seed list; `swap_picks.py`); `random` (a random pair each step).
+- Search, the same for every arm: the fitter's default stages; the answer of a pool is its valid state of lowest misfit; the next fit starts from the bank and the carried answer; when no state of a pool passes, the pool is fitted again (the mend). Bank size and the mend's stages are fixed at the freeze from the development checks (`round2_search_mend`, `round2_search_mend_both`, `investigator-fits`' check of 16 starts with a carried answer) and written here before the run.
+- PRIMARY, one: `information@valley` less `layout:free`, mean area error over n = 4 to 6, paired 95% interval over the 512 shapes (10,000 resamples). Bands fixed now: interval wholly below zero = the rule is more precise, and we state the size; wholly inside -0.01 to +0.01 = as good for practice; both can hold; anything else = undecided, and we say undecided.
+- Second read-outs, named as such: `layout:free` against `random`; the rule against its swapped picks; the share of shapes where the rule is better; medians; image error; the answer from the bank starts only; the result by number of pairs; the share of pools with two answers 0.5 or more apart in image, with its upper 95% limit, for these layouts and five frequencies only.
+- Code: `confirm.sh` (two halves of 256 shapes, one a GPU slot; the swapped picks follow each half), `confirm_report.py` (the bands and the read-outs). Rule, layouts, search, lines and report code are frozen in one commit; `reviewer-codex` checks it; then the coordinator's go.
+- Blind check before the freeze: `check_blind` on the three-pair start with the frozen arms and the mend on.

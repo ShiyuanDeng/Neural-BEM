@@ -91,6 +91,7 @@ class Round:
         self.carry = 1                                                           # separate fitted states that start the next fit
         self.retry_bank = None                                                   # a second bank for a pool with no passing state
         self.retry = 'none'                                                      # none, grid, around or both (around, then the grid)
+        self.later = None                                                        # bank starts of a fit that has a carried answer (None: all)
         self.pools, self.scores = {}, {}
 
     # --- fits ---------------------------------------------------------------------------------------
@@ -107,6 +108,8 @@ class Round:
             if self.truth_start:
                 extra.append(S.numbers(case.truth))
             bank = self.first_bank if warm is None and self.first_bank is not None else self.bank[seed]
+            if warm is not None and self.later is not None:                      # fewer bank starts once an answer is carried over
+                bank = bank[:self.later]
             banks.append(len(bank))
             jobs.append((np.array(pairs), case.measure(pairs), case.eta, np.vstack((bank, *extra)), None))
         started, each = perf_counter(), max(1, FITS//max(len(job[3]) for job in jobs))
@@ -388,6 +391,7 @@ def main():
     parser.add_argument('--first-bank', choices=('random', 'grid'), default='random', help='grid: the first fit of a shape starts from scene.grid_starts')
     parser.add_argument('--carry', type=int, default=1, help='separate fitted states of a pool that start the next fit (1: the answer only)')
     parser.add_argument('--grid-spacing', type=float, default=0.015, help='metres between the centres of the grid starts')
+    parser.add_argument('--later-starts', type=int, help='bank starts of every fit after the first of a shape (default: all of --starts)')
     parser.add_argument('--retry', choices=('none', 'grid', 'around', 'both'), default='none',
                         help='a pool with no passing state is fitted again: from 32 starts round its best end with all numbers free, from the grid starts, or both in that order; the same for every arm')
     parser.add_argument('--resume', action='store_true', help='go on after the last whole step of a run that stopped')
@@ -410,7 +414,7 @@ def main():
     dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'experiments/choose_next_pair'], capture_output=True, text=True).stdout
     manifest = dict(seeds=args.seeds, arms=args.arms, start=args.start, first=args.first, steps=args.steps, starts=args.starts, grid=args.grid,
                     sequences={k: list(v) for k, v in SEQUENCES.items()}, layouts={k: {str(n): list(p) for n, p in v.items()} for k, v in LAYOUTS.items()},
-                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search, first_bank=args.first_bank, carry=args.carry, grid_spacing=args.grid_spacing, retry=args.retry, given=args.given,
+                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search, first_bank=args.first_bank, carry=args.carry, grid_spacing=args.grid_spacing, retry=args.retry, later_starts=args.later_starts, given=args.given,
                                                    stages=[list(stage) for stage in settings.stages]))
     if S.SETTING != 'as now' and S.SETTING_TAG not in args.name:
         raise SystemExit(f'The setting is {S.SETTING!r}: put {S.SETTING_TAG!r} in the run name, it is a separate case.')
@@ -423,6 +427,7 @@ def main():
     round_.many = any(arm.partition('/')[0] in R.MANY_RULES for arm in args.arms)
     round_.carry = args.carry
     round_.retry = args.retry
+    round_.later = args.later_starts
     if args.retry in ('grid', 'both'):
         round_.retry_bank = S.grid_starts(args.grid_spacing)
     if args.first_bank == 'grid':
