@@ -4,6 +4,20 @@ Written by `investigator-fits`, 26 December 2026. Plan: [`plan.md`](plan.md). Ro
 Code: `experiments/choose_next_pair/` (`model.py`, `fitter.py`, `valley.py`, `round0.py`, `poorer.py`, `test_fits.py`, `gpu_slot.sh`).
 Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter/`, `round0/`).
 
+## In short
+
+1. **Fitter.** A batched fit on the card does one full 32-start search of a shape in 0.45 s (10.6 s on one CPU thread). Its fields agree with the data route to 2e-12 noise sizes.
+2. **Mirror twin.** Pairs with the same i + j share a mirror line; a layout that shares one cannot tell the body from its mirror image. Area cannot see it; the image can.
+3. **Two rival states are rare here.** Without a shared mirror line: 3 of 160 shapes. With five frequencies the doubt is one wide valley (image spread 0.66 at two pairs), not two answers.
+   Separate rivals appear only when the low frequencies are left out (1.2 GHz alone: 7 of 16 shapes with six pairs).
+4. **The ceiling.** On one noise draw the best next pair looked 68% better than an average one. That was luck: on new noise the same pick is an average pair.
+   Scored fairly, a pick that knew the truth wins about a fifth over one good fixed pair, at the third pair and at the fifth alike.
+   No rule without the truth has reached that fifth; planning by refits over the valley's states lands on the fixed pair at 12 times the cost of a search.
+   Over a sequence it does not add up to more: with the truth, four to five pairs do what the fixed order does with six.
+5. **Where the choice does matter** (1.2 GHz alone, after six close pairs: 0.105 against 0.28 for an average pair) the good choice is the same for every shape: a wide pair.
+6. **Run time.** Refitting warm from the last answer, with the full search only when the fit's own M lies above the median of its chi-square, keeps the precision at 29% of the solves.
+7. **Stuck searches.** With five frequencies the 32-start search misses the truth's basin in 11 of 64 shapes; more starts free none, an ellipse stage frees 9 (and loses 3).
+
 ## 1. The fit-side model
 
 `model.py` solves the same physics as the data route by other means.
@@ -52,6 +66,8 @@ It reads the job's own pairs only: no truth, no unmeasured pair.
 | No cusp | a trial outline with a point slower than 0.1 of the mean speed is refused | fields lose accuracy there; the slowest of 300 truths is 0.165 |
 | Limits | 120 accepted steps, 300 trials | the longest of 102 converged fits took 63 steps |
 | End check | M and the predicted drop again at 96 nodes | `passes`: valid and both M under E2's p95 line; `stationary`: both drops at most 1e-6 |
+
+`fitter.fit_next` is the cheap refit after a new pair (section 6): one fit from the last answer, and the starts only when that fit's M is above the median of its chi-square.
 
 What it favours: bodies the family holds. All frequencies enter at once, with no ladder. It has nothing for another topology.
 It is not the project's default method (`modal_muller` + `slider`).
@@ -154,6 +170,21 @@ Third pair, 16 shapes, picks scored on the real table:
 - With the fitted state alone the simulated answer is already right, so a pair that says nothing scores best. It does no better than an average pair.
 - With the valley's states it avoids poor pairs, but it lands on a good fixed pair and wins none of the fifth, at 12 times the cost of a full search.
 - So after two pairs the fitted state, even with its valley, is too far from the truth to name the shape's own best pair.
+
+**Does the room add up over a sequence?** (`greedy.py`, `round0/greedy_report.json`; 16 shapes, main start, five frequencies.)
+At each step the oracle tries every candidate as in the fair ceiling and opens the best for that shape. The pair is then measured once with the case's own noise.
+The other arm opens layout-helper's kept order (48,50), (16,18), (30,32), (8,10). Both arms have the same search: the truth's cut, the last answer and the 32 bank starts.
+
+| Pairs | Oracle sequence, area error (median) | Kept order | Paired gap (95% interval) |
+|---|---|---|---|
+| 3 | 0.083 (0.068) | 0.096 (0.068) | -0.013 (-0.031 to +0.005) |
+| 4 | 0.066 (0.055) | 0.115 (0.077) | -0.049 (-0.116 to -0.008) |
+| 5 | 0.064 (0.044) | 0.070 (0.065) | -0.006 (-0.025 to +0.015) |
+| 6 | 0.049 (0.033) | 0.063 (0.049) | -0.014 (-0.035 to +0.003) |
+
+- It does not add up to something large. With the truth, a per-shape sequence ends about a fifth lower at six pairs (a third by medians), and at 16 shapes the interval still touches zero.
+- In pairs: the oracle with four to five pairs is where the kept order is with six. So one to two pairs of six is the most a per-shape pick could save.
+- After the first added pair about half of the oracle's picks are wide pairs. The kept order has close pairs only.
 
 - Limit: the ceiling's pool holds the truth's basin by construction. The real search misses it in half of the shapes of the last row (section 5).
 
