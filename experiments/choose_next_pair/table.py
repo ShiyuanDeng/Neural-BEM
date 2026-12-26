@@ -153,3 +153,34 @@ def make_case(seed, cache=CACHE):
             np.savez(part, clean=clean, coefficients=truth.coefficients, permittivity=truth.permittivity, **checks)
             part.replace(path)
     return Case(seed, truth, ETA, clean, clean+ETA*unit_noise(seed), checks)
+
+
+def _make(seed):
+    make_case(seed)
+    return seed
+
+
+def main():
+    """Make and keep the clean tables of seeds before a run, on CPU workers of one thread each:
+
+        OMP_NUM_THREADS=1 python -m experiments.choose_next_pair.table 200-263 --workers 6
+    """
+    import argparse
+    from concurrent.futures import ProcessPoolExecutor
+    from time import perf_counter
+    parser = argparse.ArgumentParser()
+    parser.add_argument('seeds')
+    parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--allow-confirmation', action='store_true', help='seeds from 1000 on: only after the coordinator said go')
+    args = parser.parse_args()
+    seeds = [seed for part in args.seeds.split(',') for seed in range(int(part.partition('-')[0]), int(part.partition('-')[2] or part.partition('-')[0])+1)]
+    if max(seeds) >= S.CONFIRMATION_1[0] and not args.allow_confirmation:
+        raise SystemExit('Seeds from 1000 on are confirmation blocks.')
+    started = perf_counter()
+    with ProcessPoolExecutor(args.workers) as pool:
+        done = list(pool.map(_make, seeds))
+    print(f'{len(done)} cases in {perf_counter()-started:.0f} s')
+
+
+if __name__ == '__main__':
+    main()
