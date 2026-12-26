@@ -8,7 +8,7 @@ set -u
 R=results/active_sensing/2026-12-26_next_pair_on_a_circle
 PY=${PYTHON:-/home/drdeng/miniconda3/envs/EMNerf/bin/python}
 STARTS=${STARTS:?set STARTS to the frozen number of bank starts}
-COMMON="--start kept --first 3 --steps 3 --starts $STARTS --retry grid --grid-spacing 0.015 --layouts experiments/choose_next_pair/fixed_layouts.json --allow-confirmation"
+COMMON="--start kept --first 3 --steps 3 --starts $STARTS --retry both --grid-spacing 0.015 --layouts experiments/choose_next_pair/fixed_layouts.json --allow-confirmation"
 export PYTHONPATH=solvers:.
 
 # Clean tables first, on single-thread workers (half a second each; inside a many-thread process 18 s each).
