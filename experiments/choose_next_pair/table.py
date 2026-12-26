@@ -36,7 +36,7 @@ ETA = 4.445e-4                                            # standard deviation o
 TRACE_CUTOFF, WORKSPACE = 24, 48                          # E2's fit resolution; ``fine`` doubles both
 LOG_STEP = 1e-6                                           # central difference in log permittivity
 EXECUTION = Execution(device='cpu', frequency_threads=1)
-CACHE = Path('results/active_sensing/2026-12-26_next_pair_on_a_circle/cases')
+CACHE = Path('results/active_sensing/2026-12-26_next_pair_on_a_circle')/('cases' if S.SETTING == 'as now' else f'cases_{S.SETTING_TAG}')
 _KEPT = {}
 
 

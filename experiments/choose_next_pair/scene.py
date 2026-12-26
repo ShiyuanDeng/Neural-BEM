@@ -17,6 +17,8 @@ c_2 from the truth of seed 0 leaves an area error of 0.15 and moves the table by
 Tables have the axes (frequency, i, j) and are complex scattered fields. Data of a pair list have the axes
 (frequency, pair), as E2's ``Case.data``.
 """
+import os
+
 import numpy as np
 import shapely
 
@@ -32,7 +34,12 @@ RING_RADIUS = 0.30
 ANGLES = 72                                               # 5 degree grid
 LENGTH = 0.05                                             # the solver's length unit in metres, as TG-002
 
-CENTRE_RADIUS = 0.10                                      # truth centres: uniform in this disc
+# The setting of a whole process, from NEXT_PAIR_SETTING. 'as now' is the job's. Another one is a separate case with
+# its own clean tables, runs and fixed layout; it is never pooled with 'as now'.
+SETTINGS = {'as now': 0.10, 'further out': 0.17}          # truth centres: uniform in a disc of this radius
+SETTING = os.environ.get('NEXT_PAIR_SETTING', 'as now')
+SETTING_TAG = SETTING.replace(' ', '_')
+CENTRE_RADIUS = SETTINGS[SETTING]                         # starts and the start grid use the same disc
 RADIUS = L.RADIUS                                         # mean radius 0.02 to 0.04 m, E2's
 PERMITTIVITY = (5.0, 15.0)                                # truth: 1.25 to 3.75 times the background
 FIT_PERMITTIVITY = (4.2, 16.0)                            # an end state outside is not valid: contrast below 4 is assumed

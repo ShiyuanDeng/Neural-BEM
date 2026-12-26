@@ -365,8 +365,12 @@ def main():
                     sequences={k: list(v) for k, v in SEQUENCES.items()}, layouts={k: {str(n): list(p) for n, p in v.items()} for k, v in LAYOUTS.items()},
                     eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search, first_bank=args.first_bank, carry=args.carry, grid_spacing=args.grid_spacing,
                                                    stages=[list(stage) for stage in settings.stages]))
+    if S.SETTING != 'as now' and S.SETTING_TAG not in args.name:
+        raise SystemExit(f'The setting is {S.SETTING!r}: put {S.SETTING_TAG!r} in the run name, it is a separate case.')
+    if (out/'run.json').exists() and json.loads((out/'run.json').read_text()).get('setting', 'as now') != S.SETTING:
+        raise SystemExit(f'{args.name} was run in another setting.')
     manifest_file = out/('run_resumed.json' if args.resume and (out/'run.json').exists() else 'run.json')
-    manifest_file.write_text(json.dumps(dict(manifest, commit=commit, uncommitted=dirty.split('\n')[:-1]), indent=1))
+    manifest_file.write_text(json.dumps(dict(manifest, setting=S.SETTING, commit=commit, uncommitted=dirty.split('\n')[:-1]), indent=1))
 
     round_ = Round(seeds, args.starts, settings)
     round_.many = any(arm.partition('/')[0] in R.MANY_RULES for arm in args.arms)

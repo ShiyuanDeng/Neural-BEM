@@ -27,9 +27,9 @@ from . import table as T
 from .run_round import OUT, SEQUENCES
 
 # name: (largest distance of the centre from the ring's centre in metres, ellipse fraction, second-order fraction)
-GEOMETRIES = {'as now': (S.CENTRE_RADIUS, L.ELLIPSE_FRACTION, L.SECOND_FRACTION),
-              'further out': (0.17, L.ELLIPSE_FRACTION, L.SECOND_FRACTION),
-              'longer': (S.CENTRE_RADIUS, 0.60, L.SECOND_FRACTION),
+GEOMETRIES = {'as now': (S.SETTINGS['as now'], L.ELLIPSE_FRACTION, L.SECOND_FRACTION),
+              'further out': (S.SETTINGS['further out'], L.ELLIPSE_FRACTION, L.SECOND_FRACTION),
+              'longer': (S.SETTINGS['as now'], 0.60, L.SECOND_FRACTION),
               'further out and longer': (0.17, 0.60, L.SECOND_FRACTION)}
 NOISES = {'5%': 1.0, '2%': 0.4, '1%': 0.2}                # times the fixed noise size
 STARTS = {'third pair, from (0,2),(24,26)': SEQUENCES['kept12'][:2], 'fifth pair, from the kept four': SEQUENCES['kept12'][:4]}
