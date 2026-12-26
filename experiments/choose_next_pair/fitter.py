@@ -24,7 +24,7 @@ An end state is checked once more at twice the nodes. It ``passes`` when ``scene
 the line at both resolutions; it is ``stationary`` when the predicted drop is at most 1e-6 at both.
 """
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from time import perf_counter
 
 import numpy as np
@@ -54,7 +54,7 @@ class Settings:
     device: str = os.environ.get('NEXT_PAIR_DEVICE', 'cuda' if torch.cuda.is_available() else 'cpu')   # a CPU worker sets the variable
     most_steps: int = 120                         # accepted steps of one fit: of 102 converged fits the longest took 63
     most_trials: int = 300                        # trials of one fit, accepted or not
-    chunk: int = 384                              # states in one batched solve: about 6 MB of GPU memory each at 48 nodes
+    chunk: object = None                          # states in one batched solve; None: 384 on the GPU (6 MB each at 48 nodes), 32 on the CPU
     line: str = 'p95'
     gpu_gb: float = 10.                           # this process takes no more GPU memory; beyond it the chunk is halved
     fine: bool = True                             # check every end at twice the nodes
@@ -187,6 +187,8 @@ def _local(q, H, g, held, frozen, ends=False):
 def fit_many(jobs, settings=DEFAULT):
     """Fit every start of every job. Returns one list a job with one outcome dict a start, in the starts' order."""
     started, model = perf_counter(), model_of(settings)
+    if settings.chunk is None:                                                   # small batches stay in the CPU's cache
+        settings = replace(settings, chunk=384 if model.device.type == 'cuda' else 32)
     with torch.no_grad():
         batch = _Batch(jobs, model)
         q, B, device = batch.q.clone(), len(batch.q), model.device
