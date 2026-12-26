@@ -18,6 +18,10 @@ Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter
 6. **Run time.** Refitting warm from the last answer, with the full search only when the fit's own M lies above the median of its chi-square, costs a quarter of the solves and loses about a tenth in area error.
 7. **Stuck searches.** With five frequencies the 32-start search misses the truth's basin in 11 of 64 shapes; more starts free none, an ellipse stage frees 9 (and loses 3).
 
+![Three kinds of doubt: a mirror twin, one wide valley, separate rivals](figures/fits_three_kinds_of_doubt.png)
+
+The three kinds of doubt met in round 0 (points 2 and 3), drawn from saved fits by `experiments/choose_next_pair/figure_fits.py`. Every drawn state passes the 95% line of its data.
+
 ## 1. The fit-side model
 
 `model.py` solves the same physics as the data route by other means.
