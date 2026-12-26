@@ -1,0 +1,31 @@
+  64 jobs fitted in 120 s
+Traceback (most recent call last):
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 314, in <module>
+    main()
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 306, in main
+    picks = advance(round_, state, step, step == args.steps, args.first, candidates, 'oracle' in args.arms)
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 246, in advance
+    round_.score([now['one'] for (seed, arm), now in state.items() if reads_states(arm)], candidates, oracle)
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 119, in score
+    self._tables(ends, lambda one, tables: self._valley(one, tables, candidates))
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 134, in _tables
+    use(one, tables.pop(one))
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 119, in <lambda>
+    self._tables(ends, lambda one, tables: self._valley(one, tables, candidates))
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/run_round.py", line 145, in _valley
+    valley=dict(halved=self._ends[one][2], image_distance=E.image_distance(S.state(minus[0]), S.state(plus[0])),
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/score.py", line 47, in image_distance
+    only_first, only_second, both = _parts(first, second)
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/score.py", line 26, in _parts
+    both = a.intersection(b).area
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/site-packages/shapely/geometry/base.py", line 599, in intersection
+    return shapely.intersection(self, other, grid_size=grid_size)
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/site-packages/shapely/decorators.py", line 77, in wrapped
+    return func(*args, **kwargs)
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/site-packages/shapely/set_operations.py", line 131, in intersection
+    return lib.intersection(a, b, **kwargs)
+shapely.errors.GEOSException: TopologyException: side location conflict at 0.043935774842305764 0.086536451459368557. This can occur if the input geometry is invalid.
