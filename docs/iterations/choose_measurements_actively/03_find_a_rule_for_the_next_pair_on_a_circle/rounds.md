@@ -139,6 +139,7 @@ By number of pairs, mean area error (free layout / information gain / mean over 
 2. **The user's formula on the valley's ends is above the free layouts** (+0.008 [+0.002, +0.014]).
 3. **Information gain averaged over the valley is below the free layouts on the new shapes**, but it is one of four arms there. The pattern on both seed sets: the information rules lose or tie at the third pair and win at the fourth and fifth.
 4. My fixed close order was not as weak as I wrote in round 1: on these shapes it is +0.004 from the free layouts.
+5. The coordinator recounted the new-shapes rows and tried to explain the gain of the valley mean away. It holds when corrected for four arms ([-0.021, -0.001]) and with the answer from the bank starts only (-0.013 [-0.026, -0.001]); its picks are close pairs, 21 to 30 different ones a step, so it is not a missing wide pair. But nearly all of it sits at the fourth pair: by number of pairs -0.003, -0.034, -0.003, -0.002. So it may be one weak fixed fourth pair on these shapes and no adaptation; a swapped-picks control (each shape gets another shape's picks) is added to the next run to tell the two apart.
 
 **Cause, as far as known.** The rule needs a fit that is already sure: after two pairs it is not (parts 1 and round 1 item 4), after three it is more so.
 

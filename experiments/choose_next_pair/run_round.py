@@ -49,6 +49,7 @@ SEQUENCES = {'even': ((0, 18), (36, 54), (18, 36), (0, 54), (9, 27), (45, 63), (
              # two wide pairs first, as investigator-fits' ceiling by fits says a fixed order must there.
              'mixed12': ((0, 2), (24, 26), (48, 50), (16, 18), (30, 32), (8, 10), (0, 26), (6, 56), (36, 38), (58, 60), (42, 44), (64, 66))}
 LAYOUTS = {}
+GIVEN = {}                                                # arm ``given:<name>``: a whole pair sequence for each seed, from a file
 CHUNK = 24                                                # states in one batch of whole tables with Jacobians (4 MB each)
 NEAR = 0.10                                                                      # image distance within which two ends are one basin (diagnosis)
 FITS = 4096                                               # fits in one call of the fitter (it chunks its own solves)
@@ -282,10 +283,12 @@ def next_pair(arm, one, step, round_, candidates, generator):
     def simple(name):
         if name.startswith('fixed:'):
             return next(p for p in SEQUENCES[name[6:]] if p not in pairs)
+        if name.startswith('given:'):                                            # e.g. the pairs a rule picked for another shape
+            return next(p for p in GIVEN[name[6:]][seed] if p not in pairs)
         scores = R.simple_scores(name, np.array(pairs), case.measure(pairs), candidates, generator)
         return tuple(candidates[R.pick(scores, candidates, pairs)].tolist())
 
-    if rule.startswith('fixed:') or rule in R.SIMPLE_RULES:
+    if rule.startswith(('fixed:', 'given:')) or rule in R.SIMPLE_RULES:
         return simple(rule), rule, None
     if rule in R.CHEAP_RULES:                                                    # the answer's centre, no table
         pool = round_.pools[one]['pool']
@@ -318,7 +321,7 @@ def advance(round_, state, step, last, first, candidates, oracle=False):
             now['pairs'] = LAYOUTS[arm[7:]][first+step]
         now['one'] = (seed, now['pairs'], now['warm'])
     round_.fit([now['one'] for now in state.values()])
-    reads_states = lambda arm: not arm.startswith(('fixed:', 'layout:')) and arm.partition('/')[0] not in R.SIMPLE_RULES+R.CHEAP_RULES
+    reads_states = lambda arm: not arm.startswith(('fixed:', 'layout:', 'given:')) and arm.partition('/')[0] not in R.SIMPLE_RULES+R.CHEAP_RULES
     if not last:
         round_.score([now['one'] for (seed, arm), now in state.items() if reads_states(arm)], candidates, oracle)
     picks = {}
@@ -353,6 +356,7 @@ def main():
     parser.add_argument('--starts', type=int, default=32)
     parser.add_argument('--grid', type=int, default=2, help='candidates: all pairs of every grid-th angle')
     parser.add_argument('--layouts', help='a JSON file with more sequences and layouts')
+    parser.add_argument('--given', nargs='*', default=[], help='name=file: a JSON {seed: [[i, j], ...]} of whole sequences for the arm given:<name>')
     parser.add_argument('--device', default=X.DEFAULT.device)
     parser.add_argument('--gpu-gb', type=float, default=4., help='the most GPU memory of this process')
     parser.add_argument('--frequencies', type=int, nargs='*', help='indices of the frequencies that are fitted and scored (default: all five)')
@@ -369,6 +373,9 @@ def main():
         raise SystemExit('Seeds from 1000 on are confirmation blocks.')
     if args.layouts:
         read_layouts(args.layouts)
+    for item in args.given:
+        name, _, path = item.partition('=')
+        GIVEN[name] = {int(seed): key(pairs) for seed, pairs in json.loads(Path(path).read_text()).items()}
     out = OUT/args.name
     out.mkdir(parents=True, exist_ok=True)
     settings = X.Settings(device=args.device, gpu_gb=args.gpu_gb, frequencies=tuple(args.frequencies) if args.frequencies else None,
@@ -378,7 +385,7 @@ def main():
     dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'experiments/choose_next_pair'], capture_output=True, text=True).stdout
     manifest = dict(seeds=args.seeds, arms=args.arms, start=args.start, first=args.first, steps=args.steps, starts=args.starts, grid=args.grid,
                     sequences={k: list(v) for k, v in SEQUENCES.items()}, layouts={k: {str(n): list(p) for n, p in v.items()} for k, v in LAYOUTS.items()},
-                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search, first_bank=args.first_bank, carry=args.carry, grid_spacing=args.grid_spacing, retry=args.retry,
+                    eta=T.ETA, settings=dict(nodes=settings.nodes, line=settings.line, most_steps=settings.most_steps, frequencies=args.frequencies, search=args.search, first_bank=args.first_bank, carry=args.carry, grid_spacing=args.grid_spacing, retry=args.retry, given=args.given,
                                                    stages=[list(stage) for stage in settings.stages]))
     if S.SETTING != 'as now' and S.SETTING_TAG not in args.name:
         raise SystemExit(f'The setting is {S.SETTING!r}: put {S.SETTING_TAG!r} in the run name, it is a separate case.')
