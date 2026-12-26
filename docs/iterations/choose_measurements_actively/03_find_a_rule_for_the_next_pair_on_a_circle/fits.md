@@ -396,7 +396,10 @@ Every arm chooses among the ends of its first k bank starts and, if it carries, 
 - **After the first fit, 8 to 16 starts and the carried answer do what 32 do**, at a quarter to a half of the solves. Four starts lose a little; the carried answer alone loses a great deal.
 - The carried answer is chosen in 22 to 32 of 64 shapes a step: it often has the lowest misfit.
 - This is what the confirmation run of `investigator-pairs` uses: 32 starts at the first fit, then 16 and the carried answer.
-- Limit: one fixed order, five frequencies. The arms were named before the run; "8 is enough" was read off afterwards and is being checked on shapes 300 to 363.
+- **Repeated on shapes 300 to 363** (`round0/carry_kept_report_0300.json`): 32 every step 0.158, 0.105, 0.159, 0.083; 32 first, then 16 and the carried answer 0.158, 0.108, 0.088, 0.087; with 8 the same to 0.001.
+  Gap at six pairs +0.003 (-0.001 to +0.009) for 16 and +0.004 (-0.001 to +0.009) for 8, at 50% and 25% of the solves. At five pairs the bank alone loses one shape (0.159) that the carried answer keeps (0.088).
+- So with the carried answer, 8 or 16 starts give what 32 give with it, on both sets. Against 32 starts without it the difference is +0.001 and +0.003, not told from zero.
+- Limit: one fixed order, five frequencies. The arms were named before the first run; "8 is enough" was read off it and then held on the second set.
 
 ## 7. What this does not show
 
