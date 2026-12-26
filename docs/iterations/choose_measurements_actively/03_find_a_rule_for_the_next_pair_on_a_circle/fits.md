@@ -13,7 +13,7 @@ Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter
    Separate rivals appear only when the low frequencies are left out (1.2 GHz alone: 14 of 32 shapes with six pairs).
 4. **The ceiling.** On one noise draw the best next pair looked 68% better than an average one. That was luck: on new noise the same pick is an average pair.
    Scored fairly, a pick that knew the truth wins about a fifth over one good fixed pair, at the third pair and at the fifth alike.
-   Planning by refits does not reach it: with the fitted state, its valley or draws from the data as stand-in truths, the pick ends at the fixed pair, at 12 to 20 times the cost of a search.
+   Planning by refits does not reach it: with the fitted state, its valley or draws from the data as stand-in truths, the pick ends at the fixed pair (4% under it at the fifth pair on 64 shapes, -10 to +3), at 12 to 20 times the cost of a search.
    The rule confirmed by `investigator-pairs` (information gain averaged over the answer and two states a linear step away from it, `results.md`) wins 9% on 512 unopened shapes.
    Over a sequence it does not add up to more: with the truth, four to five pairs do what the fixed order does with six.
 5. **The best pair is the shape's own, but the effect is small.** Four fifths of the true differences between candidate pairs belong to the shape; for a given shape a pair moves the error by about a fifth, less than one noise draw does.
@@ -159,6 +159,7 @@ Main start, 64 shapes (`round0/expected_main_report.json`; the first 16 alone ar
 | Third pair, five frequencies, start (0,2),(24,26) | 0.311 | 0.139 | 0.099 to 0.111 | 0.078 to 0.087 | 0.066 | 0.050 |
 | The same on all 64 shapes | 0.290 | 0.159 | 0.126 to 0.136 | 0.096 to 0.107 | 0.070 | 0.048 |
 | Fifth pair, five frequencies, start (0,2),(24,26),(48,50),(16,18) | 0.115 | 0.094 | 0.073 to 0.077 | 0.056 to 0.061 | 0.049 | 0.028 |
+| The same on all 64 shapes (no extra draws) | 0.112 | 0.102 | 0.088 to 0.097 | 0.062 to 0.079 | 0.046 | 0.022 |
 | Seventh pair, 1.2 GHz only, start of six close pairs | 2.98 | 0.280 | 0.105 | 0.071 to 0.151 | 0.49 | 0.42 |
 | Third pair, five frequencies, bodies further out (centres up to 0.17 m) | 0.329 | 0.144 | 0.101 to 0.110 | 0.078 to 0.086 | 0.069 | 0.057 |
 
@@ -179,17 +180,17 @@ The true differences between candidates are split, on the logarithm of the area 
 | Setting | Common to all shapes | The shape's own | A pair moves the error by (common, own) | One noise draw moves it by | Best fixed pair against an average pair | The shape's best pair against the best fixed pair |
 |---|---|---|---|---|---|---|
 | Third pair, 64 shapes | 23% | 77% | 11%, 20% | 30% | -17% (-22 to -13) | -16% (-21 to -10) |
-| Fifth pair, 16 shapes | 9% | 91% | 5%, 15% | 23% | -1% (-8 to +7) | -24% (-33 to -16) |
+| Fifth pair, 64 shapes | 9% | 91% | 4%, 14% | 21% | 0% (-4 to +4) | -25% (-29 to -20) |
 | Seventh pair, 1.2 GHz only, 16 shapes | 8% | 92% | 12%, 40% | 46% | -31% (-46 to -15) | -16% (-28 to 0) |
 | Third pair, bodies further out, 16 shapes | 21% | 79% | 13%, 25% | 32% | -17% (-24 to -9) | -17% (-30 to -5) |
 
 (Last two columns: geometric means over shapes, so a few heavy shapes do not decide. The fixed pair is chosen on the other shapes; the shape's pair is named on three draws and scored on three others, so its gain is a little understated.)
 
 - **The best pair is the shape's own.** Four fifths or more of the true differences between candidates belong to the shape. This part repeats between two halves of the draws in every shape (correlation 0.55 to 0.67).
-  A shape's ranking of the candidates agrees only weakly with the ranking of the other shapes (0.41 at the third pair, 0.20 at the fifth).
+  A shape's ranking of the candidates agrees only weakly with the ranking of the other shapes (0.41 at the third pair, 0.24 at the fifth).
 - **But it is small.** For a given shape a pair moves the error by about a fifth, less than one noise draw does. Getting all of it right is worth 16 to 24% over the best fixed pair, on this scale as on the mean.
 - So the presumption that the next pair should depend on the shape is right in kind and small in size. A rule has to predict an effect of a fifth from a state that is itself only known to within a valley.
-- At the fifth pair a fixed pair wins nothing over an average one (-1%): after four good pairs all that is left is the shape's own.
+- At the fifth pair a fixed pair wins nothing over an average one (0%): after four good pairs all that is left is the shape's own.
 
 **A rule that plans by refits** (asked by `investigator-pairs`; `plan.py`, `round0/plan_main_report.json`). It does what the ceiling does, without the truth:
 simulate each candidate's data from a stand-in truth, keep the start pairs' measured data, refit warm from the fitted state, score against the stand-in.
@@ -225,19 +226,21 @@ The valley's states are the far ends of what still fits, not typical states. So 
 For a linear model these are draws of the posterior. At the fifth pair they lie 0.10 in area error from the fitted state; the truth lies 0.12 from it, so they are a fair picture of where the truth may be.
 The pick is then the pair with the lowest expected error over what the data allow, which is the plain aim of a rule without the truth.
 
-| Setting, 16 shapes | The pick against the fixed pair | Against an average pair | The truth-aided pick against the fixed pair | Rank correlation with the shape's own part |
+| Setting | The pick against the fixed pair | Against an average pair | The truth-aided pick against the fixed pair | Rank correlation with the shape's own part |
 |---|---|---|---|---|
-| Third pair, fixed pair (48,50) | 0% (-14 to +16) | -18% (-27 to -9) | -35% (named and scored on the same draws) | 0.21 |
-| Fifth pair, fixed pair (30,32) | 0% (-12 to +13) | -11% (-16 to -4) | -31% (the same) | 0.09 |
+| Third pair, 16 shapes, fixed pair (48,50) | 0% (-14 to +16) | -18% (-27 to -9) | -35% (named and scored on the same draws) | 0.21 |
+| Fifth pair, 16 shapes, fixed pair (30,32) | 0% (-12 to +13) | -11% (-16 to -4) | -31% (the same) | 0.09 |
+| Fifth pair, 64 shapes (shapes 16 to 63 run later on the card) | -4% (-10 to +3) | -10% (-14 to -6) | -32% (the same); -25% (-29 to -20) named on other draws | 0.07 |
 
 (Geometric means over shapes of the pick's mean error on the real table; `plan report_log`, `round0/plan_<name>_report_log.json`.)
 
 - It does what a sensible rule should: it avoids poor pairs. And it ends at the fixed pair, at the third pair and at the fifth, at 15 to 20 full searches a shape.
-- Three choices of stand-in (the fitted state, its valley, draws from the data) all fail to name the shape's own pair. With 16 shapes a gain of up to an eighth cannot be excluded.
+- Three choices of stand-in (the fitted state, its valley, draws from the data) all fail to name the shape's own pair.
+- **On 64 shapes at the fifth pair the pick is 4% under the fixed pair (-10 to +3), where the truth-aided pick is 25% under it.** In the mean: 0.092 against 0.097 for (30,32) and 0.091 for the best single pair chosen on the other shapes.
 - Reading: the room the ceiling shows belongs to knowing where the truth lies inside what still fits. The expected value over what fits carries little of it.
 - For comparison, the rule that `investigator-pairs` confirmed on 512 unopened shapes (three fixed pairs, then information gain averaged over the answer and two more states) is 9% lower in area error than the free fixed layouts over its whole sequence (`results.md`).
   Its two more states are linear: the answer moved both ways along the direction of largest map change, to the 95% line of the linearised misfit, with no refit (`rules.valley_ends`; not the valley walk of `valley.py`).
-  That 9% is inside what this 16-shape test could not exclude, and it costs no refit, not 15 searches.
+  Its 9% over a whole sequence and the plan's 4% at one step are of one size. It costs no refit, not 15 searches.
 
 **Does the room add up over a sequence?** (`greedy.py`, `round0/greedy_report.json`; 16 shapes, main start, five frequencies.)
 At each step the oracle tries every candidate as in the fair ceiling and opens the best for that shape. The pair is then measured once with the case's own noise.
@@ -404,7 +407,7 @@ Every arm chooses among the ends of its first k bank starts and, if it carries, 
 ## 7. What this does not show
 
 - **Development shapes only.** Every number here is from seeds 0 to 263. No confirmation shape (seed 1000 and above) was read.
-- **Sixteen shapes carry each ceiling but the first** (the third pair on the main start has 64). The errors have heavy tails, so one shape can move a mean by 0.01 to 0.03. Intervals are in the report files; where a row rests on one shape it is said.
+- **Sixteen shapes carry the ceilings at 1.2 GHz and further out.** The third and the fifth pair have 64; at the fifth the extra draws exist for the first 16 only. The errors have heavy tails, so one shape can move a mean by 0.01 to 0.03. Intervals are in the report files; where a row rests on one shape it is said.
 - **The ceilings are greedy and one step deep.** A pick that looked several pairs ahead could do better than the oracle sequence of section 4.3.
 - **The fit family holds the truth.** Bodies are one outline of orders 0, 1, -1, -2, 2 and the fit has the same ten numbers. Other bodies, two bodies or a wrong background are not covered.
 - **The valley is traced along four directions only** (three weakest and the area). Its spread is a lower bound; the true error lay inside it in 49 of 62 shapes.
