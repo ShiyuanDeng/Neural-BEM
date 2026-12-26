@@ -115,3 +115,15 @@ def test_jobs_with_different_pair_counts_do_not_mix():
     mixed = X.fit_many([(RING[:3], y[:, :3], 1e-3, starts), (RING, y, 1e-3, starts)], CPU)[0]
     for a, b in zip(alone, mixed):
         assert a['stop'] == b['stop'] and a['N'] == b['N'] == 30 and np.allclose(a['q'], b['q'], atol=1e-9)
+
+
+def test_the_cheap_refit_searches_only_when_the_warm_fit_is_poor():
+    q = shape()
+    y = M.Model(64).predict_rows(q, RING)
+    starts, near = S.draw_starts(0, 2), q+np.r_[0.002, -0.001, 0.001, np.zeros(S.NUMBERS-3)]
+    far = np.r_[-0.08, 0.06, 0.02, np.zeros(S.NUMBERS-4), np.log(4.5)]
+    (good, searched), (poor, searched_poor), (none, searched_none) = X.fit_next_many([(RING, y, 1e-4, starts)]*3, [near, far, None], CPU)
+    assert not searched and len(good) == 1 and good[0]['start'] == X.WARM and good[0]['passes']
+    assert searched_none and [r['start'] for r in none] == [0, 1]
+    assert searched_poor == (not (poor[0]['passes'] and poor[0]['M'] <= 18.)) and len(poor) == (3 if searched_poor else 1)
+    assert np.allclose(X.fit_next(RING, y, 1e-4, near, starts, CPU)[0]['q'], good[0]['q'], atol=1e-10)

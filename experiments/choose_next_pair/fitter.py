@@ -295,3 +295,28 @@ def fit_many(jobs, settings=DEFAULT):
 def fit(pairs, y, eta, starts, settings=DEFAULT, held=None):
     """One job: the outcomes of its starts, in order."""
     return fit_many([(pairs, y, eta, starts, held)], settings)[0]
+
+
+WARM = -1                                         # the start index of the fit from the last answer in ``fit_next_many``
+
+
+def fit_next_many(jobs, last, settings=DEFAULT, quantile=0.5):
+    """Refit after a new pair, cheaply: for each job ``(pairs, y, eta, starts)`` and its last answer (q, or None).
+
+    One fit starts from the last answer with all numbers free. The job's own starts are fitted as well only when that
+    fit does not pass or its M lies above the ``quantile`` of chi-square with N degrees (the median by default: a warm
+    fit can pass and still sit above the best end of the starts; ``warm.py`` measured it). Returns one
+    ``(records, searched)`` a job: the warm record first (its ``start`` is ``WARM``), then the records of the starts if
+    they were fitted. No truth is read: the trigger is the fit's own M."""
+    have = [k for k, q in enumerate(last) if q is not None]
+    fits = fit_many([(*jobs[k][:3], np.asarray(last[k], float)[None]) for k in have], replace(settings, stages=((),))) if have else []
+    warm = {k: dict(records[0], start=WARM) for k, records in zip(have, fits)}
+    good = lambda r: r['passes'] and max(r['M'], r['M_fine']) <= chi2.ppf(quantile, r['N'])
+    need = [k for k in range(len(jobs)) if k not in warm or not good(warm[k])]
+    full = dict(zip(need, fit_many([jobs[k] for k in need], settings))) if need else {}
+    return [(([warm[k]] if k in warm else [])+full.get(k, []), k in full) for k in range(len(jobs))]
+
+
+def fit_next(pairs, y, eta, last, starts, settings=DEFAULT, quantile=0.5):
+    """One job of ``fit_next_many``: its records, the warm one first. ``last`` is the last answer's q, or None."""
+    return fit_next_many([(pairs, y, eta, starts)], [last], settings, quantile)[0][0]

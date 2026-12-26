@@ -1,7 +1,7 @@
 """Does a refit from the last answer do as well as a full search at every step? The run time of a sequence. Owner: investigator-fits.
 
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.warm run    <run folder> <first seed> <seeds> <order>
-    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.warm report <run folder> <order>
+    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.warm report <run folder> <order> [<first seed> <seeds>]
 
 For each shape the pairs of a fixed order are opened one at a time, from two. Three searches on the same data:
 
@@ -80,8 +80,11 @@ def run(folder, first, count, name):
     path.write_text(json.dumps(out))
 
 
-def report(folder, name):
+def report(folder, name, first=None, count=None):
+    """All shapes on disk, or the ``count`` seeds from ``first`` only (their report gets the first seed in its name)."""
     rows = [row for path in sorted(folder.glob(f'warm4_{name}_[0-9]*.json')) for row in json.loads(path.read_text())]
+    if first is not None:
+        rows = [row for row in rows if first <= row['seed'] < first+count]
     seeds, counts, out = sorted({row['seed'] for row in rows}), sorted({row['n'] for row in rows}), dict(order=name, pairs=ORDERS[name], steps={})
     at = {(row['seed'], row['n'], row['arm']): row for row in rows}
     out['shapes'] = len(seeds)
@@ -105,13 +108,13 @@ def report(folder, name):
         for arm in ARMS[2:]:
             entry[f'{arm}_bank_also'] = int(sum(at[seed, n, arm]['bank_also'] for seed in seeds))
         out['steps'][n] = entry
-    (folder/f'warm4_{name}_report.json').write_text(json.dumps(out, indent=1))
+    (folder/(f'warm4_{name}_report.json' if first is None else f'warm4_{name}_report_{first:04d}.json')).write_text(json.dumps(out, indent=1))
     return out
 
 
 if __name__ == '__main__':
     part, folder = sys.argv[1], Path(sys.argv[2])
     if part == 'report':
-        print(json.dumps(report(folder, sys.argv[3]), indent=1))
+        print(json.dumps(report(folder, sys.argv[3], *map(int, sys.argv[4:6])), indent=1))
     else:
         run(folder, int(sys.argv[3]), int(sys.argv[4]), sys.argv[5])
