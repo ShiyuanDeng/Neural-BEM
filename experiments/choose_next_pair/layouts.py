@@ -13,11 +13,10 @@ with the weak prior of the rules), cut at ``CAP`` a shape and averaged over the 
 pairs from random layouts, and every regular layout: n pairs spread evenly, all with one separation.
 
 ``fit``: ``run_round.Round`` fits each layout from the same 32 starts a shape, without a warm start. One line a (layout, seed)
-goes to ``fits_<part>.jsonl``; what is there is not fitted again. The answer is chosen without the truth, as in every arm.
+goes to ``fits_<part>.jsonl`` (``fits_cpu_<part>.jsonl`` with NEXT_PAIR_DEVICE=cpu); what is there is not fitted again. The answer is chosen without the truth, as in every arm.
 """
 import argparse
 import json
-import os
 from time import perf_counter
 
 import numpy as np
@@ -34,10 +33,10 @@ from .report import BELOW, CAP
 
 OUT = RR.OUT/'layouts'
 CHOICE, CHECK = range(100, 164), range(164, 200)          # the only seeds this module reads
-KEPT = ((0, 18), (36, 54))
+KEPT = dict(kept=((0, 2), (24, 26)), kept_mirror=((0, 18), (36, 54)))   # start pairs of the sequences; the second has a mirror twin
 GRID = 2
 STARTS = 32
-SETTINGS = X.Settings(gpu_gb=float(os.environ.get("LAYOUTS_GPU_GB", 4)))   # parallel parts share 6 GB
+SETTINGS = X.Settings(gpu_gb=4.)
 POINTS = 64                                               # outline points of the predicted area error
 
 
@@ -51,6 +50,12 @@ def canonical(pairs):
     return best
 
 
+def has_twin(pairs):
+    """Whether every pair has the same mirror line, (i+j) mod 72: then each shape has an exact twin with the same data.
+    The linear score cannot see it."""
+    return len({(i+j) % S.ANGLES for i, j in pairs}) == 1
+
+
 def spread(n, separation, first=0):
     """n pairs whose transmitters are spread evenly (rounded to the grid), every receiver ``separation`` steps on."""
     at = [GRID*round(S.ANGLES*k/n/GRID)+first for k in range(n)]
@@ -61,9 +66,8 @@ def spread(n, separation, first=0):
 
 class Linear:
     def __init__(self, seeds, turns):
-        device = SETTINGS.device
-        torch.cuda.set_per_process_memory_fraction(SETTINGS.gpu_gb*2**30/torch.cuda.get_device_properties(0).total_memory)
-        model, self.pairs = X.model_of(SETTINGS), S.all_pairs(1)
+        device = 'cpu'                                                           # the GPU is kept for the fits
+        model, self.pairs = X.model_of(X.Settings(device=device)), S.all_pairs(1)
         index = np.zeros((S.ANGLES, S.ANGLES), int)
         index[self.pairs[:, 0], self.pairs[:, 1]] = index[self.pairs[:, 1], self.pairs[:, 0]] = np.arange(len(self.pairs))
         self.candidates = S.all_pairs(GRID)
@@ -138,6 +142,13 @@ class Linear:
         return pairs[:fixed]+sorted(pairs[fixed:]), best
 
 
+def after(linear, pairs, count=40):
+    """The best candidates to add to ``pairs`` by the linear score, [(score, pair)], without a layout that has a twin."""
+    scores = linear.add(pairs)
+    ranked = ((float(scores[k]), tuple(linear.candidates[k].tolist())) for k in np.argsort(scores))
+    return [(score, pair) for score, pair in ranked if pair not in pairs and not has_twin([*pairs, pair])][:count]
+
+
 def shortlist(args):
     started = perf_counter()
     linear, generator = Linear(CHOICE, args.turns), np.random.default_rng(20261226)
@@ -148,18 +159,19 @@ def shortlist(args):
         for _ in range(args.restarts):
             pick = generator.choice(len(linear.candidates), n, replace=False)
             pairs, score = linear.exchange(linear.candidates[pick].tolist())
-            found[canonical(pairs)] = score
+            if not has_twin(pairs):
+                found[canonical(pairs)] = score
         out['free'][n] = sorted(([score, pairs] for pairs, score in found.items()))
-        out['regular'][n] = sorted([linear.of(spread(n, d)), d, spread(n, d)] for d in range(GRID, S.ANGLES//2+1, GRID))
+        out['regular'][n] = sorted([linear.of(spread(n, d)), d, spread(n, d)] for d in range(GRID, S.ANGLES//2+1, GRID) if not has_twin(spread(n, d)))
         print(f'n={n} {perf_counter()-started:.0f} s\n  free', *(f'{s:.4f} {p}' for s, p in out['free'][n][:4]), sep='\n    ')
         print('  regular (score, separation)', [(round(s, 4), d) for s, d, _ in out['regular'][n]], flush=True)
-    pairs = list(KEPT)                                                           # the linear greedy sequence from the kept start
-    for n in range(3, 7):
-        scores = linear.add(pairs)
-        order = [k for k in np.argsort(scores) if tuple(linear.candidates[k].tolist()) not in pairs]
-        out['kept_next'][n] = dict(before=list(pairs), best=[[float(scores[k]), linear.candidates[k].tolist()] for k in order[:40]])
-        print(f'kept n={n}', [(round(float(scores[k]), 4), tuple(linear.candidates[k].tolist())) for k in order[:10]], flush=True)
-        pairs.append(tuple(linear.candidates[order[0]].tolist()))
+    for start, pairs in KEPT.items():                                            # the linear greedy sequence from each start
+        pairs, out['kept_next'][start] = list(pairs), {}
+        for n in range(3, 7):
+            best = after(linear, pairs)
+            out['kept_next'][start][n] = dict(before=list(pairs), best=best)
+            print(f'{start} n={n}', [(round(s, 4), p) for s, p in best[:10]], flush=True)
+            pairs.append(best[0][1])
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT/'shortlist.json').write_text(json.dumps(out))
     print(f'{perf_counter()-started:.0f} s')
@@ -184,11 +196,12 @@ def fit(layouts, seeds, own=0, parts=1):
     todo = [(seed, pairs, None) for pairs in dict.fromkeys(layouts) for seed in seeds if (name(pairs), seed) not in done]
     todo.sort(key=lambda one: len(one[1]))                                       # a batch is padded to its longest list
     todo = todo[own::parts]
-    each, started = RR.FITS//(STARTS+1), perf_counter()
+    cpu, started = SETTINGS.device == 'cpu', perf_counter()
+    each = 4 if cpu else RR.FITS//(STARTS+1)
     for low in range(0, len(todo), each):
         part = todo[low:low+each]
         round_.fit(part)
-        with (OUT/f'fits_{own}.jsonl').open('a') as file:
+        with (OUT/f'fits_{"cpu_" if cpu else ""}{own}.jsonl').open('a') as file:
             for one in part:
                 row = round_.row(one)
                 file.write(json.dumps(dict(layout=name(one[1]), **row))+'\n')
