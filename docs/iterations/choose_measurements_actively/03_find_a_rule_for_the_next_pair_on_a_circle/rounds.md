@@ -340,4 +340,6 @@ Evidence: `dry_confirm_a/`, `dry_confirm_b/`, `dry_confirm_a_swapped/`, `dry_con
 
 **Reading.** The mirror twin is the cleanest case of "two answers", and it is removed by geometry, not by a rule: do not let the pairs share a mirror line. The formula's first assumption holds here and its second fails: telling the two apart is easy, and it is not what limits the error.
 
+The eight CPU workers of the same run were stopped by me at 07:25 UTC, after the run on the card had delivered the whole table; they were duplicates. Their partial rows stay in `round0_mirrored_cpu/`.
+
 Evidence: `round0_mirrored_gpu/` (rows, `report.md`).
