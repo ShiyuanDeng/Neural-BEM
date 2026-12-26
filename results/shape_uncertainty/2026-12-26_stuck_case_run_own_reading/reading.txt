@@ -1,0 +1,117 @@
+1. CANDIDATES RECOUNTED FROM THE RAW LINES (a line with outcome "candidate" among the first k starts)
+   main    1 starts:  62 of 103 cases; MANY 54, MIDDLE 8
+   main    2 starts:  71 of 103 cases; MANY 59, MIDDLE 12
+   main    5 starts:  73 of 103 cases; MANY 59, MIDDLE 14
+   main   10 starts:  74 of 103 cases; MANY 60, MIDDLE 14
+   main   20 starts:  74 of 103 cases; MANY 60, MIDDLE 14
+   cold    1 starts:  11 of 103 cases; MANY 11, MIDDLE 0
+   cold    2 starts:  34 of 103 cases; MANY 28, MIDDLE 6
+   cold    5 starts:  61 of 103 cases; MANY 53, MIDDLE 8
+   cold   10 starts:  70 of 103 cases; MANY 58, MIDDLE 12
+   cold   20 starts:  73 of 103 cases; MANY 60, MIDDLE 13
+   small   1 starts:   0 of 103 cases; MANY 0, MIDDLE 0
+   small   2 starts:   1 of 103 cases; MANY 0, MIDDLE 1
+   small   5 starts:   1 of 103 cases; MANY 0, MIDDLE 1
+   small  10 starts:   1 of 103 cases; MANY 0, MIDDLE 1
+   small  20 starts:   1 of 103 cases; MANY 0, MIDDLE 1
+   report.json, main, settled pools: [(1, 62), (2, 71), (5, 73), (10, 74), (20, 74)]
+
+2. THE 74 RETURNED CANDIDATES BESIDE THE TRUTH
+   area_error         min 0.0083  median 0.0334  max 0.0772
+   image_error        min 0.0914  median 0.1824  max 0.2803
+   area_ratio         min 0.9525  median 1.0008  max 1.0289
+   permittivity_ratio min 0.9782  median 1.0005  max 1.0252
+   largest image errors: [(121, 'middle', 0.077, 0.28), (181, 'many', 0.064, 0.256), (157, 'middle', 0.06, 0.25)]
+   cases whose return is marked as not trusted: 0 ; candidate groups that miss the tolerances: 0
+
+3. THE CASES WITHOUT A CANDIDATE THROUGH 200 STARTS: THE LOWEST POINT OF A AGAINST THE REFERENCE FROM THE TRUTH
+   seed layout | truth passes, its S | lowest S at 1, 20, 200 starts | S of the reference refit | limit | of the point at 200: area error, image error, area ratio, permittivity ratio | gap of A | 9-number family: candidate, recovered
+   113 many   | True    81.0 |  109.61  109.61  109.61 |  109.61 stationary point above the limit | 101.88 | 0.031 0.175 1.006 0.995 | 0.033 | [([1], True, True), ([20, 200], True, True)]
+   117 many   | False  112.7 |  106.64  106.64  106.64 |  106.64 stationary point above the limit | 101.88 | 0.048 0.219 1.009 0.999 | 0.061 | [([1], False, False), ([20], False, False), ([200], False, False)]
+   121 many   | True    84.9 |     nan  113.92  113.92 |  113.92 stationary point above the limit | 101.88 | 0.035 0.188 0.995 0.999 | 0.038 | [([20], True, True), ([200], True, True)]
+   127 many   | True   101.8 |     nan  115.69  115.69 |  115.69 stationary point above the limit | 101.88 | 0.057 0.235 1.011 0.983 | 0.051 | [([20], True, True), ([200], True, True)]
+   129 many   | True    74.2 |  132.18  132.18  132.18 |  132.18 stationary point above the limit | 101.88 | 0.076 0.274 1.013 0.991 | 0.074 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   129 middle | True    46.2 |   72.94   72.94   72.94 |   72.94 stationary point above the limit | 55.76 | 0.083 0.284 1.021 0.980 | 0.074 | [([1], True, True), ([20, 200], True, True)]
+   175 many   | True    89.3 |     nan  168.67  168.67 |  168.67 stationary point above the limit | 101.88 | 0.053 0.231 0.993 1.009 | 0.048 | [([20], True, True), ([200], True, True)]
+   175 middle | True    49.4 |     nan  105.92  105.92 |  105.92 stationary point above the limit | 55.76 | 0.054 0.234 0.994 1.009 | 0.048 | [([20, 200], True, True)]
+   179 many   | False  115.2 |  107.45  107.45  107.45 |  107.45 stationary point above the limit | 101.88 | 0.017 0.130 0.996 1.008 | 0.010 | [([1], False, False), ([20], False, False), ([200], False, False)]
+   194 many   | False  111.4 |  126.52  126.52  126.52 |  126.52 stationary point above the limit | 101.88 | 0.058 0.238 1.010 0.981 | 0.057 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   195 many   | True    68.5 |  140.65  140.65  140.65 |  140.65 stationary point above the limit | 101.88 | 0.057 0.239 1.008 1.002 | 0.084 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   196 many   | False  110.1 |  107.95  107.95  107.95 |  107.95 stationary point above the limit | 101.88 | 0.026 0.162 0.991 1.010 | 0.026 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   226 many   | True    91.6 |  107.34  107.34  107.34 |  107.34 stationary point above the limit | 101.88 | 0.056 0.236 0.997 0.996 | 0.049 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   229 many   | False  101.9 |  106.37  106.37  106.37 |  106.37 stationary point above the limit | 101.88 | 0.021 0.145 1.002 1.000 | 0.017 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   245 many   | True    94.8 |  126.79  126.79  126.79 |  126.79 stationary point above the limit | 101.88 | 0.048 0.220 0.991 1.003 | 0.047 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   249 many   | False  102.2 |  108.79  108.79  108.79 |  108.79 stationary point above the limit | 101.88 | 0.042 0.203 1.015 0.983 | 0.035 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   267 many   | True    77.1 |  113.51  113.51  113.51 |  113.51 stationary point above the limit | 101.88 | 0.043 0.206 1.012 0.997 | 0.044 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   284 many   | True    82.4 |  104.88  104.88  104.88 |  104.88 stationary point above the limit | 101.88 | 0.047 0.214 1.022 0.984 | 0.044 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   285 many   | True    57.5 |  108.79  108.79  108.79 |  108.79 stationary point above the limit | 101.88 | 0.053 0.229 1.003 1.000 | 0.054 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   288 many   | True    66.0 |  130.42  130.42  130.42 |  130.42 stationary point above the limit | 101.88 | 0.058 0.240 1.003 0.991 | 0.068 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   320 many   | True    68.8 |  127.95  127.95  127.95 |  127.95 stationary point above the limit | 101.88 | 0.049 0.220 1.021 0.993 | 0.054 | [([1], True, True), ([20, 200], True, True)]
+   326 many   | True    92.0 |  118.76  118.76  118.76 |  118.76 stationary point above the limit | 101.88 | 0.036 0.190 0.986 1.005 | 0.028 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   336 many   | True    96.0 |  107.41  107.41  107.41 |  107.41 stationary point above the limit | 101.88 | 0.042 0.204 0.987 1.002 | 0.033 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   353 many   | True    88.0 |  140.95  140.95  140.95 |  140.95 stationary point above the limit | 101.88 | 0.059 0.243 0.994 1.000 | 0.096 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   357 many   | True    68.1 |  114.55  114.55  114.55 |  114.55 stationary point above the limit | 101.88 | 0.043 0.210 0.981 1.018 | 0.059 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   360 many   | True    76.5 |  124.91  124.91  124.91 |  124.91 stationary point above the limit | 101.88 | 0.035 0.186 0.994 1.002 | 0.048 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   381 many   | False  114.8 |  112.29  112.29  112.29 |  112.29 stationary point above the limit | 101.88 | 0.031 0.174 1.009 0.993 | 0.030 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   382 many   | True    89.2 |  112.60  112.60  112.60 |  112.60 stationary point above the limit | 101.88 | 0.036 0.188 1.017 0.987 | 0.037 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   407 many   | True    70.0 |  102.32  102.32  102.32 |  102.32 stationary point above the limit | 101.88 | 0.048 0.218 1.006 0.992 | 0.053 | [([1], True, True), ([20], True, True), ([200], True, True)]
+   cases: 29; whose truth passes: 22
+   largest change of the lowest S from 20 to 200 starts: 3.061245479329955e-09
+   cases with a point at 1 start: 25 ; largest change from 1 to 20 starts among them: 2.7684166070685023e-09
+   largest difference between the reference refit and the lowest point at 200: 6.2272960121845244e-09
+   reference outcomes: Counter({'stationary point above the limit': 29})
+   lowest S over the limit: min 1.004, median 1.118, max 1.900
+   of the lowest point, area_error         min 0.0166  median 0.0481  max 0.0829
+   of the lowest point, image_error        min 0.1302  median 0.2181  max 0.2842
+   of the lowest point, area_ratio         min 0.9813  median 1.0033  max 1.0217
+   of the lowest point, permittivity_ratio min 0.9801  median 0.9987  max 1.0179
+   such points inside both working tolerances (area error below 0.10, image error below 0.35): 29
+   gap of A over the radius: without a candidate min 0.010 median 0.048 max 0.096; recovered min 0.001 median 0.028 max 0.074
+   the ten cases whose truth fails the check, with the truth's S: [(117, 'many', 112.7, 'a stationary point above the limit'), (127, 'middle', 55.9, 'recovered'), (179, 'many', 115.2, 'a stationary point above the limit'), (181, 'many', 107.8, 'recovered'), (194, 'many', 111.4, 'a stationary point above the limit'), (196, 'many', 110.1, 'a stationary point above the limit'), (229, 'many', 101.9, 'a stationary point above the limit'), (249, 'many', 102.2, 'a stationary point above the limit'), (377, 'many', 102.5, 'recovered'), (381, 'many', 114.8, 'a stationary point above the limit')]
+   the 9-number family from the pool of 20: no candidate in [(117, 'many', 105.8), (179, 'many', 105.8)]
+
+3b. MAIN, FIRST 20 STARTS: starts that end at a candidate, in the 74 cases that have one: sum 1169, min 1, median 17.0, max 20, of 20 a case
+
+4. DEFAULT AGAIN: PASSING ENDS BY CASE, AND WHAT MAIN SAYS OF THE SAME CASE
+   109 many  :  1 of 20 ends pass; the lowest: S 96.4, area error 0.050, image error 0.224; main: recovered, first budget 1
+   118 middle:  2 of 20 ends pass; the lowest: S 43.1, area error 0.063, image error 0.245; main: recovered, first budget 2
+   152 many  : 20 of 20 ends pass; the lowest: S 101.8, area error 0.058, image error 0.241; main: recovered, first budget 1
+   174 middle: 10 of 20 ends pass; the lowest: S 42.0, area error 0.062, image error 0.256; main: recovered, first budget 2
+   307 many  : 16 of 20 ends pass; the lowest: S 100.6, area error 0.073, image error 0.267; main: recovered, first budget 1
+   356 many  : 19 of 20 ends pass; the lowest: S 92.4, area error 0.050, image error 0.226; main: recovered, first budget 1
+   401 many  : 17 of 20 ends pass; the lowest: S 100.2, area error 0.034, image error 0.187; main: recovered, first budget 2
+   417 many  : 16 of 20 ends pass; the lowest: S 98.6, area error 0.056, image error 0.235; main: recovered, first budget 1
+   425 many  :  1 of 20 ends pass; the lowest: S 90.2, area error 0.151, image error 0.391; main: recovered, first budget 1
+   ends: 102 in 9 cases; lines of default again: Counter({'fails the check': 1789, 'invalid end state': 168, 'passes': 102, 'check not computed': 1})
+
+4b. LOCAL CHECKS, EVERY METHOD AND THE 9-NUMBER FAMILY (checks.json.gz)
+   records: 387 ; by family and verdict "minimum": [((3, True), 3), ((4, True), 384)] ; reasons of a failed check: Counter()
+   of the points that pass: at or below the limit 387 , above it 0
+
+5. THE CONTROL
+   cases by outcome: Counter({('middle', 'a candidate, no differing pair'): 15, ('many', 'a candidate, no differing pair'): 8, ('many', 'a stationary point above the limit'): 8, ('many', 'nothing'): 4, ('middle', 'nothing'): 3, ('middle', 'a stationary point above the limit'): 2})
+   candidate groups a case: Counter({1: 23, 0: 17})
+   groups: 23; distance to the reference group, in its standard deviations: max 9.56e-05; area ratio to the reference: 1.000000 to 1.000001
+   lines: Counter({'edge': 565, 'no allowed start': 554, 'candidate': 326, 'stationary point above the limit': 267, 'no minimum': 218})
+
+6. TIME OF SINGLE TASKS
+   main, step 1 only, many   attempts  2320  mean   5.72 s  median  1.23  share of the time in the slowest 1%: 0.27
+   main, step 1 only, middle attempts   400  mean   8.23 s  median  1.65  share of the time in the slowest 1%: 0.25
+   main     many   records 11486  mean   4.88 s  median  1.38  95th   30.0  max   1342  share of the time in the slowest 1%: 0.19
+   main     middle records  1100  mean   5.84 s  median  2.01  95th   33.9  max    557  share of the time in the slowest 1%: 0.20
+      slowest: seed 292 many start_0006 second, edge, 1342 s, area 1.155 cm2, permittivity 38.8
+   cold     many   records  1740  mean  21.57 s  median 12.75  95th   58.8  max   1816  share of the time in the slowest 1%: 0.17
+   cold     middle records   320  mean  23.12 s  median 13.39  95th   64.8  max    472  share of the time in the slowest 1%: 0.17
+      slowest: seed 402 many start_0017 first, edge, 1816 s, area 31.99 cm2, permittivity 4.282
+   small    many   records  3373  mean   5.70 s  median  1.60  95th   14.9  max   2248  share of the time in the slowest 1%: 0.49
+   small    middle records   614  mean   3.63 s  median  1.77  95th   11.8  max     51  share of the time in the slowest 1%: 0.14
+      slowest: seed 235 many start_0007 first, edge, 2248 s, area 0.0008008 cm2, permittivity 44.43
+   default  many   records  1740  mean   9.82 s  median  1.79  95th   55.0  max    646  share of the time in the slowest 1%: 0.26
+   default  middle records   320  mean   5.72 s  median  2.71  95th   16.4  max    234  share of the time in the slowest 1%: 0.28
+      slowest: seed 117 many start_0013 first, invalid end state, 646 s
+   control  many   records   885  mean  16.33 s  median  2.60  95th   57.8  max    149  share of the time in the slowest 1%: 0.07
+   control  middle records  1045  mean  16.44 s  median  9.25  95th   47.8  max   1804  share of the time in the slowest 1%: 0.21
+      slowest: seed 158 middle start_0127 second, edge, 1804 s, area 35.67 cm2, permittivity 8.924
+   main, seconds a start (both attempts): many step 1 7.63 over 1740; step 2 8.79 over 4860
+   main, seconds a start (both attempts): middle step 1 10.29 over 320; step 2 8.68 over 360
+   the 62 cases with a candidate from start 0: its refit took mean 1.30 s (max 2.4) and 112 factorisations (median 100), without the local check

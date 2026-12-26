@@ -5,7 +5,8 @@
 **Accepted by the coordinator at `7d8a45c1a`** (`449f5f734`). Six points that the builder found open were then made exact, with no change of a definition: see "Made exact after the acceptance".
 **The dry run and the measured cost were added the same day** (item 9 and "Measured in the dry run"). **The code was frozen at `d8fa98623`, and again at `e9f4fe163`** after [Codex's code review](review_code_codex.md) (`6585744b3`, "fix before launch"): see "After Codex's code review".
 It plans the first part of U4 of the user's instructions (`../source_experiment_instructions.md`, line 150 on, local only), with another method than the source's.
-**Not TG-002**: E2's simulated line array, by the user's source. **No fit, refit or derivative has been run on any of E2's 271 labelled cases.** Everything measured here is on development seeds (below 100).
+**Run on 25 and 26 December 2026, one launch: see [results.md](results.md).** This plan is unchanged since the second freeze, but for this line and the next.
+**Not TG-002**: E2's simulated line array, by the user's source. **When this plan was frozen, no fit, refit or derivative had been run on any of E2's 271 labelled cases.** Everything measured in it is on development seeds (below 100).
 The names are those of [activity 01's plan](../01_weigh_answers_and_measure_local_spread/plan.md): q, p, N, S, J, H, family A, candidate, pool, edge.
 
 ## In short
