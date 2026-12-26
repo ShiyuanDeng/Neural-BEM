@@ -53,8 +53,9 @@ class Settings:
     device: str = 'cuda' if torch.cuda.is_available() else 'cpu'
     most_steps: int = 120                         # accepted steps of one fit: of 102 converged fits the longest took 63
     most_trials: int = 300                        # trials of one fit, accepted or not
-    chunk: int = 1024                             # states in one batched solve: about 6 MB of GPU memory each at 48 nodes
+    chunk: int = 384                              # states in one batched solve: about 6 MB of GPU memory each at 48 nodes
     line: str = 'p95'
+    gpu_gb: float = 10.                           # this process takes no more GPU memory; beyond it the chunk is halved
     fine: bool = True                             # check every end at twice the nodes
     stages: tuple = (CIRCLE_FIRST, ())            # numbers held in each stage; a stage ends as a fit does, the last one ends the fit
 
@@ -66,6 +67,8 @@ _MODELS = {}
 def model_of(settings, fine=False):
     key = (settings.nodes*(2 if fine else 1), settings.device)
     if key not in _MODELS:
+        if torch.device(settings.device).type == 'cuda':
+            torch.cuda.set_per_process_memory_fraction(min(1., settings.gpu_gb*2**30/torch.cuda.get_device_properties(0).total_memory))
         _MODELS[key] = M.Model(key[0], device=key[1])
     return _MODELS[key]
 
@@ -89,7 +92,7 @@ class _Batch:
         for number, (pairs, y, size, starts, hold) in enumerate(jobs):
             padded = np.concatenate((pairs, np.repeat(pairs[:1], most-len(pairs), 0)))     # a pair of weight 0 repeats the first
             values = np.concatenate((y, np.zeros((frequencies, most-len(pairs)))), 1)
-            rows_held = np.zeros((rows+1+S.NUMBERS, S.NUMBERS))                             # then the permittivity's row and the stage's rows
+            rows_held = np.zeros((rows, S.NUMBERS))
             if hold is not None:
                 rows_held[:len(hold)] = hold
             for start in range(len(starts)):
@@ -108,48 +111,72 @@ class _Batch:
         self.sources = torch.arange(most, device=device)
 
     def evaluate(self, model, q, items, chunk):
-        """M (b,), H (b, p, p), g (b, p) and whether the solve can be trusted (b,), for the states q of the items."""
-        out = []
-        for low in range(0, len(q), chunk):
-            own = items[low:low+chunk]
-            s = model.solve(q[low:low+chunk], self.antennas[own], strict=False)
-            field, J = model.rows(s, self.sources, self.sources+self.pairs, jacobian=True)
-            scale = (self.weight[own]/self.eta[own, None])[:, None, :]
-            residual, J = (field-self.data[own])*scale, J*scale[..., None]
-            r = torch.cat((residual.real, residual.imag), 1).flatten(1)
-            J = torch.cat((J.real, J.imag), 1).flatten(1, 2)
-            misfit, H, g = (r**2).sum(1), J.transpose(1, 2)@J, (J.transpose(1, 2)@r[..., None])[..., 0]
-            solved = (s.residual <= M.RESIDUAL) & torch.isfinite(misfit) & torch.isfinite(H).flatten(1).all(1)
-            out.append((torch.where(solved, misfit, torch.inf), H.nan_to_num(0., 0., 0.), g.nan_to_num(0., 0., 0.), solved))
+        """M (b,), H (b, p, p), g (b, p) and whether the solve can be trusted (b,), for the states q of the items.
+
+        When the device runs out of memory the chunk is halved and the states are solved again: another process may
+        share the GPU."""
+        out, low = [], 0
+        while low < len(q):
+            try:
+                out.append(self._evaluate(model, q[low:low+chunk], items[low:low+chunk]))
+                low += chunk
+            except torch.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                if chunk <= 8:
+                    raise
+                chunk //= 2
         return tuple(torch.cat(parts) for parts in zip(*out))
+
+    def _evaluate(self, model, q, own):
+        s = model.solve(q, self.antennas[own], strict=False)
+        field, J = model.rows(s, self.sources, self.sources+self.pairs, jacobian=True)
+        scale = (self.weight[own]/self.eta[own, None])[:, None, :]
+        residual, J = (field-self.data[own])*scale, J*scale[..., None]
+        r = torch.cat((residual.real, residual.imag), 1).flatten(1)
+        J = torch.cat((J.real, J.imag), 1).flatten(1, 2)
+        misfit, H, g = (r**2).sum(1), J.transpose(1, 2)@J, (J.transpose(1, 2)@r[..., None])[..., 0]
+        solved = (s.residual <= M.RESIDUAL) & torch.isfinite(misfit) & torch.isfinite(H).flatten(1).all(1)
+        return torch.where(solved, misfit, torch.inf), H.nan_to_num(0., 0., 0.), g.nan_to_num(0., 0., 0.), solved
 
 
 LOW, HIGH = (float(np.log(limit)) for limit in S.FIT_PERMITTIVITY)
 
 
-def _local(q, H, g, held, frozen):
+def _local(q, H, g, held, frozen, ends=False):
     """The step problem with unit diagonal, inside the held rows, the stage's held numbers ``frozen`` (b, p) and the
     permittivity's limit.
 
-    Returns the scale d (b, p), the projected H and g, the predicted drop, the largest slope, the weakest singular value of
-    the free directions, and whether the permittivity is held at a limit.
+    Returns the scale d (b, p), the projector on the free directions, the projected H and g, the predicted drop, the
+    largest slope, the weakest singular value of the free directions and whether the permittivity is held at a limit.
+
+    In the loop the drop is g^T (H + CUT)^-1 g by a solve and the weakest value is not computed (nan). For the ends
+    (``ends``) both come from the eigenvalues, on the CPU: torch's batched ``eigh`` on the GPU took 6 MB a fit.
     """
     p = q.shape[1]
     at_limit = ((q[:, -1] >= HIGH-2*INSIDE) & (g[:, -1] < 0)) | ((q[:, -1] <= LOW+2*INSIDE) & (g[:, -1] > 0))
     d = torch.sqrt(torch.diagonal(H, dim1=1, dim2=2)).clamp_min(1e-300)
-    rows = held.clone()
-    rows[:, -p-1, -1] = at_limit.to(M.REAL)
-    rows[:, -p:, :] = torch.diag_embed(frozen.to(M.REAL))
-    rows = rows/d[:, None, :]
-    free = torch.eye(p, dtype=M.REAL, device=q.device)-torch.linalg.pinv(rows)@rows
+    fixed = frozen.clone()
+    fixed[:, -1] |= at_limit
+    free = torch.diag_embed((~fixed).to(M.REAL))
+    blind = fixed.sum(1)
+    if held.abs().sum() > 0:                                                     # rows of a job: the projector is not diagonal
+        rows = torch.cat((held, torch.diag_embed(fixed.to(M.REAL))), 1)/d[:, None, :]
+        rows = rows.cpu()
+        free = (torch.eye(p, dtype=M.REAL)-torch.linalg.pinv(rows)@rows).to(q.device)
+        blind = (p-torch.diagonal(free, dim1=1, dim2=2).sum(1).round().long()).clamp(0, p-1)
     Hs, gs = free@(H/(d[:, :, None]*d[:, None, :]))@free, (free@(g/d)[..., None])[..., 0]
     Hs = (Hs+Hs.transpose(1, 2))/2
-    values, vectors = torch.linalg.eigh(Hs)
-    along = (vectors.transpose(1, 2)@gs[..., None])[..., 0]
-    kept = values > CUT*values[:, -1:]
-    drop = torch.where(kept, along**2/values.clamp_min(1e-300), 0.).sum(1)
-    blind = (p-torch.linalg.matrix_rank(free, hermitian=True)).clamp(0, p-1)     # directions that are held
-    weakest = torch.sqrt(torch.gather(values, 1, blind[:, None])[:, 0].clamp_min(0.))
+    eye = torch.eye(p, dtype=M.REAL, device=q.device)
+    if not ends:
+        drop = (gs*torch.linalg.solve(Hs+CUT*eye, gs[..., None])[..., 0]).sum(1)
+        weakest = torch.full_like(drop, torch.nan)
+    else:
+        values, vectors = np.linalg.eigh(Hs.cpu().numpy())
+        along = np.einsum('bij,bi->bj', vectors, gs.cpu().numpy())
+        kept = values > CUT*values[:, -1:]
+        drop = torch.as_tensor(np.where(kept, along**2/np.maximum(values, 1e-300), 0.).sum(1), device=q.device)
+        lowest = np.take_along_axis(values, blind.clamp(0, p-1).cpu().numpy()[:, None], 1)[:, 0]
+        weakest = torch.as_tensor(np.sqrt(np.maximum(lowest, 0.)), device=q.device)
     return d, free, Hs, gs, drop, gs.abs().amax(1), weakest, at_limit
 
 
@@ -222,15 +249,16 @@ def fit_many(jobs, settings=DEFAULT):
         at_limit = torch.zeros(B, dtype=torch.bool, device=device)
         own = ended.nonzero()[:, 0]
         if len(own):
-            _, _, _, _, drop[own], slope[own], weakest[own], at_limit[own] = _local(q[own], H[own], g[own], batch.held[own], holds[stage[own]])
+            _, _, _, _, drop[own], slope[own], weakest[own], at_limit[own] = _local(q[own], H[own], g[own], batch.held[own], holds[stage[own]], ends=True)
         misfit_fine, drop_fine = misfit.clone(), drop.clone()
         if settings.fine and len(own):
             fine = model_of(settings, fine=True)
             fine_misfit, fine_H, fine_g, solved = batch.evaluate(fine, q[own], own, max(1, settings.chunk//4))
             misfit_fine[own] = fine_misfit
-            drop_fine[own] = torch.where(solved, _local(q[own], fine_H, fine_g, batch.held[own], holds[stage[own]])[4], torch.nan)
+            drop_fine[own] = torch.where(solved, _local(q[own], fine_H, fine_g, batch.held[own], holds[stage[own]], ends=True)[4], torch.nan)
         if device.type == 'cuda':
             torch.cuda.synchronize()
+            torch.cuda.empty_cache()                                             # the GPU is shared: keep nothing between calls
         numbers = {name: value.cpu().numpy() for name, value in dict(
             q=q, misfit=misfit, misfit_fine=misfit_fine, drop=drop, drop_fine=drop_fine, slope=slope, weakest=weakest,
             at_limit=at_limit, steps=steps, trials=trials, status=status, start_misfit=start_misfit, last=last).items()}
