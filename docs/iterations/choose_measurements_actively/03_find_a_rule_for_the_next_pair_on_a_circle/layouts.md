@@ -30,13 +30,14 @@ Chosen on seeds 100 to 163 (64 shapes) and committed (`9f0cc796f`) before the ch
 
 The start pairs cost little: the free and the kept layout are the same at 3 and 4 pairs, and at 5 and 6 they differ by less than 0.02 in both sets, with the sign changing at 6.
 
-**Kept from the old start** 0-18, 36-54 (it has a mirror twin): running; to be added here and as `kept_mirror`.
+**Kept from the old start** 0-18, 36-54 (it has a mirror twin): not finished, so there is no `kept_mirror` in the file.
+With a third pair it reaches 0.256 (16-22) or 0.277 (16-18), and with 16-22 and 26-30 it reaches 0.149, against 0.117 and 0.099 from the main start.
 
 ## How they were found
 
 1. A linear score at the truth (predicted area error, averaged over the 64 shapes and 12 turns of the ring), with an exchange search over the 630 pairs. It refuses layouts whose pairs all share one mirror line.
 2. Real fits, 32 starts a shape: first 16 or 32 shapes, then 64 for the leaders. The linear score ordered the first 25 layouts almost as the fits did (rank correlation 0.97).
-3. Tried by fits: 45 layouts, 19 of them on all 64 shapes. By number of pairs (2 to 6): 10, 13, 9, 7, 6. At each kept step the fits compared this many additions: 4, 3, 1, 1.
+3. Tried by fits when the choice was made: 45 layouts, 19 of them on all 64 shapes. By number of pairs (2 to 6): 10, 13, 9, 7, 6. At each kept step the fits compared this many additions: 4, 3, 1, 1.
 
 Runners-up on the same 64 shapes, and the difference from the chosen layout with its 95% interval over shapes:
 
@@ -49,6 +50,28 @@ Runners-up on the same 64 shapes, and the difference from the chosen layout with
 | 6 | 0-2, 6-8, 12-14, 18-20, 24-26, 64-66 | 0.075 | +0.001 [-0.007, +0.010] |
 
 All layouts and their errors: [`table_100_163.md`](../../../../results/active_sensing/2026-12-26_next_pair_on_a_circle/layouts/table_100_163.md); check: [`check_164_199.log`](../../../../results/active_sensing/2026-12-26_next_pair_on_a_circle/layouts/check_164_199.log).
+
+## Does a wide pair belong in the kept order?
+
+Asked because a greedy run that knows the truth picks wide pairs in about half of 16 shapes. Added on 26 December, 06:20 UTC.
+The kept order with one wide pair in place of the fourth or of the sixth pair, by fits, seeds 100 to 163. For each width the linear score chose the pair, on a direction not used yet.
+Cells: mean / median area error, then the difference in mean from the kept order with its 95% interval.
+
+| In place of | Wide pair (width) | 4 pairs | 5 pairs | 6 pairs |
+|---|---|---|---|---|
+| nothing: the kept order | | 0.099 / 0.088 | 0.087 / 0.070 | 0.081 / 0.059 |
+| fourth | 26-38 (60 degrees) | 0.134 / 0.080, +0.035 [-0.003, +0.100] | 0.101 / 0.078, +0.014 [+0.004, +0.025] | 0.112 / 0.068, +0.031 [-0.004, +0.094] |
+| fourth | 22-40 (90) | 0.114 / 0.087, +0.015 [+0.003, +0.026] | 0.104 / 0.082, +0.017 [+0.008, +0.026] | 0.088 / 0.068, +0.008 [-0.001, +0.015] |
+| fourth | 20-44 (120) | 0.131 / 0.086, +0.032 [+0.009, +0.068] | 0.133 / 0.086, +0.046 [+0.010, +0.110] | 0.087 / 0.069, +0.006 [-0.002, +0.014] |
+| fourth | 4-34 (150) | 0.114 / 0.091, +0.015 [+0.003, +0.026] | 0.105 / 0.077, +0.018 [+0.007, +0.030] | 0.092 / 0.069, +0.011 [+0.004, +0.018] |
+| sixth | 2-14 (60) | | | 0.077 / 0.063, -0.003 [-0.013, +0.004] |
+| sixth | 0-18 (90) | | | 0.082 / 0.060, +0.001 [-0.008, +0.010] |
+| sixth | 12-42 (150) | | | 0.083 / 0.063, +0.002 [-0.007, +0.010] |
+| sixth | 20-68 (120) | | | 0.086 / 0.066, +0.005 [-0.004, +0.013] |
+
+- No wide pair wins. In the fourth place every one has a higher mean, at all three numbers of pairs. In the sixth place a wide pair is as good as the close one, within noise.
+- So `fixed_layouts.json` gets no new layout, and the check on seeds 164 to 199 was not run: there was no winner to check.
+- What it does not rule out: other wide pairs (one was tried a width and place), a wide pair in the third or fifth place, or two wide pairs. A pick that suits one shape can still be wide; this test is on one order for all shapes.
 
 ## Do different axes explain it?
 
