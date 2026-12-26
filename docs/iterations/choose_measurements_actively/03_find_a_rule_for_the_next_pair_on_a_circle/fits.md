@@ -1,8 +1,9 @@
 # Fits: the fast fitter, second states and the ceiling
 
 Written by `investigator-fits`, 26 December 2026. Plan: [`plan.md`](plan.md). Rounds and rules: `rounds.md` (by `investigator-pairs`).
-Code: `experiments/choose_next_pair/` (`model.py`, `fitter.py`, `valley.py`, `round0.py`, `poorer.py`, `test_fits.py`, `gpu_slot.sh`).
-Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter/`, `round0/`).
+Code: `experiments/choose_next_pair/`: `model.py`, `fitter.py`, `valley.py` (the fitter and the valley); `round0.py`, `expected.py`, `greedy.py`, `plan.py` (pools and ceilings);
+`poorer.py`, `stuck.py`, `warm.py` (poorer data, stuck searches, cheap refits); `further.py`, `figure_fits.py`, `test_fits.py`, `gpu_slot.sh`, `queue_fits.sh`.
+Raw outputs: `results/active_sensing/2026-12-26_next_pair_on_a_circle/` (`fitter/`, `round0/`, `round0_further_out/`).
 
 ## In short
 
@@ -163,6 +164,8 @@ Best pair of the shape: the lower value is named and scored on the same draws, t
   But the good choice is the same for every shape: after six close pairs, a wide pair ((0,24), (36,66), (24,66), (18,54)). The per-shape number is not steady there (heavy tails) and does not clearly beat it.
 - In that setting close pairs are the poor ones (average 0.33 against 0.23 for wide pairs). At five frequencies it is the other way round.
 - Sixteen shapes carry each row, and one heavy shape moves a mean. The intervals are in the report files.
+- Limit: the ceiling's pool holds the truth's basin by construction. In the 1.2 GHz row the real search misses it in half of the shapes (section 5.2).
+
 **A rule that plans by refits** (asked by `investigator-pairs`; `plan.py`, `round0/plan_main_report.json`). It does what the ceiling does, without the truth:
 simulate each candidate's data from a stand-in truth, keep the start pairs' measured data, refit warm from the fitted state, score against the stand-in.
 Third pair, 16 shapes, picks scored on the real table:
@@ -191,8 +194,6 @@ The other arm opens layout-helper's kept order (48,50), (16,18), (30,32), (8,10)
 - It does not add up to something large. With the truth, a per-shape sequence ends about a fifth lower at six pairs (a third by medians), and at 16 shapes the interval still touches zero.
 - In pairs: the oracle with four to five pairs is where the kept order is with six. So one to two pairs of six is the most a per-shape pick could save.
 - After the first added pair about half of the oracle's picks are wide pairs. The kept order has close pairs only.
-
-- Limit: the ceiling's pool holds the truth's basin by construction. The real search misses it in half of the shapes of the last row (section 5).
 
 ### 4.4 Stuck searches and what frees them
 
@@ -299,6 +300,22 @@ The trigger was chosen on shapes 0 to 63 and then repeated on shapes 200 to 263 
 - The trigger is the fit's own M, so no truth is read. `fitter.fit_next` does this; its quantile is an argument.
 - On the card one full search of a shape takes 0.45 s (section 2), so the saving is about 0.3 s a pair and shape. It counts where a rule refits after every pair or tries many candidates.
 - Limits: one fixed order, five frequencies, development shapes. Not tried at one frequency, where the search is the weak part.
+
+### 6.1 How many starts the search needs
+
+Read from the saved pools of round 0, no new solves (`starts.py`, `round0/starts_report.json`). The bank is drawn at random, so its first k starts are a search with k starts.
+
+| Start layout | Shapes | Same answer as 32 starts, with 1, 2, 4, 8, 16 starts | Mean area error with 8, 16, 32 starts | Solves with 16, 32 starts |
+|---|---|---|---|---|
+| main (0,2),(24,26) | 64 | 17, 32, 43, 56, 64 | 0.620, 0.290, 0.290 | 1,850, 3,700 |
+| three close pairs (0,3),(24,27),(48,51) | 48 | 13, 26, 37, 44, 47 | 0.467, 0.177, 0.140 | 1,740, 3,450 |
+| three wide pairs (0,24),(24,48),(0,48) | 48 | 23, 40, 47, 47, 47 | 0.278, 0.278, 0.278 | 1,690, 3,440 |
+
+- One start reaches the search's answer in about a quarter of the shapes with close pairs, and in half with wide pairs.
+- **Sixteen starts give the answer of 32 in 158 of 160 shapes, at half the cost.** Eight starts lose 8 of 64 shapes on the main start, and those cost a great deal (0.62 against 0.29).
+- 128 starts free none of the shapes that 32 miss (section 4.4). So between 16 and 128 the number of starts changes almost nothing; what is missed is missed by the stages, not by too few starts.
+- The two mirrored layouts are left out: there the choice between the twins is a coin toss at any number of starts.
+- Limit: read at two and three pairs only, on the shapes the bank size was first tried on.
 
 ## 7. What this does not show
 
