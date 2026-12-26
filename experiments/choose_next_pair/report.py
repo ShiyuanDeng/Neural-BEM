@@ -139,6 +139,8 @@ def main():
     parser.add_argument('--also', nargs='*', default=[], help='other runs on the same shapes, starts and noise: their arms are added')
     parser.add_argument('--steps', type=int, help='read only the steps up to this one (a run that is not finished)')
     parser.add_argument('--rivals', action='store_true', help='also label each rival: mirror twin or another state')
+    parser.add_argument('--split', help="a true/false field of the rows, e.g. pool_holds_truth_basin: two more tables, by the reference arm's value at the start")
+    parser.add_argument('--out', default='tables.md', help='file name in the run folder')
     args = parser.parse_args()
     rows = read(args.name)
     for other in args.also:
@@ -164,8 +166,15 @@ def main():
             keep = {seed for (seed, step), k in kinds.items() if step == 0 and k == kind}
             if len(keep) > 1:
                 parts.append(text(rows, args.reference, keep=keep, title=f'Shapes whose first rival is {"the mirror twin" if kind == "twin" else "another state"}'))
+    if args.split:
+        first = min(r['step'] for r in rows)
+        flag = {r['seed']: bool(r.get(args.split, False)) for r in rows if r['arm'] == args.reference and r['step'] == first}
+        for wanted, said in ((True, 'true'), (False, 'false')):
+            keep = {seed for seed, value in flag.items() if value == wanted}
+            if len(keep) > 1:
+                parts.append(text(rows, args.reference, keep=keep, title=f'Shapes with `{args.split}` {said} at the start'))
     out = '\n'.join(parts)
-    (OUT/args.name/'tables.md').write_text(out)
+    (OUT/args.name/args.out).write_text(out)
     print(out)
 
 
