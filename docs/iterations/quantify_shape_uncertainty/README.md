@@ -11,6 +11,20 @@ separates the proposed choices from those made during development.
 The [implemented changes](01_weigh_answers_and_measure_local_spread/results.md#L40)
 use fixed outline directions and modal resolution checks.
 
+U1 asks how much weight to give different solutions. U2 asks how far
+noise can move a single solution. The code implements both. Only U2
+has been tested directly with repeated noisy measurements.
+
+The [stuck-case study](02_refit_stuck_cases_in_the_fixed_family/plan.md#L6)
+addresses part of U4 with a different search. [Repeated noise](03_check_local_coverage/plan.md#L17)
+addresses part of U5. These studies give no evidence of coverage on
+measured data, with an estimated noise scale or with background error.
+
+A fits seven outline numbers and the material. C and D each free a
+different extra pair of outline numbers. A candidate passes the local
+minimum and data checks. A trusted candidate also passes the warnings.
+Here “trusted” names the code's test. It gives no coverage guarantee.
+
 ## Reviewer questions in order of consequence
 
 **1. Can every warning pass while the band misses the shape?** Yes.
@@ -25,8 +39,16 @@ confirmed all 200 local misses on MIDDLE and MANY.
 
 The warning checks curvature and feasibility inside the family.
 An omitted shape term can shift the centre by more than the noise spread.
-Test a predeclared larger family on a new shape with the same omission
-before proposing a correction. A larger multiplier alone has no support here.
+On a fresh object with a known +2 omission, [freeing that term](08_check_a_wider_shape_family/results.md#L10)
+raised covering answers from 3 to 94 per 100 attempts. On 96 shared
+returns the median worst error fell from 1.14 to 0.81 mm and the
+median band half-width increased by 43%.
+
+Every C candidate on the new object [raised a warning](08_check_a_wider_shape_family/results.md#L84).
+With an omitted −4 term [neither family covered once](08_check_a_wider_shape_family/results.md#L41).
+All 90 A candidates passed the warnings there. Use C to show sensitivity
+to the shape model. Neither the residual nor the warnings can select
+a reliable band in these examples.
 
 **2. Will a user actually get a covering interval?** The local test
 starts at the right shape for exact data. On three fixed objects the
@@ -41,19 +63,37 @@ coverage among returns and success per attempt separate.
 
 **3. Does a quadratic interval follow the refitted misfit?** Sometimes.
 On [MIDDLE 163](04_profile_area_and_permittivity/results.md#L10)
-the predicted widths for both scalars fall inside the crossing brackets.
-On [FEW 124](04_profile_area_and_permittivity/results.md#L32)
-the fit improves at the predicted lower area limit. Withhold both widths there.
+the two predicted widths for A fall inside the crossing brackets.
+These examples were selected after earlier results. The [follow-up](06_finish_the_local_profiles/results.md#L40)
+kept the 156 original attempts and added 92. Five timed out.
 
-The examples were selected after earlier results. The [task count](04_profile_area_and_permittivity/interruption.md#L3)
-limited the new profiles to A. The most direct missing comparison is
-MIDDLE 163 with the extra order −3 term in D. Report a failed crossing
-or a better feasible value as such.
+| MIDDLE 163 | A centre | A local range, outer bounds | D centre |
+|---|---:|---:|---:|
+| Area in cm² | 18.581 | 17.8674–19.2543 | 16.212 |
+| Permittivity | 9.0365 | 8.8844–9.2097 | 9.7090 |
+
+Freeing order −3 in D moved **both estimates outside the A ranges**.
+The [D centre][d-centre] fits the data better and has two more free
+numbers. These are two model choices. The misfit difference cannot
+assign probabilities to them.
+
+D has [crossings](06_finish_the_local_profiles/results.md#L19) for larger
+areas and lower permittivities. The other sides encounter nearly cusped
+shapes or time limits. Withhold both D widths.
+
+On [FEW 124](06_finish_the_local_profiles/results.md#L35) the fit improves
+at the predicted lower area and upper permittivity limits at both
+resolutions. Withhold both A widths there too.
 
 **4. Does one passing group settle ambiguity?** No. The [25 December run](01_weigh_answers_and_measure_local_spread/results.md#L10)
 refitted 16,975 passing ends. All 160 pools with a candidate had only
 one group. Only 19 of 38 ambiguous pools were complete for the tried ends.
 An edge could fit better. The remaining feasible mass is unknown.
+
+For a single supported group the normalized weight is one by construction.
+The [813 budget decisions](01_weigh_answers_and_measure_local_spread/results.md#L139)
+could all be reproduced without a numerical weight. This tests the
+handling of missing pairs and fallbacks. It leaves U1 unvalidated.
 
 Suspend rival weights. First establish two separated stationary solutions
 in the same family, verify the local minima and specify the physical prior.
@@ -70,13 +110,20 @@ the hybrid gained 10 recoveries within A and 13 outside A. Of 19 new
 answers outside A, [six missed the shape tolerance](05_test_one_refit_after_a_failed_search/results.md#L38)
 despite scalar area errors below 2.3%. Neither cohort passed the planned rule.
 
-One small next check would compare a single physically plausible material
-fallback after a failed search against the existing procedure. Fix its
-value from the measurement context before looking at outcomes. Keep time,
-starts and return rules matched. [Rejecting low starts up front](05_test_one_refit_after_a_failed_search/results.md#L79)
-would have lost 12 default recoveries.
+In the [independent repeat](07_test_a_material_fallback/results.md#L11)
+the ordinary refit added 15 recoveries within A and two outside A.
+Across both runs, all 25 new returns within A met both tolerances.
+Outside A, [eight of 23 were wrong](07_test_a_material_fallback/results.md#L62).
+These counts require knowledge of the simulated population.
+
+[Rejecting low starts up front](05_test_one_refit_after_a_failed_search/results.md#L79)
+would have lost 12 default recoveries. The alternative [material reset](07_test_a_material_fallback/results.md#L49)
+used 8, twice the known background, after a failed search with an
+out-of-range projection. It added one recovery in 55 triggers at a cost
+of 1,113 CPU seconds. I would leave it off.
 
 [searched]: ../../../results/shape_uncertainty/2026-12-27_check_local_coverage/coverage.csv#L2011-L2013
+[d-centre]: ../../../results/shape_uncertainty/2026-12-27_finish_the_local_profiles/tasks/middle163-D-fit-centre/attempt-1/receipt.json
 
 ## What is being estimated
 
@@ -84,6 +131,11 @@ The maintained [inverse chain](../../reference/inverse_information_chain.md#L35)
 runs A1–A4 forward predictions, B5–B8 residuals and derivatives, then
 C9–C12 damped trials and stopping. The [E2 line fit](../../../experiments/tell_missed_from_ambiguous/line_fit.py#L227)
 uses this route with a short schedule. The default produces no intervals.
+
+The proposal assumed the stored fits could be rescored without new
+solves. [Inspection of their records](01_weigh_answers_and_measure_local_spread/plan.md#L38)
+found no saved derivatives. Of 16,975 labelled passing ends, 15,496
+stopped at a discrepancy threshold. Passing it does not imply stationarity.
 
 The [experimental refit](../../../experiments/quantify_shape_uncertainty/refit.py#L152)
 uses the same forward physics, divides the residual and derivatives by
@@ -100,13 +152,21 @@ harmonics on a circle. Away from a circle the spans can differ. A stopped
 slider fit need not be stationary in this family. The refit changes
 the statistical model as well as the optimizer.
 
+These [two changes](01_weigh_answers_and_measure_local_spread/plan.md#L11)
+were explicit. The implementation fixes shape coordinates and uses two
+modal resolutions. The proposed 64 and 128 solver nodes do not apply to
+modal cutoffs. The nodal reference generates separate synthetic data.
+
 The starting point and return rule differ across activities.
 
 | Activity | What was allowed |
 |---|---|
 | [01, old passing ends](../../../experiments/quantify_shape_uncertainty/refit.py#L286) | Try nearest projection, then the retained Fourier coefficients if needed. Check each group's representative locally. |
 | [03, circle search](../../../experiments/check_local_coverage/fit.py#L43) | Project any valid end once, refit A and check the local solution. An interval requires a data pass. Report the additional warnings separately. |
+| [04 and 06, local profiles](04_profile_area_and_permittivity/plan.md#L11) | Fix log area or log permittivity in turn and refit the remaining coordinates. Check both sides of each centre at both resolutions. |
 | [05, recovery](../../../experiments/test_one_refit_after_a_failed_search/arms.py#L23) | Keep a passing default. After failure try one projection and refit if possible. Score the returned shape after the two-resolution data check. No interval or full perturbation check is required. |
+| [07, material fallback](../../../experiments/test_a_material_fallback/arms.py#L14) | Change only the projected starting permittivity if outside 4.2–60. Use 8 once and fit it freely. All earlier returns stand. |
+| [08, shape sensitivity](../../../experiments/check_a_wider_shape_family/fit.py#L79) | Give A and C the same curve and material at the start. Use either a supplied local start or a common projected circle-search result. Keep nonreturns in the comparison. |
 
 With independent Gaussian real and imaginary errors at known common
 scale, the squared length of the normalized residual is twice the negative
@@ -129,6 +189,11 @@ had median correlations of −0.961, −0.888 and −0.857 from FEW to MANY.
 Freeing the other scalar increased the median spread by factors of
 3.66, 2.17 and 1.94. Treating material as known would understate it.
 
+The [width decision](../../../experiments/quantify_shape_uncertainty/pools.py#L286)
+compares the **full** log-area width with the log of 1.3, about 0.262.
+This asks whether the two endpoints can be that far apart. It differs
+from comparing the reported half-width with a shift from the centre.
+
 Three uses of 95% answer different questions.
 
 | Reference | Question and limit |
@@ -142,21 +207,40 @@ keeps motion perpendicular to the curve. The [band multiplier](../../../experime
 uses the length of the closed curve of standardized response directions
 at 512 nodes to approximate a simultaneous threshold.
 
-The original 20,000 Gaussian draws per fit, seed 20261225, tested that
-linear approximation. The [new geometric check](../../../experiments/check_local_coverage/score.py#L17)
+The [20,000 Gaussian draws per fit](../../../experiments/quantify_shape_uncertainty/spread.py#L11),
+seed 20261225, tested that linear approximation. On the six development
+cases [increasing the
+number of outline nodes to 2,048](01_weigh_answers_and_measure_local_spread/review_plan_codex.md#L220)
+changed each multiplier by less than 0.00001. All 160 candidate pools
+passed the [94.5% simulation check](01_weigh_answers_and_measure_local_spread/results.md#L221).
+
+The [geometric check](../../../experiments/check_local_coverage/score.py#L17)
 compares the band's width to the true outline at 4,096 points. A pass
-cannot certify what happens between the sampled points.
+cannot certify what happens between the sampled points. A [second
+projection method](08_check_a_wider_shape_family/results.md#L131)
+reproduced all 200 decisions in the primary family comparison.
 
 [Relative weights](../../../experiments/quantify_shape_uncertainty/pools.py#L218)
-use a local Gaussian integral for each group. They reward fit, local
-volume and [prior density](../../../experiments/quantify_shape_uncertainty/pools.py#L69)
-in these coordinates. They normalize over supported groups found.
+use a Laplace approximation for each group. The likelihood at the fit
+is multiplied by the [prior density](../../../experiments/quantify_shape_uncertainty/pools.py#L69)
+and divided by the square root of the information determinant.
+This assumes an interior, isolated peak and a slowly varying prior.
+The common factors cancel within one family and observation.
 
 The main density is flat in outline coefficients and log permittivity.
-One alternative uses the inverse seventh power of area-equivalent radius.
-The other approximates the simulation law, omitting the positive second
-harmonic and redraws of invalid shapes. Prior choice matters even at
-equal misfit. The code flags nearby support edges without integrating them.
+The [size-sensitive alternative](01_weigh_answers_and_measure_local_spread/decision_plan_coordinator.md#L26)
+uses the inverse seventh power of area-equivalent radius. At an area
+ratio of 1.3 this alone favours the smaller body by about 2.5 to one.
+That preference motivated the choice of the flat density.
+
+The simulation density uses permittivity times the inverse fourth power
+of the first coefficient inside the generator limits. It omits +2 and
+redraws of invalid shapes. The code flags support edges within two
+standard deviations without integrating the truncated density.
+
+With this density [32 of 160 pools lose all support](01_weigh_answers_and_measure_local_spread/results.md#L102).
+Among the other 128 the row stays the same under all three densities.
+None of them contains a pair on which to test relative weights.
 
 ## How the consequential settings were chosen
 
@@ -175,6 +259,12 @@ equal misfit. The code flags nearby support edges without integrating them.
 
 ## What changed after seeing results
 
+The [initial review](01_weigh_answers_and_measure_local_spread/review_plan_codex.md#L206)
+records that the choice of family, probe limits, width rule and edge
+flag followed development results. Some labelled E2 examples and the
+distribution of stored misfits were already known. These choices were
+informed by the problem. Their optimal values remain unknown.
+
 The [25 December run](01_weigh_answers_and_measure_local_spread/results.md#L28)
 pinned code at `d6a4171c9` after development. It reports no retuning
 after the first labelled result. The stored-rival comparison came later.
@@ -183,11 +273,50 @@ used `e9f4fe163` and the revised tolerances before its labelled fits.
 
 On 27 December the [coverage test](03_check_local_coverage/plan.md#L24)
 fixed the shapes, 10%-of-radius omitted term, draws and primary tests
-before fitting. The [rescue comparison](05_test_one_refit_after_a_failed_search/plan.md#L27)
+before fitting. The [12 undercoverage tests](03_check_local_coverage/plan.md#L115)
+use a one-sided exact test with Holm correction at 5%.
+
+The [rescue comparison](05_test_one_refit_after_a_failed_search/plan.md#L27)
 fixed the two cohorts, time limits, paired comparisons and five percentage
 point practical thresholds. These were design choices, with no retuning.
+The [independent repeat](07_test_a_material_fallback/plan.md#L23)
+kept those limits and the minimum of ten pairs with different recovery
+outcomes. The time limit was 120 CPU seconds per procedure, including
+the cost of the shared search. Its effect beyond that limit is unknown.
 
 The last eight [profile slots](04_profile_area_and_permittivity/results.md#L52)
 were allocated after the counting error. The independent band check,
 illustrative draw and split by starting permittivity were follow-ups
 on saved records. They changed no fitted value or threshold.
+
+The [profile continuation](06_finish_the_local_profiles/plan.md#L5)
+kept the original targets and read all earlier fits in place under
+the corrected 288-slot limit. The [material reset](07_test_a_material_fallback/plan.md#L5)
+responded to the low starting values in the first studies. We fixed
+one value before generating the next 200 objects and did no sweep.
+
+The [wider family](08_check_a_wider_shape_family/plan.md#L7)
+was chosen because we knew which harmonic was missing. The old failures
+are selected examples. The fresh controls and primary comparison were
+fixed before fitting. The [launcher correction](08_check_a_wider_shape_family/interruption.md)
+kept the original records and one interrupted search.
+
+The [split of warnings by direction](08_check_a_wider_shape_family/results.md#L84)
+followed scoring. For the new +2 case the largest straight-probe rise
+was typically 19 times its prediction. The scalar directions stayed
+close to their predictions. No warning limit was adjusted.
+
+## Smallest checks that would change this reading
+
+1. **Family choice.** Give a physical reason for admitting or excluding
+   the missing terms before looking at another object. Test the fixed
+   rule on fresh objects, reporting both missing and covering answers.
+2. **Warnings.** Compare a straight probe with a constrained refit along
+   the weakest direction on a warned +2 fit and a −4 miss. This can
+   diagnose curvature. Two examples cannot set a new threshold.
+3. **Instrument error.** Before transferring the intervals, check the
+   noise scale and component correlations on independent repeats. A
+   check on one repeated measurement cannot test shape bias.
+4. **Rival weights.** The first missing observation is still a pair of
+   valid, separate minima for the same data in the same coordinates.
+   Until then there is no empirical comparison for the weight cutoffs.
