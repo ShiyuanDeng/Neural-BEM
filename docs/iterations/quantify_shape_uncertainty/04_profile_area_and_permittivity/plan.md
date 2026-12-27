@@ -28,3 +28,61 @@ CUDA_VISIBLE_DEVICES="" OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS
 ```
 
 The first command uses fabricated residuals and geometry only. This step stops after those tests for review.
+
+## Finish the nearest incomplete profile within the original count
+
+27 December, after the [pause at 148 tasks](interruption.md). The two
+resolutions in the method need up to 288 slots if every target is run.
+The original 156-slot limit still leaves eight available. I chose the
+only remaining side that can finish an entire two-resolution quantity
+within eight slots. The MIDDLE 163 A upper permittivity side at the
+fine resolution needs three grid points and at most five bisections.
+This scheduling choice came after the pause. All thresholds, data,
+initial values and stopping rules stay fixed.
+
+Run one worker for that side only. The script checks the frozen manifest,
+reuses every finished task by its original name and refuses any other new
+target. It omits secondary rival probes from this partial summary.
+The 148-task summary and all earlier probes stay on disk. No extra
+budget is assumed.
+
+```bash
+export CUDA_VISIBLE_DEVICES="" PYTHONPATH=solvers:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+python_exe=/home/drdeng/miniconda3/envs/EMNerf/bin/python
+nice -n 10 "$python_exe" -B - <<'PY'
+import fcntl, json, os, time
+from experiments.profile_area_and_permittivity import run as p
+
+root = p.RESULTS
+with (root / "launch.lock").open("a") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    assert all(os.environ.get(k) == v for k, v in p.ENV.items())
+    assert p.read(root / "manifest.json") == json.loads(json.dumps(p.manifest()))
+    case, family, centre, _, _ = p.saved_inputs()[1]
+    assert (case, family) == ("middle163", "A")
+    original = p.task
+    before = p.all_work()
+    assert before["attempts"] == 148
+    started = time.strftime("%FT%TZ", time.gmtime())
+    allowed = {"middle163-A-fine-permittivity-up-" + suffix
+               for suffix in ("grid4", "grid5", "grid6", "bisect1", "bisect2",
+                              "bisect3", "bisect4", "bisect5")}
+
+    def bounded(name, spec, fd, stop):
+        path = root / "tasks" / name
+        if path.exists():
+            assert p.read(path / "attempt-1" / "receipt.json")["status"] != "interrupted before result"
+        else:
+            assert name in allowed and len(list((root / "tasks").iterdir())) < 156
+            print("Next planned target", name, flush=True)
+        return original(name, spec, fd, stop)
+
+    p.task = bounded
+    result = p.run_family(case, family, centre, None, None, lock.fileno(), p.Event())
+    p.atomic_json(root / "main_profiles_at_cap.json", dict(
+        started=started, finished=time.strftime("%FT%TZ", time.gmtime()),
+        profiles=[result], work=p.all_work(), previous_work=before,
+        scope="MIDDLE 163 A main profiles only. Work totals include all cases so far."))
+    print("Saved attempts", p.all_work()["attempts"])
+PY
+```
