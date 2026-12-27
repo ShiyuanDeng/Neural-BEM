@@ -76,7 +76,28 @@ The phase ledger recorded 338 failed solver calls. Most came from the Graf expan
 
 The counts apply to the frozen one-start protocol, its return thresholds, the MANY layout and these two synthetic populations. The cold arm's invalid starts are part of this comparison. The experiment leaves open how another material initialization or a different shape distribution would change the comparison. The intervals apply separately within each cohort.
 
+## Would it help to reject an out-of-range start?
+
+This follow-up uses the saved records after the [coverage study](../03_check_local_coverage/results.md#L151)
+found one object with 600 failed searches. In these 200 fresh objects,
+every out-of-range start was below 4.2. The cold fit refuses it. The
+[default fit](../../../../experiments/test_one_refit_after_a_failed_search/arms.py#L10) can still move.
+
+| Starting permittivity | Objects | Default recovered | Default wrong | Hybrid recovered | Hybrid wrong |
+|---|---:|---:|---:|---:|---:|
+| Within A, below 4.2 | 32 | 8 | 1 | 8 | 1 |
+| Within A, allowed | 68 | 50 | 2 | 60 | 2 |
+| Outside A, below 4.2 | 43 | 4 | 3 | 7 | 5 |
+| Outside A, allowed | 57 | 18 | 13 | 28 | 17 |
+
+I matched every [default start][subjects] to its [outcome][scores].
+The split agrees with the cold arm's material refusals on all 200.
+Refusing these starts before the default runs would lose 12 recoveries.
+The groups differ in object and signal. This comparison cannot establish
+that changing the start would rescue a particular case.
+
 [report]: ../../../../results/shape_uncertainty/2026-12-27_test_one_refit_after_a_failed_search/report.md
+[subjects]: ../../../../results/shape_uncertainty/2026-12-27_test_one_refit_after_a_failed_search/subjects/
 [scores]: ../../../../results/shape_uncertainty/2026-12-27_test_one_refit_after_a_failed_search/scores.json
 [check]: ../../../../results/shape_uncertainty/2026-12-27_test_one_refit_after_a_failed_search/independent_check.json
 [launch]: ../../../../results/shape_uncertainty/2026-12-27_test_one_refit_after_a_failed_search/launch.log
