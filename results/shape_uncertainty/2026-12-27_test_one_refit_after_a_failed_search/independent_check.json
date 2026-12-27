@@ -1,0 +1,459 @@
+{
+  "checked_at": "2026-12-27T18:18:47.776394+00:00",
+  "subjects": 200,
+  "distinct_generated_shapes": 200,
+  "journals": 701,
+  "phase_status": [
+    [
+      "outside",
+      "cold",
+      "done",
+      95
+    ],
+    [
+      "outside",
+      "cold",
+      "timeout",
+      5
+    ],
+    [
+      "outside",
+      "data",
+      "done",
+      100
+    ],
+    [
+      "outside",
+      "default",
+      "done",
+      100
+    ],
+    [
+      "outside",
+      "rescue",
+      "done",
+      62
+    ],
+    [
+      "within",
+      "cold",
+      "done",
+      98
+    ],
+    [
+      "within",
+      "cold",
+      "timeout",
+      2
+    ],
+    [
+      "within",
+      "data",
+      "done",
+      100
+    ],
+    [
+      "within",
+      "default",
+      "done",
+      100
+    ],
+    [
+      "within",
+      "rescue",
+      "done",
+      39
+    ]
+  ],
+  "phase_cpu_seconds": [
+    [
+      "outside",
+      "cold",
+      2056.124663125
+    ],
+    [
+      "outside",
+      "data",
+      102.94791457099996
+    ],
+    [
+      "outside",
+      "default",
+      826.8077902989983
+    ],
+    [
+      "outside",
+      "rescue",
+      41.72803802599856
+    ],
+    [
+      "within",
+      "cold",
+      2034.2367706020002
+    ],
+    [
+      "within",
+      "data",
+      99.74434413799959
+    ],
+    [
+      "within",
+      "default",
+      1020.0715183989998
+    ],
+    [
+      "within",
+      "rescue",
+      59.849720292999976
+    ]
+  ],
+  "receipt_errors": [],
+  "failed_solver_calls": 338,
+  "principal_failed_call_reasons": [
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion needs more than 1024 orders (rho/d=0.967).",
+      224
+    ],
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion requires every source and receiver outside the coefficient bounding circle of the curve.",
+      38
+    ],
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion needs more than 1024 orders (rho/d=0.968).",
+      19
+    ],
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion needs more than 1024 orders (rho/d=0.986).",
+      5
+    ],
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion needs more than 1024 orders (rho/d=0.969).",
+      5
+    ],
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion needs more than 1024 orders (rho/d=0.982).",
+      4
+    ],
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion needs more than 1024 orders (rho/d=0.972).",
+      4
+    ],
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion needs more than 1024 orders (rho/d=0.979).",
+      3
+    ],
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion needs more than 1024 orders (rho/d=0.976).",
+      3
+    ],
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion needs more than 1024 orders (rho/d=0.971).",
+      3
+    ],
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion needs more than 1024 orders (rho/d=0.97).",
+      3
+    ],
+    [
+      "modal_forward",
+      "ValueError",
+      "Graf expansion needs more than 1024 orders (rho/d=0.997).",
+      2
+    ]
+  ],
+  "cohorts": {
+    "within": {
+      "arms": {
+        "default": {
+          "outcomes": {
+            "abstention": 39,
+            "recovered": 58,
+            "wrong return": 3
+          },
+          "reasons": {
+            "invalid end state": 21,
+            "returned": 61,
+            "fails the check": 18
+          },
+          "invalid_starts": {},
+          "total_cpu": 1020.0715183989998,
+          "median_cpu": 1.7127434299999607
+        },
+        "cold": {
+          "outcomes": {
+            "abstention": 95,
+            "recovered": 5
+          },
+          "reasons": {
+            "invalid A start": 32,
+            "fails the check": 61,
+            "returned": 5,
+            "timeout": 2
+          },
+          "invalid_starts": {
+            "permittivity out of range": 32
+          },
+          "total_cpu": 2034.2367706020002,
+          "median_cpu": 17.534817732499974
+        },
+        "hybrid": {
+          "outcomes": {
+            "abstention": 29,
+            "recovered": 68,
+            "wrong return": 3
+          },
+          "reasons": {
+            "invalid A start": 27,
+            "returned": 71,
+            "fails the check": 2
+          },
+          "invalid_starts": {
+            "permittivity out of range": 15,
+            "not anticlockwise": 6,
+            "too near the antenna line": 3,
+            "crosses itself": 3
+          },
+          "total_cpu": 1079.9212386919999,
+          "median_cpu": 1.7149988359999497
+        }
+      },
+      "comparisons": {
+        "cold vs default": {
+          "transitions": {
+            "abstention → abstention": 37,
+            "recovered → abstention": 55,
+            "recovered → recovered": 3,
+            "abstention → recovered": 2,
+            "wrong return → abstention": 3
+          },
+          "mean_cpu_difference": 10.141652522029995,
+          "recovery": {
+            "gain": 2,
+            "loss": 55,
+            "interval": [
+              -0.6844206719124569,
+              -0.3145878432777668
+            ]
+          },
+          "wrong": {
+            "gain": 0,
+            "loss": 3,
+            "interval": [
+              -0.1110875681740599,
+              0.05317483156040254
+            ]
+          }
+        },
+        "hybrid vs default": {
+          "transitions": {
+            "abstention → abstention": 29,
+            "recovered → recovered": 58,
+            "abstention → recovered": 10,
+            "wrong return → wrong return": 3
+          },
+          "mean_cpu_difference": 0.5984972029299997,
+          "recovery": {
+            "gain": 10,
+            "loss": 0,
+            "interval": [
+              -0.020343710149575527,
+              0.20884065074912309
+            ]
+          },
+          "wrong": {
+            "gain": 0,
+            "loss": 0,
+            "interval": [
+              -0.056051066301225944,
+              0.056051066301225944
+            ]
+          }
+        },
+        "hybrid vs cold": {
+          "transitions": {
+            "abstention → abstention": 28,
+            "abstention → recovered": 64,
+            "recovered → recovered": 4,
+            "abstention → wrong return": 3,
+            "recovered → abstention": 1
+          },
+          "mean_cpu_difference": -9.543155319099995,
+          "recovery": {
+            "gain": 64,
+            "loss": 1,
+            "interval": [
+              0.42210566224679247,
+              0.7657174649898799
+            ]
+          },
+          "wrong": {
+            "gain": 3,
+            "loss": 0,
+            "interval": [
+              -0.05317483156040254,
+              0.1110875681740599
+            ]
+          }
+        }
+      }
+    },
+    "outside": {
+      "arms": {
+        "default": {
+          "outcomes": {
+            "abstention": 62,
+            "recovered": 22,
+            "wrong return": 16
+          },
+          "reasons": {
+            "invalid end state": 29,
+            "fails the check": 33,
+            "returned": 38
+          },
+          "invalid_starts": {},
+          "total_cpu": 826.8077902989983,
+          "median_cpu": 2.1090583889999834
+        },
+        "cold": {
+          "outcomes": {
+            "abstention": 98,
+            "recovered": 1,
+            "wrong return": 1
+          },
+          "reasons": {
+            "invalid A start": 43,
+            "fails the check": 50,
+            "timeout": 5,
+            "returned": 2
+          },
+          "invalid_starts": {
+            "permittivity out of range": 43
+          },
+          "total_cpu": 2056.124663125,
+          "median_cpu": 12.96890679149999
+        },
+        "hybrid": {
+          "outcomes": {
+            "abstention": 43,
+            "recovered": 35,
+            "wrong return": 22
+          },
+          "reasons": {
+            "invalid A start": 31,
+            "returned": 57,
+            "fails the check": 12
+          },
+          "invalid_starts": {
+            "permittivity out of range": 25,
+            "crosses itself": 3,
+            "not anticlockwise": 3
+          },
+          "total_cpu": 868.5358283249968,
+          "median_cpu": 2.6623357049999186
+        }
+      },
+      "comparisons": {
+        "cold vs default": {
+          "transitions": {
+            "abstention → abstention": 61,
+            "recovered → abstention": 21,
+            "abstention → recovered": 1,
+            "wrong return → abstention": 16,
+            "recovered → wrong return": 1
+          },
+          "mean_cpu_difference": 12.293168728260019,
+          "recovery": {
+            "gain": 1,
+            "loss": 22,
+            "interval": [
+              -0.35149827563330577,
+              -0.0422610440616359
+            ]
+          },
+          "wrong": {
+            "gain": 1,
+            "loss": 16,
+            "interval": [
+              -0.28249341315051596,
+              0.0019432832231147668
+            ]
+          }
+        },
+        "hybrid vs default": {
+          "transitions": {
+            "abstention → abstention": 43,
+            "abstention → recovered": 13,
+            "recovered → recovered": 22,
+            "abstention → wrong return": 6,
+            "wrong return → wrong return": 16
+          },
+          "mean_cpu_difference": 0.4172803802599856,
+          "recovery": {
+            "gain": 13,
+            "loss": 0,
+            "interval": [
+              -0.0015000005585241796,
+              0.24641129650804913
+            ]
+          },
+          "wrong": {
+            "gain": 6,
+            "loss": 0,
+            "interval": [
+              -0.04186238620444248,
+              0.1554473652881027
+            ]
+          }
+        },
+        "hybrid vs cold": {
+          "transitions": {
+            "abstention → abstention": 43,
+            "abstention → recovered": 33,
+            "abstention → wrong return": 22,
+            "recovered → recovered": 1,
+            "wrong return → recovered": 1
+          },
+          "mean_cpu_difference": -11.875888348000032,
+          "recovery": {
+            "gain": 34,
+            "loss": 0,
+            "interval": [
+              0.16094125941558288,
+              0.48044245518665674
+            ]
+          },
+          "wrong": {
+            "gain": 22,
+            "loss": 1,
+            "interval": [
+              0.0422610440616359,
+              0.35149827563330577
+            ]
+          }
+        }
+      }
+    }
+  }
+}
