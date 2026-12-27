@@ -97,6 +97,14 @@ def scores(label, raw, name, cell, draw):
     result.update(S=check["S"], warnings=raw["distrust"], weakest=check["weakest"],
                   normal_ratio=check["normal_move_ratio"], drop=check["predicted_drop"],
                   H_change=check["H_difference"], derivative_check=check["J_errors"])
+    # Descriptive follow-up. Separate tests of the joint axes from the
+    # covariance directions for the two reported scalar quantities.
+    ratios = [(p["axis"], p["rise_over_predicted"]) for p in check["probes"]
+              if p["rise_over_predicted"] is not None]
+    result["probe"] = dict(bad_axes=sorted({k for k, r in ratios if not .5 <= r <= 2.}),
+                           largest=max((r for k, r in ratios), default=None),
+                           endpoints=[p["rise_over_predicted"] for p in check["end_points"]
+                                      if p["rise_over_predicted"] is not None])
     try:
         F.numbers(truth, family)
     except ValueError:
@@ -139,6 +147,11 @@ def summarise(items, subset):
     summary["derivative_warning"] = sum(any(e is None or e > 1e-6 for e in r["derivative_check"])
                                          for r in selected)
     summary["near_slide"] = sum(r["normal_ratio"] < .05 for r in selected)
+    summary["probe"] = dict(
+        bad_axes=dict(Counter(k for r in selected for k in r["probe"]["bad_axes"])),
+        largest=prior_report.location(r["probe"]["largest"] for r in selected
+                                      if r["probe"]["largest"] is not None),
+        endpoints=prior_report.location(v for r in selected for v in r["probe"]["endpoints"]))
     summary["truth_comparable"] = sum("rise_fit" in r for r in selected)
     for res in ("fit", "fine"):
         summary["worse_than_truth_"+res] = sum(r.get("rise_"+res, 0) < -1e-6 for r in selected)
@@ -167,6 +180,8 @@ def compare(rows, selection):
         pairs = [(r["A"]["band"][metric], r["C"]["band"][metric]) for r in shared]
         values = [(a, c) for a, c in pairs if a is not None and c is not None]
         result[metric] = dict(n=len(values), C_smaller=sum(c < a for a, c in values),
+                              A=prior_report.location(a for a, c in values),
+                              C=prior_report.location(c for a, c in values),
                               C_over_A=prior_report.location(c/a for a, c in values if a > 0))
     return result
 
