@@ -75,13 +75,37 @@ def cells():
     return data
 
 
+def check_continuation(key, old):
+    """Permit just the recorded launcher correction. Recheck every earlier local fit."""
+    index = D.OUT/"at_interruption.sha256"
+    if digest(index) != "6f8fa9932442ba91de90377019a5e65b16a3f6927813c169f07d4f4bb1152fb3":
+        raise ValueError("Unexpected interruption record")
+    for line in index.read_text().splitlines():
+        checksum, name = line.split()
+        if digest(D.OUT/name) != checksum:
+            raise ValueError(f"Changed pre-interruption evidence {name}")
+    if read_record(("plus2", "search", 0))["records"]["default"]["status"] != "interrupted":
+        raise ValueError("First search must remain interrupted")
+    expected = dict(key, pinned=dict(key["pinned"], **{"run.py": old["pinned"]["run.py"]}))
+    if old != expected:
+        raise ValueError("Only the launcher correction was allowed")
+    path = D.OUT/"continuation.json"
+    if path.exists():
+        if json.loads(path.read_text())["signature"] != key:
+            raise ValueError("Changed launcher during continuation")
+    else:
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        prior_run.write(path, dict(commit=head, signature=key, started=utc(), prior_hash=digest(index)))
+
+
 def setup():
     check_prior()
     path = D.OUT/"manifest.json"
     key = signature()
     if path.exists():
-        if json.loads(path.read_text())["signature"] != key:
-            raise ValueError("Changed fit or plan")
+        old = json.loads(path.read_text())["signature"]
+        if old != key:
+            check_continuation(key, old)
     else:
         if (D.OUT/"records").exists():
             raise ValueError("Existing records without manifest")
@@ -92,7 +116,8 @@ def setup():
     inputs = D.OUT/"inputs.json"
     if inputs.exists() and json.loads(inputs.read_text()) != hashes:
         raise ValueError("Changed fresh input")
-    prior_run.write(inputs, hashes)
+    if not inputs.exists():
+        prior_run.write(inputs, hashes)
     return data
 
 
@@ -126,9 +151,10 @@ def attempt(task):
     for name in D.phases(*key[:2]):
         if name in records:
             continue
+        common = records.get("default")
         records[name] = dict(fit.empty("interrupted"), work_complete=False)
         store(path, row)
-        records[name] = fit.phase(name, case, start, records.get("default"))
+        records[name] = fit.phase(name, case, start, common)
         store(path, row)
     return {k: v["status"] for k, v in records.items()}
 

@@ -96,3 +96,36 @@ def test_timeout_cannot_produce_a_return():
     row = fit.timed(interrupted, None, 7.)
     assert row["status"] == "timeout" and not row["work_complete"]
     assert not (row["minimum"] or row["candidate"] or row["trusted"])
+
+
+def test_search_dispatch_uses_only_the_finished_common_projection(tmp_path, monkeypatch):
+    monkeypatch.setattr(D, "OUT", tmp_path)
+    start = D.fixed_shape("base")[1]
+    seen = []
+
+    def stub_search(case, record):
+        seen.append("default")
+        return start
+
+    def stub_refit(case, record, name, q):
+        assert np.array_equal(q, start)
+        seen.append(name)
+        record.update(status="checked")
+
+    monkeypatch.setattr(fit.prior_fit, "search", stub_search)
+    monkeypatch.setattr(fit, "refit", stub_refit)
+    task = (("plus2", "search", 1), object(), None)
+    assert run.attempt(task) == {"default": "projected", "A": "checked", "C": "checked"}
+    run.attempt(task)
+    assert seen == ["default", "A", "C"]
+
+
+def test_prior_interrupted_default_stays_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(D, "OUT", tmp_path)
+    key = ("plus2", "search", 0)
+    path = run.result_path(key)
+    path.parent.mkdir(parents=True)
+    run.store(path, dict(key=key, records={"default": fit.empty("interrupted")}))
+    monkeypatch.setattr(fit, "timed", lambda *args: pytest.fail("No retry"))
+    assert run.attempt((key, None, None)) == {
+        "default": "interrupted", "A": "default interrupted", "C": "default interrupted"}
