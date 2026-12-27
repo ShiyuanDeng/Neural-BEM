@@ -50,7 +50,46 @@ def scalar_hits(check, truth, scored):
     return flags
 
 
-def band_check(check, truth, scored):
+def check_by_bisection(q, target, sd, mult, scored):
+    """Cross-check the primary cell using signs of the distance derivative.
+
+    This check is specific to the recorded shapes. It requires a bracket
+    and one winding. Neither is a general guarantee for another curve.
+    """
+    a, b = complex(*q[3:5]), complex(*q[5:7])
+    c = complex(*q[7:9]) if len(q) == 10 else 0.
+
+    def curve_and_normal(t):
+        u = np.exp(1j*t)
+        inv = u.conj()
+        return (complex(*q[:2])+q[2]*u+a*inv+b*inv**2+c*u**2,
+                q[2]*u-a*inv-2*b*inv**2+2*c*u**2)
+
+    def derivative(t):
+        points, normal = curve_and_normal(t)
+        return ((points-target)*normal.conj()).imag
+
+    grid = np.arange(N)*(2*np.pi/N)
+    samples, _ = curve_and_normal(grid)
+    tree = cKDTree(np.column_stack([samples.real, samples.imag]))
+    nearest = grid[tree.query(np.column_stack([target.real, target.imag]))[1]]
+    lo, hi = nearest-2*np.pi/N, nearest+2*np.pi/N
+    assert np.all(derivative(lo) <= 0) and np.all(derivative(hi) >= 0)
+    for _ in range(30):
+        mid = (lo+hi)/2
+        negative = derivative(mid) < 0
+        lo, hi = np.where(negative, mid, lo), np.where(negative, hi, mid)
+    t = (lo+hi)/2
+    steps = np.diff(np.unwrap(np.r_[t, t[0]]))
+    assert steps.min() > 0 and abs(steps.sum()-2*np.pi) < 1.e-9
+    distances = abs(curve_and_normal(t)[0]-target)
+    peak = np.max(distances/np.interp(t, grid, sd, period=2*np.pi))
+    assert abs(peak-scored["maximum"]) < 1.e-7
+    assert abs(1000*distances.max()-scored["worst_error_mm"]) < 1.e-7
+    assert (peak <= mult) == (scored["maximum"] <= scored["multiplier"])
+
+
+def band_check(check, truth, scored, *, primary=False):
     """Rebuild widths without using the solver's geometry or covariance routine.
 
     A true point beyond every disk cannot lie on a normal segment.
@@ -72,6 +111,9 @@ def band_check(check, truth, scored):
     mult = math.sqrt(2*math.log(length/(np.pi*.05)))
     close(mult, scored["multiplier"])
     close(1e3*mult*np.average(sd, weights=abs(s)), scored["half_width_mm"])
+    if primary:
+        assert not scored["problem"]
+        check_by_bisection(q, truth[0], sd, mult, scored)
     if scored["problem"]:
         return "projection unresolved"
     radius = mult*np.interp(np.arange(M), np.arange(N)*(M//N), sd, period=M)
@@ -109,6 +151,7 @@ def read_old():
             for x in map(json.loads, source):
                 prior[name, x["draw"]] = x
     return prior
+
 
 def verify():
     check_sources()
@@ -153,7 +196,7 @@ def verify():
             assert raw["candidate"] == (max(check["S"], check["S_fine"]) <= chi2.ppf(.95, check["count"]))
             assert raw["trusted"] == (raw["candidate"] and not raw["distrust"])
             flags[family] = scalar_hits(check, truths[name], scored)
-            result = band_check(check, truths[name], scored["band"])
+            result = band_check(check, truths[name], scored["band"], primary=group == "plus2_local")
             flags[family]["band"] = result == "sampled hit"
             geometry[group+"_"+family][result] += 1
         for subset in ("minimum", "candidate", "trusted"):
@@ -185,10 +228,11 @@ def verify():
                               ("paired_gains_C", "C_only"), ("paired_losses_C", "A_only")):
             assert int(row[field]) == t[suffix], (k, f, field)
     assert not expected and len(rows) == 144
+    assert stats["plus2_local", "minimum", "band"]["both_returned"] == 100
     primary = stats["plus2_local", "candidate", "band"]
     n = primary["A_only"]+primary["C_only"]
     tail = sum(math.comb(n, i) for i in range(primary["C_only"], n+1))/2**n
-    close(summary["primary"]["p_one_sided"], tail)
+    assert math.isclose(summary["primary"]["p_one_sided"], tail, rel_tol=1.e-12)
     assert summary["primary"]["reject_at_five_percent"] == (tail < .05)
     return dict(pairs=len(pairs), phases=phases, rows=len(rows), exact_tail=tail,
                 band_check={k: dict(v) for k, v in geometry.items()})

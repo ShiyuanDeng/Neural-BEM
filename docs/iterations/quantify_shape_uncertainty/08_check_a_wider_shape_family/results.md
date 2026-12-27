@@ -129,6 +129,12 @@ A conservative disk bound confirmed all 200 misses at the checked
 −4 minima and all 97 A misses at the fresh local +2 minima.
 It gives sufficient evidence for a miss. It cannot prove a hit.
 
+After scoring I checked all 200 primary minima again by [bisecting][bisect]
+the distance derivative around the nearest of 512 fitted samples.
+This independently reproduced the projection at 4,096 true samples
+per fit, including the winding test, both maximum errors and every
+band decision. No fit or scoring rule changed.
+
 All 400 earlier A records reproduced the original scalar scores and
 band decisions exactly. The [rates][csv] give conditional and per-attempt
 Wilson intervals. The [full results][report] include paired gains and
@@ -171,7 +177,8 @@ and [hashes][hashes] preserve the full comparisons.
 [multi]: ../../../../experiments/quantify_shape_uncertainty/spread.py#L24
 [score]: ../../../../experiments/check_a_wider_shape_family/report.py#L64
 [test]: ../../../../experiments/check_a_wider_shape_family/report.py#L189
-[verify]: ../../../../experiments/check_a_wider_shape_family/verify.py#L53
+[verify]: ../../../../experiments/check_a_wider_shape_family/verify.py#L92
+[bisect]: ../../../../experiments/check_a_wider_shape_family/verify.py#L53
 [manifest]: ../../../../results/shape_uncertainty/2026-12-27_check_a_wider_shape_family/manifest.json
 [resume]: ../../../../results/shape_uncertainty/2026-12-27_check_a_wider_shape_family/continuation.json
 [csv]: ../../../../results/shape_uncertainty/2026-12-27_check_a_wider_shape_family/coverage.csv
