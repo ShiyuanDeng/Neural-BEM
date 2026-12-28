@@ -33,20 +33,14 @@ def jacobian_rows(model, states, degrees, eta):
     return np.concatenate((J.real, J.imag), axis=1).transpose(0, 2, 1, 3)/eta
 
 
-class Gain:
-    """The original information@valley score, with real angles for both old and new pairs."""
+class MeanGain:
+    """Average the existing information gain over any nonempty set of retained states."""
 
-    def __init__(self, model, measured, q, misfit, eta):
-        if not np.isfinite(eta) or eta <= 0 or not np.isfinite(misfit) or misfit < 0:
-            raise ValueError('A positive noise level and a finite nonnegative misfit are required.')
+    def __init__(self, model, states, past, eta):
         self.model, self.eta = model, eta
-        self.measured = S.AnglePairs(measured).degrees
-        first = jacobian_rows(model, q, self.measured, eta).reshape(-1, S.NUMBERS)
-        minus, plus, self.halved = R.valley_ends(q, first, misfit, len(first))
-        self.end_problems = [S.problem(end) for end in (minus, plus)]
-        self.states = np.stack((q, minus, plus))
-        ends = jacobian_rows(model, self.states[1:], self.measured, eta)
-        self.past = np.stack((first, *ends.reshape(2, -1, S.NUMBERS)))
+        self.states, self.past = np.stack(states), np.stack(past)
+        if len(self.states) != len(self.past):
+            raise ValueError('Each state needs its own measured Jacobian.')
 
     def __call__(self, degrees):
         blocks = jacobian_rows(self.model, self.states, degrees, self.eta)
@@ -54,6 +48,20 @@ class Gain:
         if not np.isfinite(values).all():
             raise FloatingPointError('Nonfinite gain at a candidate pair.')
         return values
+
+
+class Gain(MeanGain):
+    """The original information@valley score, with real angles for both old and new pairs."""
+
+    def __init__(self, model, measured, q, misfit, eta):
+        if not np.isfinite(eta) or eta <= 0 or not np.isfinite(misfit) or misfit < 0:
+            raise ValueError('A positive noise level and a finite nonnegative misfit are required.')
+        self.measured = S.AnglePairs(measured).degrees
+        first = jacobian_rows(model, q, self.measured, eta).reshape(-1, S.NUMBERS)
+        minus, plus, self.halved = R.valley_ends(q, first, misfit, len(first))
+        self.end_problems = [S.problem(end) for end in (minus, plus)]
+        ends = jacobian_rows(model, [minus, plus], self.measured, eta)
+        super().__init__(model, [q, minus, plus], [first, *ends.reshape(2, -1, S.NUMBERS)], eta)
 
 
 def _refine(score, start, width=None):

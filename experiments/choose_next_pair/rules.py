@@ -206,6 +206,12 @@ def map_change(q):
     return W
 
 
+def valley_direction(q, A, prior=PRIOR):
+    """Direction of largest map change per unit rise in the local data and prior cost."""
+    H = A.T@A+np.diag(1/prior**2)
+    return eigh(map_change(q), H)[1][:, -1]
+
+
 def valley_ends(q, A, M, count, prior=PRIOR, least=1.0):
     """(q_minus, q_plus, steps halved): the ends of the valley around state 1 along the direction of largest map change.
 
@@ -214,8 +220,7 @@ def valley_ends(q, A, M, count, prior=PRIOR, least=1.0):
     rise. An end that is not an allowed state is moved halfway back, up to 12 times.
     """
     q = np.asarray(q, float)
-    H = A.T@A+np.diag(1/prior**2)
-    u = eigh(map_change(q), H)[1][:, -1]                                         # u^T H u = 1
+    u = valley_direction(q, A, prior)
     reach, halved = np.sqrt(max(float(chi2.ppf(.95, count))-M, least)), 0
     while halved < 12 and (S.problem(q-reach*u) is not None or S.problem(q+reach*u) is not None):
         reach, halved = reach/2, halved+1
