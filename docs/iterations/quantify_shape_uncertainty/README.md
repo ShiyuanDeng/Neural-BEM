@@ -56,6 +56,13 @@ accounted for 70% of A's squared outline error and 1% of C's over
 90 paired −4 returns missed a common true point by at least 2.64 mm
 even after allowing both bands' local widths.
 
+On that −4 object, [a geometric bound](12_bound_unavoidable_shape_error/results.md)
+puts **every** A or C outline more than 1.33 mm away in symmetric
+Hausdorff distance, regardless of the search. The same bound holds
+for an ordered match to the true samples. All 90 returned A bands had
+half-width below 1.27 mm everywhere. Even the best possible A centre
+could not cover those samples at those widths.
+
 The [curvature warning](10_explain_straight_probe_warnings/results.md)
 does flag a real problem with the joint coefficient region. On the
 100 local +2 minima in C, it contained the true coefficients only 64
