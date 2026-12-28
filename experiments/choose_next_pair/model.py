@@ -79,6 +79,10 @@ class Solved:
 
 
 class Model:
+    def shape_basis(self):
+        """Stored orders and the coefficient change for each outline number."""
+        return F.STORED, F.directions(self.family)
+
     def __init__(self, nodes=NODES, device='cpu', family=S.FAMILY, frequencies=None):
         """``frequencies``: indices into ``scene.FREQUENCIES_HZ`` of the ones this model has; all of them by default.
         Its tables and rows have those frequencies only, in that order."""
@@ -88,8 +92,8 @@ class Model:
         self.frequencies = tuple(range(len(S.FREQUENCIES_HZ))) if frequencies is None else tuple(int(f) for f in frequencies)
         n, N = nodes//2, nodes
         t = 2*np.pi*np.arange(N)/N
-        waves = np.exp(1j*np.outer(t, F.STORED))
-        directions = F.directions(self.family)                                   # (7, outline numbers)
+        orders, directions = self.shape_basis()
+        waves = np.exp(1j*np.outer(t, orders))
         gap = np.subtract.outer(np.arange(N), np.arange(N))
         m = np.arange(1, n)
         kress = -(2*np.pi/n)*(np.cos(np.pi*np.outer(np.arange(N), m)/n)/m).sum(1)-np.pi/n**2*np.cos(np.pi*np.arange(N))
@@ -104,9 +108,9 @@ class Model:
         put = lambda a, kind=None: torch.as_tensor(a, dtype=kind, device=self.device)
         self.step = step
         self.points = put(waves@directions, COMPLEX)                             # z = points @ outline numbers
-        self.speeds = put((waves*1j*F.STORED)@directions, COMPLEX)
-        fine_waves = np.exp(1j*np.outer(2*np.pi*np.arange(CHECK_NODES)/CHECK_NODES, F.STORED))
-        self.check_points, self.check_speeds = put(fine_waves@directions, COMPLEX), put((fine_waves*1j*F.STORED)@directions, COMPLEX)
+        self.speeds = put((waves*1j*orders)@directions, COMPLEX)
+        fine_waves = np.exp(1j*np.outer(2*np.pi*np.arange(CHECK_NODES)/CHECK_NODES, orders))
+        self.check_points, self.check_speeds = put(fine_waves@directions, COMPLEX), put((fine_waves*1j*orders)@directions, COMPLEX)
         self.point_parts = self._parts(self.points)
         self.log_weight = put(kress[np.abs(gap)]-step*logs, REAL)                # multiplies K1 off the diagonal
         self.kress_0 = float(kress[0])
