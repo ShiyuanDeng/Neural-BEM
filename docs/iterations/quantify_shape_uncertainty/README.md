@@ -50,6 +50,25 @@ All 90 A candidates passed the warnings there. Use C to show sensitivity
 to the shape model. Neither the residual nor the warnings can select
 a reliable band in these examples.
 
+On the fresh +2 case [repeatable error](09_separate_shape_bias_from_noise/results.md)
+accounted for 70% of A's squared outline error and 1% of C's over
+100 local minima each. On −4 the shares were 98% and 94%. Each of the
+90 paired −4 returns missed a common true point by at least 2.64 mm
+even after allowing both bands' local widths.
+
+The [curvature warning](10_explain_straight_probe_warnings/results.md)
+does flag a real problem with the joint coefficient region. On the
+100 local +2 minima in C, it contained the true coefficients only 64
+times. The physical outline band covered 94 times. These are distinct
+questions. A step that mostly slides labels along the outline can
+still bend it enough to change the measured response substantially.
+
+Accounting for that slide explained both signed score rises on the
+weakest axis within a factor of two for all 99 +2 candidates. Using
+that calculation to [replace the joint rise check](11_check_warnings_on_earlier_shapes/results.md)
+would also accept 94 of 95 candidates on −4. All 94 missed.
+**Keep the joint warning. Report shape-model sensitivity separately.**
+
 **2. Will a user actually get a covering interval?** The local test
 starts at the right shape for exact data. On three fixed objects the
 [12 primary scalar counts](03_check_local_coverage/results.md#L31)
@@ -306,14 +325,22 @@ followed scoring. For the new +2 case the largest straight-probe rise
 was typically 19 times its prediction. The scalar directions stayed
 close to their predictions. No warning limit was adjusted.
 
+On 28 December we used the same records to [separate bias and scatter](09_separate_shape_bias_from_noise/plan.md),
+[explain the score rises](10_explain_straight_probe_warnings/plan.md)
+and [check the earlier shapes](11_check_warnings_on_earlier_shapes/plan.md).
+The geometric calculation and width swaps are retrospective diagnostics.
+No observation, fit or original decision changed.
+
 ## Smallest checks that would change this reading
 
 1. **Family choice.** Give a physical reason for admitting or excluding
    the missing terms before looking at another object. Test the fixed
    rule on fresh objects, reporting both missing and covering answers.
 2. **Warnings.** Compare a straight probe with a constrained refit along
-   the weakest direction on a warned +2 fit and a −4 miss. This can
-   diagnose curvature. Two examples cannot set a new threshold.
+   the weakest direction on a warned +2 fit and a −4 miss. The straight
+   step's geometry now explains much of its score. The open question is
+   how much rise remains after other directions adjust. Two examples
+   cannot set a new threshold.
 3. **Instrument error.** Before transferring the intervals, check the
    noise scale and component correlations on independent repeats. A
    check on one repeated measurement cannot test shape bias.
