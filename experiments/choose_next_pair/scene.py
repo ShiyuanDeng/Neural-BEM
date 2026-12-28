@@ -3,8 +3,9 @@
 Owner: investigator-pairs. Brief: docs/iterations/choose_measurements_actively/brief_next_sensor_pair.md.
 
 Lengths are metres and a point is z = x + i y. The ring has its centre at 0 and radius 0.30 m (TG-002's ring).
-Antennas sit on a grid of ``ANGLES`` angles. A pair is (i, j): transmitter at angle i, receiver at angle j, i < j.
+The original tables use a grid of ``ANGLES`` angles. A table pair is (i, j): transmitter at angle i, receiver at angle j, i < j.
 The field is reciprocal, so (j, i) is the same number and is not a second measurement; i = j is not allowed.
+For scattered readings at arbitrary angles, including the same site, use ``AnglePairs`` in degrees instead.
 
 A shape and a fitted state are E2's ``State`` (outline coefficients c_-K..c_K and the permittivity). A fit works in
 the 10 numbers q of family C of quantify_shape_uncertainty: x0, y0, r, Re/Im c_-1, Re/Im c_-2, Re/Im c_2, log permittivity.
@@ -58,6 +59,28 @@ def positions(index=None):
     """Antenna positions (n, 2) in metres at the angle indices; all of them by default."""
     t = angle(np.arange(ANGLES) if index is None else index)
     return RING_RADIUS*np.column_stack((np.cos(t), np.sin(t)))
+
+
+def canonical_degrees(pairs):
+    """Unordered pairs in degrees, wrapped round the ring. Equal angles are a single scattered reading."""
+    degrees = np.asarray(pairs, float)
+    if degrees.ndim != 2 or degrees.shape[1] != 2 or not len(degrees) or not np.isfinite(degrees).all():
+        raise ValueError('Expected a nonempty array of finite Tx and Rx angles in degrees, shape (n, 2).')
+    return np.sort(degrees % 360., axis=1)
+
+
+class AnglePairs:
+    """Measured pairs at real angles, distinct from integer indices into the old tables."""
+
+    def __init__(self, degrees):
+        self.degrees = canonical_degrees(degrees)
+        if len(np.unique(self.degrees, axis=0)) != len(self.degrees):
+            raise ValueError('A reciprocal pair is measured once.')
+        self.degrees.setflags(write=False)
+
+    def positions(self):
+        """Complex Tx and Rx coordinates in metres, one row per pair."""
+        return RING_RADIUS*np.exp(1j*np.deg2rad(self.degrees))
 
 
 def all_pairs(step=1):

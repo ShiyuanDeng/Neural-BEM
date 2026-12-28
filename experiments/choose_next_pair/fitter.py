@@ -4,7 +4,7 @@ Owner: investigator-fits. Brief: docs/iterations/choose_measurements_actively/br
 
     M(q) = sum |F(q) - y|^2 / eta^2      over the pairs of the job and the five frequencies, N real numbers
 
-A job is (pairs, y, eta, starts): the pair list (n, 2), its data (F, n), the noise size of one real number and the starts
+A job is (pairs, y, eta, starts): grid indices (n, 2) or scene.AnglePairs, data (F, n), noise per real number and the starts
 (m, p). ``fit_many`` puts every start of every job in one batch, so one step of all fits is one batched solve
 (``model.Model``, on the GPU when there is one). It reads the measured numbers of the job's own pairs and nothing else:
 never the truth, never a pair that is not in the job.
@@ -81,7 +81,12 @@ class _Batch:
 
     def __init__(self, jobs, model):
         device, put = model.device, lambda a, kind: torch.as_tensor(np.asarray(a), dtype=kind, device=model.device)
-        jobs = [(S.check_pairs(pairs), np.asarray(y, complex), float(eta), np.asarray(starts, float).reshape(-1, S.NUMBERS),
+        ring = S.positions()@[1, 1j]
+
+        def locations(pairs):
+            return pairs.positions() if isinstance(pairs, S.AnglePairs) else ring[S.check_pairs(pairs)]
+
+        jobs = [(locations(pairs), np.asarray(y, complex), float(eta), np.asarray(starts, float).reshape(-1, S.NUMBERS),
                  None if not rest or rest[0] is None else np.asarray(rest[0], float).reshape(-1, S.NUMBERS))
                 for pairs, y, eta, starts, *rest in jobs]
         frequencies = len(model.frequencies)
@@ -91,7 +96,6 @@ class _Batch:
         jobs = [(pairs, y[list(model.frequencies)], eta, starts, held) for pairs, y, eta, starts, held in jobs]   # the fitted ones
         most = max(len(job[0]) for job in jobs)
         rows = max((0 if job[4] is None else len(job[4])) for job in jobs)
-        ring = S.positions()@[1, 1j]
         antennas, data, weight, eta, held, self.job, self.start = [], [], [], [], [], [], []
         for number, (pairs, y, size, starts, hold) in enumerate(jobs):
             padded = np.concatenate((pairs, np.repeat(pairs[:1], most-len(pairs), 0)))     # a pair of weight 0 repeats the first
@@ -100,7 +104,7 @@ class _Batch:
             if hold is not None:
                 rows_held[:len(hold)] = hold
             for start in range(len(starts)):
-                antennas.append(np.concatenate((ring[padded[:, 0]], ring[padded[:, 1]])))
+                antennas.append(padded.T.reshape(-1))
                 data.append(values)
                 weight.append(np.arange(most) < len(pairs))
                 eta.append(size)
