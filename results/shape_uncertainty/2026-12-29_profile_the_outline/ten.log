@@ -1,0 +1,52 @@
+kite-2 0 ['bracket', 'bracket']
+kite-3 0 ['bracket', 'bracket']
+kite-2 1 ['bracket', 'bracket']
+kite-3 1 ['bracket', 'bracket']
+kite-2 2 ['bracket', 'bracket']
+kite-3 2 ['solver stop', 'bracket']
+kite-2 3 ['bracket', 'open']
+circle-2 0 ['bracket', 'geometry edge while passing']
+kite-3 3 ['bracket', 'solver stop']
+kite-2 4 ['bracket', 'bracket']
+kite-3 4 ['bracket', 'bracket']
+kite-2 5 ['bracket', 'bracket']
+kite-3 5 ['bracket', 'bracket']
+kite-2 6 ['solver stop', 'bracket']
+circle-2 1 ['geometry edge while passing', 'bracket']
+kite-2 7 ['bracket', 'bracket']
+kite-3 6 ['solver stop', 'bracket']
+kite-3 7 ['bracket', 'bracket']
+circle-2 2 ['bracket', 'geometry edge while passing']
+circle-2 3 ['geometry edge while passing', 'geometry edge while passing']
+circle-2 4 ['geometry edge while passing', 'geometry edge while passing']
+circle-2 5 ['geometry edge while passing', 'solver stop']
+circle-2 6 ['geometry edge while passing', 'geometry edge while passing']
+circle-2 7 ['geometry edge while passing', 'solver stop']
+concurrent.futures.process._RemoteTraceback:
+"""
+Traceback (most recent call last):
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/concurrent/futures/process.py", line 246, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/profile_the_outline/run.py", line 92, in profiles
+    readings.check_saved([fit])
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/profile_the_outline/profile.py", line 97, in check_saved
+    raise ValueError('saved score mismatch')
+ValueError: saved score mismatch
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/profile_the_outline/run.py", line 190, in <module>
+    main(**vars(parser.parse_args()))
+  File "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/profile_the_outline/run.py", line 174, in main
+    job.result()
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/concurrent/futures/_base.py", line 439, in result
+    return self.__get_result()
+  File "/home/drdeng/miniconda3/envs/EMNerf/lib/python3.9/concurrent/futures/_base.py", line 391, in __get_result
+    raise self._exception
+ValueError: saved score mismatch

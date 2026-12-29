@@ -152,11 +152,26 @@ def evaluate(out, key, row, counts):
     return dict(saved=score(shape, saved, readings), combined=result, verdict=verdict(result, counts))
 
 
-def main(source, out):
+def main(source, out, continue_set=False):
     require_cpu()
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=continue_set)
+    reuse = set()
+    cases, meta = inputs(source)
+    if continue_set:
+        if (json.loads((out/'state.json').read_text())['status'] != 'failed'
+                or json.loads((out/'inputs.json').read_text()) != meta):
+            raise ValueError('expected a failed run on identical inputs')
+        for k in cases:
+            if (out/k).exists():
+                if json.loads((out/k/'state.json').read_text())['status'] != 'complete':
+                    raise ValueError('partial case')
+                read_case(out/k)
+                reuse.add(k)
+        if set(cases)-reuse != {'circle-3'}:
+            raise ValueError('only the missing circle case can be continued')
+        (out/'state.json').rename(out/'first-state.json')
     start = perf_counter()
 
     def state(status, **extra):
@@ -165,11 +180,11 @@ def main(source, out):
 
     try:
         state('loading')
-        cases, meta = inputs(source)
-        atomic_json(out/'inputs.json', meta)
+        if not continue_set:
+            atomic_json(out/'inputs.json', meta)
         state('running')
         with ProcessPoolExecutor(max_workers=4) as pool:
-            jobs = [pool.submit(profiles, out, k, v) for k, v in cases.items()]
+            jobs = [pool.submit(profiles, out, k, v) for k, v in cases.items() if k not in reuse]
             for job in jobs:
                 job.result()
             frozen = {k: classify(out/k) for k in cases}
@@ -187,4 +202,5 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--continue-set', action='store_true')
     main(**vars(parser.parse_args()))

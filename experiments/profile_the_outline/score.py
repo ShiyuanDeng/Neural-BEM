@@ -55,7 +55,7 @@ def score(name, states, readings):
         raise ValueError('invalid scoring polygon')
     residuals = []
     for state in states:
-        points = [readings.point(np.array(state['q']), False, fine) for fine in (False, True)]
+        points = [readings.point(np.array(state['q']), False, fine, archived='mm' not in state) for fine in (False, True)]
         if any(p.S > readings.line for p in points):
             raise ValueError('endpoint failed replay')
         residuals.append([p.r for p in points])

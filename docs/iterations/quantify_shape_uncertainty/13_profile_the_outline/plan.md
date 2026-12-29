@@ -173,3 +173,24 @@ Each output folder holds state.json, case progress and position receipts,
 classification.json and scores.json. Report findings in results.md and
 plot fit, disagreement and truth at equal physical scales in figures/.
 Keep the first timing record and its state at the parent path.
+
+## Amendment before continuing the first set
+
+On 29 December, after starting the 10 degree set, I found the saved
+circle draw 3 centre passed the ring's 128-point speed check but had
+a minimum-to-mean speed ratio of 0.099356 at 4,096 points. The saved
+zero-gap centre likewise has 0.099477. Both are below 0.1. The first
+launch therefore refused the former before any target was run on it.
+
+I retain the original ring checks for archived states and their replay.
+For a profile starting from a saved curve below the dense speed limit,
+shrink only its non-circular shape coefficients in steps of 0.1% until
+the dense check passes, at most 10 steps. Restore the prescribed contact
+exactly as before. Keep the original normal, centre score, material,
+comparison outlines and limits. Every new endpoint must still pass the
+dense check. This is a starting adjustment inside the same constrained
+search. The angle and target stay fixed. No truth scores had been read.
+
+Keep the failed state and log. For the first set only, add `--continue-set`
+to the launch command with output redirected to `ten-continued.log`.
+Verify the inputs and reuse the three completed cases unchanged.

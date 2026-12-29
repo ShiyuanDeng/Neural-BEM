@@ -33,7 +33,14 @@ class Contact:
         self.target = z @ centre[:-1] + .001*distance_mm*self.outward
 
     def start(self, q):
-        return np.r_[self.previous_angle, q[2:]]
+        free = np.r_[self.previous_angle, q[2:]]
+        # A saved centre can satisfy the 128-point ring limit only.
+        for n in range(11):
+            free[2:-1] = q[3:-1]*(1-.001*n)
+            if F.slowest(np.r_[q[:2], free[1:]], F.C) >= K.M.CUSP:
+                self.seed_shrink = .001*n
+                return free
+        raise ValueError('cannot restore dense speed limit')
 
     def expand(self, free):
         angle = free[0]
@@ -73,8 +80,8 @@ class Readings:
         self.line = K.X.LINES[K.SETTINGS.line](2*self.data.size)
         self.calls = Counter()
 
-    def point(self, q, derivative, fine=False):
-        problem = K.problem(q) or ('speed' if F.slowest(q, F.C) < K.M.CUSP else None)
+    def point(self, q, derivative, fine=False, archived=False):
+        problem = K.problem(q) or ('speed' if not archived and F.slowest(q, F.C) < K.M.CUSP else None)
         if problem:
             self.calls['refused'] += 1
             return SimpleNamespace(problem=problem, solved=False, S=np.inf)
@@ -92,7 +99,7 @@ class Readings:
         for state in states:
             q = np.array(state['q'])
             for fine, key in enumerate(('M', 'M_fine')):
-                point = self.point(q, False, fine)
+                point = self.point(q, False, fine, archived=True)
                 if point.S > self.line or abs(point.S-state[key]) > 1.e-6:
                     raise ValueError('saved score mismatch')
 
@@ -122,7 +129,8 @@ def target(readings, contact, previous):
         end = P.minimize(contact, previous, evaluate, note, max_steps=120)
     except Budget:
         end = dict(status='budget')
-    record = dict(status=end['status'], working_calls=calls, notes=dict(notes), passes=False)
+    record = dict(status=end['status'], working_calls=calls, notes=dict(notes), passes=False,
+                  seed_shrink=contact.seed_shrink)
     if best is None:
         return record
     q, point, angle = best
