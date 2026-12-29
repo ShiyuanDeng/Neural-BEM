@@ -1,12 +1,18 @@
-# Wider outlines cut area error on three shapes, but none passed the recovery test
+# Wider outlines cut area error on three shapes and two pass the corrected recovery test
 
 29 December 2026 · [Plan](plan.md) · [Review](review_plan.md) · [Per-draw measurements](../../../../results/active_sensing/2026-12-29_replay_wider_a/measurements.csv) · [Run record](../../../../results/active_sensing/2026-12-29_replay_wider_a/state.json)
 
-At six ordinary pairs the cost rule at least halved mean area error on **peanut,
-asymmetric and C shape**. Star got slightly worse. None of the eight answers
-passed the check on unused readings. The old rule halved error only on C shape.
-**Neither rule recovered any of these four shapes.** The saved circle and kite
-answers passed the unused check on both draws. Adding detail hurt both.
+**Correction after the run by [reviewer-fable](review.md#4-what-to-correct-in-resultsmd).**
+The original unused-reading limit of **1.138** allowed only for noise in the
+unused readings. Under that rule none of the four shapes recovered with
+either acceptance rule. The reviewer added noise carried into the predictions
+by fitting noisy paired readings. With this later correction, **peanut and
+C shape recover under the cost rule**. The old rule recovers only C shape.
+The fitted answers and their errors have not changed.
+
+At six ordinary pairs the cost rule at least halved mean area error on peanut,
+asymmetric and C shape. Star got slightly worse. The old rule halved error
+only on C shape. Adding detail hurt circle and kite.
 
 **We changed the acceptance rule after seeing one row’s area error.** It was
 [peanut, draw 2, three pairs](../../../../results/active_sensing/2026-12-29_time_one_wider_a/scores/peanut_2_3_A.json).
@@ -21,9 +27,8 @@ answer with lower measured misfit at both. Both keep a passing start. A shape
 improves when its two-draw mean area error at least halves (bold). Recovery
 also requires **both** draws to pass on 300 unused real values at six pairs.
 
-Each entry under unused readings gives draw 2 then draw 3. The limit is
-**1.138** for mean squared error in noise units. Around one is expected at
-the true field. Each score uses the 30 off-diagonal ordered links from
+Each entry under unused readings gives draw 2 then draw 3. The original limit was
+**1.138** for mean squared error in noise units. At the true field the expected score is one. Each score uses the 30 off-diagonal ordered links from
 [activity 15](../15_keep_every_ordered_reading/results.md) at the same A sites.
 They entered neither fitting nor acceptance.
 
@@ -34,11 +39,26 @@ They entered neither fitting nor acceptance.
 | Asymmetric | 13.49% | **6.34%** | 13.49% | 1.656 / 2.963 | 20.703 / 17.479 | 1.098 / 0.893 |
 | C shape | 18.68% | **2.51%** | **2.51%** | 1.587 / 1.692 | 1.587 / 1.692 | 1.102 / 1.039 |
 
-C shape came closest in area. Both fits settled and passed on their own readings,
-yet each missed the unused check. Peanut also passed on its own readings twice.
-Asymmetric halved its mean but only draw 2 halved individually. Every right
-outline passed the unused check at six. Good outlines exist in this family.
-These runs leave open whether the paired readings identify them.
+### Corrected unused-reading check after review
+
+The reviewer [simulated 20,000 local noise draws per answer](review_check_more.txt)
+to estimate a separate 95% line. Each pair of entries is draw 2 then draw 3.
+The original 1.138 line rejected all eight cost-rule answers.
+
+| Shape | Unused score | Reviewer's corrected line | Draws inside |
+|---|---:|---:|---:|
+| Peanut | 1.450 / 1.246 | 1.51 / 1.49 | 2/2 |
+| Star | 195.007 / 186.322 | Already fails paired check, no line reported | 0/2 in review |
+| Asymmetric | 1.656 / 2.963 | 1.75 / 1.73 | 1/2 |
+| C shape | 1.587 / 1.692 | 1.75 / 1.70 | 2/2 |
+
+For peanut, C shape and asymmetric draw 2, the paired readings located the
+same valley as a [diagnostic start at the right outline](review_check.txt),
+within 0.6 cost units. The residual area errors are consistent with noise
+moving loosely constrained shape numbers. The typical outline movement is
+1.4–1.7 mm on peanut, 0.5 mm on C shape and 1.0 mm on asymmetric draw 2.
+Asymmetric draw 3 also failed its own paired check. These local noise limits
+are estimates. The two draws give little information about other noise draws.
 
 ## Three through six pairs
 
@@ -130,7 +150,10 @@ these seven.
 **Every one of the 16 wider answers increased area error.** Neither rule
 adopted any. At six pairs circle went from 0.73% to 2.94% and kite from
 1.87% to 6.49%. All four saved answers passed the unused check. Only kite
-draw 3 passed after widening. The extra fits took 6.99 worker-seconds on
+draw 3 passed after widening under the original line. Under the reviewer’s
+corrected lines all four saved and all four wider answers pass. Their higher
+unused scores are within the noise carried by the 28 numbers. The extra
+fits took 6.99 worker-seconds on
 circle and 2.98 on kite.
 
 Here both rules equal saved A. The wider column shows the diagnostic fits.
@@ -195,9 +218,15 @@ drops and charges for each order.
 
 Star’s right outline pays 25.0 of its 29.9 penalty units for order +6.
 The six-pair fits paid 14.9 and 16.5 for that order. Their measured misfits
-alone far exceeded the right outline’s full cost. The penalty may affect
-the path, but the search missed a much cheaper allowed answer even with
-that penalty. The largest change in misfit on doubling resolution was 140.92
+alone far exceeded the right outline’s full cost. The [single-row checks](review.md#2-why-the-search-stops-far-above-a-cheaper-allowed-outline)
+ruled out the penalty as the cause on the probed rows. Giving all extra
+orders the same penalty scale left the search stuck. Ten of the 13 failures
+ended near the speed floor. Lowering that floor also failed to fix the search.
+Starting from the saved answer’s circle and adding one frequency at a time
+[reached the right valley](review_check_ladder.txt) on star draw 2 at six pairs
+and asymmetric draw 3 at four. Starting at the circle with all frequencies
+together did not. The pinched C shape start on draw 2 at three pairs left
+only 0.73 mm between two distant parts of the curve. The largest change in misfit on doubling resolution was 140.92
 on asymmetric, draw 3 at four pairs. Both resolutions failed there.
 
 ## Run and checks
