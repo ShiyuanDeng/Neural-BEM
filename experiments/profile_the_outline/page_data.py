@@ -6,6 +6,7 @@ The true outline is scored on the same readings with the same formula, at the tr
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 import json
+from math import erfc, sqrt
 from pathlib import Path
 
 import numpy as np
@@ -51,6 +52,11 @@ def numbers_mm(q):
     return [round(v, 4) for v in 1000*np.asarray(q)[:-1]]
 
 
+def wrong(gap):
+    """How often the best test between two known shapes picks the wrong one, their predictions being gap noise units apart."""
+    return erfc(gap/sqrt(8))/2
+
+
 def case(job):
     label, key, row = job
     readings, folder = Readings(row), DATA/label/key
@@ -62,7 +68,7 @@ def case(job):
              for part in (s, s['rise']) for r in part['targets'] if r['passes']]
     assert len(states) == len(saved)+len(where) == combined['shapes']
 
-    records, polygons = [], []
+    records, polygons, predictions = [], [], []
     for i, state in enumerate(states):
         q = np.array(state['q'])
         points = [readings.point(q, False, fine, archived=True) for fine in (False, True)]
@@ -75,6 +81,7 @@ def case(job):
                           a=round(state['angle'], 5))
             assert np.sign(state['mm']) == record['s']
         records.append(record)
+        predictions.append([point.r for point in points])
         polygons.append(shapely.Polygon(xy(1000*samples(S.state(q).coefficients, NODES))))
 
     region = shapely.union_all(polygons).difference(shapely.intersection_all(polygons))
@@ -86,14 +93,25 @@ def case(job):
     drawn = region.simplify(.004)
     assert drawn.is_valid and drawn.symmetric_difference(region).area < .002*region.area
 
+    pairs = {}
+    for name, field in (('alike', 'closest_predictions'), ('wide', 'widest_found')):
+        found = combined[field]
+        i, j = found['indices']
+        gap = max(np.linalg.norm(a-b) for a, b in zip(predictions[i], predictions[j]))
+        assert abs(gap-found['max_gap']) < 1e-6
+        pairs[name] = dict(shapes=[i, j], apart=found['lower_mm'], gap=gap, wrong=wrong(gap))
+    # A stuck side never got a settled shape away from the fit.
+    stuck = sum(s['outcome'] == 'geometry edge while passing' and s['inner_mm'] == 0 for s in sides)
+    assert stuck == sum(s['inner_mm'] == 0 for s in sides)
+
     z, truth = true_state(key.split('-')[0])
     outline = xy(1000*samples(z, 4096))
     distance = shapely.distance(region, shapely.points(outline))
     assert abs(distance.max()-combined['worst_mm']) < 1e-6
     meta = dict(limit=readings.line, shapes=len(states), covered=combined['covered'], width=combined['mean_width_mm'],
-                miss=combined['worst_mm'], verdict=result['verdict'], sides=counts, truth=numbers_mm(truth),
+                miss=combined['worst_mm'], verdict=result['verdict'], sides=counts, stuck=stuck, truth=numbers_mm(truth),
                 truth_misfit=max(readings.point(truth, False, fine, archived=True).S for fine in (False, True)),
-                pair=combined['widest_found']['indices'], apart=combined['widest_found']['lower_mm'], region=svg(drawn))
+                pairs=pairs, region=svg(drawn))
     if not result['combined']['hit']:
         worst = shapely.Point(outline[distance.argmax()])
         meta['worst'] = [[round(v, 3) for v in p.coords[0]] for p in
@@ -106,15 +124,27 @@ def check_text(page, cases, rosters):
     text = (page/'index.html').read_text()
     zero, both = cases['zero'], list(cases.values())
     three = zero['circle-3']
+    kite, sides = zero['kite-2'], three['sides']
+    share = {k: '%.0f%%' % (c['covered']/40.96) for k, c in zero.items()}
+    unsure = [c['pairs']['alike'] for group in both for k, c in group.items() if k != 'circle-3']
+    right = sorted(100*(1-p['wrong']) for p in unsure)
     for part in ('up to %.2f mm' % three['miss'], '>%.2f mm</text>' % three['miss'],
                  'misfit of %.2f against the limit of %.2f' % (three['truth_misfit'], three['limit']),
-                 'happened on %d sides. The other %d ended' % (three['sides']['bracket'],
-                                                               three['sides']['geometry edge while passing'])):
+                 'the truth passes at %.2f' % kite['truth_misfit'], 'missed it by up to %.2f mm' % kite['miss'],
+                 'stuck on %d of 16 sides' % three['stuck'], 'Only %d sides ended' % sides['bracket'],
+                 'holds only %s and %s of it' % (share['circle-3'], share['kite-2']),
+                 'at most %.0f to %.0f%% of the time' % (right[0], right[-1]),
+                 'told apart %.0f%% of the time' % (100-100*three['pairs']['alike']['wrong'])):
         assert part in text, part
-    assert set(three['sides']) == {'bracket', 'geometry edge while passing'}
+    assert set(sides) == {'bracket', 'geometry edge while passing'}
+    assert right[-1] < 95 < 100-100*max(group['circle-3']['pairs']['alike']['wrong'] for group in both)
+    assert all(4 < p['apart'] < 5 for p in unsure)                                                       # 4 to 5 mm
+    wide = [zero[k]['pairs']['wide']['apart'] for k in zero if k != 'circle-3']
+    assert 'They are %.1f to %.1f mm apart' % (min(wide), max(wide)) in text
+    assert all(c['pairs']['wide']['wrong'] < .005 for group in both for c in group.values())
     for group in both:
         assert [k for k, c in group.items() if c['covered'] == 4096] == ['circle-2', 'kite-3']           # 2 of 4
-        assert all(c['truth_misfit'] <= c['limit'] and c['apart'] > 4 for c in group.values())
+        assert all(c['truth_misfit'] <= c['limit'] for c in group.values())
         assert min(group, key=lambda k: group[k]['width']) == max(group, key=lambda k: group[k]['miss']) == 'circle-3'
     assert all(len(found['selected']) == 4 and len(found['excluded']) == 8 for found in rosters)          # 4 of 12
 
@@ -135,8 +165,10 @@ def main(page):
         lines = [json.dumps(r, separators=(',', ':')) for l, _, _, records in done if l == label for r in records]
         (page/f'shapes_{label}.json').write_text('[\n'+',\n'.join(lines)+'\n]\n')
     for label, key, meta, _ in done:
-        print(label, key, meta['shapes'], 'inside', meta['covered'], 'width %.2f miss %.2f apart %.3f truth %.2f of %.2f' % (
-            meta['width'], meta['miss'], meta['apart'], meta['truth_misfit'], meta['limit']), meta['sides'])
+        print(label, key, meta['shapes'], 'inside', meta['covered'], 'width %.2f miss %.2f truth %.2f of %.2f' % (
+            meta['width'], meta['miss'], meta['truth_misfit'], meta['limit']), 'stuck', meta['stuck'],
+              *('%s %.3f mm, %.3f units, wrong %.2f%%' % (n, p['apart'], p['gap'], 100*p['wrong'])
+                for n, p in meta['pairs'].items()))
 
 
 if __name__ == '__main__':
