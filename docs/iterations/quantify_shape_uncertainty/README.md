@@ -1,5 +1,29 @@
 # What the shape uncertainty estimates support
 
+## Whole outlines on the TG-002 ring
+
+**Use the [band from the fit](17_test_bands_from_the_fit/results.md)
+to show uncertainty on the kite. On circles, flag the speed floor.**
+The band held all 4,096 outline samples on 100 of 100 fresh kite draws
+at 5.145 mm mean width and 98 of 100 circle draws at 7.148 mm. Each
+test separately supports at least 90% coverage under its own conditions.
+The ideal model's 95% bound is not a measured guarantee.
+
+Use this result only for fits passing their data check, at the tested
+contrast, three coincident pairs and known noise level. The band shows
+how well these measurements locate the outline. Neither mean width nor
+residual reliably identifies a bad draw. The [review](17_test_bands_from_the_fit/review.md)
+explains why two spare numbers on circles can let the fit develop a
+kink. At a speed ratio of 0.101 or below, mark the affected stretch.
+The extreme local width there can mislead as a distance.
+
+Keep the [range from the search](16_test_kite_coverage/results.md)
+as a second view of how much passing shapes can differ. It held 97 of
+100 kites at 5.697 mm mean width on different draws. It narrowed in
+the noisiest quarter, where the fits needed the most room.
+
+## Earlier E2 line-array studies
+
 **Use the scalar ranges to describe local noise sensitivity in a specified
 shape family. Withhold an unconditional 95% claim, a whole-outline
 guarantee and probabilities for rival shapes.** Keep the extra refit

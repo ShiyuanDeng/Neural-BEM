@@ -8,6 +8,11 @@
 Neither establishes a universal 95% band. A hit required all 4,096
 true samples, including boundaries.
 
+**Added after [review](review.md#4-what-to-correct-in-resultsmd).**
+The band allows 4.28 local standard deviations on each side. The
+kite needed at most 3.75. The two circle misses exceeded 4.28, with
+the larger reaching 5.68.
+
 The fit alone made the kite band narrower on average than the fixed
 rival and covered two extra outlines. For circles it covered 14 extra
 outlines but used 1.488 mm more mean width. The floor on curve speed
@@ -58,6 +63,14 @@ rose across quarters for both. A flat mean width therefore gives little
 guidance on which individual fits are worst. Its rank correlation
 with needed half-width was +0.19 for kite and −0.20 for circle.
 
+**Added after [review](review.md#the-flat-width).** The fit's own
+misfit was also a poor guide to the half-width needed. Its rank
+correlation was −0.08 for kite and +0.15 for circle. In the local
+Gaussian model, the noise absorbed into the fit drives its error.
+The residual measures a separate, independent part. The band describes
+the precision of this layout at the known noise level. It cannot tell
+whether a particular draw was lucky.
+
 The [draw table][csv] gives each truth's largest distance to its fit
 in `needed_half_mm`. Only scoring used it.
 
@@ -73,6 +86,16 @@ to largest scaled singular value ratios ranged from 0.000586 to 0.00903
 on circles and 0.0312 to 0.0410 on kites. None reached the numerical
 failure threshold. All ten directions stayed in the spread. Removing
 sideways movement still leaves some very uncertain normal movement.
+
+**Added after [review](review.md#what-to-do-about-circle-fits-at-the-speed-floor).**
+All 100 circle fits use a model with two spare numbers for a circle.
+To first order, the two parts of the +2 outline term can mimic shifts
+of the centre. Noise can move the fitted points along the outline
+with little change in the readings. In 22 fits that slide reached
+the speed floor and left a small kink. Around the kink the full
+band exceeded 20 mm over an average of 4.15% of the outline on those
+fits. Mark that stretch as a warning about the fit. Its extreme width
+is a poor estimate of the distance to the truth.
 
 | Circle group | Fit only, hits · mean mm | Fixed, hits · mean mm | Mean half-width needed, mm | Median of widest local full width, mm |
 |---|---:|---:|---:|---:|
