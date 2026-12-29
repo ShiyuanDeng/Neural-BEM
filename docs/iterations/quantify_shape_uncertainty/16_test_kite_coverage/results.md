@@ -33,7 +33,9 @@ test gives **p = 0.0625**. These draws show no clear benefit from
 where the search puts the width at the planned 5% level. The matched
 band still needs that search to choose its width.
 
-The fixed 5.660 mm band needs only a fit. It covered draws 11 and 18
+One search on draw 0 of this same kite, layout and noise level set
+the fixed width of 5.660 mm. After that, the fit alone was enough
+here. The fixed band covered draws 11 and 18
 where the expanded range missed, but missed draw 44 where the expanded
 range reached farther. Both missed draw 84. One extra hit overall gives
 little reason to prefer either on coverage alone.
@@ -48,6 +50,26 @@ constant **half-width** needed for each whole truth is in
 [`required_half_mm`][draws]. Its mean was 1.641 mm, median 1.601,
 range 0.566–3.590. This uses truth only for scoring. All three bands
 were sized beforehand.
+
+## The range narrowed when the fit was worst
+
+The [reviewer's recount](review.md#2-what-the-records-add) sorted
+draws by the sum of squared noise components in noise units. The
+quietest quarter had the widest mean range. The noisiest quarter
+had the narrowest, even though its fits needed the most room.
+
+| Noise quarter | Expanded mean width, mm | Mean plain half-width needed, mm | Whole hits |
+|---|---:|---:|---:|
+| Smallest | 6.39 | 1.47 | 25/25 |
+| Second | 5.93 | 1.42 | 25/25 |
+| Third | 5.63 | 1.70 | 25/25 |
+| Largest | 4.84 | 1.98 | 22/25 |
+
+The rank correlation of width with noise size was −0.79 and with
+needed half-width was −0.12. A poor fit leaves less room under the
+fixed misfit limit for other outlines. All three misses came in the
+noisiest quarter. The width measures how much passing shapes differ
+and can mislead as a guide to how far the fit is from the truth.
 
 ## Where the expanded range missed
 
