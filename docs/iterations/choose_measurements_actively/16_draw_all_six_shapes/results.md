@@ -43,18 +43,23 @@ They entered neither fitting nor acceptance.
 
 The reviewer [simulated 20,000 local noise draws per answer](review_check_more.txt)
 to estimate a separate 95% line. Each pair of entries is draw 2 then draw 3.
-The original 1.138 line rejected all eight cost-rule answers.
+The original 1.138 line rejected all eight cost-rule answers. For star the reviewer
+reported neither draw inside and gave no numerical lines. The star values
+come from [activity 17’s independent calculation](../../../../results/active_sensing/2026-12-29_add_frequencies_from_a_circle/measurements.csv) on these saved answers.
 
-| Shape | Unused score | Reviewer's corrected line | Draws inside |
+| Shape | Unused score | Corrected line | Draws inside |
 |---|---:|---:|---:|
 | Peanut | 1.450 / 1.246 | 1.51 / 1.49 | 2/2 |
-| Star | 195.007 / 186.322 | Already fails paired check, no line reported | 0/2 in review |
+| Star | 195.007 / 186.322 | 1.78 / 1.82 | 0/2 |
 | Asymmetric | 1.656 / 2.963 | 1.75 / 1.73 | 1/2 |
 | C shape | 1.587 / 1.692 | 1.75 / 1.70 | 2/2 |
 
-For peanut, C shape and asymmetric draw 2, the paired readings located the
-same valley as a [diagnostic start at the right outline](review_check.txt),
-within 0.6 cost units. The residual area errors are consistent with noise
+For peanut, C shape and asymmetric draw 2, the paired readings identified
+very similar predictions to those reached from a [diagnostic start at the
+right outline](review_check.txt). On peanut draw 3 the predictions differ by
+0.6 squared noise units over the 60 paired values. The costs differ by 3.3
+(50.0 against 46.7). On the other four rows the costs match to the precision
+shown. The residual area errors are consistent with noise
 moving loosely constrained shape numbers. The typical outline movement is
 1.4–1.7 mm on peanut, 0.5 mm on C shape and 1.0 mm on asymmetric draw 2.
 Asymmetric draw 3 also failed its own paired check. These local noise limits
