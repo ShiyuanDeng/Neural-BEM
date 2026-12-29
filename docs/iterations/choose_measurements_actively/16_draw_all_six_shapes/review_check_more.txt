@@ -1,0 +1,32 @@
+A. The unused score at six pairs against the line for an answer that carries its own noise (plain line 1.138)
+  peanut draw 2: wider answer scored 1.45 (passes its own check), expected 1.25, 95% line 1.51, inside True; right outline scored 0.92
+  peanut draw 3: wider answer scored 1.25 (passes its own check), expected 1.23, 95% line 1.49, inside True; right outline scored 0.82
+  c_shape draw 2: wider answer scored 1.59 (passes its own check), expected 1.38, 95% line 1.75, inside True; right outline scored 1.10
+  c_shape draw 3: wider answer scored 1.69 (passes its own check), expected 1.36, 95% line 1.70, inside True; right outline scored 1.04
+  asymmetric draw 2: wider answer scored 1.66 (passes its own check), expected 1.37, 95% line 1.75, inside True; right outline scored 1.10
+  asymmetric draw 3: wider answer scored 2.96 (fails its own check), expected 1.37, 95% line 1.73, inside False; right outline scored 0.89
+  circle draw 2: ten numbers scored 1.05, expected 1.14, 95% line 1.36; 28 numbers scored 1.48, expected 1.40, 95% line 1.90
+  circle draw 3: ten numbers scored 0.88, expected 1.17, 95% line 1.44; 28 numbers scored 2.01, expected 1.49, 95% line 2.13
+  kite draw 2: ten numbers scored 1.10, expected 1.15, 95% line 1.38; 28 numbers scored 1.41, expected 1.34, 95% line 1.73
+  kite draw 3: ten numbers scored 1.06, expected 1.14, 95% line 1.35; 28 numbers scored 1.12, expected 1.24, 95% line 1.53
+
+B. Outline move from noise alone at the wider six-pair answers: six paired links against all 36 saved links
+  peanut draw 2 (area error 5.01%): paired: typical 1.40 mm, worst place 4.04 mm, numbers fixed 17.5 of 28; all links: typical 0.80 mm, worst place 1.96 mm, numbers fixed 19.2
+  peanut draw 3 (area error 3.56%): paired: typical 1.68 mm, worst place 9.83 mm, numbers fixed 16.3 of 28; all links: typical 1.29 mm, worst place 7.09 mm, numbers fixed 17.9
+  c_shape draw 2 (area error 2.27%): paired: typical 0.51 mm, worst place 0.99 mm, numbers fixed 21.4 of 28; all links: typical 0.30 mm, worst place 0.68 mm, numbers fixed 22.7
+  c_shape draw 3 (area error 2.75%): paired: typical 0.50 mm, worst place 0.99 mm, numbers fixed 21.3 of 28; all links: typical 0.30 mm, worst place 0.64 mm, numbers fixed 22.8
+  asymmetric draw 2 (area error 4.12%): paired: typical 1.02 mm, worst place 3.32 mm, numbers fixed 21.9 of 28; all links: typical 0.69 mm, worst place 2.86 mm, numbers fixed 24.0
+  asymmetric draw 3 (area error 8.56%): paired: typical 1.52 mm, worst place 5.92 mm, numbers fixed 20.3 of 28; all links: typical 1.05 mm, worst place 4.82 mm, numbers fixed 22.3
+  star draw 2, at the right outline: paired: typical 0.74 mm, worst place 1.16 mm, numbers fixed 25.1; all links: typical 0.41 mm, worst 0.65 mm, fixed 27.1
+
+C. C shape, draw 2, three pairs: why each trial is refused
+  saved answer: permittivity 12.2861 (least allowed 4.2), held at the limit None, stationary False, stop 'no decreasing step', before its continuation: yes, no decreasing step
+  damping 0.001: largest move 16.3 mm, material move -0.000834; fit's own check allows it False; single tests {'radius': np.True_, 'permittivity': True, 'turning': True, 'reach': np.True_, 'speed': np.True_}; permittivity of the trial 12.275813; reason given by the fit: trial geometry
+  damping 1000: largest move 0.00111 mm, material move -8.98e-08; fit's own check allows it False; single tests {'radius': np.True_, 'permittivity': True, 'turning': True, 'reach': np.True_, 'speed': np.True_}; permittivity of the trial 12.286052; reason given by the fit: trial geometry
+  damping 1e+09: largest move 1.11e-09 mm, material move -7.14e-14; fit's own check allows it False; single tests {'radius': np.True_, 'permittivity': True, 'turning': True, 'reach': np.True_, 'speed': np.True_}; permittivity of the trial 12.286053; reason given by the fit: trial geometry
+  the start itself: allowed True, permittivity 12.286052827, exp(lower limit + margin) 4.200000004
+
+D. Two single fits of the wider family on all 36 saved links (six sites), start as in the run
+  star draw 2: 360 values, limit 405; start misfit 52587; end misfit 7571 at 48 nodes, 7296 at 96, penalty 65.2, area 14.18% (paired wider answer 32.34%), slowest point 0.103, steps 28, trials 58, refused 30, stop 'no decreasing step', 0.3 s; right outline on these links: misfit 381, cost 411
+  c_shape draw 2: 360 values, limit 405; start misfit 24275; end misfit 364 at 48 nodes, 364 at 96, penalty 5.3, area 1.67% (paired wider answer 2.27%), slowest point 0.628, steps 46, trials 59, refused 0, stop 'predicted drop below 1e-8', 0.5 s; right outline on these links: misfit 400, cost 408
+seconds 3.0
