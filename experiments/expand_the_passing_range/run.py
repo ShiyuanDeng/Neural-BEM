@@ -33,12 +33,12 @@ def side_counts(groups):
                 indices=np.flatnonzero(stuck).tolist())
 
 
-def profile(key, data):
-    folder = OUT/key
+def profile(key, data, *, old_root=OLD, out=OUT):
+    folder = out/key
     folder.mkdir()
     start, cpu = perf_counter(), process_time()
     readings = Readings(data)
-    _, old, _, _ = read_case(OLD/key)
+    _, old, _, _ = read_case(old_root/key)
     fit = np.array(old[0]['q'])
     points = anchors(fit)
     probes = xy(1000*S.state(fit).points(256))
@@ -92,9 +92,9 @@ def profile(key, data):
     return result
 
 
-def region(key):
-    _, old, _, _ = read_case(OLD/key)
-    groups = [json.loads((OUT/key/f'seed-{i}.json').read_text())['sides'] for i in range(1, 5)]
+def region(key, *, old_root=OLD, out=OUT):
+    _, old, _, _ = read_case(old_root/key)
+    groups = [json.loads((out/key/f'seed-{i}.json').read_text())['sides'] for i in range(1, 5)]
     curves = [polygon(r['q']) for r in old+sum(groups, [])]
     return shapely.union_all(curves), shapely.intersection_all(curves), curves[0]
 
