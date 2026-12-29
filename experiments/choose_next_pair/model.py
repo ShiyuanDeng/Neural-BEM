@@ -137,9 +137,9 @@ class Model:
         return v.real.clone(), v.imag.clone()
 
     def allowed(self, q, chunk=512):
-        """A quick test of trial states, (B,) bool: radius and area positive, permittivity in the fit's range, inside the
-        reach, no point slower than ``CUSP`` of the mean speed, and the polygon of ``CHECK_NODES`` points does not cross
-        itself. The last word on an end state is ``scene.problem``, with 512 points.
+        """A quick test of trial states, (B,) bool: radius and area positive, finite permittivity at least the minimum,
+        inside the reach, no point slower than ``CUSP`` of the mean speed, and the polygon of ``CHECK_NODES`` points
+        does not cross itself. The last word on an end state is ``scene.problem``, with 512 points.
 
         The speed rule is the fit's own and is not in ``scene.problem``. Near a cusp the nodes thin out and the fields lose
         their accuracy (M at twice the nodes moved by up to 0.4% there, against 3e-8 at converged ends), so a fit that
@@ -148,8 +148,8 @@ class Model:
 
     def _allowed(self, q):
         z, dz, permittivity = self.outline(q)
-        low, high = S.FIT_PERMITTIVITY
-        fine = (q[:, 2] > 0) & (permittivity >= low) & (permittivity <= high) & (z.abs().amax(1) <= S.REACH)
+        fine = (q[:, 2] > 0) & torch.isfinite(permittivity) & (permittivity >= S.MIN_PERMITTIVITY)
+        fine &= z.abs().amax(1) <= S.REACH
         (zx, zy), (vx, vy) = self._parts(z), self._parts(dz)
         fine &= torch.isfinite(q).all(1) & ((zx*vy-zy*vx).sum(1) > 0)
         ax, ay = self._parts(q[:, :-1].to(COMPLEX)@self.check_points.T)

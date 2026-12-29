@@ -14,9 +14,9 @@ from . import scene as S
 from . import table as T
 
 
-def fixture():
-    q = S.numbers(S.State(benchmark.truth_fixture('kite').coefficients*S.LENGTH, 16.))
-    q[-1] = X.HIGH-X.INSIDE
+def fixture(contrast=4.):
+    q = S.numbers(S.State(benchmark.truth_fixture('kite').coefficients*S.LENGTH,
+                          contrast*S.BACKGROUND_PERMITTIVITY))
     y = K.fields(q, S.AnglePairs(C.INITIAL))[0]
     return dict(valid=True, passes=True, stationary=True, N=2*y.size, q=q), y
 
@@ -39,16 +39,14 @@ def test_failed_fit_never_scores_candidates(monkeypatch, failed):
     assert pick['pair'] == [80., 90.] and not pick['states'] and pick['evaluations'] == 0
 
 
-def test_material_limit_blocks_only_one_side_and_gain_averages_the_survivors(monkeypatch):
+def test_gain_includes_both_sides_across_contrast_four():
     fit, y = fixture()
-    direction = np.zeros_like(fit['q'])
-    direction[-1] = 1.e-4
-    monkeypatch.setattr(R, 'valley_direction', lambda q, A: direction)
     pick = G.choose(fit, C.INITIAL, y, T.ETA)
-    assert [s['side'] for s in pick['states']] == [0, -1]
-    assert pick['attempts'][0]['rejected'] == []
-    assert pick['attempts'][1]['rejected'][0] == 'permittivity out of range'
-    assert pick['states'][1]['q'][-1] == pytest.approx(fit['q'][-1]-np.sqrt(pick['line'])*1.e-4)
+    assert [s['side'] for s in pick['states']] == [0, -1, 1]
+    trials = [s['q'] for s in pick['states'][1:]]
+    contrasts = [np.exp(q[-1])/S.BACKGROUND_PERMITTIVITY for q in trials]
+    assert min(contrasts) < 4. < max(contrasts)
+    assert all(not np.array_equal(q[:-1], fit['q'][:-1]) for q in trials)
     values = []
     for state in pick['states']:
         q = np.array(state['q'])
@@ -61,6 +59,16 @@ def test_material_limit_blocks_only_one_side_and_gain_averages_the_survivors(mon
         block = C.jacobian_rows(m, q, [pick['pair']], T.ETA)[0]
         values.append(R.information(past, block)[0])
     assert pick['gain'] == pytest.approx(np.mean(values), abs=1.e-8)
+
+
+def test_lower_limit_still_excludes_only_the_outward_trial(monkeypatch):
+    fit, y = fixture(np.exp(X.LOW+X.INSIDE)/S.BACKGROUND_PERMITTIVITY)
+    direction = np.zeros_like(fit['q'])
+    direction[-1] = 1.e-4
+    monkeypatch.setattr(R, 'valley_direction', lambda q, A: direction)
+    pick = G.choose(fit, C.INITIAL, y, T.ETA)
+    assert [s['side'] for s in pick['states']] == [0, 1]
+    assert pick['attempts'][0]['rejected'][0] == 'permittivity out of range'
 
 
 def test_nonlinear_rejection_on_both_sides_leaves_only_the_centre(monkeypatch):

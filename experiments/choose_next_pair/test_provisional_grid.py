@@ -12,7 +12,7 @@ from .test_checked_rule import fixture
 
 
 def test_provisional_uses_a_single_physical_centre_and_keeps_the_warning():
-    fit, y = fixture()
+    fit, y = fixture(contrast=5.)
     data = y+.01
     fit.update(passes=False, M=np.sum(abs((data-y)/T.ETA)**2))
     pick = P.choose(fit, C.INITIAL, data, T.ETA)
@@ -24,7 +24,7 @@ def test_provisional_uses_a_single_physical_centre_and_keeps_the_warning():
     assert pick['warning']=='data check failed' and not pick['passes'] and pick['alternatives']==0
     with pytest.raises(ValueError, match='Stale'):
         P.choose(fit, C.INITIAL, y, T.ETA)
-    fit['q'][-1] += .01
+    fit['q'][-1] = np.log(S.BACKGROUND_PERMITTIVITY)
     assert P.choose(fit, C.INITIAL, data, T.ETA)['winner']=='fixed'
 
 

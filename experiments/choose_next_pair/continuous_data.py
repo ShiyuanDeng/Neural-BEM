@@ -116,7 +116,7 @@ def fit_measured(initial, pairs, data, eta=T.ETA):
     state = S.State(curve_from(warm['final_curve']).coefficients*S.LENGTH,
                     S.BACKGROUND_PERMITTIVITY*warm['final_contrast'])
     start = S.numbers(state)
-    start[-1] = np.clip(start[-1], X.LOW+X.INSIDE, X.HIGH-X.INSIDE)
+    start[-1] = max(start[-1], X.LOW+X.INSIDE)
     record, = X.fit(pairs, data, eta, start[None], FIT)
     stage = warm['stages'][0]
     record['warmup'] = dict(contrast=warm['final_contrast'], stop=stage['stop'], steps=stage['accepted_steps'],

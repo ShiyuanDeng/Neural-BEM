@@ -10,8 +10,8 @@ For scattered readings at arbitrary angles, including the same site, use ``Angle
 A shape and a fitted state are E2's ``State`` (outline coefficients c_-K..c_K and the permittivity). A fit works in
 the 10 numbers q of family C of quantify_shape_uncertainty: x0, y0, r, Re/Im c_-1, Re/Im c_-2, Re/Im c_2, log permittivity.
 
-Truths are E2's distribution (band-2 outlines, mean radius 0.02 to 0.04 m), with the centre drawn in a disc of
-``CENTRE_RADIUS`` around the ring's centre and the permittivity below 4 times the background (the user: contrast < 4).
+The original random truths use E2's distribution (band-2 outlines, mean radius 0.02 to 0.04 m), with the centre
+drawn in a disc of ``CENTRE_RADIUS`` around the ring's centre. Fits and candidates have no upper contrast limit.
 Family C holds every band-2 outline, so the truth lies in the fit's family. Family A (no c_2) does not hold it: cutting
 c_2 from the truth of seed 0 leaves an area error of 0.15 and moves the table by 2 noise sizes (26 December 2026).
 
@@ -43,7 +43,8 @@ SETTING_TAG = SETTING.replace(' ', '_')
 CENTRE_RADIUS = SETTINGS[SETTING]                         # starts and the start grid use the same disc
 RADIUS = L.RADIUS                                         # mean radius 0.02 to 0.04 m, E2's
 PERMITTIVITY = (5.0, 15.0)                                # truth: 1.25 to 3.75 times the background
-FIT_PERMITTIVITY = (4.2, 16.0)                            # an end state outside is not valid: contrast below 4 is assumed
+MIN_PERMITTIVITY = 4.2                                   # minimum contrast 1.05
+START_PERMITTIVITY = (MIN_PERMITTIVITY, 16.0)             # random starts and prior scale only
 REACH = 0.22                                              # no outline point farther from the ring's centre
 CHECK_POINTS = L.CHECK_POINTS
 
@@ -141,14 +142,18 @@ def outline_problem(now):
 def state_problem(now):
     """Why a state is not valid, or None: the outline test, then the permittivity range."""
     reason = outline_problem(now)
-    if reason is None and not FIT_PERMITTIVITY[0] <= now.permittivity <= FIT_PERMITTIVITY[1]:
+    if reason is None and (not np.isfinite(now.permittivity) or now.permittivity < MIN_PERMITTIVITY):
         return 'permittivity out of range'
     return reason
 
 
 def problem(q):
     """Why q is not allowed, or None: r must be positive, then ``state_problem``."""
-    return 'radius not positive' if not q[2] > 0 else state_problem(state(q))
+    if not q[2] > 0:
+        return 'radius not positive'
+    with np.errstate(over='ignore'):  # state_problem rejects a nonfinite permittivity
+        now = state(q)
+    return state_problem(now)
 
 
 def draw_truth(seed):
@@ -167,12 +172,12 @@ def draw_truth(seed):
 
 def draw_starts(seed, count):
     """Random starts q, (count, 10): circles with the centre in the truth's disc, E2's radius range, permittivity
-    log-uniform over the fit's range. They read the seed only, never the truth."""
+    log-uniform over START_PERMITTIVITY. They read the seed only, never the truth."""
     generator = np.random.default_rng([20261226, 3, seed])
     centre = CENTRE_RADIUS*np.sqrt(generator.uniform(size=count))*np.exp(2j*np.pi*generator.uniform(size=count))
     q = np.zeros((count, NUMBERS))
     q[:, 0], q[:, 1], q[:, 2] = centre.real, centre.imag, generator.uniform(*RADIUS, size=count)
-    q[:, -1] = generator.uniform(*np.log(FIT_PERMITTIVITY), size=count)
+    q[:, -1] = generator.uniform(*np.log(START_PERMITTIVITY), size=count)
     return q
 
 

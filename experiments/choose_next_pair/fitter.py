@@ -16,9 +16,9 @@ below 1e12 gives a lower M, or at the step limit. All frequencies enter at once,
 outline moves only inside the family: this fitter favours bodies that the family holds, and has nothing for a body
 that needs another topology. It is not the project's default method (``modal_muller`` + ``slider``).
 
-Two things differ from ``refit``. The permittivity stays inside the fit's range: a trial beyond a limit is put on it, and
-while the slope of M pushes outward the permittivity is held there (``at_limit``). And rows ``held`` (k, p) of a job hold
-the step in their null space, H v = 0, for a refit with a quantity held.
+Two things differ from ``refit``. A trial below the minimum permittivity is put at that minimum and held there
+while the slope of M pushes lower (``at_limit``). The rows ``held`` (k, p) of a job constrain the step to their
+null space, H v = 0, for a refit with a quantity held.
 
 An end state is checked once more at twice the nodes. It ``passes`` when ``scene.problem`` allows it and M is at most
 the line at both resolutions; it is ``stationary`` when the predicted drop is at most 1e-6 at both.
@@ -147,7 +147,7 @@ class _Batch:
         return torch.where(solved, misfit, torch.inf), H.nan_to_num(0., 0., 0.), g.nan_to_num(0., 0., 0.), solved
 
 
-LOW, HIGH = (float(np.log(limit)) for limit in S.FIT_PERMITTIVITY)
+LOW = float(np.log(S.MIN_PERMITTIVITY))
 
 
 def _local(q, H, g, held, frozen, ends=False):
@@ -161,7 +161,7 @@ def _local(q, H, g, held, frozen, ends=False):
     (``ends``) both come from the eigenvalues, on the CPU: torch's batched ``eigh`` on the GPU took 6 MB a fit.
     """
     p = q.shape[1]
-    at_limit = ((q[:, -1] >= HIGH-2*INSIDE) & (g[:, -1] < 0)) | ((q[:, -1] <= LOW+2*INSIDE) & (g[:, -1] > 0))
+    at_limit = (q[:, -1] <= LOW+2*INSIDE) & (g[:, -1] > 0)
     d = torch.sqrt(torch.diagonal(H, dim1=1, dim2=2)).clamp_min(1e-300)
     fixed = frozen.clone()
     fixed[:, -1] |= at_limit
@@ -198,7 +198,7 @@ def fit_many(jobs, settings=DEFAULT):
         q, B, device = batch.q.clone(), len(batch.q), model.device
         p = q.shape[1]
         everything = torch.arange(B, device=device)
-        q[:, -1] = q[:, -1].clamp(LOW+INSIDE, HIGH-INSIDE)
+        q[:, -1] = q[:, -1].clamp_min(LOW+INSIDE)
         status = torch.full((B,), RUNNING, device=device)
         status[~model.allowed(q)] = STOPS.index(NO_START)
         misfit = torch.full((B,), torch.inf, dtype=M.REAL, device=device)
@@ -237,7 +237,7 @@ def fit_many(jobs, settings=DEFAULT):
                 continue
             step = torch.linalg.solve(Hs+damping[run, None, None]*eye, -gs[..., None])
             trial = q[run]+(free@step)[..., 0]/d
-            trial[:, -1] = trial[:, -1].clamp(LOW+INSIDE, HIGH-INSIDE)
+            trial[:, -1] = trial[:, -1].clamp_min(LOW+INSIDE)
             allowed = model.allowed(trial)
             last[run[~allowed], REFUSED] += 1
             tried, better = run[allowed], torch.zeros(len(run), dtype=torch.bool, device=device)

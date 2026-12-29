@@ -58,7 +58,7 @@ def state(q):
 def problem(q):
     if not np.isfinite(q).all() or q[2] <= 0:
         return 'nonfinite or nonpositive radius'
-    if not X.LOW <= q[-1] <= X.HIGH:
+    if q[-1] < X.LOW:
         return 'permittivity out of range'
     m = model(len(q))
     if not m.allowed(m.tensor(q)).item():
@@ -108,8 +108,8 @@ def step(q, values, damping):
     slack, derivative = speed_limits(q)
     # Material, radius and speed in the same scaled coordinates as the quadratic.
     eye = np.eye(len(q))
-    changes = np.vstack((derivative, eye[-1], -eye[-1], eye[2]))/scale
-    room = np.r_[slack, q[-1]-X.LOW-X.INSIDE, X.HIGH-X.INSIDE-q[-1], q[2]]
+    changes = np.vstack((derivative, eye[-1], eye[2]))/scale
+    room = np.r_[slack, q[-1]-X.LOW-X.INSIDE, q[2]]
     norm = np.linalg.norm(changes, axis=1)
     changes, room = changes/norm[:, None], room.clip(min=0)/norm
     free = np.linalg.solve(matrix, -linear)
@@ -148,10 +148,12 @@ def continue_fit(record, pairs, data, eta, detail=False):
     """Keep the current answer and start. No fresh initial guess or change of measured data."""
     if not record['valid'] or record.get('M') is None:
         raise ValueError('A continued fit needs a valid starting state.')
-    if not detail and record['stationary']:
+    q = np.asarray(record['q'], float)
+    # Older fits could report stationarity while holding permittivity at the former ceiling.
+    released = record.get('at_limit', False) and q[-1] > X.LOW+2*X.INSIDE
+    if not detail and record['stationary'] and not released:
         return record
     started = perf_counter()
-    q = np.asarray(record['q'], float)
     if detail:
         q = extend(q)
     if problem(q):
@@ -174,7 +176,7 @@ def continue_fit(record, pairs, data, eta, detail=False):
             local_failures += 1
         else:
             trial = q+move
-            trial[-1] = np.clip(trial[-1], X.LOW+X.INSIDE, X.HIGH-X.INSIDE)
+            trial[-1] = max(trial[-1], X.LOW+X.INSIDE)
             if problem(trial):
                 refused += 1
             else:

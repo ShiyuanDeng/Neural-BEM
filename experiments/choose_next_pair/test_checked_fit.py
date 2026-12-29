@@ -35,15 +35,26 @@ def test_extra_modes_start_at_zero_and_predict_the_actual_derivative():
     np.testing.assert_allclose(K.state(wide).points(48), K.model(len(wide)).points.numpy()@wide[:-1])
 
 
-def test_step_honours_speed_and_active_permittivity_instead_of_reporting_a_false_drop():
+def test_step_can_increase_contrast_past_four():
     q = kite()
-    q[-1] = X.HIGH-X.INSIDE
+    q[-1] = np.log(4*S.BACKGROUND_PERMITTIVITY)
+    g = np.zeros_like(q)
+    g[-1] = -.05
+    move, drop = K.step(q, (0., 0., g, np.eye(len(q))), 0.)
+    assert move[-1] == pytest.approx(.05)
+    assert drop == pytest.approx(.05**2)
+    assert K.problem(q+move) is None
+
+
+def test_step_honours_speed_and_lower_permittivity_limit():
+    q = kite()
+    q[-1] = X.LOW+X.INSIDE
     clear, slopes = K.speed_limits(q)
     direction = np.linspace(-.1, .1, len(q))
     h = 1.e-8
     np.testing.assert_allclose((K.speed_limits(q+h*direction)[0]-clear)/h, slopes@direction, atol=2.e-7)
     g = np.zeros_like(q)
-    g[-1] = -5.
+    g[-1] = 5.
     move, drop = K.step(q, (0., 0., g, np.eye(len(q))), 0.)
     assert drop < 1.e-7
     assert abs(move[-1]) < 1.e-8
@@ -64,6 +75,19 @@ def test_unchanged_stationary_fit_and_same_start_continuation():
     assert result['passes'] and result['stationary'] and result['steps'] == 0
     with pytest.raises(ValueError, match='prefix'):
         K.continue_fit(record, pairs, y+.01, T.ETA, detail=True)
+
+
+def test_continue_rechecks_stationarity_at_the_former_ceiling():
+    pairs = S.AnglePairs(C.INITIAL)
+    q = kite()
+    q[-1] = np.log(4*S.BACKGROUND_PERMITTIVITY)-X.INSIDE
+    target = q.copy()
+    target[-1] += .01
+    y = K.fields(target, pairs)[0]
+    saved = dict(q=q, M=K.evaluate(q, pairs, y, T.ETA)[0], valid=True, stationary=True, at_limit=True)
+    result = K.continue_fit(saved, pairs, y, T.ETA)
+    assert result['M'] < saved['M']
+    assert np.exp(result['q'][-1]) > 4*S.BACKGROUND_PERMITTIVITY
 
 
 def test_detail_only_after_failed_fit_and_both_resolutions_must_improve():

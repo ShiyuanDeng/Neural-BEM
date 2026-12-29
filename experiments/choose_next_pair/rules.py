@@ -45,7 +45,8 @@ from experiments.quantify_shape_uncertainty import family as F
 from . import scene as S
 from . import score as E
 
-PRIOR = np.r_[np.full(S.NUMBERS-1, 0.05), np.log(S.FIT_PERMITTIVITY[1]/S.FIT_PERMITTIVITY[0])/2]   # one prior unit: metres, log permittivity
+# Keep the prior width at half the original log span, independent of which fitted values are allowed.
+PRIOR = np.r_[np.full(S.NUMBERS-1, 0.05), np.log(S.START_PERMITTIVITY[1]/S.START_PERMITTIVITY[0])/2]
 GAP_RULES = ('profiled', 'held', 'raw', 'mixture')
 IMAGE_LINE = 0.5                                          # image distance from which two maps differ
 STATE_RULES = GAP_RULES+('information', 'area_information', 'outline_information')

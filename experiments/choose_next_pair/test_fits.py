@@ -96,14 +96,24 @@ def test_held_rows_hold_the_step():
     assert abs(end['q'][2]-start[2]) < 1e-12 and abs(end['q'][0]-q[0]) < 5e-3
 
 
-def test_the_permittivity_stops_at_its_limit():
+def test_fit_recovers_contrast_above_four():
     q = shape()
-    q[-1] = np.log(22.)                                                   # beyond the fit's range
+    q[-1] = np.log(22.)
     y = M.Model(64).predict_rows(q, RING)
     start = q.copy()
     start[-1] = np.log(12.)
     end, = X.fit(RING, y, 1e-4, start[None], CPU)
-    assert end['at_limit'] and abs(np.exp(end['q'][-1])-S.FIT_PERMITTIVITY[1]) < 1e-6 and end['valid']
+    assert end['valid'] and not end['at_limit']
+    np.testing.assert_allclose(end['q'][-1], q[-1], atol=1e-6, rtol=0)
+
+
+def test_removed_ceiling_still_requires_finite_permittivity_above_the_floor():
+    model = M.Model()
+    trials = np.tile(shape(), (4, 1))
+    trials[:, -1] = [np.log(S.BACKGROUND_PERMITTIVITY), np.log(22.), 1000., np.nan]
+    expected = [False, True, False, False]
+    assert model.allowed(model.tensor(trials)).tolist() == expected
+    assert [S.problem(q) is None for q in trials] == expected
 
 
 def test_jobs_with_different_pair_counts_do_not_mix():
