@@ -107,3 +107,18 @@ export NUMEXPR_NUM_THREADS=1 SC_FREQUENCY_THREADS=1 NEXT_PAIR_DEVICE=cpu CUDA_VI
 python -m unittest -q experiments.choose_next_pair.test_noise_ladder
 python -m experiments.choose_next_pair.noise_ladder --workers 8 --out results/active_sensing/2026-12-29_stop_at_the_noise_level
 ```
+
+### Interrupted search on 29 December, before scoring
+
+With the three checks passing, the first launch completed 95 paths and
+71 forecasts. From its circle, C shape draw 2 at five pairs stopped in
+the first stage when the field solve for a proposed trial returned an
+infinite residual. The [failure record](../../../../results/active_sensing/2026-12-29_stop_at_the_noise_level/failed_search.json)
+retains the traceback. No stage was saved for that row. No scores were read.
+
+Keep all 95 completed paths. Replay only the unfinished first stage from
+the identical input, rejecting the failed field trial and raising damping
+as for a singular step. Continue the same path, then score both arms.
+No changed start, cost, noise line or budget for the path. The additional
+work repeats only the interrupted prefix. Use the same environment and
+test command, then the run command above with `--resume` appended.
