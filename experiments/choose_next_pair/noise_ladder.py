@@ -7,6 +7,7 @@ from time import perf_counter
 import traceback
 
 import numpy as np
+import torch
 
 from bem_inverse.io import digest, read, write
 from experiments.benchmark import campaign as B
@@ -31,14 +32,25 @@ def stage(q, pairs, data, circle_only=False):
     limit = X.LINES['discrepancy'](2*data.size) if len(data) < 5 else None
     stopped = checking = False
     singular = dict(trials=0, checks=0)
+    failed_fields = []
+    trial = False
 
     def measured(*args, fine=False):
         nonlocal checking
         checking = fine  # the fine evaluation precedes both end checks, including at the step cap
-        return evaluate(*args, fine=fine)
+        try:
+            return evaluate(*args, fine=fine)
+        except (FloatingPointError, torch.linalg.LinAlgError, np.linalg.LinAlgError) as error:
+            if not trial or fine:
+                raise
+            # The loop only compares the cost of a proposed trial. An infinite
+            # cost rejects this move and raises damping without changing q.
+            failed_fields.append(dict(error=str(error), q=args[0].tolist()))
+            return np.inf, np.inf, None, None
 
     def propose(x, values, damping):
-        nonlocal stopped
+        nonlocal stopped, trial
+        trial = bool(damping)
         # The first undamped call at or below the line ends the loop. Subsequent
         # calls compute the actual two end checks, even after a noise stop.
         if not checking and not damping and limit is not None and values[0] <= limit and not stopped:
@@ -65,6 +77,8 @@ def stage(q, pairs, data, circle_only=False):
         fit = L.continue_from(q, pairs, data)
     finally:
         model.step, model.evaluate = original, evaluate
+    if failed_fields:
+        fit["failed_field_trials"] = failed_fields
     if stopped:
         fit['stop'] = NOISE_STOP
     fit.update(noise_limit=limit, free=4 if circle_only else 28, singular=singular)
@@ -139,13 +153,19 @@ def diagnose(out, meta, key, site, arm):
     return perf_counter()-tic
 
 
-def run(out, workers):
+def run(out, workers, resume=False):
     tic = perf_counter()
-    out.mkdir(parents=True, exist_ok=False)
+    out.mkdir(parents=True, exist_ok=resume)
     info = dict(started=utc(), status='running', workers=workers, threads_per_worker=1, arms=ARMS,
                 frequencies=S.FREQUENCIES_HZ, nodes=[48, 96], noise=T.ETA, extra=W.EXTRA,
                 reviewed=sorted(REVIEWED), earlier_probes=sorted(L.PROBED), reference=REFERENCE,
                 tolerance=L.COST_TOLERANCE, early_stop=NOISE_STOP, search=[], diagnose=[], failures=[])
+    if resume:
+        failed = read(out/'failed_search.json')
+        if (failed['phase'] != 'search' or failed['status'] != 'failed' or failed['diagnose']
+                or failed != read(out/'state.json')):
+            raise ValueError('Expected the original interrupted search before scoring.')
+        info.update(search=failed['search'], resumed_from='failed_search.json')
     try:
         meta = W.verify_source()
         angles = Path(meta['reference'])/'rescore_nearby.json'
@@ -154,12 +174,22 @@ def run(out, workers):
         files += [angles, W.SOURCE, REFERENCE/'state.json', REFERENCE/'measurements.csv']
         info['sha256'] = {str(p): digest(B.ROOT/p) for p in files}
         cases = [(s, r, n) for s in W.SHAPES for r in W.DRAWS for n in W.COUNTS]
+        if resume:
+            for name, previous in failed['sha256'].items():
+                if name != str(files[0]) and info['sha256'][name] != previous:
+                    raise ValueError(f'Changed input {name}')
+            for item in failed['failures']:
+                name = '_'.join(map(str, item['case']))+'_A.json'
+                if (out/item['arm']/'fits'/name).exists():
+                    raise ValueError('Refusing to repeat a saved stage.')
         with ProcessPoolExecutor(max_workers=workers, initializer=W.one_thread) as pool:
             for phase in (search, diagnose):
                 label = phase.__name__
                 info['phase'] = label
                 write(out/'state.json', info)
-                tasks = {pool.submit(phase, out, meta, k, sites.get(k), a): (k, a) for k in cases for a in ARMS}
+                done = {(tuple(item['case']), item['arm']) for item in info[label]}
+                tasks = {pool.submit(phase, out, meta, k, sites.get(k), a): (k, a)
+                         for k in cases for a in ARMS if (k, a) not in done}
                 for future in as_completed(tasks):
                     key, arm = tasks[future]
                     try:
@@ -192,5 +222,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--workers', type=int, choices=range(1, 9), default=1)
+    parser.add_argument("--resume", action="store_true", help="Finish an interrupted search from failed_search.json")
     args = parser.parse_args()
-    run(args.out, args.workers)
+    run(args.out, args.workers, args.resume)
