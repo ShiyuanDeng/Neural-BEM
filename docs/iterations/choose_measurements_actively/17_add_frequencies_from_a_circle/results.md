@@ -14,6 +14,13 @@ rule. Its mean area error fell from 13.49% to 3.63%. Both draws passed the
 unused readings after allowing for the fit’s noise. Under the plain 1.138
 line no shape recovered. Neither rule used a wider answer on circle or kite.
 
+**Added after [review](review.md#4-what-to-correct-in-resultsmd), 29 December.**
+This ladder lacked the maintained solver’s noise stop. With that stop, two
+single paths each reached the diagnostic cost or lower on 12 of 14 rows
+the reviewer tried. From the circle, 12 matched. From the saved answer,
+11 matched and one kite fit cost less. The reviewer chose these paths
+after trying 13 schedules on those rows.
+
 ## Primary comparison on the 30 new rows
 
 For diagnosis only, after freezing every prediction, we fitted all five
@@ -54,10 +61,15 @@ Of the 18 misses, 12 passed at 0.4 GHz, six passed after adding 0.6 GHz
 and only two passed at the end. All 18 ended with no decreasing step.
 Fourteen had minimum speed at most 0.105 of mean speed, close to the
 0.100 floor. None of the 12 matches was that close to the floor.
-The first stage gives only 6 to 12 real values for 28 numbers. It can fit
-the lowest frequency well and still lead the next stages away from the
-right outline. This test changed both the starting shape and the schedule,
-so it cannot separate their effects.
+The first stage gives only 6 to 12 real values for 28 numbers.
+
+**Corrected after [review](review.md#3-the-cause), 29 December.** The
+lowest frequency often fitted well before the search got stuck. Across
+all 48 rows, a later stage refused every trial on 22 of 30 misses and
+none of 18 matches. The reviewer varied the start and schedule separately
+on 14 rows. On those probes, C shape suffered from starting at a circle.
+Kite, peanut and circle suffered from fitting early stages too far below
+the noise level.
 
 The two higher-cost answers that passed were peanut, draw 2 at three pairs
 and draw 3 at four. The 30 diagnostic answers all passed. The ladder changed
