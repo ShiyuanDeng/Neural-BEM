@@ -1,97 +1,87 @@
-# One page on the range of outlines three pairs allow
+# One page on how sure we can be of a shape from three pairs
 
-29 December 2026 · visualiser · Sources: [activity 13](../13_profile_the_outline/results.md),
-[activity 15](../15_expand_the_passing_range/results.md) and [its review](../15_expand_the_passing_range/review.md)
+29 December 2026 · visualiser · Sources: activities [13](../13_profile_the_outline/results.md),
+[15](../15_expand_the_passing_range/results.md) and [16](../16_test_kite_coverage/results.md) with
+[its review](../16_test_kite_coverage/review.md)
 
-**We can draw the worst case that the readings allow. It is not a picture of
-where the truth probably is, and it has no percentage.** The private page is at
+**The fit leads now. In 95 of 100 fresh draws the true kite was within 2.6 mm
+of it.** The range comes second: it shows which shapes fit the readings, not
+where the truth probably is. The private page is at
 https://claude.ai/artifact/8KSfvjDBcirjAPhk3jmigP and its source is in [page/](page/).
 
-![First screen of the page, with the fit, the true outline and the shaded worst-case range of kite draw 3](figures/page.png)
+![First screen: 100 fits from fresh noise drawn round the true kite, and the distance of the truth from each fit](figures/page.png)
 
-**Why this update ran.** The user wrote "anything that can keep running
-without my input". The coordinator went ahead under the Iterations rule in
-`AGENTS.md`. This is not a user approval of this plan.
+**Why this update ran.** The coordinator asked for it as a follow-up under the
+Iterations rule in `AGENTS.md`, after the user wrote "anything that can keep
+running without my input". This is not a user approval of a plan.
 
 ## What it says now
 
-- **Worst case.** The shading is where passing outlines disagree. A plain
-  band of 1.7 to 2.5 mm either side of the fit would also have held each
-  truth. A button draws that band.
-- **Kites settled, circles not.** The last two starts moved the kite edges by
-  at most 0.11 mm, and the circle edges by up to 1.59 mm.
-- **All four truths are inside, but this is no independent test.** The
-  search was redesigned after it missed two of these same cases.
-- **A place is kept for the coverage result on the kite.** It says "No result
-  yet" and predicts nothing.
+1. **The fit.** All 100 fresh fits are drawn round the true kite at true
+   scale. The truth was within 2.6 mm in 95 draws and never beyond 3.6 mm,
+   for this kite, layout and noise level only.
+2. **The range.** The four cases, the animation of every saved passing shape
+   and the misfit bars are kept. No width is enlarged and no shapes are blended.
+3. **The coverage result.** It fills the "No result yet" box: 97 of 100 whole
+   kites, at least 90% shown, 95% not confirmed. A plain band of one fixed
+   width held 98, its width taken from one search on the same kite.
+4. **The width runs the wrong way.** One small chart shows it: 6.39 to
+   4.84 mm by noise quarter, with all three misses in the noisiest.
+5. **"Stopped growing" replaces "settled".** The circles have no coverage test,
+   and the page says so twice.
 
-## What it shows
-
-- The fit, the truth and the range at true scale, zero gap only. All cases
-  share one scale of 114 mm across. No width is enlarged.
-- An animation of every saved passing shape of both searches, 362 to 414
-  per case. It steps from one to the next and never blends two. Each misfit
-  is drawn against the limit of 43.77.
-- The part of the circle ranges that only shapes with tighter corners reach.
-- A close-up of circle draw 3, where the first search missed the truth.
-
-The 10 degree starts are now one line under the sources. Only the first
-search was run there, so its narrower ranges next to the wider ones would
-mislead. The widest pair is gone too: it belonged to the first search.
+**Removed to keep it one page:** the close-up of the first search's miss, its
+table, and the chart of the 30 measured numbers. The history is one line now.
+The old "plain band" button is now "distance to the truth", so that it is
+not mistaken for the fixed band.
 
 ## Numbers I recounted
 
-No fits. The shapes were scored again and the regions rebuilt.
+No fits. All 100 ranges of activity 16 were rebuilt from their saved shapes,
+which its review had left unchecked. Every width, hit, miss and distance
+came back within 0.000001 mm.
 
-| Case | Width, first → now, mm | Plain band either side, mm | Smooth shapes only, mm | Without corners under 5 mm radius, mm |
-|---|---:|---:|---:|---:|
-| Circle 2 | 3.72 → 8.84 | 1.65 | 6.43 | 7.44 |
-| Circle 3 | 2.75 → 7.24 | 2.48 | 5.45 | 6.14 |
-| Kite 2 | 4.88 → 6.09 | 1.93 | | |
-| Kite 3 | 4.88 → 6.00 | 1.69 | | |
+| Noise quarter | Mean width, mm | Width the truth needed, mm | Whole hits |
+|---|---:|---:|---:|
+| Smallest | 6.39 | 2.94 | 25 of 25 |
+| Second | 5.93 | 2.84 | 25 of 25 |
+| Third | 5.63 | 3.40 | 25 of 25 |
+| Largest | 4.84 | 3.95 | 22 of 25 |
 
-- **"About 2 mm" is an average.** Circle 3 needs 2.5 mm either side, so a
-  2.0 mm band would have missed it. The page gives the range 1.7 to 2.5.
-- **The quarter is not all from very tight corners.** It counts every shape
-  outside the smooth class, with corners up to 43 mm radius. Corners under
-  5 mm alone make up about a sixth. The page says both.
-- **Most edge shapes sit at the data limit, not all.** Of 256 per case, 65%
-  to 95% have a misfit of at least 43.7. The others stopped a little below.
+The needed width is twice the largest distance from the truth to the fit.
+The page adds one count from the review's output: the truth was within 2 mm
+of the fit in 77 of the 100 draws.
 
-The first two follow the review's own tables, with finer detail. The true
-outline passes the check in every case, at 28.78, 35.48, 33.20 and 25.39.
+From activity 15, for the circles: smooth shapes alone give 6.43 and 5.45 mm
+instead of 8.84 and 7.24. That is about a quarter less. Corners under 5 mm
+radius make up about a sixth.
 
 ## Checks
 
-- Each of the 1,543 shapes gave back both recorded misfits within 0.000001.
-  The regions gave back the recorded widths, counts and misses, including
-  4,025 and 3,919 points with only the eight first positions.
-- In the browser I stepped through every shape of all four cases. Drawn
-  outlines matched the records within 0.001 mm, misfits within rounding,
-  and shaded areas within 0.8%.
+- In the browser I stepped through all 100 fits and all 1,543 range shapes.
+  Drawn outlines matched the records within 0.001 mm, misfits within
+  rounding, and shaded areas within 0.8%.
 - The script stops if a checked sentence on the page disagrees with the
-  records. It caught three slips of mine before the update.
-- I looked at the page at 1280, 720 and 390 pixels, in light and dark, and at
-  24 frames of two films. A full film takes 46 seconds and ran smoothly.
-- No label is cut off in any view at the three sizes.
-- The six live files have the same hashes as [page/](page/). I opened the page in
-  claude.ai on a desktop in dark mode, changed the case and pressed Play. It works.
-
-"Fully inside" means all 4,096 sampled points of the true outline.
+  records.
+- I looked at the page at 1280, 720 and 390 pixels, in light and dark. No
+  label is cut off in any view.
+- The seven live files have the same hashes as [page/](page/). I opened the page in
+  claude.ai on a desktop in dark mode and scrolled to the range. Both load.
 
 ## Earlier versions
 
-- `c495f634a`: first version, from activity 13 alone.
+- `23adff539`: the wider ranges of activity 15, led by the worst case.
 - `c1be6e8f7`: corrected after [the review of activity 13](../13_profile_the_outline/review.md).
-  Circle 3 was a stuck search, the widest pairs are easy to tell apart, and
-  "too few for 2 mm" holds in three of the four cases.
+- `c495f634a`: first version, from activity 13 alone.
 
 ## Rebuild
 
 ```bash
-PYTHONPATH=solvers:. CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1 python -m experiments.profile_the_outline.page_data
+export PYTHONPATH=solvers:. CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1
+python -m experiments.profile_the_outline.page_data cases   # the four cases, 20 seconds
+python -m experiments.profile_the_outline.page_data fresh   # the 100 draws, 50 seconds
+python -m experiments.profile_the_outline.page_data text    # only the sentences, 1 second
 ```
 
-It takes 20 seconds on four workers and writes `cases.js` and four shape
-files. Add `--text` to check only the sentences, in one second. `index.html`
-is written by hand. [Script](../../../../experiments/profile_the_outline/page_data.py)
+The first two use four workers. `index.html` is written by hand.
+[Script](../../../../experiments/profile_the_outline/page_data.py)
