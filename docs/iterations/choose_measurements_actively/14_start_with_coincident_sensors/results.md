@@ -132,3 +132,32 @@ All [132 fits](../../../../results/active_sensing/2026-12-29_zero_gap_start/stat
 Selection took 11.33 seconds for A and 35.47 for C. The [field checks](../../../../results/active_sensing/2026-12-29_zero_gap_start/checks.json)
 passed with maximum relative error below 2.25e-13. The report verified earlier and shared
 readings exactly. All recorded input and code hashes matched. [Information records](../../../../results/active_sensing/2026-12-29_zero_gap_start/steps.jsonl).
+
+## Added after the run on 29 December — did the nearby shapes change the choice?
+
+On the [filmed circle](../10_visualise_grid_and_free_placement/results.md#the-nearby-shapes-on-the-circle-are-not-good-alternatives)
+with **10° starts**, all three free choices moved less than 0.76° under either alternative.
+Halving the nearby displacements twice, twice and three times respectively made both sides pass.
+Keeping the filmed choices cost under 0.00075 nats each.
+
+At each saved paired fit before choices 4–6, we repeated the free search using the fit alone,
+then using the fit plus each original nearby shape halved until it passed at both resolutions.
+If the fit failed, both alternatives used it alone. We held earlier readings fixed. Each cell shows
+**moves above 1° out of six / largest loss in nats** from keeping the original pair under the new score.
+Movement is the larger endpoint shift around the ring after matching reciprocal pairs.
+
+| Shape | 0° fit alone | 0° shortened | Earlier 10° fit alone | Earlier 10° shortened |
+|---|---:|---:|---:|---:|
+| Circle | 1 / 0.021425 | 1 / 0.019039 | 0 / 0.000747 | 0 / 0.000684 |
+| Kite | 0 / 0.000010 | 0 / 0.000006 | 0 / 0.000053 | 0 / 0.000029 |
+| Peanut | 0 / 0.000729 | 0 / 0.000729 | 0 / 0.001055 | 0 / 0.001055 |
+| Star | 0 / 0.000185 | 0 / 0.000185 | 1 / 0.052157 | 1 / 0.052157 |
+| Asymmetric | 0 / <0.000001 | 0 / <0.000001 | 0 / <0.000001 | 0 / <0.000001 |
+| C shape | 0 / <0.000001 | 0 / <0.000001 | 0 / 0.000030 | 0 / 0.000030 |
+
+Both alternatives moved the same two choices above 1°. With 0° starts the circle's sixth pair on
+draw 2 moved from 326.48° to 293.16° or 293.28°. With 10° starts the star's fourth pair on draw 3
+moved from 89.50° to 196.12°. Its fit failed the check. Under the original score, switching to
+these alternatives cost at most 0.00875 and 0.01340 nats respectively. The [rescore](../../../../experiments/choose_next_pair/rescore_nearby.py)
+verified all 72 saved scores. [Full comparisons](../../../../results/active_sensing/2026-12-29_zero_gap_start/rescore_nearby.json) took 18 seconds.
+No new fits, so the effect on final recovery remains unknown.
