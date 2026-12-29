@@ -1,6 +1,5 @@
 """A moving contact with a fixed physical point, using activity 04's reduced fit."""
 from collections import Counter
-from time import perf_counter
 from types import SimpleNamespace
 
 import numpy as np
@@ -99,7 +98,6 @@ class Readings:
 
 
 def target(readings, contact, previous):
-    started = perf_counter()
     notes = Counter()
     calls = 0
     best = None
@@ -109,7 +107,7 @@ def target(readings, contact, previous):
 
     def evaluate(q, derivative):
         nonlocal calls, best
-        if calls >= 80 or perf_counter()-started >= 3:
+        if calls >= 400:
             raise Budget
         calls += 1
         p = readings.point(q, derivative)
@@ -121,7 +119,7 @@ def target(readings, contact, previous):
         return p
 
     try:
-        end = P.minimize(contact, previous, evaluate, note, max_steps=24)
+        end = P.minimize(contact, previous, evaluate, note, max_steps=120)
     except Budget:
         end = dict(status='budget')
     record = dict(status=end['status'], working_calls=calls, notes=dict(notes), passes=False)
@@ -144,36 +142,80 @@ def target(readings, contact, previous):
             record['status'] = 'resolution mismatch'
         else:
             record['status'] = 'pass' if passed else 'over'
-    if perf_counter()-started >= 3:
-        record['status'] = 'budget'
+    record['speed'] = F.slowest(q, F.C)
     return record
 
 
-def side(readings, centre, position, sign):
-    angle, previous = position*np.pi/4, centre
-    low, high = 0., None
+def edge(row):
+    return (row['passes'] and row['speed'] <= .101 and
+            any(row['notes'].get(k) for k in ('speed', 'trial geometry')))
+
+
+def classify_rise(row, centre):
+    if row['status'] not in ('pass', 'over'):
+        return None
+    rises = [row[k]-centre[k] for k in ('M', 'M_fine')]
+    if max(rises) < 3.84:
+        return 'pass'
+    if min(rises) >= 3.84:
+        return 'over'
+    return None
+
+
+def trace(readings, centre, position, sign, inner, outer=None):
+    """Advance to the absolute threshold or refine a previously located rise."""
+    rise = outer is not None
     records = []
-    result = 'open'
-    for step in range(len(OFFSETS_MM)+BISECTIONS):
-        if high is None:
-            if step == len(OFFSETS_MM):
+    cuts, retreats = 0, 0
+    result = 'solver stop'
+    distance = (abs(inner['mm'])+abs(outer['mm']))/2 if rise else OFFSETS_MM[0]
+    for _ in range(8 if rise else 16):
+        anchor = Contact(np.asarray(centre['q']), position, sign*distance, inner['angle'])
+        row = target(readings, anchor, np.asarray(inner['q']))
+        row['mm'] = sign*distance
+        records.append(row)
+        status = classify_rise(row, centre) if rise else row['status']
+        if status not in ('pass', 'over'):
+            if retreats == 4:
                 break
-            distance = OFFSETS_MM[step]
+            retreats += 1
+            distance = (abs(inner['mm'])+distance)/2
+            continue
+        if outer is not None:
+            cuts += 1
+        if status == 'pass':
+            inner = row
         else:
-            distance = (low+high)/2
-        contact = Contact(centre, position, sign*distance, angle)
-        row = target(readings, contact, previous)
-        records.append(dict(mm=sign*distance, **row))
-        if row['status'] == 'pass':
-            previous, angle, low = np.array(row['q']), row['angle'], distance
-        elif row['status'] == 'over':
-            if high is None:
-                finish = step+BISECTIONS
-            high = distance
+            outer = row
+        low = abs(inner['mm'])
+        if outer is not None:
+            if cuts == BISECTIONS:
+                result = 'bracket'
+                break
+            distance = (low+abs(outer['mm']))/2
+        elif low >= OFFSETS_MM[-1]:
+            result = 'open'
+            break
         else:
-            result = 'unresolved'
+            distance = next(d for d in OFFSETS_MM if d > low)
+            if retreats:
+                distance = min(distance, low+max(.125, low/2))
+    if result == 'solver stop' and edge(records[-1]):
+        result = 'geometry edge while passing'
+    return dict(outcome=result, inner_mm=abs(inner['mm']), retreats=retreats,
+                outer_mm=None if outer is None else abs(outer['mm']), targets=records)
+
+
+def side(readings, saved, position, sign):
+    centre = dict(saved, mm=0., angle=position*np.pi/4, status='pass')
+    primary = trace(readings, centre, position, sign, centre)
+    inner = centre
+    secondary = dict(outcome='no crossing found', targets=[])
+    for row in sorted(primary['targets'], key=lambda r: abs(r['mm'])):
+        status = classify_rise(row, centre)
+        if status == 'pass':
+            inner = row
+        elif status == 'over':
+            secondary = trace(readings, centre, position, sign, inner, row)
             break
-        if high is not None and step == finish:
-            result = 'bracket'
-            break
-    return dict(sign=sign, outcome=result, inner_mm=low, outer_mm=high, targets=records)
+    return dict(sign=sign, rise=secondary, **primary)
