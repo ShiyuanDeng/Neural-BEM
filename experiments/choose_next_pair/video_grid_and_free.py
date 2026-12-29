@@ -23,12 +23,12 @@ NAMES = dict(circle='Circle', kite='Kite', peanut='Peanut', star='Star', asymmet
 RUN = Path('results/active_sensing/2026-12-28_checked_ring_pairs/steps.jsonl')
 FOUR = Path('results/active_sensing/2026-12-28_free_ring_angles/steps.jsonl')
 DRAW, COUNTS, ARMS = 2, (4, 5, 6), ('grid', 'free')
-MID, GAP = np.arange(0, 360, 3), np.arange(0, 181, 4)          # a pair: the direction of its middle and its opening
+ANGLE = np.arange(0, 360, 4)                                   # the map: the angle of one sensor against the angle of the other
 FPS, INTRO, SCORE, PICK, SEND, REFIT, END = 24, 4.5, 3.0, 2.2, 1.4, 2.4, 3.5
 STEP = SCORE+PICK+SEND+REFIT
 LENGTH = INTRO+len(COUNTS)*STEP+END
 SURFACE, INK, MUTED, SPINE = '#fcfcfb', '#0b0b0b', '#52514e', '#c9c8c2'
-BLUE, ORANGE, GREEN, AMBER, VIOLET = '#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#8a5cd1'
+BLUE, ORANGE, GREEN, AMBER, VIOLET, SAME = '#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#8a5cd1', '#d6246e'
 ZOOM, RING, REACH = 2.2, 30., 47.
 
 
@@ -51,8 +51,8 @@ def prepare_shape(job):
     rows = [json.loads(line) for line in Path(run).read_text().splitlines()]
     index = {(r['repeat'], r['policy'], r['n']): r for r in rows if r['shape'] == shape}
     model, arrays, steps, answers = K.model(S.NUMBERS), {}, [], []
-    m, g = np.meshgrid(MID, GAP, indexing='ij')
-    dense = np.column_stack(((m-g/2).ravel(), (m+g/2).ravel()))
+    one, two = np.triu_indices(len(ANGLE))                                # swapping the sensors changes nothing: half the map is enough
+    dense = np.column_stack((ANGLE[one], ANGLE[two])).astype(float)
     site = np.arange(0, 360, 2.)
 
     def curve(q):
@@ -92,7 +92,9 @@ def prepare_shape(job):
                                   site=np.round(close, 3).tolist(), seen=float(np.mean(np.interp(past, site, close, period=360)))))
                 if repeat == DRAW:
                     key = f'{arm}_{n}'
-                    arrays[key+'_grid'], arrays[key+'_dense'] = gain(C.GRID), gain(S.canonical_degrees(dense)).reshape(m.shape)
+                    whole = np.zeros((len(ANGLE), len(ANGLE)))
+                    whole[one, two] = whole[two, one] = gain(dense)
+                    arrays[key+'_grid'], arrays[key+'_dense'] = gain(C.GRID), whole
                     arrays[key+'_site'] = close
                     arrays[key+'_near'] = np.array([gain([[a, a+10]])[0] for a in range(0, 360, 10)])
                     arrays[key+'_before'], arrays[key+'_after'] = curve(q), curve(after['fit']['q'])
@@ -163,7 +165,7 @@ class Film:
         n = min(6, 4+int(since/STEP))
         inside = since-(n-4)*STEP
         final = since >= 3*STEP
-        return n, ease(inside/1.4), ease((inside-SCORE)/.7), round(float(np.clip((inside-SCORE-PICK)/SEND, 0, 1)), 3), ease((inside-SCORE-PICK-SEND)/.9), final
+        return n, max(ease(inside/1.4), .001), ease((inside-SCORE)/.7), round(float(np.clip((inside-SCORE-PICK)/SEND, 0, 1)), 3), ease((inside-SCORE-PICK-SEND)/.9), final
 
 
 def words(pair):
@@ -186,27 +188,27 @@ def frame(figure, film, state):
         head, line = 'after six pairs', 'Three fixed pairs, then three chosen by the rule. Every reading was kept.'
     else:
         head = f'choosing pair {n}'
-        line = ('Score every allowed pair on the current fit. Taller and darker: the rule expects to learn more there.' if placed == 0 else
+        line = ('Score every pair of angles (map). Around the ring: the best score a sensor there can reach with any partner.' if placed == 0 else
                 f"Take the highest score{', here a wide pair' if middle(picks['free'])[1] > 90 else ''}. Grid: {words(picks['grid'])}. Free: {words(picks['free'])}." if wave == 0 else
                 'Measure there and keep every earlier reading.' if refit == 0 else
                 f'Fit all {n} pairs together, again from the one starting circle.')
-    say(28, 680, f'{NAMES[film.shape]}, {head}', 28, fontweight='bold')
-    say(28, 650, line, 20, color=MUTED)
+    say(28, 682, f'{NAMES[film.shape]}, {head}', 28, fontweight='bold')
+    say(28, 652, line, 20, color=MUTED)
     for arm, left in zip(ARMS, (0, 640)):
         half(film, arm, left, state, ramp, place, say, plt)
     figure.add_artist(plt.Line2D([.5, .5], [.09, .87], color=SPINE, lw=1))
     key = place(28, 8, 1230, 30)
     key.axis('off'), key.set_xlim(0, 1230), key.set_ylim(0, 30)
     x = 0
-    for text, wide, draw in (('fitted shape', 150, lambda x: key.plot([x, x+26], [15, 15], color=AMBER, lw=3.5)),
-                             ('true shape', 140, lambda x: key.plot([x, x+26], [15, 15], color=INK, lw=1.8, ls=(0, (3, 2)))),
+    for text, wide, draw in (('fitted shape', 156, lambda x: key.plot([x, x+26], [15, 15], color=AMBER, lw=3.5)),
+                             ('true shape', 144, lambda x: key.plot([x, x+26], [15, 15], color=INK, lw=1.8, ls=(0, (3, 2)))),
                              ('nearby shapes scored', 232, lambda x: key.plot([x, x+26], [15, 15], color=VIOLET, lw=1.8)),
                              ('transmitter', 146, lambda x: key.plot([x+13], [15], 'o', ms=10, color=ORANGE)),
-                             ('receiver', 118, lambda x: key.plot([x+13], [15], 's', ms=9, color=GREEN)),
-                             ('already measured', 200, lambda x: key.plot([x+13], [15], 'o', ms=8, color=SURFACE, mec=INK, mew=1.4)),
-                             ('object drawn 2.2 times larger', 0, lambda x: None)):
+                             ('receiver', 120, lambda x: key.plot([x+13], [15], 's', ms=9, color=GREEN)),
+                             ('already measured', 192, lambda x: key.plot([x+13], [15], 'o', ms=8, color=SURFACE, mec=INK, mew=1.4)),
+                             ('both at the same angle', 0, lambda x: key.plot([x, x+26], [15, 15], color=SAME, lw=2.4))):
         draw(x)
-        key.text(x+(34 if wide else 0), 15, text, fontsize=px(16.5), color=MUTED, va='center')
+        key.text(x+34, 15, text, fontsize=px(16.5), color=MUTED, va='center')
         x += wide
 
 
@@ -216,20 +218,24 @@ def half(film, arm, left, state, ramp, place, say, plt):
     pairs, top, low = data[key+'_pairs'], film.top[n], film.low[n]
     shade = lambda v: ramp((v-low)/(top-low))
     fade = scored*(1-refit)                                              # the scores belong to the old fit
-    ring = place(left+14, 196, 436, 436)
+    say(left+28, 606, 'Grid' if arm == 'grid' else 'Free', 28, fontweight='bold')
+    say(left+106, 606, 'sites every 10°' if arm == 'grid' else 'any two angles', 18, color=MUTED)
+
+    ring = place(left+14, 232, 350, 350)
     ring.axis('off'), ring.set_aspect('equal'), ring.set_xlim(-REACH, REACH), ring.set_ylim(-REACH, REACH)
     ring.add_patch(plt.Circle((0, 0), RING, fill=False, ec=SPINE, lw=1.6, zorder=1))
-    if fade > 0:                                                         # scores of close pairs, around the ring
-        base, tall = 33.5, 11.5
-        if arm == 'grid':
-            for k, value in enumerate(data[key+'_near']):
-                ring.add_patch(plt.matplotlib.patches.Wedge((0, 0), base+scored*tall*value/top, 10*k+1.2, 10*k+8.8, width=scored*tall*value/top,
-                                                            color=shade(value), lw=0, alpha=fade, zorder=2))
+    if fade > 0:                                                         # around the ring: the best score with one sensor there and any partner
+        base, tall, grid = 33.5, 11.5, arm == 'grid'
+        if grid:
+            sites, best = np.arange(0, 360, 10), np.zeros(36)
+            for (a, b), v in zip(np.rint(data['grid_pairs']/10).astype(int), data[key+'_grid']):
+                best[a], best[b] = max(best[a], v), max(best[b], v)
         else:
-            value = data[key+'_site']
-            for k, v in enumerate(value):
-                ring.add_patch(plt.matplotlib.patches.Wedge((0, 0), base+scored*tall*v/top, 2*k-1.05, 2*k+1.05, width=scored*tall*v/top,
-                                                            color=shade(v), lw=0, alpha=fade, zorder=2))
+            sites, best = ANGLE, data[key+'_dense'].max(1)
+        reach = 3.8 if grid else 2.1
+        for at, v in zip(sites, best):
+            ring.add_patch(plt.matplotlib.patches.Wedge((0, 0), base+scored*tall*v/top, at-reach, at+reach, width=scored*tall*v/top,
+                                                        color=shade(v), lw=0, alpha=fade, zorder=2))
     draw = lambda z, **k: ring.plot(ZOOM*np.append(z, z[0]).real, ZOOM*np.append(z, z[0]).imag, solid_joinstyle='round', **k)
     draw(data['truth'], color=INK, lw=1.6, ls=(0, (3, 2)), zorder=5)
     if refit < 1:
@@ -242,15 +248,15 @@ def half(film, arm, left, state, ramp, place, say, plt):
     shown = len(pairs) if placed > 0 else len(pairs)-1
     for k, pair in enumerate(pairs[:shown], 1):
         new = k == len(pairs) and not final
-        size, alpha = (1.25-.25*wave if new else .85), (placed if new else 1)
+        size, alpha = (1.2-.2*wave if new else .8), (placed if new else 1)
         spots = RING*np.exp(1j*np.deg2rad(pair))
         same = middle(pair)[1] < .5
-        ring.plot(spots[0].real, spots[0].imag, 'o', ms=(15 if same else 11.5)*size, color=ORANGE, mec=INK if new else SURFACE, mew=1.5, alpha=alpha, zorder=8)
-        ring.plot(spots[1].real, spots[1].imag, 's', ms=(6.5 if same else 10.5)*size, color=GREEN, mec=SURFACE if same or not new else INK, mew=1.2, alpha=alpha, zorder=9)
+        ring.plot(spots[0].real, spots[0].imag, 'o', ms=(15 if same else 11)*size, color=ORANGE, mec=INK if new else SURFACE, mew=1.5, alpha=alpha, zorder=8)
+        ring.plot(spots[1].real, spots[1].imag, 's', ms=(6.5 if same else 10)*size, color=GREEN, mec=SURFACE if same or not new else INK, mew=1.2, alpha=alpha, zorder=9)
         where, opening = middle(pair)
         for at in ([where] if opening < 60 else pair):
-            z = 25.4*np.exp(1j*np.deg2rad(at))
-            ring.text(z.real, z.imag, str(k), fontsize=px(20), ha='center', va='center', color=INK, fontweight='bold' if new else 'normal', alpha=alpha, zorder=10)
+            z = 24.8*np.exp(1j*np.deg2rad(at))
+            ring.text(z.real, z.imag, str(k), fontsize=px(19), ha='center', va='center', color=INK, fontweight='bold' if new else 'normal', alpha=alpha, zorder=10)
     if 0 < wave < 1:
         a, b = RING*np.exp(1j*np.deg2rad(pairs[-1]))
         aim = ZOOM*data[key+'_before'].mean()
@@ -258,48 +264,50 @@ def half(film, arm, left, state, ramp, place, say, plt):
         ring.plot([a.real, (a+out*(aim-a)).real], [a.imag, (a+out*(aim-a)).imag], color=ORANGE, lw=3, alpha=.9 if back == 0 else .4, zorder=7)
         if back:
             ring.plot([aim.real, (aim+back*(b-aim)).real], [aim.imag, (aim+back*(b-aim)).imag], color=GREEN, lw=3, zorder=7)
+    say(left+189, 222, f'object drawn {ZOOM} times larger', 15, color=MUTED, ha='center')
 
-    x = left+458
-    say(x, 604, 'Grid' if arm == 'grid' else 'Free', 30, fontweight='bold')
-    say(x, 580, 'sites every 10°' if arm == 'grid' else 'any two angles', 18, color=MUTED)
-    say(x, 536, 'Area error', 18, color=MUTED)
+    say(left+28, 166, 'Area error', 18, color=MUTED)
     errors = [film.steps[arm, 4]['error'][0]]+[film.steps[arm, k]['error'][1] for k in COUNTS]
     known = n-3+(refit >= .5)
-    for k, error in enumerate(errors[:known]):
+    for k, error in enumerate(errors):
         last = k == known-1
-        say(x, 502-34*k, f'{k+3} pairs', 18, color=INK if last else MUTED)
-        say(x+158, 502-34*k, f'{error:.1f}%', 24 if last else 20, ha='right', color=INK if last else MUTED, fontweight='bold' if last else 'normal')
+        say(left+28+92*k, 134, f'{k+3} pairs', 17, color=INK if last else MUTED)
+        if k < known:
+            say(left+28+92*k, 100, f'{error:.1f}%', 25 if last else 21, color=INK if last else MUTED, fontweight='bold' if last else 'normal')
     if placed > 0 and not final:
-        say(x, 340, f'Pair {n}', 18, color=MUTED, alpha=placed)
-        say(x, 314, words(pairs[-1]), 21, fontweight='bold', alpha=placed)
-        say(x, 284, f"score {step['score']:.2f}", 19, color=MUTED, alpha=placed)
+        say(left+410, 166, f'Pair {n}', 18, color=MUTED, alpha=placed)
+        say(left+410, 134, words(pairs[-1]), 21, fontweight='bold', alpha=placed)
+        say(left+410, 102, f"score {step['score']:.2f}", 19, color=MUTED, alpha=placed)
 
-    if scored == 0 or final:
-        chosen = 'The rule chooses pairs 4, 5 and 6.' if not final else 'Pairs 4 to 6:   '+',   '.join(words(film.steps[arm, k]['pair']) for k in COUNTS)
-        say(left+28, 128, chosen, 18, color=MUTED)
-        return
-    chart = place(left+66, 82, 548, 96)                                  # every pair: direction across, opening up
-    chart.set_facecolor(SURFACE)
+    chart = place(left+392, 266, 222, 222)                               # every pair: one sensor across, the other up
+    chart.set_facecolor(SURFACE), chart.set_aspect('equal')
     for side in ('top', 'right'):
         chart.spines[side].set_visible(False)
     for side in ('left', 'bottom'):
         chart.spines[side].set_color(SPINE)
-    chart.set_xlim(0, 360), chart.set_ylim(-9, 189)
-    chart.set_xticks(range(0, 361, 90)), chart.set_xticklabels([f'{v}°' for v in range(0, 361, 90)])
-    chart.set_yticks([0, 90, 180]), chart.set_yticklabels(['0°', '90°', '180°'])
-    chart.tick_params(colors=MUTED, labelsize=px(16), length=0, pad=4)
-    say(left+66, 183, 'Score of every allowed pair: its direction (across), its gap (up)', 16.5, color=MUTED)
+    chart.set_xlim(-8, 366), chart.set_ylim(-8, 366)
+    ticks = (0, 90, 180, 270, 360)
+    chart.set_xticks(ticks), chart.set_yticks(ticks)
+    chart.set_xticklabels([f'{v}°' if v % 180 == 0 else '' for v in ticks]), chart.set_yticklabels([f'{v}°' if v % 180 == 0 else '' for v in ticks])
+    chart.tick_params(colors=MUTED, labelsize=px(15.5), length=3, color=SPINE, pad=3)
+    say(left+380, 526, 'Score of every pair', 18, fontweight='bold')
+    say(left+380, 505, 'one sensor across, the other up', 15.5, color=MUTED)
     if fade > 0 and arm == 'free':
-        chart.imshow(data[key+'_dense'].T, extent=(0, 360, -2, 182), origin='lower', aspect='auto', cmap=ramp, vmin=low, vmax=top, alpha=fade, zorder=1)
+        turn = np.append(np.arange(len(ANGLE)), 0)                       # 360 degrees is 0 degrees again
+        chart.imshow(data[key+'_dense'][np.ix_(turn, turn)], extent=(-2, 362, -2, 362), origin='lower', cmap=ramp, vmin=low, vmax=top, alpha=fade, zorder=1, interpolation='bilinear')
     elif fade > 0:
-        spots = np.array([middle(p) for p in data['grid_pairs']])
-        chart.scatter(*spots.T, c=data[key+'_grid'], cmap=ramp, vmin=low, vmax=top, s=17, lw=0, alpha=fade, zorder=1)
-    if scored > 0 and not final:
-        for pair in pairs[:-1]:
-            chart.plot(*middle(pair), 'o', ms=6.5, color=SURFACE, mec=INK, mew=1.3, alpha=fade, zorder=3, clip_on=False)
-        if placed > 0:
-            for colour, wide in ((INK, 5.5), ('white', 2.5)):
-                chart.plot(*middle(pairs[-1]), 'o', ms=16, color='none', mec=colour, mew=wide, alpha=placed*(1-refit), zorder=4, clip_on=False)
+        a, b = data['grid_pairs'].T
+        chart.scatter(np.r_[a, b], np.r_[b, a], c=np.tile(data[key+'_grid'], 2), cmap=ramp, vmin=low, vmax=top, s=9, lw=0, alpha=fade, zorder=1)
+    chart.plot([0, 360], [0, 360], color='white', lw=3.4, alpha=.8, zorder=2)
+    chart.plot([0, 360], [0, 360], color=SAME, lw=1.7, zorder=2)         # both sensors at the same angle
+    both = lambda pair: [pair] if middle(pair)[1] < 40 else [pair, pair[::-1]]
+    for k, pair in enumerate(pairs, 1):                                  # measured pairs stay; the new one joins them once it is fitted
+        for a, b in both(pair):
+            chart.plot(a, b, 'o', ms=6, color=SURFACE, mec=INK, mew=1.2, alpha=refit if k == len(pairs) and not final else 1, zorder=3, clip_on=False)
+    if placed > 0 and not final:
+        for a, b in both(pairs[-1]):
+            for colour, wide in ((INK, 5), ('white', 2.2)):
+                chart.plot(a, b, 'o', ms=14, color='none', mec=colour, mew=wide, alpha=placed*(1-refit), zorder=4, clip_on=False)
 
 
 def draw(job):

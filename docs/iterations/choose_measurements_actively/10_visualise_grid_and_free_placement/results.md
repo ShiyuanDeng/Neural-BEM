@@ -15,6 +15,10 @@ It shows the original grid and original free choices of [activity 08](../08_chec
 first noise draw, on six shapes. The charts add [activity 06](../06_choose_tx_and_rx_continuously/results.md).
 The latest rule is from [activity 09](../09_replay_grid_choices_after_a_failed_fit/results.md).
 
+**Redrawn the same day after the user's questions.** The map now shows one sensor's angle against the other's, with a line
+where both are equal. The first version showed direction against gap, so that line was its bottom edge. The ring now shows
+the best score a sensor there can reach with any partner, where it used to show close pairs only.
+
 ## New findings from the saved evidence
 
 **The C shape loss came from a stuck fit.** At pair four the grid's answer explains the free sensors' own readings about
