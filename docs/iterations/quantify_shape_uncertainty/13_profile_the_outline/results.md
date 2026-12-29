@@ -2,6 +2,11 @@
 
 29 December 2026 · [Reviewed plan and decisions](plan.md) · [First timing](timing.md)
 
+**Corrected after [review](review.md) on 29 December.** The counts stand.
+The corrections explain the search misses, distinguish two kinds of
+passing pairs, clarify the failed launch and round the zero-gap circle 3
+lower bound of 4.637 mm down to 4.63 mm. No fits changed.
+
 **Show where the passing shapes disagree. Leave the confidence level
 unspecified.** Both starting gaps covered the whole sampled outline
 on circle draw 2 and kite draw 3. Neither gap produced a hit meeting
@@ -23,6 +28,24 @@ in both directions. The two thin example curves are the pair with
 the largest separation found by our check. No width has been enlarged.
 Shading shows places inside some passing shapes and outside others.
 An unshaded place could still be disputed by an undiscovered shape.
+
+## Why the shaded region misses
+
+The [independent check](review_check.txt) found true misfits of 28.8,
+35.5, 33.2 and 25.4 for circle 2, circle 3, kite 2 and kite 3 at both
+gaps. All four true shapes pass the limit of 43.77. **Every missed point
+here is a search miss.**
+
+On circle 3 the saved fit sat at the sharp-corner limit. At zero gap,
+10 of 16 sides stalled there on all five tries down to 0.03125 mm.
+At 10 degrees 11 sides did. The 64% inside at zero gap shows how much
+the search found. The readings still admit the whole true circle.
+
+With the exact forward model, a truth in the allowed family and known
+independent Gaussian errors, the full set passing the absolute check
+would include the true state on 95% of fresh draws before selection.
+This follows from the distribution of the noise score at truth. The
+drawn region uses only the shapes we found and has no such guarantee.
 
 ## How much of the truth was inside?
 
@@ -91,15 +114,35 @@ the chosen acceptance rule even where the search stopped early.
 | Shape, draw | Separation found, 10 degree / zero-gap, mm | Closest predictions among separated pairs, 10 degree / zero-gap, noise units |
 |---|---:|---:|
 | Circle 2 | 7.76 / 7.70 | 2.49 / 2.18 |
-| Circle 3 | 4.30 / 4.64 | 4.94 / 4.01 |
+| Circle 3 | 4.30 / 4.63 | 4.94 / 4.01 |
 | Kite 2 | 12.52 / 12.65 | 2.75 / 2.74 |
 | Kite 3 | 12.87 / 12.68 | 2.14 / 2.03 |
 
-The first column rounds lower bounds down. The second uses the larger
-prediction distance across resolutions and may use a different pair.
-None met the stronger limit of two noise units. The closest was 2.027
-on zero-gap kite 3. We cannot conclude the alternatives are statistically
-indistinguishable. Nor does a failed search establish uniqueness.
+The first column rounds lower bounds down. The two columns describe
+**different pairs**. The largest separations on circle 2 and the kites
+were about 7.7 to 12.9 mm. Their predicted readings differ by 5.3 to
+9.9 noise units. An optimal direct choice between two such fixed
+alternatives with equal prior chances errs less than 0.5% of the time.
+Both can pass because the acceptance radius is about 6.6 noise units.
+
+The harder comparisons in the second column are about 4 to 5 mm apart.
+None met the planned two-unit limit. The closest was 2.027 on zero-gap
+kite 3. The [review's two-shape calculation](review.md#findings) gives
+the following rounded upper limits on success with equal prior chances.
+
+| Fixed alternatives found on | 10 degree | Zero-gap |
+|---|---:|---:|
+| Circle 2 | 89% | 86% |
+| Circle 3 | 99% | 98% |
+| Kite 2 | 92% | 91% |
+| Kite 3 | 86% | 84% |
+
+A procedure within 2 mm of truth could identify which of the two shapes
+generated the data. Thus **95% reliability within 2 mm for both shapes
+is impossible for the alternatives found on circle 2 and both kites**
+under this Gaussian model. Circle 3 gives no such evidence. Its search
+stalled. These comparisons concern fixed alternatives in family C at
+the three chosen pairs. They do not estimate success on new objects.
 
 ## Run and checks
 
@@ -118,7 +161,9 @@ The physical contact could slide in parameter. Trials used the reviewed
 - **10 degree starts.** The first launch at 18:34 UTC with 5a9719862
   completed three cases in 53.2 seconds. [The fourth failed][failure]
   before any target because its saved speed passed the original check
-  but fell below the denser limit. The [amendment](plan.md#amendment-before-continuing-the-first-set)
+  but fell below the denser limit. The log says “saved score mismatch”
+  because the original speed refusal returned an infinite misfit.
+  The [amendment](plan.md#amendment-before-continuing-the-first-set)
   at 1a4531776 kept those cases. The continuation finished at 18:35:59
   in 32.8 seconds. Total 602 targets and 107.3 CPU seconds on profiles.
 - **Zero-gap starts.** The complete [committed placement records][src0]
