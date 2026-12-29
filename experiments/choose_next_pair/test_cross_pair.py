@@ -45,3 +45,16 @@ def test_joint_score_agrees_with_direct_stacked_rows_for_different_block_sizes()
     assert abs(want[2]-want[3]) > 1.e-5
     gains = X.information_at_a(q, old.links, old.links, old.links)
     np.testing.assert_allclose(list(gains.values()), 0., atol=1.e-10)
+
+
+def test_shared_data_are_preserved_even_if_recomputed_diagonal_rounds_differently():
+    class FakeRing:
+        def signal(self, links):
+            return np.full((5, len(links.degrees)), 1.e-17, complex)
+
+    draws = {slot: np.zeros(5) for slot in X.noise(0, 2)}
+    paired = dict(real=np.zeros((5, 3)), imag=np.zeros((5, 3)))
+    links, data = X.measure(FakeRing(), X.layout(X.C.INITIAL), draws, None, paired)
+    first = dict(pairs=links.degrees, real=data.real, imag=data.imag)
+    _, next_data = X.measure(FakeRing(), X.layout(list(X.C.INITIAL)+[(40., 70.)]), draws, first)
+    np.testing.assert_array_equal(next_data[:, :9], data)

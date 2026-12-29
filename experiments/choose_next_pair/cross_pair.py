@@ -210,11 +210,12 @@ def measure(ring, current, draw, past, paired=None):
     if past:
         n = len(past['pairs'])
         np.testing.assert_array_equal(links.degrees[:n], past['pairs'])
-        np.testing.assert_array_equal(data[:, :n], readings(past))
+        np.testing.assert_allclose(data[:, :n], readings(past), atol=1.e-12, rtol=0.)
+        data[:, :n] = readings(past)
     return links, data
 
 
-def run(out):
+def run(out, resume_from=None):
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     saved = baseline()
@@ -224,6 +225,17 @@ def run(out):
                 sha256={str(p): digest(p) for p in [BASE/'steps.jsonl', BASE/'run.json', Path(__file__)]},
                 shapes=previous.SHAPES, draws=previous.REPEATS, site_tolerance_deg=SITE_TOL,
                 noise=T.ETA, threads=1, frequencies=S.FREQUENCIES_HZ, contrast=original.CONTRAST)
+
+    recovered = {}
+    if resume_from:
+        failed = read(resume_from/'state.json')
+        assert failed['fits'] == 2 and failed['current'] == ['circle', 2, 4, 'C']
+        assert failed['status'] == 'failed'
+        first = read(resume_from/'steps.jsonl')
+        assert (first['shape'], first['repeat'], first['n']) == ('circle', 2, 3)
+        recovered['circle', 2, 3, 'B'] = first['B']
+        recovered['circle', 2, 4, 'B'] = None
+        info.update(resumed_from=resume_from, fits=failed['fits'], missing=['circle', 2, 4, 'B'])
 
     def save_state():
         write(out/'state.json', dict(info, seconds=perf_counter()-start))
@@ -243,6 +255,7 @@ def run(out):
                     for n in range(3, 7):
                         a = saved[shape, repeat, n]
                         now = {}
+                        mixed = layout(a['pairs'])
                         for arm in ('B', 'C') if n > 3 else ('B',):
                             info.update(current=[shape, repeat, n, arm])
                             save_state()
@@ -250,27 +263,35 @@ def run(out):
                                 raise TimeoutError('Activity 12 budget')
                             pick = None
                             if arm == 'B':
-                                current = layout(a['pairs'])
+                                current = mixed
                             else:
                                 old = past['C']
                                 pick = choose(layout(old['stations']), old['fit'])
                                 current = layout(old['stations']+[pick['pair']])
                             links, data = measure(ring, current, draw, past.get(arm), a if arm == 'B' else None)
+                            key = shape, repeat, n, arm
+                            if key in recovered:
+                                now[arm] = recovered[key]
+                                if now[arm]:
+                                    np.testing.assert_array_equal(readings(now[arm]), data)
+                                continue
                             info['fits'] += 1
+                            save_state()
                             row = fit_once(initial, links, data)
                             errors = E.errors(S.state(row['fit']['q']), truth) if row['valid'] else None
                             now[arm] = dict(row, stations=current.stations, slots=current.slots,
                                             exact=current.exact, pick=pick, errors=errors,
                                             capped_area=min(errors['area_error'], 2.) if errors else 2.)
+                            write(out/'fits'/f'{shape}_{repeat}_{n}_{arm}.json', now[arm])
                             assert row['fit']['N'] == 2*data.size
                         if n == 3:
                             now['C'] = now['B']
-                        gains = information_at_a(a['fit']['q'], a['pairs'], now['B']['pairs'], now['C']['pairs'])
+                        gains = information_at_a(a['fit']['q'], a['pairs'], mixed.links, now['C']['pairs'])
                         record = dict(shape=shape, repeat=repeat, n=n, gains=gains,
-                                      B=now['B'], C=now['C'] if n > 3 else None)
+                                      B=now['B'] is not None, C=n > 3)
                         stream.write(json.dumps(portable(record), allow_nan=False, separators=(',', ':'))+'\n')
                         stream.flush()
-                        past = now
+                        past.update({arm: row for arm, row in now.items() if row})
                         save_state()
                     print(shape, repeat, info['fits'], round(perf_counter()-start, 2), flush=True)
                 checks[shape] = ring.check()
@@ -289,4 +310,6 @@ def run(out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
-    run(parser.parse_args().out)
+    parser.add_argument('--resume-from', type=Path)
+    args = parser.parse_args()
+    run(args.out, args.resume_from)
