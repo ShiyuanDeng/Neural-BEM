@@ -4,7 +4,7 @@ Owner: investigator-pairs. Brief: docs/iterations/choose_measurements_actively/b
 
 Lengths are metres and a point is z = x + i y. The ring has its centre at 0 and radius 0.30 m (TG-002's ring).
 The original tables use a grid of ``ANGLES`` angles. A table pair is (i, j): transmitter at angle i, receiver at angle j, i < j.
-The field is reciprocal, so (j, i) is the same number and is not a second measurement; i = j is not allowed.
+The old tables select each reciprocal field once and exclude i = j. Independent exposures can repeat a field.
 For scattered readings at arbitrary angles, including the same site, use ``AnglePairs`` in degrees instead.
 
 A shape and a fitted state are E2's ``State`` (outline coefficients c_-K..c_K and the permittivity). A fit works in
@@ -73,10 +73,12 @@ def canonical_degrees(pairs):
 class AnglePairs:
     """Measured pairs at real angles, distinct from integer indices into the old tables."""
 
-    def __init__(self, degrees):
+    def __init__(self, degrees, *, repeated=False):
+        # The default guards unique design lists. Independent exposures retain
+        # every row, even when the canonical clean field is the same.
         self.degrees = canonical_degrees(degrees)
-        if len(np.unique(self.degrees, axis=0)) != len(self.degrees):
-            raise ValueError('A reciprocal pair is measured once.')
+        if not repeated and len(np.unique(self.degrees, axis=0)) != len(self.degrees):
+            raise ValueError('List each pair once or request repeated exposures.')
         self.degrees.setflags(write=False)
 
     def positions(self):

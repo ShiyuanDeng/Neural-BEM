@@ -13,7 +13,8 @@ from . import cross_pair as X
 
 DOC = Path('docs/iterations/choose_measurements_actively/12_test_cross_pair_reception')
 ZERO_DOC = DOC.parent/'14_start_with_coincident_sensors'
-COLORS = ['#475569', '#13796b', '#ba4c1c']
+ORDERED_DOC = DOC.parent/'15_keep_every_ordered_reading'
+COLORS = ['#475569', '#13796b', '#ba4c1c', '#6555a3']
 LABELS = ['A   Paired', 'B   Cross, A positions', 'C   Cross, joint placement']
 
 
@@ -21,6 +22,15 @@ def load(out):
     run = read(out/'state.json')
     assert run['status'] == 'complete' and all(c['passed'] for c in read(out/'checks.json').values())
     data = {}
+    arms = run.get('arms','ABC')
+    if run.get('ordered') and not run['baseline']:
+        assert run['identical_a'] == 48
+        for s in run['shapes']:
+            for r in run['draws']:
+                for n in range(3,7):
+                    path = Path(run['reference'])/'fits'/f'{s}_{r}_{n}_A.json'
+                    assert X.digest(path) == run['sha256'][str(path)]
+                    data[s,r,n,'A'] = read(path)
     first = read(Path(run['resumed_from'])/'steps.jsonl') if 'resumed_from' in run else None
     if run.get('baseline'):
         with (Path(run['baseline'])/'steps.jsonl').open() as stream:
@@ -32,7 +42,7 @@ def load(out):
         for record in map(json.loads, stream):
             key = record['shape'], record['repeat'], record['n']
             gains[key] = record['gains']
-            for arm in 'ABC':
+            for arm in arms:
                 if key+(arm,) in data:
                     continue
                 if arm == 'C' and key[-1] == 3:
@@ -45,10 +55,23 @@ def load(out):
                 else:
                     row = read(out/'fits'/f'{key[0]}_{key[1]}_{key[2]}_{arm}.json')
                 data[key+(arm,)] = row
-    assert len(gains) == 48 and len(data) == 144-int('missing' in run)
+    assert len(gains) == 48 and len(data) == 48*len(arms)-int('missing' in run)
     for (s, r, n, arm), row in data.items():
         assert row['fit']['N'] == 10*len(row['pairs'])
-        if arm == 'B':
+        if run.get('ordered') and arm != 'A':
+            layout = X.layout(row['stations'], repeats=arm=='R')
+            assert len(row['pairs']) == n*n and row['exact'] == layout.exact
+            np.testing.assert_array_equal(row['slots'],layout.slots)
+            np.testing.assert_array_equal(row['pairs'],X.S.canonical_degrees(layout.links))
+            # Subtract the independent draws. Repeated slots must recover the same clean value.
+            draws = X.noise(run['shapes'].index(s),r)
+            clean = {}
+            for pair, slot, value in zip(row['pairs'], layout.slots, X.readings(row).T):
+                field = value-draws[slot]
+                first = clean.setdefault(tuple(pair), field)
+                np.testing.assert_allclose(field, first, atol=1.e-12, rtol=0.)
+            assert len(clean) == row['exact']
+        if arm in ('B','R'):
             paired = data[s, r, n, 'A']
             own = [row['slots'].index([i, i]) for i in range(n)]
             np.testing.assert_array_equal(X.readings(row)[:, own], X.readings(paired))
@@ -63,7 +86,7 @@ def summary(run, data, gains):
     counts, contrasts, gaps = {}, {}, {}
     for n in range(3, 7):
         block = {}
-        for arm in 'ABC':
+        for arm in run.get('arms','ABC'):
             rows = [v for k, v in data.items() if k[2:] == (n, arm)]
             block[arm] = dict(total=len(rows), area=100*np.mean([v['capped_area'] for v in rows]),
                               passes=sum(v['fit']['passes'] for v in rows),
@@ -71,13 +94,18 @@ def summary(run, data, gains):
                               stationary=sum(v['fit']['stationary'] for v in rows),
                               contrast=100*np.mean([abs(v['errors']['permittivity_ratio']-1)
                                                    for v in rows if v['valid']]),
+                              firings=X.firings(n,arm),
                               links=sorted(len(v['pairs']) for v in rows),
                               exact=sorted(v.get('exact', n) for v in rows))
         block['gains'] = {a: np.mean([v[a] for k, v in gains.items() if k[2] == n]) for a in ('count','B','C')}
         counts[n] = block
-    for left, right, ns in [('B','A',range(3,7)), ('C','B',range(4,7)), ('C','A',range(4,7)),
-                            ('B','A',[3]), ('B','A',[6]), ('C','B',[6]), ('C','A',[6])]:
-        hardware = ns == [3]
+    comparisons = [('B','A',range(3,7)), ('C','B',range(4,7)), ('C','A',range(4,7)),
+                   ('B','A',[3]), ('B','A',[6]), ('C','B',[6]), ('C','A',[6])]
+    if run.get('ordered'):
+        comparisons.extend([('R','A',range(3,7)), ('B','R',range(3,7)), ('C','R',range(4,7)),
+                            ('B','R',[6]), ('R','A',[6]), ('C','R',[6])])
+    for left, right, ns in comparisons:
+        hardware = (left, right, ns) == ('B', 'A', [3])
         by_shape = {}
         for s in shapes:
             means = []
@@ -95,9 +123,10 @@ def summary(run, data, gains):
     for arm in 'AC':
         picks = [row['pick'] for k,row in data.items() if k[3] == arm and k[2]>3]
         angles = np.array([p['gap_deg'] for p in picks])
-        gaps[arm] = dict(together=sum(angles <= X.SITE_TOL), exact=sum(angles == 0),
-                         quantiles=np.percentile(angles,[0,25,50,75,100]), over90=sum(angles>90),
-                         over1=sum(angles>1), near_threshold=sum((angles>X.SITE_TOL)&(angles<=.01)),
+        gaps[arm] = dict(quantiles=np.percentile(angles,[0,25,50,75,100]), over90=sum(angles>90),
+                         over1=sum(angles>1),
+                         winner_warnings=sum(any(t['status'] and t['end']==p['pair'] for t in p['refinements'])
+                                             for p in picks),
                          warnings=sum(t['status'] != 0 for p in picks for t in p['refinements']),
                          choices_with_warning=sum(any(t['status'] != 0 for t in p['refinements']) for p in picks),
                          fallback=sum(p['reason']=='fallback' for p in picks),
@@ -116,12 +145,16 @@ def figures(doc, run, data, result):
         ax.set_axisbelow(True)
         ax.grid(axis='y', color='#dbe5ea')
         ax.set_title(['Area error  (%)', 'Extra information over A  (nats)'][i], loc='left', weight='bold', pad=14)
-        for j, arm in enumerate(['A','B','C'] if not i else ['count','B','C']):
+        arms = (['count','B','C'] if i else list(run.get('arms','ABC')))
+        labels = ['A paired', 'B cross', 'C joint', 'R repeat'] if run.get('ordered') else LABELS
+        for j, arm in enumerate(arms):
             values = [v[arm]['area'] if not i else v['gains'][arm] for v in result['counts'].values()]
-            ax.bar(np.arange(3,7)+(j-1)*.25, values, .22, color=COLORS[j],label='Repeat A' if i and j==0 else LABELS[j])
+            color = COLORS[3] if arm=='count' and run.get('ordered') else COLORS[j]
+            label = 'Repeat A' if arm == 'count' else labels[j]
+            ax.bar(np.arange(3,7)+(j-(len(arms)-1)/2)*.20, values, .18, color=color, label=label)
         ax.set_xticks(range(3,7))
         ax.set_xlabel('Pairs installed')
-        ax.legend(loc='upper center', bbox_to_anchor=(.5,-.21), ncol=3, frameon=False,
+        ax.legend(loc='upper center', bbox_to_anchor=(.5,-.21), ncol=len(arms), frameon=False,
                   fontsize=8.5, handlelength=1, columnspacing=1.1)
     fig.savefig(root/'recovery.png',dpi=160)
     plt.close(fig)
@@ -185,7 +218,7 @@ def compare_starts(run, data, doc):
 def report(out):
     run, data, gains = load(out)
     result = summary(run,data,gains)
-    doc = DOC if run.get('baseline') else ZERO_DOC
+    doc = ORDERED_DOC if run.get('ordered') else (DOC if run.get('baseline') else ZERO_DOC)
     figures(doc,run,data,result)
     if doc == ZERO_DOC:
         result['starts'] = compare_starts(run,data,doc)

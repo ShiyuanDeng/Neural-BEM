@@ -57,7 +57,7 @@ class Gain(MeanGain):
     def __init__(self, model, measured, q, misfit, eta):
         if not np.isfinite(eta) or eta <= 0 or not np.isfinite(misfit) or misfit < 0:
             raise ValueError('A positive noise level and a finite nonnegative misfit are required.')
-        self.measured = S.AnglePairs(measured).degrees
+        self.measured = S.AnglePairs(measured, repeated=True).degrees
         first = jacobian_rows(model, q, self.measured, eta).reshape(-1, S.NUMBERS)
         minus, plus, self.halved = R.valley_ends(q, first, misfit, len(first))
         self.end_problems = [S.problem(end) for end in (minus, plus)]

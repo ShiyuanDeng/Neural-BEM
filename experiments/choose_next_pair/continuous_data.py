@@ -58,7 +58,7 @@ class Ring:
 
     def signal(self, pairs):
         keys = list(map(tuple, pairs.degrees))
-        new = [key for key in keys if key not in self.clean]
+        new = list(dict.fromkeys(key for key in keys if key not in self.clean))
         if new:
             values = fields(self.curve, self.contrast, S.AnglePairs(new), self.physics)
             self.clean.update(zip(new, values.T))

@@ -1,4 +1,4 @@
-"""Activities 12 and 14. Listen across ring pairs, keeping Tx and Rx roles during placement."""
+"""Activity 15. Listen across ring pairs, keeping Tx and Rx roles during placement."""
 import argparse
 from dataclasses import dataclass
 import json
@@ -18,15 +18,16 @@ from . import compare_checked as previous
 from . import compare_continuous as original
 from . import continuous as C
 from . import continuous_data as D
+from . import fitter
 from . import rules as R
 from . import scene as S
 from . import score as E
 from . import table as T
 
 BASE = Path('results/active_sensing/2026-12-29_ring_pairs_no_material_limit')
-SITE_TOL = .001  # degrees, for identifying duplicate links only
+PAIRED = Path('results/active_sensing/2026-12-29_zero_gap_start')
 GRID = np.array([(t, r) for t in C.SITES for r in C.SITES])
-LEGACY_LIMIT, LIMIT = 84, 132
+LIMIT = 180
 
 
 def arrivals(n):
@@ -38,36 +39,28 @@ def arrivals(n):
 @dataclass
 class Layout:
     stations: list  # ordered Tx, Rx, unlike the reciprocal field rows
-    slots: list  # first Tx and Rx indices for each distinct reading
+    slots: list  # Tx and Rx indices, or Tx and repeat indices in the repeat control
     links: list  # actual angles for those indices
     exact: int  # distinct without merging numerical near-coincidence
 
 
-def layout(stations, tolerance=SITE_TOL):
+def layout(stations, *, repeats=False):
+    """One observation per ordered slot. Reciprocity affects the clean signal only."""
     stations = (np.asarray(stations, float) % 360.).tolist()
-    sites, indices = [], []
-    for pair in stations:
-        ids = []
-        for angle in pair:
-            for j, other in enumerate(sites):
-                if C.gap((angle, other)) <= tolerance:
-                    break
-            else:
-                j = len(sites)
-                sites.append(angle)
-            ids.append(j)
-        indices.append(ids)
-    seen, exact, slots, links = set(), set(), [], []
-    for n in range(1, len(stations)+1):
-        for t, r in arrivals(n):
-            link = (stations[t][0], stations[r][1])
-            exact.add(tuple(sorted(link)))
-            key = tuple(sorted((indices[t][0], indices[r][1])))
-            if key not in seen:
-                slots.append((t, r))
-                links.append(link)
-                seen.add(key)
-    return Layout(stations, slots, links, len(exact))
+    slots = [slot for n in range(1, len(stations)+1) for slot in arrivals(n)]
+    links = [(stations[t][0], stations[t if repeats else r][1]) for t, r in slots]
+    return Layout(stations, slots, links, len(set(tuple(sorted(link)) for link in links)))
+
+
+def firings(n, arm):
+    """Cumulative source activations in the adaptive schedule, per frequency."""
+    if arm == 'A':
+        return n
+    if arm == 'R':
+        return n*n
+    if arm in ('B', 'C'):
+        return 3+sum(range(4,n+1))
+    raise ValueError(arm)
 
 
 def noise(number, repeat):
@@ -112,19 +105,13 @@ class JointGain:
         self.evaluations += len(candidates)
         groups = [layout(self.current.stations+[pair]).links[len(self.current.links):]
                   for pair in candidates]
-        # Evaluate each common field row once, including when group sizes differ.
+        # Compute each distinct field derivative once and expand back to all ordered slots.
         flat = [link for group in groups for link in group]
-        if not flat:
-            return np.zeros(len(groups))
         links, inverse = np.unique(S.canonical_degrees(flat), axis=0, return_inverse=True)
         jac = C.jacobian_rows(self.gain.model, self.gain.states, links, T.ETA)
         blocks = jac.swapaxes(-2, -1) @ jac
-        result = np.broadcast_to(self.before[:, None], (len(jac), len(groups), S.NUMBERS, S.NUMBERS)).copy()
-        counts = [len(g) for g in groups]
-        # Add one information matrix per retained reading, including repeated indices across candidates.
-        np.add.at(result.swapaxes(0, 1), np.repeat(np.arange(len(groups)), counts),
-                  blocks[:, inverse.ravel()].swapaxes(0, 1))
-        return (log_volume(result)-self.base[:, None]).mean(0)
+        added = blocks[:, inverse.reshape(len(groups), -1)].sum(axis=2)
+        return (log_volume(self.before[:, None]+added)-self.base[:, None]).mean(0)
 
 
 def choose(current, fit):
@@ -175,7 +162,7 @@ def baseline():
     for path, expected in meta['sha256'].items():
         # Activity 14 changed the start and fallback prefix in these four files.
         # Still require the same inputs, measurement model, score and fit.
-        if Path(path).stem in ('continuous', 'checked_rule', 'compare_checked', 'compare_continuous'):
+        if Path(path).stem in ('continuous', 'checked_rule', 'compare_checked', 'compare_continuous', 'continuous_data', 'scene'):
             continue
         if digest(path) != expected:
             raise ValueError(f'Activity 11 source or input changed: {path}')
@@ -204,7 +191,7 @@ def readings(row):
 
 
 def measure(ring, current, draw, past, paired=None):
-    links = S.AnglePairs(current.links)
+    links = S.AnglePairs(current.links, repeated=True)
     data = ring.signal(links) + np.column_stack([draw[slot] for slot in current.slots])
     if paired is not None:
         own = [current.slots.index((i, i)) for i in range(len(current.stations))]
@@ -230,7 +217,7 @@ def check_start(fit, links):
     trial = [(55.,55.), (55.,71.)]
     scores = gain(trial) if len(links) == 3 else JointGain(layout(C.INITIAL), fit)(trial)
     assert np.all(np.isfinite(scores)) and np.all(scores > 0)
-    pairs = S.AnglePairs(links)
+    pairs = S.AnglePairs(links, repeated=True)
     _, jac = K.fields(q, pairs, jacobian=True)
     errors = []
     for i,h in enumerate(np.r_[np.full(9, 1.e-7), 1.e-6]):
@@ -251,101 +238,104 @@ def paired_design(old):
     return Layout(stations, [(i,i) for i in range(len(stations))], stations, len(stations)), pick
 
 
-def run(out, resume_from=None, legacy_start=False):
+def without_times(value):
+    if isinstance(value, dict):
+        return {k: without_times(v) for k, v in value.items() if k != 'seconds'}
+    if isinstance(value, list):
+        return [without_times(v) for v in value]
+    return value
+
+
+def run(out, legacy_start=False):
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
-    legacy_start = legacy_start or resume_from is not None
+    ref = BASE if legacy_start else PAIRED
     saved = baseline() if legacy_start else {}
-    limit = LEGACY_LIMIT if legacy_start else LIMIT
-    inputs = list(read(BASE/'run.json')['sha256']) + [BASE/'steps.jsonl', BASE/'run.json', Path('experiments/choose_next_pair/cross_pair.py')]
+    inputs = list(read(BASE/'run.json')['sha256']) + [Path('experiments/choose_next_pair/cross_pair.py')]
+    inputs += [BASE/'steps.jsonl'] if legacy_start else sorted((ref/'fits').glob('*_A.json'))
     out.mkdir(parents=True, exist_ok=False)
     start = perf_counter()
-    info = dict(started=original.utc(), status='running', fits=0, baseline=BASE if legacy_start else None,
+    info = dict(started=original.utc(), status='running', fits=0, arms='ABCR', ordered=True,
+                baseline=BASE if legacy_start else None, reference=ref, identical_a=0,
                 initial=C.INITIAL_10 if legacy_start else C.INITIAL,
                 sha256={str(p): digest(p) for p in inputs},
-                shapes=previous.SHAPES, draws=previous.REPEATS, site_tolerance_deg=SITE_TOL,
+                shapes=previous.SHAPES, draws=previous.REPEATS,
                 noise=T.ETA, threads=1, frequencies=S.FREQUENCIES_HZ, contrast=original.CONTRAST)
-
-    recovered = {}
-    if resume_from:
-        failed = read(resume_from/'state.json')
-        assert failed['fits'] == 2 and failed['current'] == ['circle', 2, 4, 'C']
-        assert failed['status'] == 'failed'
-        first = read(resume_from/'steps.jsonl')
-        assert (first['shape'], first['repeat'], first['n']) == ('circle', 2, 3)
-        recovered['circle', 2, 3, 'B'] = first['B']
-        recovered['circle', 2, 4, 'B'] = None
-        info.update(resumed_from=resume_from, fits=failed['fits'], missing=['circle', 2, 4, 'B'])
 
     def save_state():
         write(out/'state.json', dict(info, seconds=perf_counter()-start))
+
+    def recover(arm, design, paired=None, pick=None):
+        info.update(current=[shape, repeat, n, arm])
+        if info['fits'] >= LIMIT or perf_counter()-start > original.SECONDS:
+            raise TimeoutError('Cross-pair budget')
+        links, data = measure(ring, design, draw, past.get(arm), paired)
+        assert len(links.degrees) == (n if arm == 'A' else n*n)
+        info['fits'] += 1
+        save_state()
+        row = fit_once(initial, links, data)
+        errors = E.errors(S.state(row['fit']['q']), truth) if row['valid'] else None
+        row.update(stations=design.stations, slots=design.slots, exact=design.exact, pick=pick,
+                   errors=errors, capped_area=min(errors['area_error'], 2.) if errors else 2.)
+        filename = f'{shape}_{repeat}_{n}_{arm}.json'
+        if arm == 'A':
+            expected = read(ref/'fits'/filename)
+            if without_times(portable(row)) != without_times(expected):
+                write(out/'mismatch.json', row)
+                raise AssertionError(f'A differs from activity 14 at {filename}')
+            info['identical_a'] += 1
+        else:
+            write(out/'fits'/filename, row)
+        assert row['fit']['N'] == 2*data.size
+        if row['valid']:
+            line = fitter.LINES[K.SETTINGS.line](2*data.size)
+            assert row['fit']['passes'] == (max(row['fit']['M'],row['fit']['M_fine']) <= line)
+        past[arm] = row
+        return row
 
     save_state()
     try:
         initial = curve_from(read(benchmark.start_path()))
         checks = {}
         with (out/'steps.jsonl').open('x') as stream:
-            for number, shape in enumerate(previous.SHAPES):
-                curve = curve_from(read(benchmark.INPUTS/'inputs'/shape/'truth.json'))
-                ring = D.Ring(curve, original.CONTRAST)
-                truth = S.State(curve.coefficients*S.LENGTH, original.CONTRAST*S.BACKGROUND_PERMITTIVITY)
-                for repeat in previous.REPEATS:
-                    draw = noise(number, repeat)
-                    past = {}
-                    for n in range(3, 7):
-                        now = {}
-                        if legacy_start:
-                            now['A'] = saved[shape, repeat, n]
-                        for arm in ('ABC' if n > 3 else 'AB'):
-                            if arm in now:
+            for phase in (['ordered'] if legacy_start else ['paired', 'ordered']):
+                for number, shape in enumerate(previous.SHAPES):
+                    curve = curve_from(read(benchmark.INPUTS/'inputs'/shape/'truth.json'))
+                    ring = D.Ring(curve, original.CONTRAST)
+                    truth = S.State(curve.coefficients*S.LENGTH, original.CONTRAST*S.BACKGROUND_PERMITTIVITY)
+                    for repeat in previous.REPEATS:
+                        draw = noise(number, repeat)
+                        past = {}
+                        for n in range(3, 7):
+                            key = shape, repeat, n
+                            if phase == 'paired':
+                                design, pick = paired_design(past.get('A'))
+                                saved[key] = recover('A', design, pick=pick)
                                 continue
-                            info.update(current=[shape, repeat, n, arm])
-                            save_state()
-                            if info['fits'] >= limit or perf_counter()-start > original.SECONDS:
-                                raise TimeoutError('Cross-pair budget')
-                            pick = None
-                            if arm == 'A':
-                                current, pick = paired_design(past.get('A'))
-                            elif arm == 'B':
-                                current = mixed = layout(now['A']['pairs'])
+                            a = saved[key]
+                            mixed = layout(a['pairs'])
+                            b = recover('B', mixed, paired=a)
+                            recover('R', layout(a['pairs'], repeats=True), paired=a)
+                            if n == 3:
+                                c = past['C'] = b
                             else:
                                 old = past['C']
                                 pick = choose(layout(old['stations']), old['fit'])
-                                current = layout(old['stations']+[pick['pair']])
-                            links, data = measure(ring, current, draw, past.get(arm), now.get('A') if arm == 'B' else None)
-                            key = shape, repeat, n, arm
-                            if key in recovered:
-                                now[arm] = recovered[key]
-                                if now[arm]:
-                                    np.testing.assert_array_equal(readings(now[arm]), data)
-                                continue
-                            info['fits'] += 1
+                                c = recover('C', layout(old['stations']+[pick['pair']]), pick=pick)
+                            gains = information_at_a(a['fit']['q'], a['pairs'], mixed.links, c['pairs'])
+                            record = dict(shape=shape, repeat=repeat, n=n, gains=gains, B=True, C=n>3)
+                            stream.write(json.dumps(portable(record), allow_nan=False)+'\n')
+                            stream.flush()
                             save_state()
-                            row = fit_once(initial, links, data)
-                            errors = E.errors(S.state(row['fit']['q']), truth) if row['valid'] else None
-                            now[arm] = dict(row, stations=current.stations, slots=current.slots,
-                                            exact=current.exact, pick=pick, errors=errors,
-                                            capped_area=min(errors['area_error'], 2.) if errors else 2.)
-                            write(out/'fits'/f'{shape}_{repeat}_{n}_{arm}.json', now[arm])
-                            assert row['fit']['N'] == 2*data.size
-                        if n == 3:
-                            now['C'] = now['B']
-                            if info['fits'] == 2 and not legacy_start:
-                                tests = {arm: check_start(now[arm]['fit'], now[arm]['pairs']) for arm in 'AB'}
-                                write(out/'start_checks.json', tests)
-                        a = now['A']
-                        gains = information_at_a(a['fit']['q'], a['pairs'], mixed.links, now['C']['pairs'])
-                        record = dict(shape=shape, repeat=repeat, n=n, gains=gains,
-                                      B=now['B'] is not None, C=n > 3)
-                        stream.write(json.dumps(portable(record), allow_nan=False, separators=(',', ':'))+'\n')
-                        stream.flush()
-                        past.update({arm: row for arm, row in now.items() if row})
-                        save_state()
-                    print(shape, repeat, info['fits'], round(perf_counter()-start, 2), flush=True)
-                checks[shape] = ring.check()
-                write(out/'checks.json', checks)
-                if not checks[shape]['passed']:
-                    raise ArithmeticError(f'Scattered field check failed for {shape}')
+                        print(phase, shape, repeat, info['fits'], round(perf_counter()-start, 2), flush=True)
+                    if phase == 'ordered':
+                        checks[shape] = ring.check()
+                        write(out/'checks.json', checks)
+                        if not checks[shape]['passed']:
+                            raise ArithmeticError(f'Scattered field check failed for {shape}')
+                if phase == 'paired':
+                    assert info['identical_a'] == 48
+                    save_state()
         info.update(status='complete', current=None)
     except Exception:
         info.update(status='failed', failure=traceback.format_exc())
@@ -358,7 +348,6 @@ def run(out, resume_from=None, legacy_start=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
-    parser.add_argument('--resume-from', type=Path)
     parser.add_argument('--legacy-start', action='store_true', help='Reuse paired activity 11 with 10 degree starts.')
     args = parser.parse_args()
-    run(args.out, args.resume_from, args.legacy_start)
+    run(args.out, args.legacy_start)

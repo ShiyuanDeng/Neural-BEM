@@ -76,7 +76,7 @@ clustered near 205° to 210°. The median gap in C was 1.89°. Lines follow the 
 
 ![Positions in both draws with 0° starting gaps](figures/angles.png)
 
-**Fourteen of C's choices were only 0.0016° to 0.0031° apart.** The [duplicate rule](../../../../experiments/choose_next_pair/cross_pair.py#L46)
+**Fourteen of C's choices were only 0.0016° to 0.0030° apart.** The [duplicate rule](../../../../experiments/choose_next_pair/cross_pair.py#L46)
 merges sites within 0.001°. Moving just outside that threshold turns three reciprocal twins
 with the starting sites into three extra independent readings. At pair four this changes ten
 links to thirteen. The abrupt score change can favour a tiny split. These cases provide weak
