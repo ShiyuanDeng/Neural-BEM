@@ -13,7 +13,8 @@ from . import rules as R
 from . import scene as S
 
 ARMS = ('grid', 'rotate', 'free')
-INITIAL = ((0., 10.), (120., 130.), (240., 250.))
+INITIAL = ((0., 0.), (120., 120.), (240., 240.))
+INITIAL_10 = ((0., 10.), (120., 130.), (240., 250.))
 GRID = S.all_pairs(2) * (360. / S.ANGLES)
 SITES = np.arange(0., 360., 10.)
 

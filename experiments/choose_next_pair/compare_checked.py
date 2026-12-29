@@ -43,7 +43,7 @@ def select(policy, previous):
                 reason='original')
 
 
-def histories(initial, measure, deadline):
+def histories(initial, measure, deadline, starting=C.INITIAL):
     """Do not pass labels, truth or pending readings to the selector or fit. Reuse full prefixes."""
     cache = {}
 
@@ -66,7 +66,7 @@ def histories(initial, measure, deadline):
         cache[key] = dict(row, fit_id=len(cache), reused=False)
         return cache[key]
 
-    first = prefix(C.INITIAL)
+    first = prefix(starting)
     yield dict(first, policy='shared', n=3)
     for policy in POLICIES:
         previous = first
@@ -144,7 +144,8 @@ def summary(rows):
                 choices=sum('pick' in x for x in rows))
 
 
-def run(out):
+def run(out, legacy_start=False):
+    starting = C.INITIAL_10 if legacy_start else C.INITIAL
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     started = perf_counter()
@@ -154,7 +155,7 @@ def run(out):
     files = [Path(__file__).with_name(s+'.py') for s in sources]+[G.LAYOUT, B.start_path(), *inputs.values()]
     out.mkdir(parents=True, exist_ok=False)
     info = dict(started=original.utc(), status='running', shapes=SHAPES, repeats=REPEATS, contrast=original.CONTRAST,
-                policies=POLICIES, noise=T.ETA, frequencies_hz=S.FREQUENCIES_HZ, initial=C.INITIAL, fixed=G.FIXED,
+                policies=POLICIES, noise=T.ETA, frequencies_hz=S.FREQUENCIES_HZ, initial=starting, fixed=G.FIXED_10 if legacy_start else G.FIXED,
                 halvings=G.HALVINGS, duplicate_tolerance=G.DUPLICATE, margin=MARGIN, cpu_threads=1, workers=0,
                 trace=D.TRACE, refined=D.REFINED, nodal=D.NODAL, warmup_trace=T.TRACE_CUTOFF, fit_nodes=D.FIT.nodes,
                 sha256={str(p.relative_to(B.ROOT)): digest(p) for p in files})
@@ -169,7 +170,7 @@ def run(out):
                 truth = S.State(curve.coefficients*S.LENGTH, original.CONTRAST*S.BACKGROUND_PERMITTIVITY)
                 for repeat in REPEATS:
                     draw = D.noise(number, repeat)
-                    for step in histories(initial, lambda pairs: ring.measure(pairs, draw), started+original.SECONDS):
+                    for step in histories(initial, lambda pairs: ring.measure(pairs, draw), started+original.SECONDS, starting):
                         errors = E.errors(S.state(step['fit']['q']), truth) if step['valid'] else None
                         row = dict(step, shape=shape, repeat=repeat, errors=errors,
                                    capped_area=min(errors['area_error'], 2.) if errors else 2.)
@@ -195,4 +196,6 @@ def run(out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
-    run(parser.parse_args().out)
+    parser.add_argument('--legacy-start', action='store_true', help='Use the original 10 degree starting gaps.')
+    args = parser.parse_args()
+    run(args.out, args.legacy_start)

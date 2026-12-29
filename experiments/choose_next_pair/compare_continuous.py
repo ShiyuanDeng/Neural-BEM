@@ -41,9 +41,9 @@ def fit_row(initial, pairs, data):
                 pairs=pairs.degrees.tolist(), real=data.real, imag=data.imag)
 
 
-def measure_path(initial, measure, deadline):
+def measure_path(initial, measure, deadline, starting=C.INITIAL):
     """A common fit at n=3, followed by one history per arm. No truth or error measure here."""
-    initial_pairs = S.AnglePairs(C.INITIAL)
+    initial_pairs = S.AnglePairs(starting)
     first = fit_row(initial, initial_pairs, measure(initial_pairs))
     yield dict(first, arm='shared', n=3)
     for arm in C.ARMS:
@@ -105,7 +105,8 @@ def summary(rows):
                 fits=sum('fit' in x for x in rows), choices=sum('pick' in x for x in rows))
 
 
-def run(out):
+def run(out, legacy_start=False):
+    starting = C.INITIAL_10 if legacy_start else C.INITIAL
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     started = perf_counter()
@@ -114,7 +115,7 @@ def run(out):
     inputs = {s: B.INPUTS/'inputs'/s/'truth.json' for s in SHAPES}
     paths = [Path(__file__).with_name(f'{s}.py') for s in sources]+[B.start_path(), *inputs.values()]
     run_info = dict(started=utc(), status='running', shapes=SHAPES, repeats=REPEATS, contrast=CONTRAST,
-                    initial=C.INITIAL, arms=C.ARMS, frequencies_hz=S.FREQUENCIES_HZ, eta=T.ETA,
+                    initial=starting, arms=C.ARMS, frequencies_hz=S.FREQUENCIES_HZ, eta=T.ETA,
                     cpu_threads=1, workers=0, trace_cutoff=D.TRACE, refined=D.REFINED, nodal=D.NODAL,
                     fit_nodes=D.FIT.nodes, warmup_trace=T.TRACE_CUTOFF, initial_contrast=2.,
                     sha256={str(p.relative_to(B.ROOT)): digest(p) for p in paths})
@@ -129,7 +130,7 @@ def run(out):
                 truth = S.State(curve.coefficients*S.LENGTH, CONTRAST*S.BACKGROUND_PERMITTIVITY)
                 for repeat in range(REPEATS):
                     draw = D.noise(number, repeat)
-                    for step in measure_path(initial, lambda pairs: ring.measure(pairs, draw), started+SECONDS):
+                    for step in measure_path(initial, lambda pairs: ring.measure(pairs, draw), started+SECONDS, starting):
                         errors = E.errors(S.state(step['fit']['q']), truth) if step['valid'] else None
                         row = dict(step, shape=shape, repeat=repeat, errors=errors,
                                    capped_area=min(errors['area_error'], 2.) if errors else 2.)
@@ -156,4 +157,6 @@ def run(out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
-    run(parser.parse_args().out)
+    parser.add_argument('--legacy-start', action='store_true', help='Use the original 10 degree starting gaps.')
+    args = parser.parse_args()
+    run(args.out, args.legacy_start)

@@ -12,6 +12,7 @@ from bem_inverse.io import read, write
 from . import cross_pair as X
 
 DOC = Path('docs/iterations/choose_measurements_actively/12_test_cross_pair_reception')
+ZERO_DOC = DOC.parent/'14_start_with_coincident_sensors'
 COLORS = ['#475569', '#13796b', '#ba4c1c']
 LABELS = ['A   Paired', 'B   Cross, A positions', 'C   Cross, joint placement']
 
@@ -96,7 +97,9 @@ def summary(run, data, gains):
         angles = np.array([p['gap_deg'] for p in picks])
         gaps[arm] = dict(together=sum(angles <= X.SITE_TOL), exact=sum(angles == 0),
                          quantiles=np.percentile(angles,[0,25,50,75,100]), over90=sum(angles>90),
+                         over1=sum(angles>1), near_threshold=sum((angles>X.SITE_TOL)&(angles<=.01)),
                          warnings=sum(t['status'] != 0 for p in picks for t in p['refinements']),
+                         choices_with_warning=sum(any(t['status'] != 0 for t in p['refinements']) for p in picks),
                          fallback=sum(p['reason']=='fallback' for p in picks),
                          seconds=sum(p['seconds'] for p in picks))
     return dict(counts=counts, comparisons=contrasts, gaps=gaps)
@@ -149,11 +152,44 @@ def figures(doc, run, data, result):
     plt.close(fig)
 
 
-def report(out, doc=DOC):
+def compare_starts(run, data, doc):
+    """Match all noise draws and shapes to activity 11's original 10-degree start."""
+    old = X.baseline()
+    cases = [(s,r,n) for s in run['shapes'] for r in run['draws'] for n in range(3,7)]
+    area = np.array([[data[key+('A',)]['capped_area'],old[key]['capped_area']] for key in cases])
+    area = 100*area.reshape(len(run['shapes']),len(run['draws']),4,2)
+    by_shape = area.mean(axis=(1,2))
+    win = int(sum(by_shape[:,0] < by_shape[:,1]))
+    change = area[...,0]-area[...,1]
+    diff = change.mean(axis=1)
+    fig, ax = plt.subplots(figsize=(8.4,4.6))
+    fig.subplots_adjust(left=.19, right=.97, top=.76, bottom=.16)
+    fig.text(.045,.91,'Paired area error with 0° starts compared with 10° starts',fontsize=14,weight='bold')
+    fig.text(.045,.85,'Change in percentage points, averaged over two noise draws. Negative values favour 0°.')
+    limit = max(1.,np.max(abs(diff)))
+    ax.imshow(diff,cmap='BrBG_r',vmin=-limit,vmax=limit,aspect='auto')
+    ax.set_xticks(range(4),['3 pairs','4 pairs','5 pairs','6 pairs'])
+    ax.set_yticks(range(len(diff)),[s.replace('_',' ').capitalize() for s in run['shapes']])
+    ax.tick_params(length=0,pad=9)
+    for (i,j), v in np.ndenumerate(diff):
+        ax.text(j,i,f'{v:+.2f}',ha='center',va='center',weight='bold',
+                color='white' if abs(v)>.55*limit else '#162d3d')
+    fig.savefig(doc/'figures'/'start.png',dpi=160)
+    plt.close(fig)
+    return dict(order=['zero_deg','ten_deg'], by_count=area.mean(axis=(0,1)),
+                by_shape=dict(zip(run['shapes'],by_shape)), mean=by_shape.mean(0),
+                by_shape_change_pp=dict(zip(run['shapes'],diff)), wins=win,
+                promising=win>=4 and change.mean()<0)
+
+
+def report(out):
     run, data, gains = load(out)
     result = summary(run,data,gains)
-    write(out/'summary.json',result)
+    doc = DOC if run.get('baseline') else ZERO_DOC
     figures(doc,run,data,result)
+    if doc == ZERO_DOC:
+        result['starts'] = compare_starts(run,data,doc)
+    write(out/'summary.json',result)
 
 
 if __name__ == '__main__':

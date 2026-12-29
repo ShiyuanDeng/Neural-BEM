@@ -12,14 +12,16 @@ from . import rules as R
 from . import scene as S
 
 LAYOUT = Path(__file__).with_name('fixed_layouts.json')
-FIXED = S.canonical_degrees(np.asarray(json.loads(LAYOUT.read_text())['sequences']['kept'])*(360./S.ANGLES))
+FIXED_10 = S.canonical_degrees(np.asarray(json.loads(LAYOUT.read_text())['sequences']['kept'])*(360./S.ANGLES))
+FIXED = np.vstack((C.INITIAL, FIXED_10[3:]))
 HALVINGS, DUPLICATE = 12, 1.e-6
 
 
 def fixed_pair(measured):
     """The first unused reciprocal pair in the previously saved sequential design."""
-    used = set(map(tuple, S.AnglePairs(measured).degrees))
-    for pair in FIXED:
+    pairs = S.AnglePairs(measured).degrees
+    used = set(map(tuple, pairs))
+    for pair in (FIXED_10 if np.array_equal(pairs[:3], C.INITIAL_10) else FIXED):
         if tuple(pair) not in used:
             return pair.tolist()
     raise ValueError('The saved sequence is exhausted.')

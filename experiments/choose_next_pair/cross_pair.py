@@ -1,4 +1,4 @@
-"""Activity 12. Listen across ring pairs, keeping Tx and Rx roles during placement."""
+"""Activities 12 and 14. Listen across ring pairs, keeping Tx and Rx roles during placement."""
 import argparse
 from dataclasses import dataclass
 import json
@@ -26,7 +26,7 @@ from . import table as T
 BASE = Path('results/active_sensing/2026-12-29_ring_pairs_no_material_limit')
 SITE_TOL = .001  # degrees, for identifying duplicate links only
 GRID = np.array([(t, r) for t in C.SITES for r in C.SITES])
-LIMIT = 84
+LEGACY_LIMIT, LIMIT = 84, 132
 
 
 def arrivals(n):
@@ -170,9 +170,13 @@ def choose(current, fit):
 def baseline():
     meta = read(BASE/'run.json')
     assert meta['status'] == 'complete' and meta['noise'] == T.ETA
-    assert meta['initial'] == np.asarray(C.INITIAL).tolist()
+    assert meta['initial'] == np.asarray(C.INITIAL_10).tolist()
     assert meta['frequencies_hz'] == list(S.FREQUENCIES_HZ) and meta['contrast'] == original.CONTRAST
     for path, expected in meta['sha256'].items():
+        # Activity 14 changed the start and fallback prefix in these four files.
+        # Still require the same inputs, measurement model, score and fit.
+        if Path(path).stem in ('continuous', 'checked_rule', 'compare_checked', 'compare_continuous'):
+            continue
         if digest(path) != expected:
             raise ValueError(f'Activity 11 source or input changed: {path}')
     with (BASE/'steps.jsonl').open() as stream:
@@ -215,14 +219,50 @@ def measure(ring, current, draw, past, paired=None):
     return links, data
 
 
-def run(out, resume_from=None):
+def check_start(fit, links):
+    """Check the first fitted states, their neighbours, and all ten local derivative columns."""
+    assert fit['valid'] and fit['N'] == 10*len(links)
+    q = np.asarray(fit['q'])
+    model = K.model(S.NUMBERS)
+    gain = C.Gain(model, links, q, fit['M'], T.ETA)
+    assert not any(gain.end_problems)
+    assert all(np.linalg.norm(end-q) > 1.e-10 for end in gain.states[1:])
+    trial = [(55.,55.), (55.,71.)]
+    scores = gain(trial) if len(links) == 3 else JointGain(layout(C.INITIAL), fit)(trial)
+    assert np.all(np.isfinite(scores)) and np.all(scores > 0)
+    pairs = S.AnglePairs(links)
+    _, jac = K.fields(q, pairs, jacobian=True)
+    errors = []
+    for i,h in enumerate(np.r_[np.full(9, 1.e-7), 1.e-6]):
+        step = h*np.eye(S.NUMBERS)[i]
+        fd = (K.fields(q+step, pairs)[0]-K.fields(q-step, pairs)[0])/(2*h)
+        errors.append(np.linalg.norm(fd-jac[...,i])/np.linalg.norm(fd))
+    if not np.all(np.array(errors)<.001):
+        raise ArithmeticError(f'Derivative check failed: {errors}')
+    return dict(states=gain.states, scores=scores, relative_errors=errors, largest_relative_error=max(errors))
+
+
+def paired_design(old):
+    if old is None:
+        stations, pick = list(C.INITIAL), None
+    else:
+        pick = previous.select('old_free', old)
+        stations = old['pairs']+[pick['pair']]
+    return Layout(stations, [(i,i) for i in range(len(stations))], stations, len(stations)), pick
+
+
+def run(out, resume_from=None, legacy_start=False):
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
-    saved = baseline()
+    legacy_start = legacy_start or resume_from is not None
+    saved = baseline() if legacy_start else {}
+    limit = LEGACY_LIMIT if legacy_start else LIMIT
+    inputs = list(read(BASE/'run.json')['sha256']) + [BASE/'steps.jsonl', BASE/'run.json', Path('experiments/choose_next_pair/cross_pair.py')]
     out.mkdir(parents=True, exist_ok=False)
     start = perf_counter()
-    info = dict(started=original.utc(), status='running', fits=0, baseline=BASE,
-                sha256={str(p): digest(p) for p in [BASE/'steps.jsonl', BASE/'run.json', Path(__file__)]},
+    info = dict(started=original.utc(), status='running', fits=0, baseline=BASE if legacy_start else None,
+                initial=C.INITIAL_10 if legacy_start else C.INITIAL,
+                sha256={str(p): digest(p) for p in inputs},
                 shapes=previous.SHAPES, draws=previous.REPEATS, site_tolerance_deg=SITE_TOL,
                 noise=T.ETA, threads=1, frequencies=S.FREQUENCIES_HZ, contrast=original.CONTRAST)
 
@@ -253,22 +293,26 @@ def run(out, resume_from=None):
                     draw = noise(number, repeat)
                     past = {}
                     for n in range(3, 7):
-                        a = saved[shape, repeat, n]
                         now = {}
-                        mixed = layout(a['pairs'])
-                        for arm in ('B', 'C') if n > 3 else ('B',):
+                        if legacy_start:
+                            now['A'] = saved[shape, repeat, n]
+                        for arm in ('ABC' if n > 3 else 'AB'):
+                            if arm in now:
+                                continue
                             info.update(current=[shape, repeat, n, arm])
                             save_state()
-                            if info['fits'] >= LIMIT or perf_counter()-start > original.SECONDS:
-                                raise TimeoutError('Activity 12 budget')
+                            if info['fits'] >= limit or perf_counter()-start > original.SECONDS:
+                                raise TimeoutError('Cross-pair budget')
                             pick = None
-                            if arm == 'B':
-                                current = mixed
+                            if arm == 'A':
+                                current, pick = paired_design(past.get('A'))
+                            elif arm == 'B':
+                                current = mixed = layout(now['A']['pairs'])
                             else:
                                 old = past['C']
                                 pick = choose(layout(old['stations']), old['fit'])
                                 current = layout(old['stations']+[pick['pair']])
-                            links, data = measure(ring, current, draw, past.get(arm), a if arm == 'B' else None)
+                            links, data = measure(ring, current, draw, past.get(arm), now.get('A') if arm == 'B' else None)
                             key = shape, repeat, n, arm
                             if key in recovered:
                                 now[arm] = recovered[key]
@@ -286,6 +330,10 @@ def run(out, resume_from=None):
                             assert row['fit']['N'] == 2*data.size
                         if n == 3:
                             now['C'] = now['B']
+                            if info['fits'] == 2 and not legacy_start:
+                                tests = {arm: check_start(now[arm]['fit'], now[arm]['pairs']) for arm in 'AB'}
+                                write(out/'start_checks.json', tests)
+                        a = now['A']
                         gains = information_at_a(a['fit']['q'], a['pairs'], mixed.links, now['C']['pairs'])
                         record = dict(shape=shape, repeat=repeat, n=n, gains=gains,
                                       B=now['B'] is not None, C=n > 3)
@@ -311,5 +359,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--resume-from', type=Path)
+    parser.add_argument('--legacy-start', action='store_true', help='Reuse paired activity 11 with 10 degree starts.')
     args = parser.parse_args()
-    run(args.out, args.resume_from)
+    run(args.out, args.resume_from, args.legacy_start)
