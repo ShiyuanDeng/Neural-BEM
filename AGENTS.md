@@ -4,6 +4,16 @@
   full-access mode. Approving a task or experiment does not cover it.
 - Codex and Claude may share this checkout at once. Check `git status` first
   and stage only your own files, by path.
+- When working in Herdr, the coordinator and each of its direct reports get
+  one workspace each, so the list on the left is the team. A report's own
+  subagents open as split panes inside its workspace; keep one tab per
+  workspace. Use the coordinator the user has already opened or named. If this
+  session cannot open the requested Herdr pane, tell the user. Launch
+  elsewhere only if the user asks.
+- Every Herdr session, the coordinator included, hands off to a fresh one
+  when its context is over 80% used or its next task is unrelated to its
+  chat. At each finished step the coordinator checks all sessions, its own
+  too, and starts the handoff without being asked: `handoffs/README.md`.
 - `/home/drdeng/Neural_SDF_BEM_AD` is the legacy workspace: removed docs,
   results and retired scene sets. Use it for history only.
 
@@ -72,7 +82,8 @@ docs/iterations/
 
 Session handoff notes live in `handoffs/<agent-name>/`, one file per
 session, not in `docs/`. Follow `handoffs/README.md` when your context is
-nearly full, when asked to hand off, or when resuming from a note.
+over 80% used, when your next task is unrelated to your chat, when asked to
+hand off, or when resuming from a note.
 
 # Code and evidence
 

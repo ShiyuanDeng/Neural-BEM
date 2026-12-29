@@ -30,6 +30,7 @@ Hand off at a finished step, when one of these holds:
 - Context use is over 80%: Codex `/status` shows less than 20% left; for
   Claude, the coordinator checks `/context` or the session file. A
   low-context notice or one summary also counts.
+- The next task is unrelated to the current chat.
 - The coordinator or the user asks.
 
 The coordinator checks every agent's context, its own included, at each
