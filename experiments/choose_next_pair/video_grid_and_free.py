@@ -3,17 +3,20 @@
 ``prepare`` reads results/active_sensing/2026-12-29_ring_pairs_no_material_limit/steps.jsonl, scores every pair again on the saved
 fits and stops if a recorded pick does not get its recorded score. It also scores each arm's saved answer on the other
 arm's saved readings. ``render`` draws the videos. No new reading and no new fit is made. The scores need the code of the
-run: commit 7edd73431 with ``source.patch`` from the run folder. Another limit on the contrast changes the nearby shapes.
+run: commit 5bafd63d6. Another limit on the contrast changes the nearby shapes. Every outline is drawn as computed, and
+``prepare`` stops if one crosses itself; ``check`` counts them. ``copies`` makes the posters and the small videos.
 
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.video_grid_and_free prepare --work <folder>
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.video_grid_and_free render --work <folder> [--stills 6 9]
     PYTHONPATH=solvers:. python -m experiments.choose_next_pair.video_grid_and_free page --work <folder> --out <page folder>
+    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.video_grid_and_free check --work <folder>
+    PYTHONPATH=solvers:. python -m experiments.choose_next_pair.video_grid_and_free copies --work <folder of the videos> --out <page folder>/video
 """
 import argparse
 import json
 import os
 import subprocess
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -30,7 +33,8 @@ LENGTH = INTRO+len(COUNTS)*STEP+END
 SURFACE, INK, MUTED, SPINE = '#fcfcfb', '#0b0b0b', '#52514e', '#c9c8c2'
 BLUE, ORANGE, GREEN, AMBER, VIOLET, SAME = '#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#8a5cd1', '#d6246e'
 WAS, NOW = '#cdd5df', '#4b5f78'                                   # the doubt before a pair and expected after it
-ZOOM, RING, REACH, WIDER = 2.2, 30., 47., 6                    # WIDER: the doubt and the nearby shapes are drawn this many times larger
+ZOOM, RING, REACH = 2.2, 30., 47.
+DRAWN, SURE = 1024, 16384                                     # points of a drawn outline, and of the same outline when it is checked for crossings
 WIDE, HIGH, DPI = 1600, 1000, 140                             # the layout; text sizes and positions are in its pixels
 
 
@@ -41,11 +45,20 @@ def middle(pair):
     return ((a+d/2) % 360, d) if d <= 180 else ((b+(360-d)/2) % 360, 360-d)
 
 
+def crosses(z):
+    """Whether the closed outline through the points z crosses or touches itself."""
+    import shapely
+    return not shapely.LinearRing(np.column_stack((z.real, z.imag))).is_simple
+
+
 # --- data -------------------------------------------------------------------------------------------------------------
 def prepare_shape(job):
     shape, run = job
     import torch
+    import shapely
     from scipy.linalg import eigh
+    from scipy.spatial import cKDTree
+    from scipy.stats import chi2
     torch.set_num_threads(2)
     from experiments.benchmark import scenes
     from experiments.quantify_shape_uncertainty import family as F
@@ -58,8 +71,40 @@ def prepare_shape(job):
     dense = np.column_stack((ANGLE[one], ANGLE[two])).astype(float)
     site = np.arange(0, 360, 2.)
 
-    def curve(q):
-        return 100*S.state(np.asarray(q)).points(256)
+    def curve(q, count=DRAWN):
+        """The outline in cm. No outline is drawn that crosses itself, as drawn or with many more points."""
+        z = 100*S.state(np.asarray(q)).points(count)
+        if crosses(z) or crosses(100*S.state(np.asarray(q)).points(SURE)):
+            raise ValueError(f'{shape}: an outline crosses itself.')
+        return z
+
+    waves = 100*np.exp(1j*np.outer(2*np.pi*np.arange(DRAWN)/DRAWN, F.STORED))@F.directions(S.FAMILY)     # cm of each point for one unit of each outline number
+
+    def across(q, A):
+        """One sd of doubt across the outline in cm, at each drawn point."""
+        speed = np.exp(1j*np.outer(2*np.pi*np.arange(DRAWN)/DRAWN, F.STORED))@(1j*F.STORED*S.state(q).coefficients)
+        moves = (np.conj(-1j*speed/np.abs(speed))[:, None]*waves).real
+        return np.sqrt(np.einsum('sp,pq,sq->s', moves, np.linalg.inv(A.T@A+np.diag(1/R.PRIOR**2))[:-1, :-1], moves))
+
+    def outwards(q, end):
+        """Signed distance in cm from each drawn point of the fit q to the outline of ``end``, positive where that outline is outside."""
+        z, w = curve(q), curve(end, SURE)
+        far = cKDTree(np.column_stack((w.real, w.imag))).query(np.column_stack((z.real, z.imag)))[0]
+        inside = shapely.contains_xy(shapely.Polygon(np.column_stack((w.real, w.imag))), z.real, z.imag)
+        return np.where(inside, far, -far)
+
+    def both_ways(q, move):
+        """The fit moved each way along ``move`` (the outline numbers), as real outlines: by at most 28% of its size, and by less where the
+        outline would no longer be allowed, with a tenth to spare."""
+        z = 100*S.state(q).points(DRAWN)
+        most, moved = .28*np.abs(z-z.mean()).max()/np.abs(waves@move).max(), []
+        for step in (np.append(move, 0), -np.append(move, 0)):
+            fine = lambda s: S.problem(q+s*step) is None and not crosses(100*S.state(q+s*step).points(SURE))
+            low, high = (most, most) if fine(most) else (0., most)
+            while high-low > .005*most:
+                low, high = ((low+high)/2, high) if fine((low+high)/2) else (low, (low+high)/2)
+            moved.append(curve(q+(low if low == most else .9*low)*step))
+        return np.array(moved)
 
     def doubt(q, A):
         cov = np.linalg.inv(A.T@A+np.diag(1/R.PRIOR**2))
@@ -67,11 +112,10 @@ def prepare_shape(job):
         return [float(1e3*np.median(np.sqrt(np.einsum('sp,pq,sq->s', moves, cov[:-1, :-1], moves)))), float(100*np.sqrt(cov[-1, -1]))]
 
     def outline(q, A):
-        """The fit in cm at 512 points, its outward normals, and the doubt (one sd, cm) along them."""
-        speed = F._velocity(q, S.FAMILY, F.NODES)
+        """The fit in cm at 512 points and the doubt (one sd, cm) across it: for the numbers, not for drawing."""
         cov = np.linalg.inv(A.T@A+np.diag(1/R.PRIOR**2))
         moves = F.normal_moves(q, S.FAMILY)[0]
-        return 100*S.state(q).points(F.NODES), -1j*speed/np.abs(speed), 100*np.sqrt(np.einsum('sp,pq,sq->s', moves, cov[:-1, :-1], moves))
+        return 100*S.state(q).points(F.NODES), 100*np.sqrt(np.einsum('sp,pq,sq->s', moves, cov[:-1, :-1], moves))
 
     def off(z):
         """Median distance in mm from the points z of a fit to the true outline."""
@@ -107,13 +151,12 @@ def prepare_shape(job):
                 alone = float(.5*np.log1p(cut).sum())
                 if abs(alone-float(R.information(gain.past[0], extra[None])[0])) > 1e-6:
                     raise ValueError('The ten axes do not add up to the score of the fit.')
-                z, normal, sd = outline(q, gain.past[0])
-                # How far each nearby shape moves the outline outwards, in cm, to first order like the band; and its true largest distance.
-                ends = np.array([100*F.normal_moves(q, S.FAMILY)[0]@(e-q)[:-1] for e in gain.states[1:]])
+                z, sd = outline(q, gain.past[0])
                 away = max(np.abs(100*S.state(e).points(4096)-z[:, None]).min(1).max() for e in gain.states[1:])
                 steps.append(dict(shape=shape, repeat=repeat, arm=arm, n=n, pair=pick['pair'], score=pick['gain'], gap=abs(again-pick['gain']),
                                   doubt=[doubt(q, gain.past[0]), doubt(q, np.vstack((gain.past[0], extra)))],
                                   left=float(np.exp(-alone)), alone=alone, near=float(10*away), contrast=[float(np.exp(e[-1])/S.BACKGROUND_PERMITTIVITY) for e in gain.states], halved=int(gain.halved),
+                                  near_misfit=[misfit(e, before) for e in gain.states[1:]], allowed=float(chi2.ppf(.95, len(gain.past[0]))),
                                   sd=float(10*np.median(sd)), off=off(z),
                                   error=[100*before['errors']['area_error'], 100*after['errors']['area_error']],
                                   passes=[before['fit']['passes'], after['fit']['passes']], misfit=before['fit']['M'],
@@ -129,13 +172,14 @@ def prepare_shape(job):
                     arrays[key+'_ends'] = np.array([curve(e) for e in gain.states[1:]])
                     arrays[key+'_pairs'] = np.array(before['pairs']+[pick['pair']])
                     arrays[key+'_width'] = 1/np.sqrt(1+cut)
-                    arrays[key+'_axes'] = (F.normal_moves(q, S.FAMILY)[0]@axes[:-1, :2]).T
-                    arrays[key+'_line'], arrays[key+'_normal'], arrays[key+'_sd'], arrays[key+'_ends_move'] = z, normal, sd, ends
-                    arrays[key+'_sd_next'] = outline(q, np.vstack((gain.past[0], extra)))[2]
+                    arrays[key+'_axes'] = np.array([both_ways(q, axes[:-1, k]) for k in (0, 1)])
+                    arrays[key+'_away'] = np.array([outwards(q, e) for e in gain.states[1:]])
+                    arrays[key+'_sd'], arrays[key+'_sd_next'] = across(q, gain.past[0]), across(q, np.vstack((gain.past[0], extra)))
                     if n == COUNTS[-1]:                                  # the doubt left around the last fit
                         last = np.array(after['fit']['q'])
                         A = C.jacobian_rows(model, last, after['pairs'], T.ETA).reshape(-1, S.NUMBERS)
-                        arrays[f'{arm}_{n+1}_line'], arrays[f'{arm}_{n+1}_normal'], arrays[f'{arm}_{n+1}_sd'] = z, normal, sd = outline(last, A)
+                        arrays[f'{arm}_{n+1}_before'], arrays[f'{arm}_{n+1}_sd'] = curve(last), across(last, A)
+                        z, sd = outline(last, A)
                         ending = dict(shape=shape, repeat=repeat, arm=arm, sd=float(10*np.median(sd)), off=off(z))
                         endings.append(ending)
                 before = after
@@ -145,7 +189,7 @@ def prepare_shape(job):
 
 def prepare(run, work):
     work.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(len(SHAPES)) as pool:
+    with ProcessPoolExecutor(4) as pool:
         done = list(pool.map(prepare_shape, [(s, str(run)) for s in SHAPES]))
     for shape, arrays, *_ in done:
         np.savez_compressed(work/f'{shape}.npz', **arrays)
@@ -185,19 +229,38 @@ def px(size):
     return .72*size                                                      # text size in pixels of the layout
 
 
+def band(z, sd, size=np.inf):
+    """The band of doubt around the outline z: every point closer to it than the doubt there, cut to a square window around 0.
+    It is a union of discs, so it is a region with a clean edge even where the doubt is larger than the bend of the outline."""
+    import shapely
+    turn = np.exp(1j*np.linspace(0, 2*np.pi, 48, endpoint=False))
+    discs = z[:, None]+sd[:, None]*turn
+    near = np.flatnonzero(((np.abs(z.real) < 1.2*size+sd) & (np.abs(z.imag) < 1.2*size+sd)))
+    if not len(near):
+        return shapely.Polygon()
+    spots = np.concatenate((discs, np.roll(discs, -1, 0)), 1)[near]
+    region = shapely.union_all(shapely.convex_hull(shapely.multipoints(np.stack((spots.real, spots.imag), -1))))
+    return region if np.isinf(size) else region.intersection(shapely.box(-size, -size, size, size))
+
+
 class Film:
     def __init__(self, shape, work):
         self.shape, self.data = shape, dict(np.load(work/f'{shape}.npz'))
         steps = [s for s in json.loads((work/'steps.json').read_text())['steps'] if s['shape'] == shape and s['repeat'] == DRAW]
         self.steps = {(s['arm'], s['n']): s for s in steps}
         self.endings = {e['arm']: e for e in json.loads((work/'steps.json').read_text())['endings'] if e['shape'] == shape}
-        around = []                                                      # one window for the close-ups of the whole film
-        for name in (f'{a}_{n}' for a in ARMS for n in (*COUNTS, 7)):
-            line, move = self.data[name+'_line'], WIDER*self.data[name+'_sd']*self.data[name+'_normal']
-            around += [line+move, line-move]+[line+WIDER*e*self.data[name+'_normal'] for e in self.data.get(name+'_ends_move', [])]
-        around = np.concatenate(around)
-        low, high = (f(around.real)+1j*f(around.imag) for f in (np.min, np.max))
-        self.window = (low+high)/2, .52*max((high-low).real, (high-low).imag)
+        # The close-up of each fit is where its doubt is largest, and as wide as the largest doubt of the film needs. The plot along the outline
+        # is scaled to the part outside the close-up, so a spike of doubt inside it may leave the plot. Both scales hold for the whole film.
+        names = [f'{a}_{n}' for a in ARMS for n in (*COUNTS, 7)]
+        outline, sd = ({name: self.data[name+part] for name in names} for part in ('_before', '_sd'))
+        self.middle = {name: int(np.argmax(sd[name])) for name in names}
+        self.window = max(.3, 1.3*max(v.max() for v in sd.values()))
+        self.shown, far = {}, []
+        for name in names:
+            z = outline[name]-outline[name][self.middle[name]]
+            self.shown[name] = np.maximum(np.abs(z.real), np.abs(z.imag)) < self.window
+            far.append(max(v[~self.shown[name]].max() for v in (sd[name], *np.abs(self.data.get(name+'_away', sd[name][None])))))
+        self.far = 1.1*max(far)
         maps = {n: [self.data[f'{a}_{n}_dense'] for a in ARMS] for n in COUNTS}
         self.top, self.low = ({n: float(f([f(m) for m in maps[n]])) for n in COUNTS} for f in (np.max, np.min))
 
@@ -259,39 +322,76 @@ def frame(figure, film, state):
 
 
 def doubts(film, arm, left, state, place, say, plt):
-    """The lower row: the doubt on the outline in physical size, its ellipsoid on the two axes that shrink most, and all ten axes."""
-    from matplotlib.collections import PolyCollection
-    from matplotlib.colors import to_rgb
+    """The lower row: the doubt on the outline in millimetres, its ellipsoid on the two axes that shrink most, and all ten axes."""
+    from matplotlib.patches import PathPatch, Rectangle
+    from matplotlib.path import Path as Line
+    from shapely.geometry.polygon import orient
     n, scored, placed, wave, refit, final = state
     data, key, step = film.data, f'{arm}_{n}', film.steps[arm, n]
     old, fade = 1-refit, scored*(1-refit)
     closed = lambda z: np.append(z, z[0])
+    size, far = film.window, 10*film.far
 
-    def band(ax, name, sd, color, alpha, order):
-        z, move = data[name+'_line'], WIDER*sd*data[name+'_normal']
-        out, back = closed(z+move), closed(z-move)
-        quads = np.stack((out[:-1], out[1:], back[1:], back[:-1]), axis=1)       # piece by piece: no holes where the band folds over a corner
-        under = np.array(to_rgb(SURFACE if order == 1 else WAS))
-        ax.add_collection(PolyCollection(np.stack((quads.real, quads.imag), -1), color=under+alpha*(np.array(to_rgb(color))-under), lw=.6, zorder=order))
+    def fill(ax, region, **k):
+        for part in getattr(region, 'geoms', [region]):
+            if part.geom_type == 'Polygon' and not part.is_empty:
+                part = orient(part)
+                ax.add_patch(PathPatch(Line.make_compound_path(*(Line(np.asarray(r.coords), closed=True) for r in (part.exterior, *part.interiors))), lw=0, **k))
 
-    near = place(left+20, 158, 270, 270)
-    centre, size = film.window
-    near.axis('off'), near.set_aspect('equal'), near.set_xlim(centre.real-size, centre.real+size), near.set_ylim(centre.imag-size, centre.imag+size)
-    if old > 0:
-        band(near, key, data[key+'_sd'], WAS, old, 1)
-        if placed > 0:
-            band(near, key, data[key+'_sd']+placed*(data[key+'_sd_next']-data[key+'_sd']), NOW, placed*old, 2)
-        for end in data[key+'_ends_move']:
-            z = closed(data[key+'_line']+WIDER*end*data[key+'_normal'])
-            near.plot(z.real, z.imag, color=VIOLET, lw=1.6, alpha=.95*fade, zorder=3)
-        z = closed(data[key+'_line'])
-        near.plot(z.real, z.imag, color=AMBER, lw=2.4, alpha=old, zorder=4)
-    if refit > 0:
-        band(near, f'{arm}_{n+1}', data[f'{arm}_{n+1}_sd'], WAS, refit, 1)
-        z = closed(data[f'{arm}_{n+1}_line'])
-        near.plot(z.real, z.imag, color=AMBER, lw=2.4, alpha=refit, zorder=4)
+    # Three views of the same outlines, none of them stretched: a close-up, where it is, and the distances all the way round.
+    near, whole, strip = place(left+28, 276, 156, 156), place(left+204, 336, 96, 96), place(left+62, 170, 238, 74)
+    for ax in (near, whole):
+        ax.set_aspect('equal'), ax.set_xticks([]), ax.set_yticks([]), ax.set_facecolor(SURFACE)
+        for spine in ax.spines.values():
+            spine.set(color=INK, lw=.9)
+    whole.axis('off'), near.set_xlim(-size, size), near.set_ylim(-size, size)
+    strip.set_xlim(0, 1), strip.set_ylim(-far, far), strip.set_xticks([]), strip.set_facecolor(SURFACE)
+    tick = max(v for v in (.1, .2, .5, 1, 2, 5, 10, 20) if v < .85*far)
+    strip.set_yticks((-tick, 0, tick)), strip.set_yticklabels((f'\u2212{tick:g}', '0', f'+{tick:g}'))
+    strip.tick_params(colors=MUTED, labelsize=px(14), length=3, color=SPINE, pad=2)
+    for side, spine in strip.spines.items():
+        spine.set(color=SPINE, visible=side == 'left')
+    # One fit fades out before the next one fades in: two outlines on top of each other would look like one that crosses itself.
+    for name, alpha, now in ((key, max(0, 1-2*refit), True), (f'{arm}_{n+1}', max(0, 2*refit-1), False)):
+        if alpha <= 0:
+            continue
+        most, z = film.middle[name], data[name+'_before']
+        centre, sd = z[most], data[name+'_sd']
+        z = z-centre
+        steps = np.abs(np.diff(closed(z)))                               # the plot has the close-up in its middle and the far side at both ends
+        way = np.append(0, np.cumsum(steps[:-1]))
+        way = (way-way[most])/steps.sum() % 1
+        turned = np.argsort((way+.5) % 1)
+        way = ((way+.5) % 1)[turned]
+        around = lambda v: v[turned]
+        bands = [(sd, WAS, alpha, 1)]
+        if now and placed > 0:
+            bands.append((sd+placed*(data[key+'_sd_next']-sd), NOW, placed*alpha, 2))
+        for wide, colour, strong, order in bands:
+            fill(near, band(z, wide, size), color=colour, alpha=strong, zorder=order)
+            strip.fill_between(way, -10*around(wide), 10*around(wide), color=colour, lw=0, alpha=strong, zorder=order)
+        if now and fade > 0:
+            missing = 0
+            for end, away in zip(data[key+'_ends']-centre, data[key+'_away']):
+                missing += not (np.maximum(np.abs(end.real), np.abs(end.imag)) < size).any()
+                near.plot(closed(end).real, closed(end).imag, color=VIOLET, lw=1.8, alpha=.95*scored*alpha, zorder=3)
+                strip.plot(way, 10*around(away), color=VIOLET, lw=1.4, alpha=.95*scored*alpha, zorder=3)
+            if missing:
+                say(left+204, 319, f'{missing} nearby outside', 14, color=VIOLET, alpha=scored*alpha)
+        near.plot(closed(z).real, closed(z).imag, color=AMBER, lw=2.4, alpha=alpha, zorder=4)
+        whole.plot(closed(z).real, closed(z).imag, color=AMBER, lw=1.6, alpha=alpha, zorder=2)
+        whole.add_patch(Rectangle((-size, -size), 2*size, 2*size, fill=False, ec=INK, lw=1.1, alpha=alpha, zorder=3))
+        strip.fill_between(way, -far, far, where=around(film.shown[name]), color=INK, lw=0, alpha=.07*alpha, zorder=0)
+    strip.plot([0, 1], [0, 0], color=AMBER, lw=2, zorder=4)
+    bar = max(v for v in (.1, .2, .5, 1) if v < 1.1*size)                # a scale bar for the close-up, in cm
+    ruler = place(left+204, 276, 96, 40)
+    ruler.axis('off'), ruler.set_xlim(0, 96), ruler.set_ylim(0, 40)
+    long = 156*bar/(2*size)
+    ruler.plot([0, 0, 0, long, long, long], [10, 2, 6, 6, 2, 10], color=INK, lw=1.4)
+    ruler.text(0, 16, f'{10*bar:g} mm', fontsize=px(15), color=MUTED)
     say(left+28, 462, 'Doubt on the outline', 18, fontweight='bold')
-    say(left+28, 441, f'drawn {WIDER} times larger', 15.5, color=MUTED)
+    say(left+28, 441, 'close-up where it is largest', 15.5, color=MUTED)
+    say(left+28, 253, 'mm out or in, all the way round', 15.5, color=MUTED)
     now = (film.steps[arm, n+1] if n < 6 else film.endings[arm]) if refit >= .5 else step
     say(left+28, 146, f"doubt {now['sd']:.1f} mm, real miss {now['off']:.1f} mm", 15.5, color=MUTED)
 
@@ -314,11 +414,10 @@ def doubts(film, arm, left, state, place, say, plt):
     if fade > 0:                                                         # what each axis does to the outline, at a readable size
         for k, (x, y) in enumerate(((left+526, 212), (left+388, 348))):
             glyph = place(x, y, 68, 68)
-            z, move = data[key+'_line'], data[key+'_axes'][k]
-            move = move/np.abs(move).max()*.28*np.abs(z-z.mean()).max()*data[key+'_normal']
+            z = data[key+'_before']
             glyph.axis('off'), glyph.set_aspect('equal')
-            for side, look in ((1, '-'), (-1, (0, (2, 1.5)))):
-                w = closed(z+side*move)
+            for w, look in zip(data[key+'_axes'][k], ('-', (0, (2, 1.5)))):
+                w = closed(w)
                 glyph.plot(w.real, w.imag, color=NOW, lw=1.3, ls=look, alpha=fade)
             w = closed(z)
             glyph.plot(w.real, w.imag, color=AMBER, lw=1.5, alpha=fade)
@@ -467,37 +566,76 @@ def render(work, out, shapes, stills, workers):
     if stills:
         jobs = [(s, [round(t*FPS) for t in stills], work, work, True) for s in shapes]
     else:
-        parts = np.array_split(np.arange(round(LENGTH*FPS)), max(1, 2*workers//len(shapes)))
+        parts = np.array_split(np.arange(round(LENGTH*FPS)), 4)
         jobs = [(s, part.tolist(), work/f'{s}_{k:02d}.mp4', work, False) for s in shapes for k, part in enumerate(parts)]
     with ProcessPoolExecutor(workers) as pool:
         done = list(pool.map(draw, jobs))
     if stills:
         return
     out.mkdir(parents=True, exist_ok=True)
-    joins = []
-    for s in shapes:                                                     # join the parts and compress once more, all shapes at a time
+
+    def join(s):                                                         # join the parts and compress once more
         listing = work/f'{s}.txt'
         listing.write_text(''.join(f"file '{Path(p).resolve()}'\n" for p, job in zip(done, jobs) if job[0] == s))
-        joins.append(subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(listing), '-c:v', 'libx264', '-crf', '26',
-                                       '-preset', 'slow', '-tune', 'animation', '-g', '240', '-threads', '3', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-                                       str(out/f'grid_and_free_{s}.mp4')]))
-    if any(join.wait() for join in joins):
-        raise RuntimeError('ffmpeg failed.')
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(listing), '-c:v', 'libx264', '-crf', '26',
+                        '-preset', 'slow', '-tune', 'animation', '-g', '240', '-threads', '2', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+                        str(out/f'grid_and_free_{s}.mp4')], check=True)
+
+    with ThreadPoolExecutor(workers) as pool:
+        list(pool.map(join, shapes))
+
+
+def check(work, shapes):
+    """Count the outlines of the films that cross themselves, exactly as drawn. The band is a region; the edges of the whole band are counted."""
+    import shapely
+    total = {}
+    for shape in shapes:
+        data, count = dict(np.load(work/f'{shape}.npz')), {}
+        for name, value in data.items():
+            kind = name.split('_')[-1]
+            if kind in ('truth', 'before', 'after', 'ends', 'axes'):
+                count.setdefault(kind, []).extend(crosses(z) for z in value.reshape(-1, value.shape[-1]))
+            elif kind == 'sd' or name.endswith('sd_next'):
+                z = data[name.split('_sd')[0]+'_before']
+                region = band(z, value)
+                count.setdefault('band edges', []).extend(not r.is_simple for p in getattr(region, 'geoms', [region]) for r in (p.exterior, *p.interiors))
+                if not (region.is_valid and shapely.contains_xy(region.buffer(1e-6), z.real, z.imag).all()):
+                    raise ValueError(f'{shape} {name}: the band does not hold its fit.')
+        for kind, bad in count.items():
+            total.setdefault(kind, []).extend(bad)
+    for kind, bad in total.items():
+        print(f'{kind}: {sum(bad)} of {len(bad)} cross themselves')
+    if any(map(any, total.values())):
+        raise ValueError('An outline of the films crosses itself.')
+
+
+def copies(work, out, shapes):
+    """The posters and the 1280 pixel videos of the page, from the full videos."""
+    out.mkdir(parents=True, exist_ok=True)
+    for s in shapes:
+        film = str(work/f'grid_and_free_{s}.mp4')
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(INTRO+SCORE+1.9), '-i', film, '-frames:v', '1', '-vf', 'scale=1280:-2:flags=lanczos', '-q:v', '3', str(out/f'{s}.jpg')], check=True)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', film, '-vf', 'scale=1280:-2:flags=lanczos', '-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-tune', 'animation',
+                        '-g', '240', '-threads', '4', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(out/f'grid_and_free_{s}.mp4')], check=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('what', choices=('prepare', 'render', 'page'))
+    parser.add_argument('what', choices=('prepare', 'render', 'page', 'check', 'copies'))
     parser.add_argument('--work', type=Path, required=True, help='a folder for the scores, the parts and the stills')
     parser.add_argument('--run', type=Path, default=RUN)
     parser.add_argument('--out', type=Path)
     parser.add_argument('--shapes', nargs='+', choices=SHAPES, default=SHAPES)
     parser.add_argument('--stills', nargs='*', type=float)
-    parser.add_argument('--workers', type=int, default=12)
+    parser.add_argument('--workers', type=int, default=4)
     args = parser.parse_args()
     if args.what == 'prepare':
         prepare(args.run, args.work)
     elif args.what == 'page':
         page(args.run, args.work, args.out or args.work)
+    elif args.what == 'check':
+        check(args.work, args.shapes)
+    elif args.what == 'copies':
+        copies(args.work, args.out, args.shapes)
     else:
         render(args.work, args.out or args.work, args.shapes, args.stills, args.workers)

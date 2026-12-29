@@ -22,12 +22,45 @@ covariance ellipsoid, and whether to plot it in parameter space or as physical s
 - **Ellipsoid, in the space of the ten numbers.** Its volume is what the score counts. It is drawn on the two axes the
   pair shrinks most, turned so that the axes shrink independently. They carry 79% of the gain on average (63% to 92%).
   Bars give the width left on all ten axes, and their product is the volume left.
-- **Band on the outline, in millimetres.** One standard deviation, drawn six times larger, with the nearby shapes at the
-  same enlargement. Its area is not the score, and it leaves out the material.
+- **Band on the outline, in millimetres.** Every point closer to the fit than one standard deviation there. Its area is not
+  the score, and it leaves out the material.
 - **Small outlines** show what each of the two axes does to the shape.
+
+**Close-up redrawn the same day, after the user saw outlines that cross themselves.** The computed shapes were fine; the
+drawing folded them. It kept only the movement across the fit and enlarged it six times.
+
+| Drawn outlines that crossed themselves | Old drawing | Same, without enlargement | Now |
+|---|---:|---:|---:|
+| Nearby shapes | 22 of 72 | 8 of 72 | 0 of 72 |
+| Edges of the doubt band | 40 of 96 | 19 of 96 | 0 of 168 |
+| Small outlines beside the ellipse | 70 of 144 | not tested | 0 of 144 |
+
+- **Now three views, none of them stretched:** a close-up in true proportions where the doubt is largest, a small whole
+  outline that shows where that is, and a plot of the distances in millimetres all the way round.
+- **The nearby and small outlines are the computed ones.** A small outline moves by up to 28% of the shape's size, and by
+  less where it would stop being valid. The band is a filled region, so it has more edges than before and cannot fold.
+- **The fits and the true shapes** do not cross themselves either: 0 of 90. `prepare` stops if a fit, a nearby shape or
+  a small outline crosses itself, at the 1,024 points drawn or at 16,384. `check` counts every outline as drawn.
+- The scores, errors and doubts on the page did not change.
 
 **Doubt is not error.** The median distance from fit to true outline is 0.5 to 1.3 times the median doubt on the circle and
 kite, and 2.7 to 26 times on the other four shapes, whose fits all fail the data check.
+
+## The nearby shapes on the circle are not good alternatives
+
+The true drawing made this visible. The rule steps to the nearby shapes by a straight-line estimate, meant to end at the
+limit of the data check. On the circle that step mostly slides points along the outline, which the estimate counts as
+almost no change. Their mismatch was worked out on the saved readings, with no new fit.
+
+| Six choices each, grid and free | Largest distance from the fit | Mismatch over the check's limit |
+|---|---:|---:|
+| Circle, filmed draw | 2.6 to 10.1 mm | 5 to 593 times |
+| Circle, second draw | 0.7 to 2.3 mm | 0.6 to 4 times |
+| Kite, both draws | 0.9 to 2.1 mm | 1.0 to 1.1 times |
+
+On the other four shapes the fit itself fails the check, and the nearby shapes add at most 13% to its mismatch. So the
+averaged score on the filmed circle includes two shapes that the readings rule out. Whether that changed a choice was not
+tested.
 
 ## Findings from the first version, on the runs with the limit
 
@@ -54,7 +87,8 @@ These counts pool two runs whose fitting code differed slightly. They describe t
 
 ## How it was made
 
-[video_grid_and_free.py](../../../../experiments/choose_next_pair/video_grid_and_free.py): `prepare`, `render`, `page`.
+[video_grid_and_free.py](../../../../experiments/choose_next_pair/video_grid_and_free.py): `prepare`, `check`, `render`,
+`page`, then `copies` for the posters and the small videos.
 `prepare` stops unless every recorded pick gets its recorded score. All 72 matched, to within 3 in a trillion. It needs
-the code of the filmed run: commit `7edd73431` with `source.patch` from the run folder. It also stops unless the ten axes add
+the code of the filmed run: commit `5bafd63d6` or later, with the same scoring code. It also stops unless the ten axes add
 up to the score of the fit alone.
