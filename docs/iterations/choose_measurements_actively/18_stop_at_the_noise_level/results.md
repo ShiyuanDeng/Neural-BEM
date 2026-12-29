@@ -1,6 +1,11 @@
-# From the saved answer, one ladder matched 17 of 21 new rows
+# From the saved answer, the ladder matched 17 of 21 rows across eight histories
 
 29 December 2026 · [Plan](plan.md) · [Review that set the tests](../17_add_frequencies_from_a_circle/review.md#5-one-next-test) · [Run record](../../../../results/active_sensing/2026-12-29_stop_at_the_noise_level/state.json)
+
+**Title corrected after [review](review.md#5-what-to-correct-in-resultsmd).**
+The 21 new rows share readings within eight histories, two draws per shape.
+The reviewer had seen at least one row from each history before choosing
+the paths. Excluding asymmetric, the saved-answer path matched **12 of 16**.
 
 **From the saved answer, 17 of 21 matched. From its circle, 13 of 21
 matched.** Only the first path cleared the planned 15. It kept every
@@ -28,12 +33,17 @@ that range count separately. Selection uses neither this comparison nor truth.
    the saved-answer path lost 0 of 22 all-at-once matches. The circle
    path lost 1 of 11 original ladder matches, C shape draw 3 at four
    pairs. On the 21 the losses were 0 of 11 and 1 of 8.
-3. **The refusal test failed.** From the circle both untouched five-pair
+3. **The circle arm failed the refusal test.** From the circle both untouched five-pair
    peanuts refused all 15 trials in each of the last two stages. Both
    finished at the 10% speed floor. Draw 2 reached 0.711 per value in
    stage two but stalled at 1.506 in stage three. Draw 3 stalled at 1.428
    already in stage two. The stop cannot help a stage that stays above
    1.21. Fitting below the noise cannot explain every trapped search.
+
+   **Corrected after [review](review.md#5-what-to-correct-in-resultsmd).**
+   From the saved answer, both five-pair star draws also refused every
+   trial in the final stage. This arm passed test 3 only because the
+   planned test covered circle, kite, peanut and asymmetric, excluding star.
 
 The two arms each missed more than one shape. The review’s condition for
 returning a two-search decision to the user did not arise. **Side count
