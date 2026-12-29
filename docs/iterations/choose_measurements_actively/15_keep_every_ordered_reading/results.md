@@ -1,47 +1,79 @@
-# Independent noise removed the search warnings and the lead for joint placement
+# Repeats nearly matched cross-reception on circle and kite
 
 29 December 2026. [Plan](plan.md) · [Summary](../../../../results/active_sensing/2026-12-29_ordered_readings/summary.json) · [Fits and readings](../../../../results/active_sensing/2026-12-29_ordered_readings/fits/)
 
-**Keep the paired placement rule as the reference.** On six shapes with two noise draws,
-listening across pairs helped at the earlier counts. Once B and C had the same number of
-readings and firings, choosing positions for joint gain gave higher mean area error at four,
-five and six pairs. The warning count in C fell from 21 of 36 choices to zero.
+**Corrected after [review by reviewer-fable](review.md) on 29 December 2026** (commit
+`22d6f602d`). The saved fits are unchanged. The tables now separate the two shapes the
+fit can draw from the other four. Keep paired placement as the reference.
 
-Three connected pairs still lost to six ordinary pairs on every shape mean. At six pairs
-the lowest mean error came from repeated paired readings, which required the most firings.
+- On circle and kite, repeating paired readings recovered about **87%** of the area
+  improvement from cross-reception. Across all six the share is too unstable to tell
+  a fifth from all of it.
+- **Joint placement showed no advantage** at equal reading and firing counts.
+  Star accounted for most of its deficit. Search warnings fell from 21 of 36 to zero.
+- **More readings cannot supply missing shape detail.** The ten-number family cannot
+  draw peanut, star, asymmetric or C shape. Their fits cannot pass by adding readings
+  alone under these conditions. Whether the readings suffice with a wider family is open.
+
+## What the fit could draw
+
+The [outline check](review_check.txt) used the known curves without measurement noise.
+Missing plus excess area on the nearest outlines was **11.6%** of the true area on peanut, **31.0%** on
+star, **11.7%** on asymmetric and **18.6%** on C shape. Circle and kite were exact.
+The drawing errors give no lower bound on measured misfit.
+
+In the [review's 72 checks](review_check.py), the true field with its noise passed every
+time. All 48 fits on the other four shapes failed. In 7 of those 48 another saved answer
+for the same shape and draw matched the readings better. Even the best saved alternatives
+were at least 3.8 times over the limit. The search sometimes stalled too. The review
+did not establish a global minimum or test other noise levels.
 
 ## Recovery at each count
 
-All runs here start with 0° gaps. A is the original paired rule. B listens across pairs at A's
+All arms start with 0° gaps. A takes one reading per pair. B listens across pairs at A's
 positions. C places pairs for joint gain. R repeats A's readings with fresh noise.
-Entries show mean area error followed by mean absolute relative contrast error. Lower is better.
+Each cell gives **mean area error, mean absolute relative contrast error** over both
+draws of each shape. Lower is better. “Other four” means peanut, star, asymmetric and C shape.
 
-| Pairs | A paired | B cross at A | C joint | R repeat A |
-|---|---:|---:|---:|---:|
-| 3 | 18.91%, 3.39% | 16.52%, 2.49% | 16.52%, 2.49% | 13.82%, 1.28% |
-| 4 | 18.92%, 3.62% | 14.05%, 1.23% | 14.45%, 2.17% | 19.04%, 3.13% |
-| 5 | 15.54%, 2.38% | 13.20%, 1.94% | 14.18%, 2.55% | 15.16%, 2.32% |
-| 6 | 13.19%, 1.86% | 13.31%, 2.08% | 14.05%, 3.19% | 12.86%, 1.89% |
+| Shapes | Pairs | A paired | B cross at A | C joint | R repeat A |
+|---|---:|---:|---:|---:|---:|
+| Circle and kite | 3 | 3.49%, 0.66% | 1.77%, 0.62% | 1.77%, 0.62% | 1.77%, 0.20% |
+| Circle and kite | 4 | 3.03%, 0.58% | 1.07%, 0.39% | 1.00%, 0.31% | 1.56%, 0.34% |
+| Circle and kite | 5 | 2.02%, 0.63% | 0.71%, 0.29% | 0.71%, 0.23% | 1.02%, 0.33% |
+| Circle and kite | 6 | 1.30%, 0.29% | 0.70%, 0.21% | 0.47%, 0.23% | 0.64%, 0.29% |
+| Other four | 3 | 26.62%, 4.76% | 23.90%, 3.42% | 23.90%, 3.42% | 19.85%, 1.82% |
+| Other four | 4 | 26.87%, 5.14% | 20.53%, 1.65% | 21.18%, 3.10% | 27.78%, 4.53% |
+| Other four | 5 | 22.30%, 3.25% | 19.45%, 2.76% | 20.91%, 3.70% | 22.22%, 3.31% |
+| Other four | 6 | 19.13%, 2.64% | 19.61%, 3.01% | 20.84%, 4.67% | 18.96%, 2.69% |
 
-Every arm passed the 95% data check in **4 of 12 fits** at each count. Only circle and kite passed.
-All fits were valid. At six pairs, 10 A, 9 B, 10 C and 7 R fits were stationary. These are outcomes
-of the given optimiser and shape family. They do not establish the best attainable recovery.
-
-![Actual area errors and local information gains at A's fits](figures/recovery.png)
+Every arm passed the 95% data check at every count on **4 of 4** circle and kite fits
+and **0 of 8** others. All fits were valid. At six pairs, 10 A, 9 B, 10 C and 7 R fits
+were stationary. The [original figure](figures/recovery.png) and [recount](review_check.txt)
+pool all six shapes. The four large drawing errors dominate those means.
 
 ## How much did extra readings explain?
 
-| Mean area comparison | Counts | First | Second | Shapes won by first |
-|---|---|---:|---:|---:|
-| B against A | 3–6 | 14.27% | 16.64% | 5/6 |
-| R against A | 3–6 | 15.22% | 16.64% | 4/6 |
-| B against R | 3–6 | 14.27% | 15.22% | 3/6 |
-| C against B | 4–6 | 14.23% | 13.52% | 3/6 |
+Cells give mean area errors in comparison order, then the number of shapes won by the
+first arm. Draws and counts have equal weight within each shape.
 
-Repeating A recovered 1.42 of the 2.37 percentage points saved by B on average, about 60%.
-This is a comparison of actual fits. The remaining 0.95 points depended heavily on asymmetric,
-where B beat R by 7.35 points. Excluding that shape reverses their order. Only B against A and
-R against A met the planned four-win and lower-mean rule among the four comparisons above.
+| Comparison | Pairs | Circle and kite | Other four | All six |
+|---|---|---:|---:|---:|
+| B against A | 3–6 | 1.06% vs 2.46%, 2/2 | 20.87% vs 23.73%, 3/4 | 14.27% vs 16.64%, 5/6 |
+| R against A | 3–6 | 1.25% vs 2.46%, 2/2 | 22.20% vs 23.73%, 2/4 | 15.22% vs 16.64%, 4/6 |
+| B against R | 3–6 | 1.06% vs 1.25%, 2/2 | 20.87% vs 22.20%, 1/4 | 14.27% vs 15.22%, 3/6 |
+| C against B | 4–6 | 0.73% vs 0.83%, 2/2 | 20.98% vs 19.86%, 1/4 | 14.23% vs 13.52%, 3/6 |
+| B against A | 3 vs 6 | 1.77% vs 1.30%, 0/2 | 23.90% vs 19.13%, 0/4 | 16.52% vs 13.19%, 0/6 |
+
+**Repeats.** On circle and kite R saved 1.21 percentage points against A and B saved
+1.40, a ratio of 87% before rounding. The pooled ratio of **60%** (1.42 of 2.37 points)
+is unstable. It drops to 24% without one stalled A fit on C shape and 19% without
+C shape. It rises to 120% without asymmetric. The two draws alone give 78% and 8%.
+At four pairs on asymmetric both A and R had about 40% area error and B had
+about 14%. Only B against A and R against A met the planned lower-mean and four-win rule.
+
+**Joint placement.** C trailed B by 0.71 points overall. On star alone it trailed by
+3.19 and 3.52 points on the two draws. Removing star leaves just 0.18 points. On
+circle and kite C led by 0.10 points. Neither a general benefit nor clear harm is shown.
 
 At six pairs R beat A on all six shape means, by only 0.33 points overall. The local information
 calculation at A's fits favoured R over B at all four counts on average. It gave 8.95 extra nats
@@ -67,10 +99,11 @@ The new transmitter fires once for all receivers. Earlier links keep their first
 With all sites installed in advance the firing count could differ.
 
 **Three connected against six ordinary.** Three connected give 9 readings against 6, the same
-6 distinct links and 3 firings against 6. Despite the extra readings, their area error was
-16.52% against 13.19%. The largest disadvantage was on star, 46.11% against 32.23%.
-At equal firings, three connected beat three paired (18.91%). At equal readings, three
-connected lost to three repeated (13.82%), which used nine firings. Six ordinary pairs can
+6 distinct links and 3 firings against 6. Three connected lost on every shape mean.
+The largest disadvantage was on star, 46.11% against 32.23%.
+At equal firings, three connected beat three paired in both groups. At equal readings,
+three connected tied repeats to two decimals on circle and kite and lost on the other
+four as a group. Repeats used nine firings. Six ordinary pairs can
 adapt the last three locations. The three connected pairs have only the fixed starting sites.
 
 ## Placement and search
