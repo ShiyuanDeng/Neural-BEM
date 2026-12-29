@@ -104,6 +104,6 @@ measurements under the dated output below. Report here in `results.md`.
 export PATH="$HOME/miniconda3/envs/gf5/bin:$PATH" LD_LIBRARY_PATH="$HOME/miniconda3/envs/gf5/lib:${LD_LIBRARY_PATH:-}"
 export PYTHONPATH=solvers:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1 SC_FREQUENCY_THREADS=1 NEXT_PAIR_DEVICE=cpu CUDA_VISIBLE_DEVICES=""
-python -m pytest -q experiments/choose_next_pair/test_noise_ladder.py
+python -m unittest -q experiments.choose_next_pair.test_noise_ladder
 python -m experiments.choose_next_pair.noise_ladder --workers 8 --out results/active_sensing/2026-12-29_stop_at_the_noise_level
 ```
