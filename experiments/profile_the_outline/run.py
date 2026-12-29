@@ -25,11 +25,34 @@ TIMED = (*CASES[0], 0)
 
 
 def fingerprint():
-    # Include the ring and reduced solver modules that define this timing.
-    sources = [Path(__file__), Path(__file__).with_name('profile.py')]
-    for folder in ('choose_next_pair', 'profile_area_and_permittivity', 'quantify_shape_uncertainty'):
-        sources.extend(sorted((Path('experiments')/folder).glob('*.py')))
-    return sha256(b''.join(p.read_bytes() for p in sources)).hexdigest()
+    """Check the code used for the timed position, independently of other ring studies."""
+    sources = [Path('experiments/profile_the_outline/profile.py')]
+    for folder, modules in (
+        ('choose_next_pair', 'checked_fit model rules scene score fitter table'),
+        ('profile_area_and_permittivity', 'profile'),
+        ('quantify_shape_uncertainty', 'family refit'),
+        ('tell_missed_from_ambiguous', 'line_scene'),
+    ):
+        sources.extend(Path('experiments')/folder/(m+'.py') for m in modules.split())
+    # Include the input selection and timed calculation, excluding the launcher itself.
+    runner = Path(__file__).read_bytes()
+    body = runner[runner.index(b'\ndef load('):runner.index(b'\ndef summarize(')]
+    current = sha256(body+b''.join(p.read_bytes() for p in sources)).hexdigest()
+    # Calculated from the same files at fee1f97ad.
+    saved = '3c8a4fe1707db9b4cb27e5e499aba0f4af95fce522732f5e5ed49a95bbc54605'
+    if current != saved:
+        raise ValueError('profile code differs from the timed version')
+    return current
+
+
+def timed_receipt(path, key):
+    # The first receipt used a wider digest that also covered unrelated ring files.
+    if sha256(path.read_bytes()).hexdigest() != '63d631400df37a55e4588c9c9bc0619ec196e16663f8074ce3b224a0d9ea4a38':
+        raise ValueError('timed receipt changed')
+    receipt = json.loads(path.read_text())
+    if tuple(receipt['key']) != key or receipt['input'] != SOURCE_HASH:
+        raise ValueError('timing receipt mismatch')
+    return receipt
 
 
 def load(name, repeat):
@@ -97,10 +120,7 @@ def main(mode):
         for key, path in paths.items():
             state('running', key)
             if mode == 'full' and key == TIMED:
-                receipt = json.loads(path.read_text())
-                if (tuple(receipt['key']) != key or receipt['code'] != code
-                        or receipt['input'] != SOURCE_HASH):
-                    raise ValueError('timing receipt mismatch')
+                receipt = timed_receipt(path, key)
             else:
                 receipt = position(key, code)
                 atomic_json(path, receipt)

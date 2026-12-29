@@ -28,3 +28,9 @@ This position took only five targets of a possible sixteen. Multiplying
 its time by 32 would assume the same early stops elsewhere. The full
 cost and whole-outline score remain open. Review the early stops before
 running any more positions. No setting changed after timing.
+
+After timing, unrelated cross-pair edits changed the original folder-wide
+hash. I checked that the archived hash matches commit `fee1f97ad`.
+The launcher now checks the timed receipt by its file hash and compares
+the profile calculation and relevant dependencies with that commit.
+The read-only check passed. No fit was repeated.
