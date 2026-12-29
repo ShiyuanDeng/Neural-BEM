@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Range of passing shapes</title>
-<meta name="claude:search" content="Explainer on how sure we can be of a shape recovered from three pairs of sensor readings. Shows 100 fresh fits of a kite and how far the truth was from each, then the range of outlines that pass the data check with an animation, the coverage test of that range, and why the range is thinnest when the fit is worst.">
+<meta name="claude:search" content="Explainer on how sure we can be of a shape recovered from three pairs of sensor readings. Leads with a band made from the fit alone, which held the whole true kite in 100 of 100 fresh draws and the whole circle in 98 of 100, with every kite draw to step through. Then four saved cases with that band and with the range of outlines that pass the data check.">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111417);--ink:light-dark(#0b0b0b,#f1f2f3);--soft:light-dark(#52514e,#b3b7bc);--line:light-dark(#d9d8d3,#33383e);--band:light-dark(#c4dcf6,#1f4a78);--blue:light-dark(#2a78d6,#6aa9f0);--true:light-dark(#d9531e,#f08350);--grey:light-dark(#b3b1aa,#666c73);--pale:light-dark(#e9f1fa,#18222e);--deep:light-dark(#0a2f63,#0c2747)}
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111417);--ink:light-dark(#0b0b0b,#f1f2f3);--soft:light-dark(#52514e,#b3b7bc);--line:light-dark(#d9d8d3,#33383e);--band:light-dark(#c4dcf6,#1f4a78);--blue:light-dark(#2a78d6,#6aa9f0);--true:light-dark(#d9531e,#f08350);--grey:light-dark(#b3b1aa,#666c73);--pale:light-dark(#e9f1fa,#18222e);--fitband:light-dark(#bfe5d8,#17503f);--green:light-dark(#0f8a63,#52c49c);--deep:light-dark(#0a2f63,#0c2747)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -19,123 +19,110 @@ button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var
 .stage{display:grid;gap:22px 44px}
 svg{display:block;width:100%}svg path,svg line{vector-effect:non-scaling-stroke;fill:none;stroke-linejoin:round}
 svg text{fill:var(--soft);font:13px Inter,system-ui,sans-serif}svg .b{fill:var(--ink);font-weight:600}
-svg .band0{fill:var(--band);fill-rule:evenodd}svg .fit{stroke:var(--ink);stroke-width:2}svg .true{stroke:var(--true);stroke-width:2.2;stroke-dasharray:7 4}svg .shape{stroke:var(--blue);stroke-width:2.4}svg .thin{stroke:var(--ink);stroke-width:1;stroke-opacity:.15}svg .hatch{fill:url(#lines);fill-rule:evenodd}svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}svg .mean{stroke:var(--ink);stroke-width:3}svg .need{stroke:var(--true);stroke-width:2.5;stroke-dasharray:7 4}#strip circle{cursor:pointer}svg .plain{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:2 3}
-#fig,#many{aspect-ratio:1;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+svg .band0{fill:var(--band);fill-rule:evenodd}svg .band1{fill:var(--fitband);fill-rule:evenodd}svg .fit{stroke:var(--ink);stroke-width:2}svg .true{stroke:var(--true);stroke-width:2.2;stroke-dasharray:7 4}svg .shape{stroke:var(--blue);stroke-width:2.4}svg .hatch{fill:url(#lines);fill-rule:evenodd}svg .mark{stroke:var(--green);stroke-width:7}svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}svg .mean{stroke:var(--ink);stroke-width:3}svg .need{stroke:var(--true);stroke-width:2.5;stroke-dasharray:7 4}#strip circle{cursor:pointer}
+#fig,#draw{aspect-ratio:1;background:var(--bg);border:1px solid var(--line);border-radius:6px}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft);margin-top:10px}.key i{display:inline-block;width:20px;margin-right:7px;vertical-align:4px;border-top:2.5px solid var(--ink)}
-.key .k2{border-top:2.5px dashed var(--true)}.key .k3{border-color:var(--blue)}.key .k4,.key .k5{border:0;height:12px;background:var(--band);vertical-align:-1px}.key .k5{background:repeating-linear-gradient(135deg,var(--blue) 0 1.2px,var(--band) 1.2px 5px)}.key .k8{border-top:2px solid var(--soft);opacity:.6}.key .k9{border:0;width:9px;height:9px;border-radius:50%;background:var(--blue);vertical-align:0}.key .k10{border:2px solid var(--ink);width:11px;height:11px;border-radius:50%;vertical-align:-1px}.key .k7{border-top:2px dotted var(--ink)}
-.play{display:flex;gap:8px;align-items:center;margin-top:10px}.play button{flex:none}#play{min-width:82px;background:var(--ink);color:var(--bg)}input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--blue)}
+.key .k2{border-top:2.5px dashed var(--true)}.key .k3{border-color:var(--blue)}.key .k4,.key .k5{border:0;height:12px;background:var(--band);vertical-align:-1px}.key .k5{background:repeating-linear-gradient(135deg,var(--green) 0 1.2px,var(--fitband) 1.2px 5px)}.key .k6{border:0;height:12px;background:var(--fitband);vertical-align:-1px}[hidden]{display:none!important}.key .k9{border:0;width:9px;height:9px;border-radius:50%;background:var(--blue);vertical-align:0}.key .k10{border:2px solid var(--ink);width:11px;height:11px;border-radius:50%;vertical-align:-1px}
+.play{display:flex;gap:8px;align-items:center;margin-top:10px}.play button{flex:none}#play,#run{min-width:82px;background:var(--ink);color:var(--bg)}input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--blue)}
 #cases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#cases button{padding:8px;text-align:left;line-height:1.3;font-size:14px;display:grid;gap:4px;align-content:start}#cases span{font-weight:400;font-size:13px;color:var(--soft)}#cases b{font-weight:600;color:var(--ink)}
 .side{display:grid;gap:20px;align-content:start}
-.now{min-height:92px}.bars{position:relative;display:grid;gap:8px;padding-top:24px;min-height:134px;align-content:start}.bars div{display:grid;grid-template-columns:96px minmax(0,1fr) 48px;align-items:center;font-size:14px}.bars s{text-decoration:none;font-variant-numeric:tabular-nums;text-align:right}.bars i{height:14px;border-radius:0 4px 4px 0;background:var(--blue)}
+.now{min-height:138px}.bars{position:relative;display:grid;gap:8px;padding-top:24px;align-content:start}.bars div{display:grid;grid-template-columns:96px minmax(0,1fr) 48px;align-items:center;font-size:14px}.bars s{text-decoration:none;font-variant-numeric:tabular-nums;text-align:right}.bars i{height:14px;border-radius:0 4px 4px 0;background:var(--blue)}
 .bars u{position:absolute;top:22px;bottom:0;border-left:1.5px dashed var(--soft)}.bars em{position:absolute;top:0;font-style:normal;font-size:13px;color:var(--soft);transform:translateX(-50%);white-space:nowrap}
 .deep{background:var(--deep);color:#fff}.deep p{color:#dbe7f6}.big{display:grid;gap:28px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:28px}.big b{display:block;font:700 34px/1 "Inter Tight",Inter,sans-serif;margin-bottom:10px;color:#fff}
 .two{display:grid;gap:32px 52px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));margin-top:22px}.two>div{display:grid;gap:12px;align-content:start}
 .pale{background:var(--pale)}
-.push{display:grid;gap:14px}.push .bars{padding-top:24px;min-height:0;gap:6px}.push .bars div{grid-template-columns:112px minmax(0,1fr) 40px}.push .bars div.gap{margin-top:10px}.push .bars i{min-width:2px}
-.pairs{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.pairs svg{aspect-ratio:1;background:var(--bg);border:1px solid var(--line);border-radius:6px}
 
 ul{margin:0;padding-left:20px;display:grid;gap:9px;max-width:70ch}code{font-size:14px;overflow-wrap:anywhere}summary{cursor:pointer;min-height:44px;font-weight:600}
 @media(min-width:900px){.stage{grid-template-columns:minmax(0,clamp(440px,100vh - 340px,640px)) minmax(0,1fr)}}
-@media(max-width:600px){#cases{grid-template-columns:repeat(2,minmax(0,1fr))}.now{min-height:134px}#two span{flex:1 0 100%}.play button{padding:0 12px}svg .fit,svg .true,svg .shape{stroke-width:1.8}}
+@media(max-width:600px){#cases{grid-template-columns:repeat(2,minmax(0,1fr))}.now{min-height:206px}#two span{flex:1 0 100%}.play button{padding:0 12px}svg .fit,svg .true,svg .shape{stroke-width:1.8}}
 </style></head><body>
 
 <section class="band">
-<h1>In 95 of 100 fresh draws, the true kite was within 2.6 mm of the fit</h1>
-<p class="lead">We gave the same three pairs of readings new noise 100 times, and fitted the kite each time. The truth was never more than 3.6 mm from the fit. This is for this kite, this sensor layout and this noise level only.</p>
+<h1>The band round the fit held the whole true kite in 100 of 100 fresh draws</h1>
+<p class="lead">The green band shows where the true outline may be, given the fit. It comes from the fit alone, and its rule was fixed before these draws. Each draw gave the same three pairs of readings new noise, and we fitted the kite again. This is for this kite, one sensor layout and one noise level.</p>
 <div class="stage">
 <div>
-<svg id="many" role="img" aria-label="100 fits of the kite from fresh noise, drawn round the true outline at true scale"></svg>
-<div class="key"><span><i class="k8"></i>the 100 fits</span><span><i class="k3"></i>chosen fit</span><span><i class="k2"></i>true outline</span></div>
+<svg id="draw" role="img" aria-label="One fresh kite draw at true scale: the fit, the band made from it, and the true outline inside the band"></svg>
+<div class="play"><button id="run">Play</button><input type="range" id="pick" min="1" max="100" value="100" aria-label="Choose a draw, from the closest fit to the furthest"></div>
+<div class="key"><span><i class="k6"></i>band from the fit</span><span><i></i>fit</span><span><i class="k2"></i>true outline</span></div>
 </div>
 <div class="side">
-<div><h3>How far the truth was from each fit</h3><p class="soft" style="margin-top:4px">Each dot is one draw. The distance is taken where the truth is furthest from the fit, in mm. On average it was 1.64 mm.</p>
+<div><h3>How far the truth was from each fit</h3><p class="soft" style="margin-top:4px">Each dot is one draw. The distance is taken where the truth is furthest from the fit. It was never beyond 3.6 mm.</p>
 <svg id="strip" height="190" style="margin-top:8px" role="img" aria-label="Distance from the truth to each of 100 fits: 95 are within 2.6 mm and none is beyond 3.6 mm"></svg>
-<div class="play"><input type="range" id="pick" min="1" max="100" value="100" aria-label="Choose a fit, from closest to furthest"></div>
-<p id="picked"></p></div>
-<p class="soft">The circles have no such test. What follows shows them, but says nothing about how often they are right.</p>
-</div>
-</div>
-</section>
-
-<section class="band pale">
-<h2>The range shows which shapes fit the readings</h2>
-<p style="margin:12px 0 22px">Every blue outline here passes the same data check, so the readings cannot rule it out. The shading is where these outlines disagree. It is not a picture of where the truth probably is. In an ordinary draw it is about twice as wide as the truth needed.</p>
-<div class="stage">
-<div>
-<svg id="fig" role="img" aria-label="Fit, true outline, passing outlines and the shaded area where they disagree, at true scale"></svg>
-<div class="play"><button id="play">Play</button><button id="back" aria-label="Previous shape">‹</button><button id="next" aria-label="Next shape">›</button><input type="range" id="at" min="0" max="1" value="1" aria-label="Shape number"></div>
-<div class="row" id="two" role="group" aria-label="What to show" style="margin-top:8px"><span class="soft">Show:</span><button data-m="range" id="m-range">whole range</button><button data-m="plain" id="m-plain">distance to the truth</button><button data-m="alike" id="m-alike">two alike shapes</button></div>
-<div class="key"><span><i class="k4"></i>passing shapes disagree</span><span><i class="k3"></i>a passing shape</span><span><i></i>fit</span><span><i class="k2"></i>true outline</span><span id="edge" hidden><i class="k7"></i>same distance either side of the fit</span></div>
-</div>
-<div class="side">
-<div class="now"><h3 id="what"></h3><p class="soft" id="how" style="margin-top:4px"></p></div>
-<div id="cases" role="group" aria-label="Case"></div>
-<div><h3>Misfit: no shape goes over the limit</h3><div class="bars" id="bars"></div></div>
+<p id="picked" style="margin-top:8px;min-height:76px"></p></div>
+<div><h3>The band does not say which fits are lucky</h3>
+<p style="margin-top:6px">It is about the same for every draw, 5.0 to 5.4 mm wide on average. It shows how well this layout and this noise pin the outline. Nothing the fit can see tells us which fits are the worst.</p></div>
 </div>
 </div>
 </section>
 
 <section class="band deep">
-<h2>How often did the range hold the truth?</h2>
+<h2>What the test shows</h2>
 <div class="big">
-<div><b>97 of 100</b><p>The range held the whole kite in 97 of 100 fresh draws. That shows at least 90%. It cannot confirm 95%.</p></div>
-<div><b>94 of 94</b><p>When the true kite passed the data check, the range held it every time. So the search is complete enough for this kite.</p></div>
-<div><b>98 of 100</b><p>A plain band of one fixed width, 2.8 mm either side of the fit, held 98. One search on this same kite set that width once. After that the fit alone was enough here.</p></div>
-<div><b>No test</b><p>The circles have no coverage test. We cannot say how often their ranges hold the truth.</p></div>
+<div><b>100 of 100</b><p>The band held the whole true kite in every draw. That shows at least 90%.</p></div>
+<div><b>98 of 100</b><p>The same rule held the whole true circle in 98 draws. That also shows at least 90%. The two misses were 0.4 and 1.0 mm outside.</p></div>
+<div><b>95%</b><p>This is what the rule promises in an ideal model. It is not a measured rate.</p></div>
+<div><b>Passing fits only</b><p>The band counts only where the fit passes its own data check. Today’s fit cannot draw our other four shapes. Its fits fail the check there, and a thin band round them would be confidently wrong.</p></div>
 </div>
+<p style="margin-top:28px">All of this is for one sensor layout and one noise level, and the band is told how large the noise is.</p>
 </section>
 
 <section class="band">
-<h2>The range is thinnest when the fit is worst</h2>
-<div class="two">
-<div><svg id="noise" height="300" role="img" aria-label="Width of the range in 100 draws ordered from least to most noise. The mean falls from 6.39 to 4.84 mm while the width the truth needed rises, and all three misses are among the noisiest draws."></svg>
-<div class="key" style="margin-top:0"><span><i class="k9"></i>width of one range</span><span><i></i>mean of 25 draws</span><span><i class="k2"></i>width the truth needed, mean</span><span><i class="k10"></i>missed the truth</span></div></div>
-<div><p><b>The range is widest when the noise is small.</b> From the quietest quarter of the draws to the noisiest, its mean width falls from 6.39 to 4.84 mm. The truth needed the most width in the noisiest quarter.</p>
-<p><b>The data limit is fixed, and that is why.</b> With large noise the fit already sits near the limit, so few other shapes pass and the range is thin. That is also when the fit is furthest off.</p>
-<p><b>All three misses are in the noisiest quarter.</b> Their ranges were only 3.0 to 3.9 mm wide. So a thin range is not a sign of safety.</p></div>
+<h2>Four saved cases, with the band first and the range second</h2>
+<p style="margin:12px 0 22px">The band says where the truth may be, given the fit. The range, in blue, says which shapes fit the readings. Each of its outlines passes the same data check, so the readings cannot rule it out.</p>
+<div class="stage">
+<div>
+<svg id="fig" role="img" aria-label="Fit, true outline and either the band from the fit or the range of passing shapes, at true scale"></svg>
+<div class="row" id="two" role="group" aria-label="What to show" style="margin-top:10px"><span class="soft">Show:</span><button data-m="band" id="m-band">band from the fit</button><button data-m="range" id="m-range">range from the search</button><button data-m="alike" id="m-alike">two alike shapes</button></div>
+<div class="play"><button id="play">Play the range</button><button id="back" aria-label="Previous shape">‹</button><button id="next" aria-label="Next shape">›</button><input type="range" id="at" min="0" max="1" value="1" aria-label="Shape number"></div>
+<div class="key"><span class="on-band"><i class="k6"></i>band from the fit</span><span id="nodist" hidden><i class="k5"></i>no usable distance</span><span class="on-range"><i class="k4"></i>passing shapes disagree</span><span class="on-range"><i class="k3"></i>a passing shape</span><span><i></i>fit</span><span><i class="k2"></i>true outline</span></div>
+</div>
+<div class="side">
+<div class="now"><h3 id="what"></h3><p class="soft" id="how" style="margin-top:4px"></p></div>
+<div id="cases" role="group" aria-label="Case"></div>
+<div><h3 id="misfit"></h3><div class="bars" id="bars"></div></div>
+</div>
 </div>
 </section>
 
 <section class="band pale">
-<h2>The kite ranges stopped growing. The circle ranges did not.</h2>
+<h2>The range is thinnest when the fit is worst</h2>
 <div class="two">
-<div class="push"><h3>How far the last two starts still moved the edge, in mm</h3>
-<div class="bars" id="push"></div>
-<p class="soft">Largest move at any of 256 places round the fit, for the four cases you can choose above. Upper bar: third start. Lower bar: fourth and last start.</p>
-<p>The search ran from four starts. We say a range stopped growing if the last two add almost nothing: at most 0.25 mm at any place, and 0.10 mm to the average width. That does not prove that nothing is left to find. In the fresh kite draws, 93 of 100 ranges stopped growing.</p>
-<p><b>The circles were still growing.</b> 138 and 144 of 256 pushes stopped only because their work limit ran out. So the circle ranges are probably wider than drawn.</p></div>
-<div><h3>Tight corners make up part of the circle ranges</h3>
-<div class="pairs"><svg id="s-circle-2" role="img" aria-label="Circle draw 2: the part of the range that needs tight corners"></svg><svg id="s-circle-3" role="img" aria-label="Circle draw 3: the part of the range that needs tight corners"></svg></div>
-<div class="key" style="margin-top:0"><span><i class="k4"></i>reached by smooth shapes</span><span><i class="k5"></i>reached only with tighter corners</span><span><i class="k3"></i>one such shape</span></div>
-<p><b>About a quarter of the circle width needs them.</b> With smooth shapes only, the ranges are 6.4 and 5.5 mm wide instead of 8.8 and 7.2. Very tight corners, under 5 mm radius, make up about a sixth. The true circle has a radius of 50 mm.</p>
-<p>How tight a corner may be is our own setting. So part of the circle range comes from our choice, not from the readings.</p></div>
+<div><svg id="noise" height="300" role="img" aria-label="Width of the range in 100 draws ordered from least to most noise. The mean falls from 6.39 to 4.84 mm while the width the truth needed rises, and all three misses are among the noisiest draws."></svg>
+<div class="key" style="margin-top:0"><span><i class="k9"></i>width of one range</span><span><i></i>mean of 25 draws</span><span><i class="k2"></i>width the truth needed, mean</span><span><i class="k10"></i>missed the truth</span></div></div>
+<div><p><b>So it is not a picture of where the truth probably is.</b> It is widest when the noise is small. From the quietest quarter of 100 other kite draws to the noisiest, its mean width falls from 6.39 to 4.84 mm. The band from the fit stays at 5.1 to 5.2 mm in every quarter of its own draws.</p>
+<p><b>The data limit is fixed, and that is why.</b> With large noise the fit already sits near the limit, so few other shapes pass.</p>
+<p><b>It held the whole kite in 97 of 100 draws.</b> That shows at least 90%. It cannot confirm 95%. All three misses are in the noisiest quarter.</p>
+<p><b>The kite ranges stopped growing. The circle ranges did not.</b> They are probably wider than drawn, and they have no coverage test. About a quarter of their width needs tight corners, which is our own setting.</p></div>
 </div>
 </section>
 
 <section class="band">
 <h2>What this tells us</h2>
-<ul style="margin-top:18px"><li><b>Three pairs do not give 2 mm reliably.</b> The true kite was within 2 mm of the fit in 77 of the 100 fresh draws. In circle draw 2 and both kites, two passing shapes are 4 to 5 mm apart, so no answer is within 2 mm of both. The best possible test picks the right one at most 84 to 91% of the time. This is not shown for circle draw 3.</li>
-<li><b>The search does not earn its cost on each measurement.</b> It takes 62 CPU seconds a draw, and the fixed band held as many at the same width. Against a plain band of its own width the range won five times and lost none. That is a hint and no more.</li>
-<li><b>The four cases you can choose are not a test.</b> Their truths are all inside, but we redesigned the search after it had missed two of them. The 100 fresh draws came after that.</li>
-<li><b>Only the circle and kite can be shown.</b> We tried six shapes with two noise draws each. No other three-pair fit passes the check, so there is nothing to start from.</li></ul>
+<ul style="margin-top:18px"><li><b>For the kite, use the band as the picture of doubt.</b> It takes under a second on top of each fit. The search takes 62 CPU seconds a draw. The two tests used different draws, so 100 against 97 is not a win.</li>
+<li><b>For a circle, look for the marked stretch first.</b> 22 of the 100 circle fits ended at the same limit as circle draw 3. A clean circle band needs a fit without the two spare numbers.</li>
+<li><b>One fixed width for every shape is not enough.</b> On the same draws a plain band 5.66 mm wide held 98 kites but only 84 circles.</li>
+<li><b>Three pairs do not give 2 mm reliably.</b> The true kite was within 2 mm of the fit in 69 of the 100 draws above. In circle draw 2 and both kites, two passing shapes are 4 to 5 mm apart, so no answer is within 2 mm of both. This is not shown for circle draw 3.</li>
+<li><b>The four cases are not a test.</b> Their truths are inside both pictures, but we redesigned the search after it had missed two of them. The fresh draws came after that.</li></ul>
 <details style="margin-top:28px"><summary>Where the numbers come from</summary>
-<ul><li>Fresh draws: <code>results/shape_uncertainty/2026-12-29_test_kite_coverage/coverage</code>. The four cases: <code>2026-12-29_expand_the_passing_range</code> and <code>2026-12-29_profile_the_outline/zero</code> in the same folder. Their shading joins the shapes of both searches.</li>
-<li>Written results and reviews: activities 13, 15 and 16 in <code>docs/iterations/quantify_shape_uncertainty</code></li>
-<li>Every outline is drawn from its saved numbers. The animation steps from one saved shape to the next and never blends two. No new fits were made for this page.</li>
-<li>The fixed band is 5.66 mm wide in total, the width of one range found before the test. With the width from another draw's search it would hold 95 or more in 81 of 100 cases, and 39 in the worst case.</li>
-<li>Width needed by the truth means twice its largest distance from the fit. Average width is the shaded area divided by the length of the fitted outline.</li>
-<li>The bar for edge shapes shows the median misfit of the 256 shapes the search ended on. Most of them sit right at the data limit.</li>
-<li>Smooth means the reviewer's class: the slowest speed along the outline is over half the mean. The sharpest corner of these shapes has a radius of 22 mm or more. The fit itself is always kept.</li>
-<li>The two alike shapes come from the first search. Of its pairs more than 4 mm apart, they are the most alike in their readings. The best possible test chooses between them, equally likely beforehand, from the same three pairs and noise.</li>
+<ul><li>Band from the fit: <code>results/shape_uncertainty/2026-12-29_test_bands_from_the_fit/coverage</code>. Range test: <code>2026-12-29_test_kite_coverage/coverage</code>. The four cases: <code>2026-12-29_expand_the_passing_range</code> and <code>2026-12-29_profile_the_outline/zero</code>, all in the same folder.</li>
+<li>Written results and reviews: activities 13, 15, 16 and 17 in <code>docs/iterations/quantify_shape_uncertainty</code></li>
+<li>The band runs 4.28 local standard deviations either side of the fit. For the four cases we calculated it for this page, with one sensitivity solve each. No new fits were made.</li>
+<li>Average width is the shaded area divided by the length of the fitted outline. Width needed by the truth means twice its largest distance from the fit.</li>
+<li>The stretch without a usable distance is where the rule gives more than 20 mm of width, on a fit whose slowest point moves at 0.101 of the mean speed or less.</li>
+<li>Every outline is drawn from its saved numbers. The animations step from one saved draw or shape to the next and never blend two.</li>
+<li>We tried six shapes with two noise draws each. Only the circle and kite fits pass the check with three pairs, so only they are shown. The other eight fits have area errors of 12 to 73%.</li>
+<li>The bar for edge shapes shows the median misfit of the 256 shapes the search ended on. Most of them sit right at the data limit. A range stopped growing if the last two of its four starts added at most 0.25 mm at any place.</li>
+<li>The two alike shapes are, of the first search’s pairs more than 4 mm apart, the most alike in their readings. The best possible test chooses between them, equally likely beforehand, and picks the right one at most 84 to 91% of the time.</li>
 <li>All readings are simulated, with noise. The three pairs sit at 0°, 120° and 240° on the ring, with five frequencies each. Both sensors of a pair are at the same angle.</li>
 <li>Script: <code>experiments/profile_the_outline/page_data.py</code></li></ul></details>
 </section>
 
-<script src="cases.js"></script><script src="fresh.js"></script>
+<script src="cases.js"></script><script src="bands.js"></script><script src="fresh.js"></script>
 <script>{
 const $=i=>document.getElementById(i),N={'circle-2':'Circle, draw 2','circle-3':'Circle, draw 3','kite-2':'Kite, draw 2','kite-3':'Kite, draw 3'},K=Object.keys(N);
 const FRAME=114,MID={circle:[18.5,12],kite:[-34,7]},NS='http://www.w3.org/2000/svg';
-let key='kite-3',mode='range',shapes=null,order=[],at=0,timer=0,loads=0;const kept={};
+let key='kite-3',mode='band',shapes=null,order=[],at=0,timer=0,loads=0;const kept={};
 // z(t) = c0 + r e^it + c-1 e^-it + c-2 e^-2it + c2 e^2it, from the saved numbers in mm
 const point=([x,y,r,a,b,c,d,e,f],t)=>{const C=Math.cos(t),S=Math.sin(t),D=Math.cos(2*t),T=Math.sin(2*t);return[x+(r+a)*C+b*S+(c+e)*D+(d-f)*T,y+(r-a)*S+b*C+(e-c)*T+(d+f)*D]};
 const line=(q,n=720)=>{let s='';for(let i=0;i<n;i++)s+=(i?'L':'M')+point(q,2*Math.PI*i/n).map(v=>v.toFixed(3)).join(' ');return s+'Z'};
@@ -148,74 +135,71 @@ const ring=W=>{const a=[0,120,240],R=W<450?17:25;return `<g transform="translate
 function farthest(p,q){const n=1440,A=[],B=[];for(let i=0;i<n;i++){A.push(point(p,2*Math.PI*i/n));B.push(point(q,2*Math.PI*i/n))}
  let best=[0];for(const[X,Y]of[[A,B],[B,A]])for(let i=0;i<n;i+=4){let d=1e9,j=0;for(let m=0;m<n;m++){const e=(X[i][0]-Y[m][0])**2+(X[i][1]-Y[m][1])**2;if(e<d){d=e;j=m}}if(d>best[0])best=[d,...(X===A?[X[i],Y[j]]:[Y[j],X[i]])]}return best.slice(1)}
 
-function base(){const f=frame($('fig'),MID[key.split('-')[0]],FRAME,FRAME),c=now();
- $('fig').innerHTML=`<g transform="${f.t}"><path class="band0" id="all" d="${c.region}"/><g id="swept"></g><path class="fit" d="${shapes?line(shapes[0].q):''}"/><path class="true" d="${line(c.truth)}"/><g id="moving"></g></g>${ring(f.W)}${bar(f,10)}<g id="marks"></g>`;base.f=f}
+const floorArt=(c,f)=>{const o=c.band.floor;return o?`<defs><pattern id="lines" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="scale(${1/f.k}) rotate(45)"><rect width="6" height="6" style="fill:var(--fitband)"/><rect width="1.3" height="6" style="fill:var(--green)"/></pattern><radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="${o.mid[0]}" cy="${o.mid[1]}" r="46"><stop offset=".2" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="soft" maskUnits="userSpaceOnUse" x="-60" y="-60" width="160" height="160"><rect x="-60" y="-60" width="160" height="160" style="fill:url(#fade)"/></mask></defs><path class="hatch" d="${o.inside}" mask="url(#soft)"/><path class="hatch" d="${o.out}"/>`:''},whole=c=>c.band.floor?c.band.floor.region:c.band.region;
+function base(){const f=frame($('fig'),MID[key.split('-')[0]],FRAME,FRAME),c=now(),o=c.band.floor;
+ $('fig').innerHTML=`<g transform="${f.t}"><g id="fitband">${floorArt(c,f)}<path class="band1" d="${whole(c)}"/>${o?`<path class="mark" d="${o.line}"/>`:''}</g><path class="band0" id="all" d="${c.region}"/><g id="swept"></g><path class="fit" d="${line(c.fit)}"/><path class="true" d="${line(c.truth)}"/><g id="moving"></g></g>${ring(f.W)}${bar(f,10)}<g id="marks"></g>`;base.f=f}
 function draw(){
  if(!shapes)return;const f=base.f,c=now(),all=at===order.length,sw=$('swept');
- $('all').style.display=all?'':'none';
+ const banded=all&&mode==='band',o=c.band.floor;$('fitband').style.display=banded?'':'none';$('nodist').hidden=!banded||!o;for(const e of document.querySelectorAll('.on-band'))e.hidden=!banded;for(const e of document.querySelectorAll('.on-range'))e.hidden=banded;
+ $('all').style.display=all&&!banded?'':'none';
  if(all)sw.textContent='';else{while(sw.childElementCount>at)sw.lastChild.remove();for(let i=sw.childElementCount;i<at;i++)sw.append(patch(order[i+1]))}
  const two=c.alike,pair=all&&mode==='alike',on=pair?two.shapes.map(i=>shapes[i]):all?[]:[order[at]];
  for(const b of $('two').querySelectorAll('button'))b.setAttribute('aria-pressed',all&&b.dataset.m===mode);
- const plain=all&&mode==='plain';$('edge').hidden=!plain;
- $('moving').innerHTML=plain?`<path class="plain" d="${c.band}"/>`:on.map(s=>`<path class="shape" d="${line(s.q)}"/>`).join('');
+ $('moving').innerHTML=on.map(s=>`<path class="shape" d="${line(s.q)}"/>`).join('');
  let m='';
  if(pair){const[a,b]=farthest(on[0].q,on[1].q).map(f.to);m=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--ink)" stroke-width="1.5"/>`+[a,b].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>`).join('')+[[a,b,'A'],[b,a,'B']].map(([p,o,n])=>{const h=Math.hypot(p[0]-o[0],p[1]-o[1]);let x=p[0]+16*(p[0]-o[0])/h,y=p[1]+16*(p[1]-o[1])/h+5;if(x<9||x>f.W-9){x=Math.max(9,Math.min(f.W-9,x));y-=14}if(y<16||y>f.H-6){x=p[0]+14;y=p[1]+5}return `<text class="b" text-anchor="middle" x="${x}" y="${y}">${n}</text>`}).join('')}
  else if(!all&&on[0].d){const p=f.to(point(on[0].q,on[0].a)),o=f.to(c.anchors[on[0].p]);m=`<line x1="${o[0]}" y1="${o[1]}" x2="${p[0]}" y2="${p[1]}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>`}
+ if(banded&&o){const p=f.to(o.mid),q=[p[0]-.13*f.W,p[1]-.13*f.W];m=`<line x1="${q[0]}" y1="${q[1]}" x2="${p[0]-6}" y2="${p[1]-6}" stroke="var(--ink)" stroke-width="1.5"/><text class="b halo" text-anchor="middle" x="${q[0]-20}" y="${q[1]-8}">no usable distance here</text>`}
  $('marks').innerHTML=m;$('at').value=at;
  const s=on[0],last=c.rounds[3].push,both=Math.max(last,c.rounds[2].push);
- $('what').textContent=pair?`These two both pass, at least ${down(two.apart,1)} mm apart`:plain?`The truth is at most ${c.plain.toFixed(2)} mm from this fit`:all?`${state(c)}: ${mm(c.width)} mm wide on average`:`Shape ${at+1} of ${order.length}`;
+ $('what').textContent=pair?`These two both pass, at least ${down(two.apart,1)} mm apart`:banded?(o?'The band gives no distance on the marked stretch':`The band is ${mm(c.band.width)} mm wide on average`):all?`${state(c)}: ${mm(c.width)} mm wide on average`:`Shape ${at+1} of ${order.length}`;
  $('how').textContent=pair?`Of the first search's pairs more than 4 mm apart, these are the most alike in their readings. The best possible test would still pick the wrong one ${Math.round(100*two.wrong)}% of the time.`
-  :plain?`The dotted lines run ${c.plain.toFixed(2)} mm either side of the fit, just far enough to hold the truth. The shading averages ${c.width.toFixed(2)} mm in width. We can draw these lines only because we know the truth.`
+  :banded?(o?`On a circle two of the ten fitted numbers are spare, and here noise pushed them until the fit hit a limit and got a small kink. On this ${Math.round(100*o.share)}% of the outline the rule gives up to ${Math.round(c.band.widest)} mm. That is not a distance, so the shading has no end there. The average width of ${mm(c.band.width)} mm includes it.`:`The fit passes its data check, so the band can be drawn. The truth is at most ${c.far.toFixed(2)} mm from the fit, and all of it is inside the band.`)
   :all?`${c.shapes} saved outlines pass the check. `+(c.stable?`The last two starts of the search moved the edge by at most ${both.toFixed(2)} mm.`:`The last start of the search still moved the edge by ${mm(last)} mm in one place, so the range is probably wider than drawn.`)
   :!s.i?'The fit itself. The shading grows as each passing shape is added.':!s.d?'A shape near the fit, checked before the search began.':s.n?`One point of the fit is pushed ${s.d.toFixed(2)} mm ${s.s>0?'outwards':'inwards'}. `+(s.b?'This push stopped when its work limit ran out.':'This push could get no further.'):`First search: one point is held ${s.d.toFixed(2)} mm ${s.s>0?'outwards':'inwards'} and the rest is refitted.`;
  const mid=shapes.filter(s=>s.n).map(s=>s.m).sort((a,b)=>a-b)[127];
- const rows=[...(on.length?[]:[['Edge shapes',mid,'var(--blue)']]),...on.map((s,i)=>[pair?`Shape ${'AB'[i]}`:'This shape',s.m,'var(--blue)']),['Fit',shapes[0].m,'var(--ink)'],['True outline',c.truth_misfit,'var(--true)']];
+ $('misfit').textContent=banded?'Misfit: the fit passes the data check':'Misfit: no shape goes over the limit';
+ const rows=[...(on.length||banded?[]:[['Edge shapes',mid,'var(--blue)']]),...on.map((s,i)=>[pair?`Shape ${'AB'[i]}`:'This shape',s.m,'var(--blue)']),['Fit',shapes[0].m,'var(--ink)'],['True outline',c.truth_misfit,'var(--true)']];
  const left=`calc(96px + (100% - 144px)*${c.limit/46})`;
  $('bars').innerHTML=rows.map(([n,v,k])=>`<div>${n}<i style="width:${v/.46}%;background:${k}"></i><s>${v.toFixed(2)}</s></div>`).join('')+`<u style="left:${left}"></u><em style="left:${left}">limit ${c.limit.toFixed(2)}</em>`}
 function patch(s){const p=document.createElementNS(NS,'path');p.setAttribute('class','band0');p.setAttribute('d',(patch[key]??=line(shapes[0].q,360))+line(s.q,360));return p}
-function stop(){clearTimeout(timer);timer=0;$('play').textContent='Play'}
+function stop(){clearTimeout(timer);timer=0;$('play').textContent='Play the range'}
 function step(){draw();if(at===order.length){stop();return}
  const a=order[at],b=order[at+1],last=!b||a.p!==b.p||a.s!==b.s;timer=setTimeout(()=>{at++;step()},at===0?900:last?360:60)}
-$('play').onclick=()=>{if(timer){stop();return}if(!shapes)return;if(at===order.length)at=0;$('play').textContent='Pause';step()};
-const move=n=>{stop();at=Math.max(0,Math.min(order.length,n));draw()};
+$('play').onclick=()=>{if(timer){stop();return}if(!shapes)return;if(at===order.length)at=0;mode='range';thumbs();$('play').textContent='Pause';step()};
+const move=n=>{stop();if(n<order.length)mode='range';thumbs();at=Math.max(0,Math.min(order.length,n));draw()};
 $('back').onclick=()=>move(at-1);$('next').onclick=()=>move(at===order.length?0:at+1);$('at').oninput=e=>move(+e.target.value);
 
-async function pick(k){stop();key=k;shapes=null;const turn=++loads;
- $('cases').innerHTML=K.map(n=>{const c=CASES[n],m=MID[n.split('-')[0]];return `<button id="c-${n}" data-c="${n}" aria-pressed="${n===k}">${N[n]}<svg viewBox="${m[0]-57} ${-m[1]-57} 114 114" style="max-width:118px;aspect-ratio:1"><g transform="scale(1 -1)"><path class="band0" d="${c.region}"/><path class="true" style="stroke-width:1.2;stroke-dasharray:none" d="${line(c.truth,120)}"/></g></svg><span><b>${state(c)}</b><br>${mm(c.width)} mm wide</span></button>`}).join('');
+function thumbs(){if(thumbs.on===key+mode)return;thumbs.on=key+mode;const b=mode==='band';
+ $('cases').innerHTML=K.map(n=>{const c=CASES[n],m=MID[n.split('-')[0]],o=c.band.floor;return `<button id="c-${n}" data-c="${n}" aria-pressed="${n===key}">${N[n]}<svg viewBox="${m[0]-57} ${-m[1]-57} 114 114" style="max-width:118px;aspect-ratio:1"><g transform="scale(1 -1)">${b&&o?`<path class="band1" d="${o.out}"/>`:''}<path class="${b?'band1':'band0'}" d="${b?whole(c):c.region}"/><path class="true" style="stroke-width:1.2;stroke-dasharray:none" d="${line(c.truth,120)}"/></g></svg><span>${b?`<b>${o?'One stretch marked':'Whole band usable'}</b><br>${mm(c.band.width)}`:`<b>${state(c)}</b><br>${mm(c.width)}`} mm wide</span></button>`}).join('')}
+async function pick(k){stop();key=k;shapes=null;const turn=++loads;thumbs();
  try{kept[k]??=await fetch(`shapes_${k}.json`).then(r=>{if(!r.ok)throw r.status;return r.json()})}catch{$('what').textContent='The saved shapes did not load. Reload the page to try again.';base();return}
  if(turn!==loads)return;
  shapes=kept[k];
  order=[...shapes].sort((a,b)=>(a.p??-1)-(b.p??-1)||(a.s??0)-(b.s??0)||(a.n?1:0)-(b.n?1:0)||(a.d??0)-(b.d??0)||a.i-b.i);
  at=order.length;$('at').max=at;base();draw()}
 $('cases').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.c)};
-$('two').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;move(order.length)}};
+$('two').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;thumbs();move(order.length)}};
 
-function corners(){for(const k of['circle-2','circle-3']){const v=$('s-'+k),f=frame(v,MID.circle,FRAME,FRAME),c=CASES[k];
- v.innerHTML=`<defs><pattern id="lines" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="scale(${1/f.k}) rotate(45)"><rect width="5" height="5" style="fill:var(--band)"/><rect width="1.2" height="5" style="fill:var(--blue)"/></pattern></defs><g transform="${f.t}"><path class="hatch" d="${c.region}"/><path class="band0" d="${c.smooth.region}"/><path class="shape" style="stroke-width:1.6" d="${line(c.sharp.q)}"/></g><text class="b" text-anchor="middle" x="${f.W/2}" y="${f.H/2}">${N[k]}</text><text text-anchor="middle" x="${f.W/2}" y="${f.H/2+18}">${mm(c.smooth.width)} of ${mm(c.width)} mm</text>`}}
-
-{const top=1.7,left=`calc(112px + (100% - 152px)*${.25/top})`;
-$('push').innerHTML=K.map((n,q)=>[2,3].map(j=>{const v=CASES[n].rounds[j].push;return `<div class="${q&&j===2?'gap':''}"><span>${j===2?N[n]:''}</span><i style="width:${100*v/top}%" title="${N[n]}, start ${j+1}: ${v.toFixed(2)} mm"></i><s>${v.toFixed(2)}</s></div>`}).join('')).join('')+`<u style="left:${left}"></u><em style="left:${left}">stopped growing: 0.25 or less</em>`}
-
-// the 100 fresh kite draws, closest fit first
-const F=[...FRESH.draws].sort((a,b)=>a.far-b.far),W0=CASES['kite-2'].truth;let chosen=99;
-function many(){const f=frame($('many'),[-33,6.5],92,92),d=F[chosen],p=f.to(d.at.slice(0,2)),q=f.to(d.at.slice(2)),h=Math.hypot(p[0]-q[0],p[1]-q[1])||1,u=[(p[0]-q[0])/h,(p[1]-q[1])/h],s=u[0]<0?-1:1;
- if(!$('all-fits')||many.k!==f.k){many.k=f.k;$('many').innerHTML=`<g transform="${f.t}"><g id="all-fits">${F.map(d=>`<path class="thin" d="${line(d.q,360)}"/>`).join('')}</g><path class="shape" id="one"/><path class="true" d="${line(W0)}"/></g>${bar(f,10)}<g id="far"></g>`}
- $('one').setAttribute('d',line(d.q));
- $('far').innerHTML=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--ink)" stroke-width="2"/><text class="b halo" text-anchor="${s<0?'end':'start'}" x="${Math.max(p[0]*s,q[0]*s)*s+10*s}" y="${(p[1]+q[1])/2+5}">${d.far.toFixed(2)} mm</text>`;
- $('picked').innerHTML=`<b>Fit ${chosen+1} of 100, closest first:</b> the truth is ${d.far.toFixed(2)} mm away at most.${d.hit?'':' This is one of the three draws where the range missed the truth.'}`;$('pick').value=chosen+1}
+// the 100 kite draws that tested the band, closest fit first
+const F=[...BANDS].sort((a,b)=>a.far-b.far),W0=CASES['kite-2'].truth;let chosen=99,running=0;
+function show(){const f=frame($('draw'),[-33,6.5],98,98),d=F[chosen],p=f.to(d.at.slice(0,2)),q=f.to(d.at.slice(2)),h=Math.hypot(p[0]-q[0],p[1]-q[1])||1,s=(p[0]-q[0])/h<0?-1:1;
+ $('draw').innerHTML=`<g transform="${f.t}"><path class="band1" id="one-band" d="${d.band}"/><path class="fit" id="one" d="${line(d.q)}"/><path class="true" d="${line(W0)}"/></g>${bar(f,10)}<g id="far"><line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--ink)" stroke-width="2.5"/><text class="b halo" text-anchor="${s<0?'end':'start'}" x="${Math.max(p[0]*s,q[0]*s)*s+10*s}" y="${(p[1]+q[1])/2+5}">${d.far.toFixed(2)} mm</text></g>`;
+ $('picked').innerHTML=`<b>Draw ${chosen+1} of 100, closest fit first.</b> The truth is ${d.far.toFixed(2)} mm from the fit at most. The band is ${d.width.toFixed(2)} mm wide on average and holds the whole outline.`;$('pick').value=chosen+1}
 function strip(){const v=$('strip'),W=v.clientWidth,H=190,l=8,b=30,r=W<450?4:5,top=4,x=m=>l+(W-2*l)*m/top,y=k=>H-b-r-3-k*(2*r+1),ends=[];v.setAttribute('viewBox',`0 0 ${W} ${H}`);
  let s=`<line x1="${l}" x2="${W-l}" y1="${H-b}" y2="${H-b}" stroke="var(--soft)"/>`+[0,1,2,3,4].map(m=>`<text x="${x(m)}" y="${H-10}" text-anchor="${m===0?'start':m===4?'end':'middle'}">${m}${m===4?' mm':''}</text>`).join('')+`<line x1="${x(2.6)}" x2="${x(2.6)}" y1="24" y2="${H-b}" stroke="var(--soft)" stroke-dasharray="4 3"/><text class="b" text-anchor="end" x="${x(2.6)-8}" y="34">95 of 100 within 2.6 mm</text>`;
  F.forEach((d,i)=>{let k=0;while(ends[k]!==undefined&&x(d.far)-ends[k]<2*r+1)k++;ends[k]=x(d.far);const on=i===chosen;s+=`<circle data-i="${i}" cx="${x(d.far)}" cy="${y(k)}" r="${on?r+2:r}" fill="var(--blue)" stroke="${on?'var(--ink)':'none'}" stroke-width="2.5"><title>${d.far.toFixed(2)} mm</title></circle>`});
  v.innerHTML=s}
-const choose=i=>{if(i===chosen)return;chosen=i;many();strip()};
-$('pick').oninput=e=>choose(+e.target.value-1);
-for(const n of['click','pointerover'])$('strip').addEventListener(n,e=>{if(e.target.dataset.i)choose(+e.target.dataset.i)});
+const choose=i=>{if(i===chosen)return;chosen=i;show();strip()},halt=()=>{clearInterval(running);running=0;$('run').textContent='Play'};
+$('run').onclick=()=>{if(running){halt();return}if(chosen===99)choose(0);$('run').textContent='Pause';running=setInterval(()=>{choose(chosen+1);if(chosen===99)halt()},220)};
+$('pick').oninput=e=>{halt();choose(+e.target.value-1)};
+for(const n of['click','pointerover'])$('strip').addEventListener(n,e=>{if(e.target.dataset.i&&(!running||n==='click')){halt();choose(+e.target.dataset.i)}});
 function noise(){const v=$('noise'),W=v.clientWidth,H=300,l=26,b=44,g=[...FRESH.draws].sort((a,b)=>a.noise-b.noise),x=i=>l+(W-l-8)*(i+.5)/100,y=m=>12+(H-b-12)*(8-m)/8;v.setAttribute('viewBox',`0 0 ${W} ${H}`);
- let s=[0,2,4,6,8].map(m=>`<line x1="${l}" x2="${W}" y1="${y(m)}" y2="${y(m)}" stroke="${m?'var(--line)':'var(--soft)'}"/><text x="${l-8}" y="${y(m)+4}" text-anchor="end">${m}</text>`).join('')+`<text x="${l}" y="${H-24}">least noise</text><text x="${W}" y="${H-24}" text-anchor="end">most noise</text><text x="${(l+W)/2}" y="${H-5}" text-anchor="middle">100 fresh draws in order of noise, widths in mm</text>`;
+ let s=[0,2,4,6,8].map(m=>`<line x1="${l}" x2="${W}" y1="${y(m)}" y2="${y(m)}" stroke="${m?'var(--line)':'var(--soft)'}"/><text x="${l-8}" y="${y(m)+4}" text-anchor="end">${m}</text>`).join('')+`<text x="${l}" y="${H-24}">least noise</text><text x="${W}" y="${H-24}" text-anchor="end">most noise</text><text x="${(l+W)/2}" y="${H-5}" text-anchor="middle">100 draws in order of noise, widths in mm</text>`;
  s+=g.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.width)}" r="${W<450?2.6:3.6}" fill="var(--blue)" opacity=".75"><title>${d.width.toFixed(2)} mm</title></circle>`+(d.hit?'':`<circle cx="${x(i)}" cy="${y(d.width)}" r="7" fill="none" stroke="var(--ink)" stroke-width="2"/>`)).join('');
  FRESH.quarters.forEach((q,k)=>{const a=x(25*k)-1,z=x(25*k+24)+1,m=(a+z)/2;for(const[w,c]of[[q.width,'mean'],[2*q.far,'need']])s+=`<line class="${c}" x1="${a}" x2="${z}" y1="${y(w)}" y2="${y(w)}"/><text class="b halo" text-anchor="middle" x="${m}" y="${c==='mean'?y(7.4):y(w)+18}">${w.toFixed(2)}</text>`});
  v.innerHTML=s}
 pick('kite-3');
-const ro=new ResizeObserver(()=>{if(shapes){base();draw()}corners();many();strip();noise()});for(const i of['fig','many','noise','s-circle-2'])ro.observe($(i));
+const ro=new ResizeObserver(()=>{if(shapes){base();draw()}show();strip();noise()});for(const i of['fig','draw','noise'])ro.observe($(i));
 }</script>
 </body></html>

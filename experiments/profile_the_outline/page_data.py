@@ -1,9 +1,11 @@
-"""Data of the page in activity 14, from the saved shapes of activities 13, 15 and 16. No fits: each shape is scored once again.
+"""Data of the page in activity 14, from the saved records of activities 13, 15, 16 and 17. No fits: each shape is scored once again.
 
 Every saved shape must give back its recorded misfits, and the drawn regions their recorded widths, cover and misses.
 The true outline is scored on the same readings with the same formula, at the true material.
 
-cases: the four cases. fresh: the 100 fresh kite draws, every range rebuilt from its shapes. text: only the typed sentences.
+cases: the four cases, each with its range and with the band from its fit (one sensitivity solve). bands: the 100 kite draws
+that tested that band, rebuilt from the frozen fits. fresh: the 100 kite draws that tested the range, every range rebuilt from
+its shapes. text: only the typed sentences.
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -22,15 +24,18 @@ from experiments.choose_next_pair import scene as S
 from experiments.expand_the_passing_range.run import OLD, OUT, SOURCE
 from experiments.expand_the_passing_range.search import anchors
 from experiments.quantify_shape_uncertainty import family as F
+from experiments.test_bands_from_the_fit import band as B
 from .profile import Readings
 from .run import inputs, read_case
 from .score import NODES, samples, xy
 
 FRESH = Path('results/shape_uncertainty/2026-12-29_test_kite_coverage/coverage')
+TESTED = Path('results/shape_uncertainty/2026-12-29_test_bands_from_the_fit/coverage')
 PAGE = Path('docs/iterations/quantify_shape_uncertainty/14_show_the_passing_shapes/page')
 TRUE_PERMITTIVITY = 16.                                    # contrast 4 in the background of 4
 SMOOTH = .5                                                # slowest over mean speed, the reviewer's class of smooth shapes
 GRID = dict(grid_size=1e-6)
+FLOOR, WIDE = .101, 20                                     # speed ratio of a fit at the floor, full width in mm that is no distance
 
 
 def true_state(shape):
@@ -49,7 +54,7 @@ def svg(region):
     parts = []
     for part in shapely.get_parts(region):
         polygon = orient(part)
-        for ring in (polygon.exterior, *polygon.interiors):
+        for ring in (polygon.exterior, *(hole for hole in polygon.interiors if shapely.Polygon(hole).area > 1e-3)):
             parts.append('M'+'L'.join(f'{x:.2f} {y:.2f}' for x, y in ring.coords[:-1])+'Z')
     return ''.join(parts)
 
@@ -98,6 +103,34 @@ class Range:
 
     def meta(self):
         return dict(region=self.path(), width=self.width, covered=self.covered, miss=float(self.distance.max()))
+
+
+def strip(z, end, keep):
+    """The area swept between the outline and its shifted copy, over the kept points only."""
+    corners = np.stack([xy(z), xy(np.roll(z, -1)), xy(np.roll(end, -1)), xy(end)], axis=1)[keep]
+    return shapely.union_all(shapely.make_valid(shapely.polygons(corners)))
+
+
+def band_from_fit(q, root, truth, split=False):
+    """The band of activity 17 round one fit. Split: at the speed floor its very wide stretch is kept apart, to be drawn without an end."""
+    info = {}
+    region, fit = B.local_band(q, root, info), shapely.Polygon(xy(1000*samples(S.state(q).coefficients, NODES)))
+    shapely.prepare(region)
+    found = dict(region=svg(region.simplify(.03)), width=region.area/fit.length, covered=int(shapely.covers(region, truth).sum()),
+                 widest=info['max_width_mm'], speed=F.slowest(q, F.C))
+    if split and found['speed'] <= FLOOR:
+        normal, rows, speed = B.normal_rows(q)
+        half, z = 1000*B.MULTIPLIER*np.linalg.norm(rows @ root, axis=1), 1000*(B.BASIS @ q[:-1])
+        wide = 2*half > WIDE
+        assert (np.diff(np.r_[wide[-1], wide].astype(int)) == 1).sum() == 1                   # one stretch
+        rest = shapely.union_all([strip(z, z+side*normal*half, ~wide) for side in (-1, 1)])
+        assert shapely.difference(region, rest.union(strip(z, z+normal*half, wide)).union(strip(z, z-normal*half, wide))).area < .01
+        line = z[wide]
+        found['floor'] = dict(region=svg(rest.simplify(.03)), out=svg(strip(z, z+120*normal, wide).simplify(.03)),
+                              inside=svg(strip(z, z-60*normal, wide).simplify(.03)), share=(speed*wide).sum()/speed.sum(),
+                              line='M'+'L'.join(f'{v.real:.2f} {v.imag:.2f}' for v in np.r_[line[::30], line[-1]]),
+                              mid=[round(line.mean().real, 2), round(line.mean().imag, 2)])
+    return found
 
 
 def case(job):
@@ -160,13 +193,9 @@ def case(job):
     stuck = sum(s['inner_mm'] == 0 for s in sides)
     assert stuck == sum(s['outcome'] == 'geometry edge while passing' and s['inner_mm'] == 0 for s in sides)
 
-    # The narrowest even band round the fit that holds the truth: sized with the truth, so only a yardstick.
-    ring = polygons[0].exterior
-    plain = float(shapely.distance(ring, outline).max())
-    band = ring.buffer(plain, quad_segs=64)
-    assert shapely.distance(band, outline).max() < .005
+    band = band_from_fit(fit, B.covariance_factor(B.residual_jacobian(fit, readings.pairs), {}), outline, split=True)
     meta = dict(limit=readings.line, shapes=len(records), **wider.meta(), first=dict(width=earlier.width, covered=earlier.covered, miss=float(earlier.distance.max())),
-                eight=Range(eight, outline).covered, plain=plain, band=svg(band.simplify(.004)), stable=frozen['stable'],
+                eight=Range(eight, outline).covered, far=float(shapely.distance(polygons[0].exterior, outline).max()), band=band, stable=frozen['stable'],
                 rounds=[dict(width=r['width_mm'], added=r['added_mm'], push=r['max_probe_gain_mm']) for r in frozen['rounds']],
                 budget=sum(r['stop'] == 'budget' for r in new), at_limit=sum(r['m'] >= 43.7 for r in records[count:]), stuck=stuck, fit=numbers_mm(fit), truth=numbers_mm(truth),
                 truth_misfit=max(readings.point(truth, False, fine, archived=True).S for fine in (False, True)),
@@ -177,9 +206,7 @@ def case(job):
         keep = speed > SMOOTH
         smooth = Range([p for i, p in enumerate(polygons) if keep[i] or i == 0], outline)
         blunt = Range([p for i, p in enumerate(polygons) if radius[i] > 5 or i == 0], outline)
-        sharp = max((i for i in range(count, len(records)) if radius[i] < 5), key=lambda i: records[i]['d'])
-        meta['smooth'] = dict(smooth.meta(), radius=float(radius[1:][keep[1:]].min()), without_5mm=blunt.width)
-        meta['sharp'] = dict(q=records[sharp]['q'], radius=float(radius[sharp]))
+        meta['smooth'] = dict(width=smooth.width, radius=float(radius[1:][keep[1:]].min()), without_5mm=blunt.width)
     return key, meta, records
 
 
@@ -205,10 +232,38 @@ def fresh(job):
     noise = (np.array([row['real'], row['imag']])-np.array([clean['real'], clean['imag']]))/clean['sigma']
     assert abs((noise**2).sum()-saved['noise_sum_squares']) < 1e-6
     assert saved['truth_pass'] == (max(saved['truth_misfits']) <= saved['limit'])
+    return dict(n=saved['draw'], far=away.max(), width=found.width, noise=(noise**2).sum(), hit=saved['expanded']['hit'])
+
+
+def tested(job):
+    """One draw that tested the band from the fit: the band rebuilt from the frozen fit, and how far the truth was."""
+    frozen, saved = job
+    q = np.array(frozen['record']['fit']['q'])
+    truth = shapely.points(xy(1000*samples(true_state(frozen['shape'])[0], 4096)))
+    band, edge = band_from_fit(q, np.array(frozen['root']), truth), shapely.Polygon(xy(1000*samples(S.state(q).coefficients, NODES))).exterior
+    assert abs(band['width']-frozen['local']['width_mm']) < 1e-9 and frozen['local']['width_mm'] == saved['local']['width_mm']
+    assert band['covered'] == saved['local']['covered'] and (band['covered'] == 4096) == saved['local']['hit']
+    assert abs(band['speed']-frozen['speed_ratio']) < 1e-9 and (band['speed'] <= FLOOR) == frozen['speed_floor']
+    away = shapely.distance(edge, truth)
+    assert abs(away.max()-saved['needed_half_mm']) < 1e-6
     worst = truth[away.argmax()]
     ends = [round(v, 3) for point in (worst, nearest_points(edge, worst)[0]) for v in point.coords[0]]
-    return dict(n=saved['draw'], q=numbers_mm(q), far=away.max(), at=ends, width=found.width, noise=(noise**2).sum(),
-                hit=saved['expanded']['hit'])
+    return dict(shape=frozen['shape'], n=frozen['draw'], q=numbers_mm(q), far=away.max(), at=ends, width=band['width'], band=band['region'],
+                hit=saved['local']['hit'], floor=band['speed'] <= FLOOR)
+
+
+def write_bands(page):
+    frozen, scores = (json.loads((TESTED/name).read_text()) for name in ('classification.json', 'scores.json'))
+    assert [(r['shape'], r['draw']) for r in frozen] == [(r['shape'], r['draw']) for r in scores]
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        draws = list(pool.map(tested, zip(frozen, scores), chunksize=5))
+    kites = [{k: v for k, v in d.items() if k not in ('shape', 'floor')} for d in draws if d['shape'] == 'kite']
+    assert not any(d['floor'] for d in draws if d['shape'] == 'kite')
+    (page/'bands.js').write_text('const BANDS='+json.dumps(kites, separators=(',', ':'), default=float)+';\n')
+    for shape in ('kite', 'circle'):
+        rows = [d for d in draws if d['shape'] == shape]
+        print(shape, len(rows), 'whole', sum(d['hit'] for d in rows), 'at the floor', sum(d['floor'] for d in rows),
+              'mean width %.3f' % np.mean([d['width'] for d in rows]), 'mean distance %.3f' % np.mean([d['far'] for d in rows]))
 
 
 def quarters(rows):
@@ -236,55 +291,56 @@ def write_fresh(page):
 def check_text(page):
     """The typed sentences of the page against the records."""
     text = (page/'index.html').read_text()
-    cases, data = (json.loads((page/name).read_text().split('=', 1)[1][:-2]) for name in ('cases.js', 'fresh.js'))
+    cases, kites, data = (json.loads((page/name).read_text().split('=', 1)[1][:-2]) for name in ('cases.js', 'bands.js', 'fresh.js'))
     roster = json.loads((OLD/'inputs.json').read_text())
+    tests, sums = (json.loads((TESTED/name).read_text()) for name in ('scores.json', 'summary.json'))
     rows, total = (json.loads((FRESH/name).read_text()) for name in ('scores.json', 'summary.json'))
+    hits = {(shape, name): sum(r[name]['hit'] for r in tests if r['shape'] == shape) for shape in ('kite', 'circle') for name in ('local', 'fixed')}
+    circle = [r for r in tests if r['shape'] == 'circle']
+    outside = sorted(r['local']['worst_mm'] for r in circle if not r['local']['hit'])
+    far, wide = np.sort([d['far'] for d in kites]), [d['width'] for d in kites]
     draws, parts = data['draws'], data['quarters']
-    far = np.sort([d['far'] for d in draws])
     missed = [d for d in draws if not d['hit']]
-    passing = [r for r in rows if r['truth_pass']]
-    other = np.array([(far <= r['radius_mm']).sum() for r in rows])
-    held = [[r[name]['hit'] for r in rows] for name in ('expanded', 'plain', 'fixed')]
-    won = [sum(a > b for a, b in zip(held[0], held[1])), sum(a < b for a, b in zip(held[0], held[1]))]
+    even = [q['local']['width_mm']['mean'] for q in sums['kite']['quarters']]
     two, three = cases['circle-2'], cases['circle-3']
     circles, every = (two, three), list(cases.values())
     unsure = [c['alike'] for k, c in cases.items() if k != 'circle-3']
     right = sorted(100*(1-p['wrong']) for p in unsure)
-    for part in ('In %d of 100 fresh draws, the true kite was within 2.6 mm' % (far <= 2.6).sum(),
-                 '%d of 100 within 2.6 mm</text>' % (far <= 2.6).sum(), 'On average it was %.2f mm' % far.mean(),
-                 'never more than %.1f mm from the fit' % far[-1], 'within 2 mm of the fit in %d of the 100' % (far <= 2).sum(),
-                 'held the whole kite in %d of 100 fresh draws' % sum(held[0]),
-                 '<b>%d of %d</b>' % (sum(r['expanded']['hit'] for r in passing), len(passing)),
-                 '<b>%d of 100</b>' % sum(held[2]), 'fixed width, %.1f mm either side of the fit, held %d' % (data['fixed'], sum(held[2])),
+    for part in ('held the whole true kite in %d of 100 fresh draws' % hits['kite', 'local'], '<b>%d of 100</b>' % hits['kite', 'local'],
+                 '<b>%d of 100</b>' % hits['circle', 'local'], 'whole true circle in %d draws' % hits['circle', 'local'],
+                 'two misses were %.1f and %.1f mm outside' % tuple(outside),
+                 '%d of 100 within 2.6 mm</text>' % (far <= 2.6).sum(), 'never beyond %.1f mm' % far[-1],
+                 'within 2 mm of the fit in %d of the 100' % (far <= 2).sum(),
+                 'every draw, %.1f to %.1f mm wide on average' % (min(wide), max(wide)),
+                 'stays at %.1f to %.1f mm in every quarter' % (min(even), max(even)),
+                 '%d of the 100 circle fits' % sum(r['speed_floor'] for r in circle),
+                 '%.2f mm wide held %d kites but only %d circles' % (
+                     tests[0]['fixed']['width_mm'], hits['kite', 'fixed'], hits['circle', 'fixed']),
+                 'runs %.2f local standard deviations' % B.MULTIPLIER,
+                 'held the whole kite in %d of 100 draws' % sum(r['expanded']['hit'] for r in rows),
                  'mean width falls from %.2f to %.2f mm' % (parts[0]['width'], parts[3]['width']),
-                 'only %.1f to %.1f mm wide' % (min(d['width'] for d in missed), max(d['width'] for d in missed)),
-                 '%d of 100 ranges stopped growing' % sum(r['stable'] for r in rows),
                  'takes %.0f CPU seconds a draw' % np.mean([r['cpu_s'] for r in rows]),
-                 '95 or more in %d of 100 cases, and %d in the worst' % ((other >= 95).sum(), other.min()),
-                 'fixed band is %.2f mm wide in total' % rows[0]['fixed']['width_mm'],
-                 '%.1f and %.1f mm wide instead of %.1f and %.1f' % (
-                     two['smooth']['width'], three['smooth']['width'], two['width'], three['width']),
-                 '%d and %d of 256 pushes' % (two['budget'], three['budget']),
                  'at most %.0f to %.0f%% of the time' % (right[0], right[-1])):
         assert part in text, part
     assert 'ettled' not in text
-    # Fresh draws: at least 90% shown, 95% not confirmed, five wins to none, three misses, all in the noisiest quarter.
+    # The band: at least 90% shown for each shape, every fit passes its check, no kite at the floor, circle draw 3 is.
+    assert all(sums[shape]['overall']['local']['wilson95'][0] > .9 for shape in ('kite', 'circle')) and min(hits['kite', 'local'], hits['circle', 'local']) >= 96
+    assert len(tests) == 200 and all(r['fit_pass'] and not r['errors'] for r in tests) and len(kites) == 100 and all(d['hit'] for d in kites)
+    assert not any(r['speed_floor'] for r in tests if r['shape'] == 'kite')
+    assert [k for k, c in cases.items() if c['band']['speed'] <= FLOOR] == ['circle-3'] == [k for k, c in cases.items() if 'floor' in c['band']]
+    assert all(c['band']['covered'] == 4096 for c in every)
+    # The range: at least 90% shown, 95% not confirmed, three misses, all in the noisiest quarter.
     low, high = total['counts']['all_attempts']['expanded']['wilson95']
-    assert .9 < low < .95 < high and won == [5, 0] and len(missed) == 3
+    assert .9 < low < .95 < high and len(missed) == 3
     assert [q['hits'] for q in parts] == [25, 25, 25, 22] and all(q['draws'] == 25 for q in parts)
     assert max(q['far'] for q in parts) == parts[3]['far'] and parts[0]['width'] == max(q['width'] for q in parts)
-    assert .4 < parts[0]['far']/parts[0]['width']*2 < .5 and .4 < parts[1]['far']/parts[1]['width']*2 < .5          # twice as wide
-    assert abs(rows[0]['fixed']['width_mm']-np.mean([d['width'] for d in draws])) < .05                             # the same width
     # The four cases: kites stopped growing, circles did not, all four inside after two misses.
     push = [max(r['push'] for r in c['rounds'][2:]) for c in every]
     assert [c['stable'] for c in every] == [False, False, True, True]
     assert push[0] > .25 < push[1] and max(push[2:]) <= .25 and max(r['added'] for c in every[2:] for r in c['rounds'][2:]) <= .1
     assert all(c['covered'] == 4096 and not c['miss'] for c in every)
     assert [k for k, c in cases.items() if c['first']['covered'] < 4096] == ['circle-3', 'kite-2']
-    for c in circles:
-        assert .23 < 1-c['smooth']['width']/c['width'] < .28                                                         # a quarter
-        assert .14 < 1-c['smooth']['without_5mm']/c['width'] < .18                                                  # a sixth
-        assert c['smooth']['radius'] > 22 and abs(c['truth'][2]-50) < 1e-6
+    assert all(.23 < 1-c['smooth']['width']/c['width'] < .28 for c in circles)                                      # a quarter
     assert all(c['at_limit'] > 160 for c in every)                                              # most stop at the data limit
     assert right[-1] < 95 < 100-100*three['alike']['wrong'] and all(4 < p['apart'] < 5 for p in unsure)          # 4 to 5 mm
     assert len(roster['selected']) == 4 and len(roster['excluded']) == 8                                             # 4 of 12
@@ -302,13 +358,13 @@ def write_cases(page):
         (page/f'shapes_{key}.json').write_text('[\n'+',\n'.join(lines)+'\n]\n')
     for key, c, _ in done:
         print(key, c['shapes'], 'inside', c['first']['covered'], c['covered'], 'width %.2f to %.2f' % (c['first']['width'], c['width']),
-              'stopped growing', c['stable'], 'push', *('%.2f' % r['push'] for r in c['rounds']), 'truth within %.2f' % c['plain'],
+              'stopped growing', c['stable'], 'push', *('%.2f' % r['push'] for r in c['rounds']), 'truth within %.2f' % c['far'], 'band %.2f holds %d, speed %.4f' % (c['band']['width'], c['band']['covered'], c['band']['speed']),
               'work limit', c['budget'], 'alike %.3f mm, wrong %.2f%%' % (c['alike']['apart'], 100*c['alike']['wrong']))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('part', choices=('cases', 'fresh', 'text'))
+    parser.add_argument('part', choices=('cases', 'bands', 'fresh', 'text'))
     parser.add_argument('--page', type=Path, default=PAGE)
     args = parser.parse_args()
-    dict(cases=write_cases, fresh=write_fresh, text=check_text)[args.part](args.page)
+    dict(cases=write_cases, bands=write_bands, fresh=write_fresh, text=check_text)[args.part](args.page)
