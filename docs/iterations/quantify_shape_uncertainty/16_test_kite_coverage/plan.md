@@ -1,13 +1,20 @@
 # Test whether the expanded range holds the whole kite
 
-29 December 2026 · investigator-confidence · before any new draw
+29 December 2026 · investigator-confidence · rules fixed before timing
 
 The user wrote “anything that can keep running without my input”.
 The coordinator opened this follow-up under AGENTS.md, Iterations.
-The user did not answer the two questions separately or approve this plan.
+At that point the user had not answered the two questions separately
+or approved this plan.
 The coordinator chose 100 fresh kite draws, one separate timing draw,
 CPU only, about 12 single-thread workers and review before the 100.
 I chose the numerical decision rules and seeds below.
+
+After [timing](timing.md), the coordinator told the user that both
+runs would follow the reviewer's plan check. The user replied **“go”**.
+This approves the 100-draw kite run with that check included. Once the
+coordinator sends reviewer-fable's verdict, apply and commit any required
+changes, push, then run without another approval.
 
 ## Questions and decisions fixed before timing
 
@@ -88,8 +95,8 @@ Save a roster and readings, fit, profiles, endpoints, stand-ins and
 classification per draw. Freeze all classifications before scoring any
 truth. Only simulation and scoring use the true state. Retain every
 failure and partial record. Commit and push the plan and code before
-timing. Save the timing result separately. Stop for reviewer-fable and
-the coordinator's verdict before launching the 100.
+timing. Save the timing result separately. Follow the review sequence
+above before launching the 100.
 
 ## Commands and evidence
 
@@ -102,7 +109,7 @@ export PATH="$HOME/miniconda3/envs/EMNerf/bin:$PATH" PYTHONPATH=solvers:. CUDA_V
 python -m pytest -q experiments/test_kite_coverage/test_run.py
 out=results/shape_uncertainty/2026-12-29_test_kite_coverage
 nice -n 10 python -m experiments.test_kite_coverage.run timing "$out/timing"
-# Only after the coordinator sends the review verdict
+# After the coordinator sends the verdict and required changes are pushed
 nice -n 10 python -m experiments.test_kite_coverage.run coverage "$out/coverage"
 ```
 
