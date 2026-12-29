@@ -6,6 +6,14 @@ from scipy.optimize import brentq
 from experiments.expand_the_passing_range.search import SCALE
 from experiments.profile_the_outline.score import S, xy
 
+TOLERANCE_MM = .25
+FIXED_WIDTH_MM = 5.660
+
+
+def required_half_width(fit, points):
+    """Scoring only. Distance to the fitted segments, including concave arcs."""
+    return float(shapely.distance(fit.boundary, points).max())
+
 
 def constant_band(fit, radius):
     return fit.buffer(radius).difference(fit.buffer(-radius))
@@ -59,6 +67,7 @@ def standins(readings, fit, rng, band, width):
         checked = band is not None
         return dict(attempts=n, passing=len(kept), width_mm=width, shapes=kept,
                     held=sum(r['hit'] for r in kept) if checked else None,
+                    beyond=sum(r['worst_mm'] > TOLERANCE_MM for r in kept) if checked else None,
                     worst_mm=max((r['worst_mm'] for r in kept), default=None) if checked else None)
 
     draws = rng.standard_normal((150, len(q)))

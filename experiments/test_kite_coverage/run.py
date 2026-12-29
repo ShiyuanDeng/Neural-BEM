@@ -20,8 +20,8 @@ from experiments.choose_next_pair.cross_pair import fit_once
 from experiments.expand_the_passing_range import run as expansion
 from experiments.profile_the_outline import run as initial
 from experiments.profile_the_outline.score import samples, xy
-from .bands import constant_band, containment, match_width, standins
-from .report import COUNT, summary
+from .bands import FIXED_WIDTH_MM, constant_band, containment, match_width, required_half_width, standins
+from .report import COUNT, summary, write_table
 
 PAIRS = [[a, a] for a in (0, 120, 240)]
 TRUTH = benchmark.INPUTS / 'inputs/kite/truth.json'
@@ -60,7 +60,8 @@ def region(folder):
 def search(folder, i, row):
     """The worker gets only measured readings. The draw number keys independent diagnostics."""
     start, cpu = perf_counter(), process_time()
-    result = dict(draw=i, stable=None, width_mm=None, plain_width_mm=None)
+    result = dict(draw=i, stable=None, width_mm=None, plain_width_mm=None,
+                  fixed_width_mm=None, forecast=None, fit_pass=None, stationary=None)
     fit, band = None, None
     stage = 'fit'
     try:
@@ -68,6 +69,7 @@ def search(folder, i, row):
         record = fit_once(curve_from(read(benchmark.start_path())), rd.pairs, rd.data)
         save(folder/'fit.json', record)
         fit = record['fit']
+        result.update(fit_pass=fit['passes'], stationary=fit['stationary'])
         if not fit['valid']:
             result['status'] = 'invalid fit'
         elif not fit['stationary']:
@@ -94,15 +96,25 @@ def search(folder, i, row):
         result.update(status=stage + ' failed', error=traceback.format_exc())
 
     result['search_s'] = perf_counter() - start
+    if band is None:
+        result['forecast'] = 0.
     if fit is None or not fit['valid']:
         result['standins'] = dict(unavailable=result['status'])
     else:
+        try:
+            radius, width = match_width(expansion.polygon(fit['q']), FIXED_WIDTH_MM)
+            result.update(fixed_width_mm=width, fixed_radius_mm=radius)
+        except Exception:
+            result['fixed_error'] = traceback.format_exc()
         try:
             rng = np.random.default_rng([*SEED, i, 1])
             checks = standins(initial.Readings(row), fit, rng, band, result['width_mm'])
             save(folder/'standins.json', checks)
             result['standins'] = {k: {a: b for a, b in checks[k].items() if a != 'shapes'}
                                   for k in ('scatter', 'edge')}
+            scatter = checks['scatter']
+            if band is not None and scatter['passing']:
+                result['forecast'] = scatter['held'] / scatter['passing']
         except Exception:
             result['diagnostic_error'] = traceback.format_exc()
     result.update(cpu_s=process_time()-cpu, wall_s=perf_counter()-start)
@@ -112,7 +124,9 @@ def search(folder, i, row):
 
 def score(folder, frozen):
     start, cpu = perf_counter(), process_time()
-    result = dict(frozen, truth_pass=None, expanded=dict(hit=False, width_mm=frozen['width_mm']),
+    result = dict(frozen, truth_pass=None, required_half_mm=None,
+                  fixed=dict(hit=False, width_mm=frozen['fixed_width_mm']),
+                  expanded=dict(hit=False, width_mm=frozen['width_mm']),
                   plain=dict(hit=False, width_mm=frozen['plain_width_mm']))
     try:
         rd = initial.Readings(read(folder/'readings.json'))
@@ -123,14 +137,22 @@ def score(folder, frozen):
         noise = S.rows(rd.data - (np.array(signal['real']) + 1j*np.array(signal['imag']))) / T.ETA
         result.update(truth_pass=max(misfits) <= rd.line, truth_misfits=misfits,
                       limit=rd.line, noise_sum_squares=float(noise @ noise))
+        points = shapely.points(xy(samples(1000*c, 4096)))
         if frozen['status'] == 'returned':
             band, fit = region(folder)
             plain = constant_band(fit, frozen['radius_mm'])
-            points = shapely.points(xy(samples(1000*c, 4096)))
             for name, geometry in [('expanded', band), ('plain', plain)]:
                 np.testing.assert_allclose(geometry.area / fit.length, result[name]['width_mm'],
                                            atol=1.e-6, rtol=0)
                 result[name].update(containment(geometry, points))
+        if (folder/'fit.json').exists():
+            record = read(folder/'fit.json')['fit']
+            if record['valid']:
+                fit = expansion.polygon(record['q'])
+                result['required_half_mm'] = required_half_width(fit, points)
+                if frozen['fixed_width_mm'] is not None:
+                    fixed = constant_band(fit, frozen['fixed_radius_mm'])
+                    result['fixed'].update(containment(fixed, points))
     except Exception:
         result['score_error'] = traceback.format_exc()
     result.update(score_cpu_s=process_time()-cpu, score_wall_s=perf_counter()-start)
@@ -165,6 +187,7 @@ def main(mode, out):
         save(out/'scores.json', rows)
         if mode == 'coverage':
             save(out/'summary.json', summary(rows))
+            write_table(out/'draws.csv', rows)
         state('complete', worker_cpu_s=sum(r['cpu_s'] + r['score_cpu_s'] for r in rows))
     except BaseException:
         state('failed', error=traceback.format_exc())

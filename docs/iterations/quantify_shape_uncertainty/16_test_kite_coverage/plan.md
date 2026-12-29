@@ -1,20 +1,46 @@
 # Test whether the expanded range holds the whole kite
 
-29 December 2026 · investigator-confidence · rules fixed before timing
+29 December 2026 · investigator-confidence · reviewed before draws 1–100
 
-The user wrote “anything that can keep running without my input”.
-The coordinator opened this follow-up under AGENTS.md, Iterations.
-At that point the user had not answered the two questions separately
-or approved this plan.
+The coordinator opened this follow-up under the Iterations rule in AGENTS.md, then the user wrote “go” for the run with the plan check included.
+
 The coordinator chose 100 fresh kite draws, one separate timing draw,
-CPU only, about 12 single-thread workers and review before the 100.
-I chose the numerical decision rules and seeds below.
+CPU only, 12 single-thread workers and review before the 100.
+I chose the seeds and pass mark before [timing](timing.md). The
+coordinator accepted all seven changes in [reviewer-fable's plan
+check](review_plan.md) at `f0d70a8bd`. Push them before drawing noise.
 
-After [timing](timing.md), the coordinator told the user that both
-runs would follow the reviewer's plan check. The user replied **“go”**.
-This approves the 100-draw kite run with that check included. Once the
-coordinator sends reviewer-fable's verdict, apply and commit any required
-changes, push, then run without another approval.
+## Seven decisions after review
+
+1. Freeze the search as timed on draw 0, including the seeds, draws
+   and pass mark. No repairs. Say **stopped growing** when the last
+   two starts meet the rule. They may share a blind spot.
+2. Use the exact one-sided 5% tests for interpretation. At 90 or fewer
+   hits, coverage below 95% is shown. At 91–95, neither coverage below
+   95% nor coverage of at least 90% is shown. At 96 or more, coverage
+   of at least 90% is shown. Never claim confirmation of 95%.
+3. Beside the 100-attempt count give misses among passing true states
+   with their two-sided 95% Wilson interval. Separate missing ranges
+   from misses on returned bands. List passing but nonstationary fits
+   separately.
+4. Retain strict whole hits. Also count misses strictly beyond 0.25 mm
+   for truth and for both groups of passing stand-ins. Missing bands
+   have no measurable distance. Give their count separately.
+5. Before scoring, save the fraction of passing scattered shapes held
+   on each draw. Sum these forecasts over passing truths and compare
+   with actual hits there. No band predicts zero hits. If a returned
+   range lacks passing scattered shapes, flag the missing forecast
+   and compare only draws with a defined forecast.
+6. A tie with the matched band means 100 draws show no benefit from
+   where the range puts its width. Its width still needs the search.
+   Also put a fixed **5.660 mm** mean width from draw 0 around every
+   valid fit, including fits rejected for expansion. Solve for the
+   constant offset using only fitted geometry, as for the matched band.
+   In scoring alone save the smallest plain half-width for each fit,
+   the largest distance from the 4,096 samples to the fitted boundary.
+   This truth-based yardstick never sizes a competing band.
+7. Score draws 1–100 once. Use new draws for any later search change.
+   Keep the original search and all failures even if the test fails.
 
 ## Questions and decisions fixed before timing
 
@@ -23,7 +49,7 @@ hold **all 4,096** fixed samples of the TG-002 kite outline, boundaries
 included? How much does it miss when the true kite passes the data
 check? Does it beat a constant band with the same mean width on each fit?
 Follow [the review](../15_expand_the_passing_range/review.md). Circles
-wait until their ranges settle. No pooling, replacement or extra draws.
+wait until their ranges stop growing. No pooling, replacement or extra draws.
 
 - **Pass at 91 or more whole hits in 100 attempts.** This is a screen
   for poor coverage. If the actual rate is 95%, the chance of 90 or
@@ -33,8 +59,8 @@ wait until their ranges settle. No pooling, replacement or extra draws.
   or performance on other truths, materials or sensor layouts.
 - Report separately how often the true state passes both resolutions,
   how often each band holds it among those passes and among rejections,
-  and how often a range was returned and stable. Count a missing band
-  as a miss for both methods. Keep unstable ranges in the main count.
+  and how often a range was returned and stopped growing. Count a missing
+  band as a miss for its method. Keep growing ranges in the main count.
   Break down missing fits, rejected fits, search failures and scoring
   failures. Do not claim a pass with incomplete scoring or diagnostics.
 - Show **mean width in mm and number with widths beside every rate**,
@@ -45,7 +71,7 @@ wait until their ranges settle. No pooling, replacement or extra draws.
   Freeze both widths without truth. Use the same samples and boundary
   convention. Report paired wins and losses. Claim an advantage only
   with more expanded wins and a two-sided exact paired sign test below
-  0.05. A tie gives no evidence that this search earns its cost.
+  0.05. See decision 6 for the interpretation of ties.
 - Trace each miss using the true state's two misfits, fit and search
   status, stability, worst distance outside and the stand-ins below.
   A passing truth outside a returned range proves a search miss. A
@@ -95,8 +121,8 @@ Save a roster and readings, fit, profiles, endpoints, stand-ins and
 classification per draw. Freeze all classifications before scoring any
 truth. Only simulation and scoring use the true state. Retain every
 failure and partial record. Commit and push the plan and code before
-timing. Save the timing result separately. Follow the review sequence
-above before launching the 100.
+timing. Keep timing separate. Placement may share eight other cores,
+so elapsed time describes this run only.
 
 ## Commands and evidence
 
@@ -110,11 +136,13 @@ python -m pytest -q experiments/test_kite_coverage/test_run.py
 out=results/shape_uncertainty/2026-12-29_test_kite_coverage
 nice -n 10 python -m experiments.test_kite_coverage.run timing "$out/timing"
 # After the coordinator sends the verdict and required changes are pushed
-nice -n 10 python -m experiments.test_kite_coverage.run coverage "$out/coverage"
+nice -n 10 python -m experiments.test_kite_coverage.run coverage "$out/coverage" > "$out/coverage.log" 2>&1
+(cd "$out/coverage" && XZ_OPT=-T1 tar -cJf receipts.tar.xz {1..100} && tar -dJf receipts.tar.xz)
 ```
 
-Keep raw files under that output path, timing in timing.md here and
-the eventual test report in results.md. No figures needed for timing.
+Commit the checked compressed archive of all numbered directories
+including partial files. Keep the top-level records, per-draw CSV and
+summary directly readable. Write results.md here.
 
 [design]: ../../choose_measurements_actively/14_start_with_coincident_sensors/plan.md
 [check]: ../15_expand_the_passing_range/review_check.py
