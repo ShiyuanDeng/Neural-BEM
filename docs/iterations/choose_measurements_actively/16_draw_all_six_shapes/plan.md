@@ -1,6 +1,6 @@
 # Can the paired readings recover all six shapes with a wider outline?
 
-29 December 2026 · **Draft only. The user decides whether to run it.** Drawing calculation only.
+29 December 2026 · The user wrote “anything that can keep running without my input”. The coordinator is proceeding under the AGENTS.md rule for follow-up activities in an existing investigation. The user did not approve this plan specifically or decide the two open questions separately. Changing the default fit remains the user’s decision.
 
 ## What the outlines need
 
