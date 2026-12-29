@@ -1,6 +1,12 @@
 # Can the paired readings recover all six shapes with a wider outline?
 
-29 December 2026 · The user wrote “anything that can keep running without my input”. The coordinator is proceeding under the AGENTS.md rule for follow-up activities in an existing investigation. The user did not approve this plan specifically or decide the two open questions separately. Changing the default fit remains the user’s decision.
+29 December 2026 · The user first wrote “anything that can keep running without my input”.
+The coordinator used the AGENTS.md follow-up rule to prepare this replay and time one fit.
+
+The user then wrote **“go”** in response to the coordinator’s report that both runs
+would follow reviewer-fable’s plan check. This approves the A-only run with that
+check included. Apply and commit the required changes after the coordinator sends
+the verdict, then run. Changing the default fit remains the user’s decision.
 
 ## What the outlines need
 
@@ -73,7 +79,7 @@ and slider band-1 warm-up at the lowest frequency. No localisation.
    at that rate. Allow a few minutes for 28 unknowns and checks. Cap at 10 minutes
    on one CPU thread, 120 accepted steps and 300 trials per fit.
 
-Proposed EMNerf command after approval and implementation. Save progress, fits,
+EMNerf command after the review changes are committed. Save progress, fits,
 failures, forecasts and timings under the dated path. Write `results.md` here.
 
 ```bash
