@@ -58,7 +58,7 @@ moves to coefficient changes. The update and storage bands are separate. This pr
 [ring continuation](../../../../experiments/choose_next_pair/checked_fit.py#L147) varies coefficients
 directly outside that path. Leave the maintained solver unchanged.
 
-## Proposed first test on A alone
+## First test on A alone after review
 
 Reuse the 48 [saved A records](../../../../results/active_sensing/2026-12-29_zero_gap_start/fits/)
 [verified by 15](../15_keep_every_ordered_reading/results.md). Freeze sites and readings.
@@ -66,18 +66,39 @@ Keep 0° starts, draws 2 and 3, recovered contrast (truth 4), five real frequenc
 from 0.4 to 1.2 GHz, noise 0.0004445 per component and one centred modal Müller
 and slider band-1 warm-up at the lowest frequency. No localisation.
 
-1. Continue only the 32 failures once, new coefficients initially zero. Keep 07's
-   penalty (5 mm at absolute order 3, falling with inverse squared order), speed
-   limit and 48/96 node checks. Accept only valid, stationary improvements at both
-   resolutions. Test unpenalised misfit against the 95% limit at both.
-2. Compare with saved A by shape and count, separating circle and kite. Predict the
-   next pair before opening it on all 36 transitions. Use truth only for scoring.
-   Require both draws of each remaining shape to settle and pass at six pairs,
-   with lower mean six-pair area error and next-reading squared error in noise units
-   per shape. Stop after A.
-3. **Budget** — 07 took 36.16 seconds for 80 wider fits, about 15 seconds for 32
-   at that rate. Allow a few minutes for 28 unknowns and checks. Cap at 10 minutes
-   on one CPU thread, 120 accepted steps and 300 trials per fit.
+The coordinator accepted all nine [review changes](review_plan.md) before this batch.
+The acceptance rule changed after we saw the area error of [one timed row](../../../../results/active_sensing/2026-12-29_time_one_wider_a/scores/peanut_2_3_A.json).
+Rerun that row with the corrected step solver. No placement or mixing comparison.
+
+1. For a failed saved fit, accept a valid wider fit only when measured misfit plus
+   penalty beats the saved misfit at **both** 48 and 96 nodes. Settling is separate.
+   Initialise new coefficients at zero. Keep 07’s penalty (5 mm at order 3, falling
+   with inverse squared absolute order), speed limits and unpenalised 95% data check.
+2. Report the old rule alongside it. Require a valid, settled fit with lower measured
+   misfit at both resolutions. Score every wider answer even when discarded. Predict
+   the next frozen pair before opening its readings for all 36 transitions. Report
+   squared error in noise units by count, with three pairs separate from six.
+3. Use the [reviewed least-distance solve](review_plan_check_rule.py) for constrained
+   steps and both settle checks in a private copy of the continuation. Save predicted
+   drops. Both must be at most 0.000001 to settle. A missing check means “not tested”.
+4. By shape and count, distinguish passes that settled, passes that did not settle and
+   failures. Flag untested cases separately. Keep every row in the means. Split the
+   32 failures by whether their saved starts settled (25) or did not (7).
+5. Beside each misfit give the real value count and the effective number of parameters
+   fixed locally by the readings against the penalty. After fitting, score saved and
+   wider answers on all unused off-diagonal ordered B readings at A’s sites at 96
+   nodes. Use the 95% cutoff only at six pairs (300 real values). Never fit these.
+6. Call a shape improved at a count if its mean area error over the two draws at
+   least halves against saved A. Also show each draw. Call it recovered if improved
+   at six and both six-pair answers also pass the unused cross-reading check.
+   Give each rule its own verdict per shape. No pooled pass decision.
+7. Continue all 32 failures and, for diagnosis, all 16 passing circle and kite rows.
+   Never adopt the latter. Report their costs separately, including accuracy and time.
+8. Use truth for scoring only. Compare each cost with the nearest allowed outline
+   from the drawing check at true contrast, at both resolutions. A higher cost proves
+   the search stopped short. Save penalties by order. Inspect star’s +6 contribution.
+9. No time stop. Run 48 independent continuations on at most eight one-thread CPU
+   workers, with 120 accepted steps and 300 trials per row. Keep every failure.
 
 EMNerf command after the review changes are committed. Save progress, fits,
 failures, forecasts and timings under the dated path. Write `results.md` here.
@@ -85,5 +106,5 @@ failures, forecasts and timings under the dated path. Write `results.md` here.
 ```bash
 export PYTHONPATH=solvers:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1 SC_FREQUENCY_THREADS=1 NEXT_PAIR_DEVICE=cpu CUDA_VISIBLE_DEVICES=""
-python -m experiments.choose_next_pair.replay_wider_a --out "results/active_sensing/$(date -u +%F)_replay_wider_a"
+python -m experiments.choose_next_pair.replay_wider_a --workers 8 --out "results/active_sensing/$(date -u +%F)_replay_wider_a"
 ```
