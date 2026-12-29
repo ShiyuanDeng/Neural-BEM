@@ -1,6 +1,6 @@
 {
-  "started": "2026-12-29T22:23:19+00:00",
-  "status": "failed",
+  "started": "2026-12-29T22:24:21+00:00",
+  "status": "complete",
   "workers": 8,
   "threads_per_worker": 1,
   "arms": [
@@ -972,23 +972,887 @@
       ],
       "arm": "from_circle",
       "seconds": 0.7118380489991978
-    }
-  ],
-  "diagnose": [],
-  "failures": [
+    },
     {
-      "phase": "search",
       "case": [
         "c_shape",
         2,
         5
       ],
       "arm": "from_circle",
-      "error": "concurrent.futures.process._RemoteTraceback: \n\"\"\"\nTraceback (most recent call last):\n  File \"/home/drdeng/miniconda3/envs/gf5/lib/python3.12/concurrent/futures/process.py\", line 264, in _process_worker\n    r = call_item.fn(*call_item.args, **call_item.kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/noise_ladder.py\", line 86, in search\n    fit = stage(q, pairs, data[:count], arm == 'from_circle' and count == 1)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/noise_ladder.py\", line 65, in stage\n    fit = L.continue_from(q, pairs, data)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/ladder_a.py\", line 57, in continue_from\n    fit = model.continue_fit(dict(q=q, valid=True, M=initial, stationary=False), pairs, data, T.ETA)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/checked_fit.py\", line 183, in continue_fit\n    next_values = evaluate(trial, pairs, data, eta)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/noise_ladder.py\", line 38, in measured\n    return evaluate(*args, fine=fine)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/checked_fit.py\", line 81, in evaluate\n    value, jac = fields(q, pairs, fine=fine, jacobian=True)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/checked_fit.py\", line 74, in fields\n    solved = m.solve(m.tensor(q), pairs.positions().T.reshape(-1), derivative=jacobian)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/model.py\", line 238, in solve\n    raise FloatingPointError(f'A solve left a residual of {residual.max().item():.1e}: the factorisation is not to be trusted.')\nFloatingPointError: A solve left a residual of inf: the factorisation is not to be trusted.\n\"\"\"\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/noise_ladder.py\", line 166, in run\n    seconds = future.result()\n              ^^^^^^^^^^^^^^^\n  File \"/home/drdeng/miniconda3/envs/gf5/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/miniconda3/envs/gf5/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\nFloatingPointError: A solve left a residual of inf: the factorisation is not to be trusted.\n"
+      "seconds": 0.4405715950051672
     }
   ],
+  "diagnose": [
+    {
+      "case": [
+        "circle",
+        2,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1505177220024052
+    },
+    {
+      "case": [
+        "circle",
+        2,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.16040216900000814
+    },
+    {
+      "case": [
+        "circle",
+        2,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.16867252299562097
+    },
+    {
+      "case": [
+        "circle",
+        2,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.17481253200094216
+    },
+    {
+      "case": [
+        "circle",
+        2,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.17940524100413313
+    },
+    {
+      "case": [
+        "circle",
+        2,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.19511403599608457
+    },
+    {
+      "case": [
+        "circle",
+        2,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.19892943399463547
+    },
+    {
+      "case": [
+        "circle",
+        2,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.22084800899756374
+    },
+    {
+      "case": [
+        "circle",
+        3,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.1414090739999665
+    },
+    {
+      "case": [
+        "circle",
+        3,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.13670832000207156
+    },
+    {
+      "case": [
+        "circle",
+        3,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.1413745449972339
+    },
+    {
+      "case": [
+        "circle",
+        3,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.14014179700461682
+    },
+    {
+      "case": [
+        "circle",
+        3,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1649645059951581
+    },
+    {
+      "case": [
+        "circle",
+        3,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.19423325100069633
+    },
+    {
+      "case": [
+        "circle",
+        3,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.19268942999769934
+    },
+    {
+      "case": [
+        "circle",
+        3,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.22290131699992344
+    },
+    {
+      "case": [
+        "kite",
+        2,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.12820838899642695
+    },
+    {
+      "case": [
+        "kite",
+        2,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.1383708130015293
+    },
+    {
+      "case": [
+        "kite",
+        2,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1597341779997805
+    },
+    {
+      "case": [
+        "kite",
+        2,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.16987706699728733
+    },
+    {
+      "case": [
+        "kite",
+        2,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.15670778899948345
+    },
+    {
+      "case": [
+        "kite",
+        2,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.17110806699929526
+    },
+    {
+      "case": [
+        "kite",
+        3,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.12791416199615924
+    },
+    {
+      "case": [
+        "kite",
+        2,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1923515939997742
+    },
+    {
+      "case": [
+        "kite",
+        3,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.14444175400421955
+    },
+    {
+      "case": [
+        "kite",
+        3,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.14467991100536892
+    },
+    {
+      "case": [
+        "kite",
+        3,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1699470699968515
+    },
+    {
+      "case": [
+        "kite",
+        3,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.1463088640011847
+    },
+    {
+      "case": [
+        "kite",
+        2,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.20995649999531452
+    },
+    {
+      "case": [
+        "kite",
+        3,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.13576138300413731
+    },
+    {
+      "case": [
+        "peanut",
+        2,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.14491359800013015
+    },
+    {
+      "case": [
+        "kite",
+        3,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.16252729300322244
+    },
+    {
+      "case": [
+        "peanut",
+        2,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.14539641799638048
+    },
+    {
+      "case": [
+        "kite",
+        3,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1875757000016165
+    },
+    {
+      "case": [
+        "peanut",
+        2,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.14915138699871022
+    },
+    {
+      "case": [
+        "peanut",
+        2,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1616994030046044
+    },
+    {
+      "case": [
+        "peanut",
+        2,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.16072402899590088
+    },
+    {
+      "case": [
+        "peanut",
+        2,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1604534530051751
+    },
+    {
+      "case": [
+        "peanut",
+        2,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.15725245600333437
+    },
+    {
+      "case": [
+        "peanut",
+        3,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.15323563399579143
+    },
+    {
+      "case": [
+        "peanut",
+        3,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.12374238100164803
+    },
+    {
+      "case": [
+        "peanut",
+        2,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.1696538220057846
+    },
+    {
+      "case": [
+        "peanut",
+        3,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.139926130999811
+    },
+    {
+      "case": [
+        "peanut",
+        3,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.14571666699339403
+    },
+    {
+      "case": [
+        "peanut",
+        3,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.16731273500045063
+    },
+    {
+      "case": [
+        "star",
+        2,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.13325009700201917
+    },
+    {
+      "case": [
+        "peanut",
+        3,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.18412781599909067
+    },
+    {
+      "case": [
+        "star",
+        2,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.14004199900227832
+    },
+    {
+      "case": [
+        "peanut",
+        3,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.1627916279976489
+    },
+    {
+      "case": [
+        "star",
+        2,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.16157905900035985
+    },
+    {
+      "case": [
+        "peanut",
+        3,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.17980151699885027
+    },
+    {
+      "case": [
+        "star",
+        2,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.14769917600642657
+    },
+    {
+      "case": [
+        "star",
+        2,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.16499809600645676
+    },
+    {
+      "case": [
+        "star",
+        2,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1320450460043503
+    },
+    {
+      "case": [
+        "star",
+        3,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.12477334799768869
+    },
+    {
+      "case": [
+        "star",
+        3,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.13770559900149237
+    },
+    {
+      "case": [
+        "star",
+        3,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.14750397000170778
+    },
+    {
+      "case": [
+        "star",
+        2,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.18004870600270806
+    },
+    {
+      "case": [
+        "star",
+        3,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.14980221999576315
+    },
+    {
+      "case": [
+        "star",
+        2,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.2336043450050056
+    },
+    {
+      "case": [
+        "star",
+        3,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.13200958100060234
+    },
+    {
+      "case": [
+        "star",
+        3,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.1674689479987137
+    },
+    {
+      "case": [
+        "star",
+        3,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.17104192500119098
+    },
+    {
+      "case": [
+        "asymmetric",
+        2,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.13659633600036614
+    },
+    {
+      "case": [
+        "asymmetric",
+        2,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.1405467740041786
+    },
+    {
+      "case": [
+        "star",
+        3,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.17757087399513694
+    },
+    {
+      "case": [
+        "asymmetric",
+        2,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.14860509100253694
+    },
+    {
+      "case": [
+        "asymmetric",
+        2,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1526772270008223
+    },
+    {
+      "case": [
+        "asymmetric",
+        2,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.13814639799966244
+    },
+    {
+      "case": [
+        "asymmetric",
+        2,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.16313499999523629
+    },
+    {
+      "case": [
+        "asymmetric",
+        3,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.14031010399776278
+    },
+    {
+      "case": [
+        "asymmetric",
+        2,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.15827289900335018
+    },
+    {
+      "case": [
+        "asymmetric",
+        3,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.146566237002844
+    },
+    {
+      "case": [
+        "asymmetric",
+        3,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.1394063150000875
+    },
+    {
+      "case": [
+        "asymmetric",
+        2,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1785753130025114
+    },
+    {
+      "case": [
+        "asymmetric",
+        3,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.13089431800472084
+    },
+    {
+      "case": [
+        "asymmetric",
+        3,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1625468189959065
+    },
+    {
+      "case": [
+        "asymmetric",
+        3,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.16291234699747292
+    },
+    {
+      "case": [
+        "c_shape",
+        2,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.13621222299843794
+    },
+    {
+      "case": [
+        "c_shape",
+        2,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1379334819939686
+    },
+    {
+      "case": [
+        "asymmetric",
+        3,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.16885651099437382
+    },
+    {
+      "case": [
+        "asymmetric",
+        3,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.17639395099831745
+    },
+    {
+      "case": [
+        "c_shape",
+        2,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.15535263400670374
+    },
+    {
+      "case": [
+        "c_shape",
+        2,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.13422592799906852
+    },
+    {
+      "case": [
+        "c_shape",
+        2,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.16193694300454808
+    },
+    {
+      "case": [
+        "c_shape",
+        2,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.16994110200175783
+    },
+    {
+      "case": [
+        "c_shape",
+        3,
+        3
+      ],
+      "arm": "from_saved",
+      "seconds": 0.13005881200660951
+    },
+    {
+      "case": [
+        "c_shape",
+        3,
+        3
+      ],
+      "arm": "from_circle",
+      "seconds": 0.14458397700218484
+    },
+    {
+      "case": [
+        "c_shape",
+        3,
+        4
+      ],
+      "arm": "from_circle",
+      "seconds": 0.13178025500383228
+    },
+    {
+      "case": [
+        "c_shape",
+        3,
+        4
+      ],
+      "arm": "from_saved",
+      "seconds": 0.14689787500537932
+    },
+    {
+      "case": [
+        "c_shape",
+        2,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.1801647540050908
+    },
+    {
+      "case": [
+        "c_shape",
+        2,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.17524481800501235
+    },
+    {
+      "case": [
+        "c_shape",
+        3,
+        5
+      ],
+      "arm": "from_saved",
+      "seconds": 0.13486787500005448
+    },
+    {
+      "case": [
+        "c_shape",
+        3,
+        5
+      ],
+      "arm": "from_circle",
+      "seconds": 0.12044053900172003
+    },
+    {
+      "case": [
+        "c_shape",
+        3,
+        6
+      ],
+      "arm": "from_saved",
+      "seconds": 0.15667751500586746
+    },
+    {
+      "case": [
+        "c_shape",
+        3,
+        6
+      ],
+      "arm": "from_circle",
+      "seconds": 0.1601378260020283
+    }
+  ],
+  "failures": [],
+  "resumed_from": "failed_search.json",
   "sha256": {
-    "experiments/choose_next_pair/noise_ladder.py": "7c554be54c58f574e7e8843113c3f5f07d82792bb5adc5025cd1d8f623b6ed87",
+    "experiments/choose_next_pair/noise_ladder.py": "533073ec51dbed43211560c5be4a77516d7af5310d9e02dd33c93ae7a8c614ec",
     "experiments/choose_next_pair/replay_wider_a.py": "1cbb5cb4591a0678fe9d757bcca0c4fd116f9c0729c701b486ab440b254d0877",
     "experiments/choose_next_pair/ladder_a.py": "145a11103efad53defd8baa47f666a3baf05511d8507ac09f5d99a93edcc5ddd",
     "results/active_sensing/2026-12-29_zero_gap_start/rescore_nearby.json": "0563d0c23482a19d4b1a3ee42d610854de03ef718a755df9cadd85d05f8bd2a3",
@@ -996,8 +1860,7 @@
     "results/active_sensing/2026-12-29_add_frequencies_from_a_circle/state.json": "f6771bce0482b2592bfe977394144a49152cb90de83825d58cdc31b6d7a87b8c",
     "results/active_sensing/2026-12-29_add_frequencies_from_a_circle/measurements.csv": "d8931e7b3df33b0b1000ed5e92bd5084e8ae4ada72a61f056cae092cb27034af"
   },
-  "phase": "search",
-  "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/noise_ladder.py\", line 174, in run\n    raise RuntimeError(f'{label} failed. See state.json.')\nRuntimeError: search failed. See state.json.\n",
-  "ended": "2026-12-29T22:23:27+00:00",
-  "seconds": 7.716520171001321
+  "phase": null,
+  "ended": "2026-12-29T22:24:23+00:00",
+  "seconds": 2.5159897670018836
 }
