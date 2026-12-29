@@ -1,0 +1,56 @@
+Each cell: = cost within one unit of the right valley's at 48 and 96 nodes, < more than one unit lower, x neither; area error %; p = passes its own paired check
+row                   A       B       C       D       E       F       G       H       I       J       K       L       M
+circle 2@6         x5.9   =1.9p   =1.9p   =2.0p    x5.9   =1.9p   =2.3p   x1.9p   =2.5p   =2.5p   =2.5p   =2.3p   =2.5p
+circle 3@3        =5.7p   =5.7p   =5.7p   =5.7p   =5.7p   =5.7p   =5.7p   =5.7p   =5.7p   =5.7p   =5.7p   =4.9p   =4.9p
+kite 2@6          x73.8   =8.2p   =8.2p   x47.5   x60.7  <11.0p   x4.6p   <9.4p   =5.5p   <9.3p   =5.5p   <9.4p   =6.3p
+kite 3@3         =12.3p  =10.9p  =10.9p  =12.3p  =12.3p   =7.5p   =8.3p  =12.3p   =9.4p  =10.5p   =9.3p   =8.7p   =8.1p
+peanut 2@6        x53.8   x11.7   x11.7   x19.0   x36.4   =5.0p   =5.0p    x6.7   =5.0p   =5.0p   =5.0p   =5.0p   =5.0p
+peanut 3@3        =4.2p   =4.2p   =4.2p   =4.2p   =4.2p   =4.2p   =4.2p   =4.2p   =4.2p   =4.2p   =4.2p   =4.2p   =4.2p
+star 2@6          =2.5p   x18.8   x18.8   =2.5p   x19.0   x20.4   =2.5p   =2.5p   =2.5p   x24.6   x24.6   x13.2   =2.5p
+star 3@3          =5.8p   x42.9   x43.0   =5.8p   =5.8p   x21.9   =5.8p   =5.8p   =5.8p   =5.8p   =5.8p   x20.2   =5.8p
+asymmetric 2@6    =4.1p   =4.1p   =4.1p   =4.1p   =4.1p   =4.1p   =4.1p   =4.1p   =4.1p   =4.1p   =4.1p   =4.1p   =4.1p
+asymmetric 3@3    =6.4p   =6.4p   =6.4p   =6.4p   =6.4p   =6.4p   =6.4p   =6.4p   =6.4p   =6.4p   =6.4p   =6.4p   x13.5
+c_shape 2@6       x94.5   =2.6p   =2.6p   =2.6p   =2.6p   =2.6p   x94.5   x37.8   x37.8   =2.3p   =2.6p   =2.6p   =2.3p
+c_shape 3@3       x96.5  x100.0  x294.7  x417.3   =5.6p   =5.6p   x96.5  x100.0  x100.0  x100.0  x100.0   =5.6p  x417.3
+star 3@6          x57.4   x23.8   x23.8   =2.4p   x20.7   x18.3   x57.4   =2.4p   =2.4p   x27.1   x27.1   =2.4p   =2.4p
+star 2@4          x49.2   x25.1   x19.5   =3.2p   x31.9   x11.6   x30.1   =3.2p   =3.2p   x34.0   =3.2p   =3.2p   =3.2p
+
+Each schedule: match, lower, mean area error % with each row capped at 100, passes its own check, star rows reached of 4, misses
+  A as run in 17: all 28 numbers from 0.4 GHz on: 7, 0, 33.7, 7, 2, ['circle 2@6', 'kite 2@6', 'peanut 2@6', 'c_shape 2@6', 'c_shape 3@3', 'star 3@6', 'star 2@4']
+  B warm-up, then orders by frequency: 8, 0, 19.0, 8, 0, ['peanut 2@6', 'star 2@6', 'star 3@3', 'c_shape 3@3', 'star 3@6', 'star 2@4']
+  C orders by frequency, no warm-up: 8, 0, 18.6, 8, 0, ['peanut 2@6', 'star 2@6', 'star 3@3', 'c_shape 3@3', 'star 3@6', 'star 2@4']
+  D ten numbers on 0.4 GHz, then all 28: 11, 0, 15.5, 11, 4, ['kite 2@6', 'peanut 2@6', 'c_shape 3@3']
+  E as 17, from the saved answer: 8, 0, 15.8, 8, 1, ['circle 2@6', 'kite 2@6', 'peanut 2@6', 'star 2@6', 'star 3@6', 'star 2@4']
+  F all frequencies at once, orders in steps, from the saved answer: 9, 1, 9.0, 10, 0, ['star 2@6', 'star 3@3', 'star 3@6', 'star 2@4']
+  G as 17, with the noise stop: 9, 0, 23.4, 10, 2, ['kite 2@6', 'c_shape 2@6', 'c_shape 3@3', 'star 3@6', 'star 2@4']
+  H circle on 0.4 GHz, then all 28: 9, 1, 14.5, 11, 4, ['circle 2@6', 'peanut 2@6', 'c_shape 2@6', 'c_shape 3@3']
+  I circle on 0.4 GHz, then all 28, with the noise stop: 12, 0, 13.9, 12, 4, ['c_shape 2@6', 'c_shape 3@3']
+  J warm-up, then normal bands by frequency (maintained schedule): 9, 1, 17.2, 10, 1, ['star 2@6', 'c_shape 3@3', 'star 3@6', 'star 2@4']
+  K maintained schedule with its noise stop: 11, 0, 14.7, 11, 2, ['star 2@6', 'c_shape 3@3', 'star 3@6']
+  L as 17, from the saved answer, with the noise stop: 11, 1, 6.6, 12, 2, ['star 2@6', 'star 3@3']
+  M ten numbers on 0.4 GHz, then all 28, with the noise stop: 12, 0, 11.8, 12, 4, ['asymmetric 3@3', 'c_shape 3@3']
+  16 all at once on the same rows (48 nodes only): 10 at or below the right valley's cost, mean area 12.2, misses ['star 2@6', 'star 3@3', 'star 3@6', 'star 2@4']
+  fit from the right outline: mean area 4.8
+
+The noise stop: rows gained and lost against the same schedule without it
+  A > G: gained ['circle 2@6', 'peanut 2@6'], lost []
+  D > M: gained ['kite 2@6', 'peanut 2@6'], lost ['asymmetric 3@3']
+  H > I: gained ['circle 2@6', 'peanut 2@6'], lost []
+  J > K: gained ['star 2@4'], lost []
+  E > L: gained ['circle 2@6', 'kite 2@6', 'peanut 2@6', 'star 3@6', 'star 2@4'], lost ['star 3@3']
+  in all: gained 12, lost 2
+
+Rows of 16 (all at once) that each schedule keeps, and rows it adds
+  A: keeps 5 of 10, adds ['star 2@6', 'star 3@3']
+  B: keeps 8 of 10, adds []
+  C: keeps 8 of 10, adds []
+  D: keeps 7 of 10, adds ['star 2@6', 'star 3@3', 'star 3@6', 'star 2@4']
+  E: keeps 7 of 10, adds ['star 3@3']
+  F: keeps 10 of 10, adds []
+  G: keeps 7 of 10, adds ['star 2@6', 'star 3@3']
+  H: keeps 6 of 10, adds ['star 2@6', 'star 3@3', 'star 3@6', 'star 2@4']
+  I: keeps 8 of 10, adds ['star 2@6', 'star 3@3', 'star 3@6', 'star 2@4']
+  J: keeps 9 of 10, adds ['star 3@3']
+  K: keeps 9 of 10, adds ['star 3@3', 'star 2@4']
+  L: keeps 10 of 10, adds ['star 3@6', 'star 2@4']
+  M: keeps 8 of 10, adds ['star 2@6', 'star 3@3', 'star 3@6', 'star 2@4']

@@ -1,0 +1,140 @@
+PART 1. Recount from the saved records
+  new rows 30, probed 2, circle and kite 16
+  ladder matches 12 of 30; 16 all at once matches 17; saved label agrees 30 of 30
+  gained by the ladder (5): star 2@3, star 3@3, asymmetric 2@4, asymmetric 3@6, c_shape 3@4
+  lost by the ladder (10): peanut 2@3, peanut 2@4, peanut 2@6, peanut 3@4, peanut 3@5, c_shape 2@5, c_shape 2@6, c_shape 3@3, c_shape 3@5, c_shape 3@6
+  paired check: failures of 16 that the ladder passes 5, passes of 16 that the ladder fails 10
+  both probed rows match again: True
+  by shape peanut: rows 8, 16 matches 6, ladder 1, outcomes 1/2/5, area saved 13.17% 16 4.87% ladder 14.77% right-outline fit 5.06%
+  by shape star: rows 7, 16 matches 0, ladder 2, outcomes 0/2/5, area saved 36.77% 16 29.34% ladder 26.70% right-outline fit 3.99%
+  by shape asymmetric: rows 7, 16 matches 5, ladder 7, outcomes 5/2/0, area saved 17.80% 16 9.37% ladder 4.58% right-outline fit 4.58%
+  by shape c_shape: rows 8, 16 matches 6, ladder 2, outcomes 1/1/6, area saved 26.32% 16 13.08% ladder 66.48% right-outline fit 3.81%
+  by pairs 3: rows 8, 16 matches 5, ladder 5, outcomes 3/3/2, area saved 26.62% 16 17.90% ladder 30.63% right-outline fit 6.15%
+  by pairs 4: rows 7, 16 matches 3, ladder 3, outcomes 2/2/3, area saved 26.50% 16 17.18% ladder 13.99% right-outline fit 3.94%
+  by pairs 5: rows 8, 16 matches 5, ladder 2, outcomes 0/2/6, area saved 22.30% 16 11.45% ladder 28.69% right-outline fit 3.86%
+  by pairs 6: rows 7, 16 matches 4, ladder 2, outcomes 2/0/5, area saved 17.28% 16 8.51% ladder 42.36% right-outline fit 3.34%
+  the 12 matches: largest cost gap 1.3e-05, largest outline difference 0.0058%, largest paired difference 3.1e-06
+  the 18 misses: smallest cost excess at either resolution 10.2, smallest outline difference 4.93%; pass at stage 1 12, at stage 2 6, at the end 2; slowest point at most 0.105 in 14, of the matches 0; end 'no decreasing step' 18
+  ladder answers taken on the new rows: cost rule 20 , old rule 7 ; on circle and kite by either 0
+  stops over all 240 stages: {'predicted drop below 1e-8': 70, 'step limit': 18, 'no decreasing step': 152}
+  circle and kite: ladder area error larger than saved in 16 of 16
+  six pairs, each shape: mean area saved / 16 / ladder / cost rule / old rule; halved; both draws inside their own line (score/line)
+    peanut: saved 12.11% halved False inside False plain False [10.909/1.359 11.000/1.341]; previous 4.29% halved True inside True plain False [1.450/1.509 1.246/1.485]; ladder 30.36% halved False inside False plain False [336.297/1.672 1.971/1.667]; cost 8.52% halved False inside False plain False [10.909/1.359 1.971/1.667]; settled 12.11% halved False inside False plain False [10.909/1.359 11.000/1.341]
+    star (one probed row): saved 32.23% halved False inside False plain False [156.987/1.309 158.811/1.307]; previous 32.81% halved False inside False plain False [195.007/1.778 186.322/1.820]; ladder 29.98% halved False inside False plain False [1.485/1.957 310.240/1.730]; cost 17.47% halved False inside False plain False [1.485/1.957 158.811/1.307]; settled 32.23% halved False inside False plain False [156.987/1.309 158.811/1.307]
+    asymmetric: saved 13.49% halved False inside False plain False [20.703/1.413 17.479/1.318]; previous 6.34% halved True inside False plain False [1.656/1.739 2.963/1.731]; ladder 3.63% halved True inside True plain False [1.656/1.739 1.055/1.769]; cost 3.63% halved True inside True plain False [1.656/1.739 1.055/1.769]; settled 3.63% halved True inside True plain False [1.656/1.739 1.055/1.769]
+    c_shape: saved 18.68% halved False inside False plain False [72.251/1.359 71.330/1.362]; previous 2.51% halved True inside True plain False [1.587/1.741 1.692/1.704]; ladder 85.56% halved False inside False plain False [2302.274/1.839 885.754/1.657]; cost 18.68% halved False inside False plain False [72.251/1.359 71.330/1.362]; settled 18.68% halved False inside False plain False [72.251/1.359 71.330/1.362]
+  all 48 ladder answers recomputed from their saved states: largest difference in misfit at 48 and 96 nodes, area % and unused score: [0. 0. 0. 0.]
+  the line for the unused readings at six pairs, by 200,000 simulated draws of the same local model (saved line in brackets):
+    peanut draw 2: simulated 95% line 1.673 [1.672], score 336.297, inside False
+    peanut draw 3: simulated 95% line 1.669 [1.667], score 1.971, inside False
+    star draw 2: simulated 95% line 1.957 [1.957], score 1.485, inside True
+    star draw 3: simulated 95% line 1.730 [1.730], score 310.240, inside False
+    asymmetric draw 2: simulated 95% line 1.736 [1.739], score 1.656, inside True
+    asymmetric draw 3: simulated 95% line 1.768 [1.769], score 1.055, inside True
+    c_shape draw 2: simulated 95% line 1.838 [1.839], score 2302.274, inside False
+    c_shape draw 3: simulated 95% line 1.657 [1.657], score 885.754, inside False
+  seconds 1.6
+
+PART 2. Keep the cheaper of the two finished searches (16 all at once, 17 ladder); no truth
+  by cost: matches 22 of 30 new rows, 2 of 2 probed
+  by cost_fine: matches 22 of 30 new rows, 2 of 2 probed
+  rows where the choice differs between 48 and 96 nodes: asymmetric 3@5
+  rows where the two searches end at the same cost, so the choice is empty (7): peanut 3@3, asymmetric 2@3, asymmetric 2@5, asymmetric 2@6, asymmetric 3@3, asymmetric 3@5, c_shape 2@4
+  rows matched by either search 22; of these the cheaper one is the match in 22
+  the 8 rows it does not match:
+    peanut draw 2, 5 pairs: keeps previous, cost 37.2 against 32.5 from the right outline, area 4.00% against 5.43%, own data check passes
+    peanut draw 3, 6 pairs: keeps previous, cost 50.0 against 46.7 from the right outline, area 3.56% against 3.65%, own data check passes
+    star draw 2, 4 pairs: keeps previous, cost 1323.6 against 49.5 from the right outline, area 32.10% against 3.21%, own data check fails
+    star draw 2, 5 pairs: keeps previous, cost 1345.0 against 51.5 from the right outline, area 33.88% against 2.92%, own data check fails
+    star draw 3, 4 pairs: keeps ladder, cost 1108.3 against 44.0 from the right outline, area 18.86% against 4.41%, own data check fails
+    star draw 3, 5 pairs: keeps previous, cost 1291.1 against 51.8 from the right outline, area 34.08% against 2.85%, own data check fails
+    star draw 3, 6 pairs: keeps previous, cost 1732.7 against 58.5 from the right outline, area 33.28% against 2.44%, own data check fails
+    c_shape draw 2, 3 pairs: keeps previous, cost 3221.4 against 8.4 from the right outline, area 72.63% against 6.56%, own data check fails
+  kept answers passing their own paired check: 24 of 30; cheaper than the saved misfit at both resolutions: 31 of 32
+  mean area error over the 30 new rows: saved 23.26%, 16 13.82%, ladder 28.97%, cost rule on the ladder 14.89%, cheaper of two 11.06%, right-outline fit 4.37%
+  mean area error over the 32 rows with the probed two: saved 23.73%, 16 14.95%, ladder 27.38%, cost rule on the ladder 14.19%, cheaper of two 10.60%, right-outline fit 4.32%
+  six pairs:
+    circle: mean area 2.943% (saved 0.73%), keeps ['previous', 'previous'], unused score/line 1.477/1.910 2.009/2.148, inside [True, True]
+    kite: mean area 6.494% (saved 1.87%), keeps ['previous', 'previous'], unused score/line 1.413/1.732 1.124/1.527, inside [True, True]
+    peanut: mean area 4.286% (saved 12.11%), keeps ['previous', 'previous'], unused score/line 1.450/1.509 1.246/1.485, inside [True, True]
+    star: mean area 17.915% (saved 32.23%), keeps ['ladder', 'previous'], unused score/line 1.485/1.957 186.322/1.820, inside [True, False]
+    asymmetric: mean area 3.630% (saved 13.49%), keeps ['ladder', 'ladder'], unused score/line 1.656/1.739 1.055/1.769, inside [True, True]
+    c_shape: mean area 2.510% (saved 18.68%), keeps ['previous', 'previous'], unused score/line 1.587/1.741 1.692/1.704, inside [True, True]
+    inside their own line, four shapes: 7 of 8
+  circle and kite without the guard 'keep a saved answer that passes': the cheaper of two beats the saved misfit in 16 of 16 rows; mean area error 6.05% against saved 2.46%
+  before six pairs, two-draw means, saved / 16 / ladder / cheaper of two: next pair, then unused readings
+    peanut 3: 16.39 / 11.02 / 10.04 / 11.02 ; 12.50 / 1.95 / 1.80 / 1.95
+    star 3: 175.02 / 163.06 / 35.70 / 35.70 ; 207.68 / 33.04 / 4.11 / 4.11
+    asymmetric 3: 58.11 / 5.73 / 5.73 / 5.73 ; 13.04 / 1.81 / 1.81 / 1.81
+    c_shape 3: 883.69 / 832.09 / 1592.65 / 832.09 ; 344.14 / 290.96 / 1098.17 / 290.96
+    peanut 4: 14.09 / 1.30 / 8.77 / 1.30 ; 12.87 / 1.43 / 3.39 / 1.43
+    star 4: 748.27 / 604.23 / 219.27 / 359.87 ; 109.83 / 100.24 / 173.68 / 62.10
+    asymmetric 4: 269.58 / 318.53 / 7.49 / 7.49 ; 152.59 / 56.02 / 1.91 / 1.91
+    c_shape 4: 212.43 / 11.92 / 3.09 / 3.09 ; 63.96 / 10.51 / 1.80 / 1.80
+    peanut 5: 12.39 / 1.22 / 15.46 / 1.22 ; 13.06 / 1.40 / 5.21 / 1.40
+    star 5: 291.12 / 72.57 / 250.36 / 72.57 ; 167.31 / 184.54 / 80.89 / 184.54
+    asymmetric 5: 28.89 / 1.10 / 1.10 / 1.10 ; 24.73 / 1.20 / 1.20 / 1.20
+    c_shape 5: 138.91 / 3.35 / 592.15 / 3.35 ; 68.54 / 2.10 / 794.01 / 2.10
+
+PART 3. Where each saved ladder stage ended (all 48 rows)
+  matches (all 48 rows): 18 rows; first stage ends with misfit below 0.5 per value in 16; at the speed floor after stage 1 in 5, after stage 1 or 2 in 6; material after stage 1 outside 14 to 18 in 2; area error after stage 1 above the starting circle's in 2; some later stage with every trial refused in 0
+  misses (all 48 rows): 30 rows; first stage ends with misfit below 0.5 per value in 24; at the speed floor after stage 1 in 14, after stage 1 or 2 in 21; material after stage 1 outside 14 to 18 in 12; area error after stage 1 above the starting circle's in 12; some later stage with every trial refused in 22
+  the starting circle against the 0.4 GHz readings, misfit per real value, lowest to highest over the 8 rows of a shape; then the saved ten-number answer: slowest point, area error %
+    circle: 1 to 258; saved answer slowest point at most 0.12 in 1 of 8, area error 0.7 to 2.6
+    kite: 42 to 63; saved answer slowest point at most 0.12 in 0 of 8, area error 1.3 to 5.8
+    peanut: 106 to 174; saved answer slowest point at most 0.12 in 6 of 8, area error 10.1 to 15.5
+    star: 167 to 365; saved answer slowest point at most 0.12 in 6 of 8, area error 32.1 to 41.2
+    asymmetric: 8 to 327; saved answer slowest point at most 0.12 in 0 of 8, area error 12.8 to 40.5
+    c_shape: 655 to 1528; saved answer slowest point at most 0.12 in 3 of 8, area error 18.5 to 72.6
+  star, each row: the larger of orders +2 and -2 in the saved ten-number answer, then at the end of 16, mm (a five-lobed outline has orders -4, 1 and 6 only)
+    2@3: 19 then 21, 2@4: 14 then 11, 2@5: 15 then 16, 2@6: 21 then 20, 3@3: 19 then 22, 3@4: 14 then 13, 3@5: 15 then 16, 3@6: 21 then 21
+  each row: match, start circle area %, then per stage slowest point/area %/material; ! marks a stage in which every trial was refused
+    circle 2@3 MISS  start 21 | 0.620/17/16.4 | 0.329/13/16.3 | 0.210/8/16.1 | 0.188/5/16.0 | 0.124/3/16.0
+    circle 2@4 MISS  start 20 | 0.136/38/19.6 | 0.100/8/16.4 | 0.100/8/16.4 | 0.100/8/16.4! | 0.100/8/16.4
+    circle 2@5 match start 2 | 0.100/8/16.1 | 0.210/9/16.2 | 0.419/10/16.2 | 0.385/6/16.1 | 0.410/4/16.0
+    circle 2@6 MISS  start 17 | 0.138/9/15.9 | 0.138/9/15.9! | 0.138/9/15.9 | 0.138/9/15.9! | 0.100/6/16.0
+    circle 3@3 match start 37 | 0.346/20/16.6 | 0.704/7/16.0 | 0.433/8/16.1 | 0.100/6/16.1 | 0.335/6/16.1
+    circle 3@4 match start 28 | 0.562/16/15.3 | 0.100/4/16.0 | 0.119/5/16.1 | 0.166/4/16.0 | 0.239/5/16.0
+    circle 3@5 MISS  start 24 | 0.228/6/15.7 | 0.586/9/16.1 | 0.549/3/16.1 | 0.100/3/16.1 | 0.100/2/16.1
+    circle 3@6 MISS  start 24 | 0.100/7/16.0 | 0.100/3/16.0 | 0.100/3/16.0 | 0.100/3/16.0! | 0.100/3/16.0!
+    kite 2@3 MISS  start 51 | 0.428/27/16.1 | 0.100/23/16.0 | 0.100/22/16.0 | 0.100/22/16.0! | 0.100/20/16.0
+    kite 2@4 MISS  start 49 | 0.100/59/21.6 | 0.154/59/21.5 | 0.154/59/21.5! | 0.154/59/21.5! | 0.154/59/21.5!
+    kite 2@5 MISS  start 50 | 0.100/66/20.5 | 0.100/64/20.0 | 0.100/64/20.0 | 0.100/64/20.0! | 0.100/64/20.0!
+    kite 2@6 MISS  start 50 | 0.100/73/21.5 | 0.100/74/21.3 | 0.100/74/21.3 | 0.100/74/21.3! | 0.100/74/21.3
+    kite 3@3 match start 49 | 0.458/32/16.2 | 0.121/59/24.2 | 0.100/11/16.3 | 0.133/6/16.1 | 0.100/12/16.3
+    kite 3@4 MISS  start 49 | 0.100/72/19.8 | 0.100/31/16.5 | 0.100/31/16.5! | 0.100/31/16.5! | 0.100/31/16.5!
+    kite 3@5 MISS  start 50 | 0.100/76/25.8 | 0.100/77/25.7 | 0.100/77/25.7! | 0.100/77/25.7! | 0.100/77/25.7
+    kite 3@6 MISS  start 50 | 0.100/50/17.9 | 0.122/48/17.8 | 0.122/48/17.8! | 0.122/48/17.8! | 0.122/48/17.8!
+    peanut 2@3 MISS  start 54 | 0.286/18/16.4 | 0.253/33/18.4 | 0.287/20/17.6 | 0.100/12/16.5 | 0.173/9/16.3
+    peanut 2@4 MISS  start 54 | 0.343/24/16.8 | 0.357/41/20.1 | 0.100/14/16.6 | 0.100/12/16.6 | 0.100/12/16.6
+    peanut 2@5 MISS  start 54 | 0.100/36/17.2 | 0.100/22/17.2 | 0.100/11/16.3 | 0.100/10/16.2 | 0.100/10/16.2!
+    peanut 2@6 MISS  start 55 | 0.100/58/22.3 | 0.100/54/22.2 | 0.100/54/22.2! | 0.100/54/22.2! | 0.100/54/22.2!
+    peanut 3@3 match start 56 | 0.290/23/17.1 | 0.449/25/17.4 | 0.198/17/16.9 | 0.315/5/16.1 | 0.459/4/16.1
+    peanut 3@4 MISS  start 54 | 0.100/38/17.8 | 0.256/18/16.8 | 0.100/6/16.2 | 0.100/7/16.2 | 0.131/7/16.2
+    peanut 3@5 MISS  start 53 | 0.150/32/17.5 | 0.100/19/16.9 | 0.100/17/16.8 | 0.100/16/16.7 | 0.100/15/16.7
+    peanut 3@6 MISS  start 53 | 0.182/54/23.7 | 0.214/17/17.2 | 0.100/11/16.7 | 0.100/10/16.4 | 0.101/7/16.0
+    star 2@3 match start 44 | 0.294/35/17.0 | 0.235/33/15.6 | 0.554/9/15.6 | 0.665/6/15.9 | 0.599/6/16.1
+    star 2@4 MISS  start 33 | 0.121/44/18.5 | 0.101/51/16.9 | 0.176/49/17.0 | 0.168/49/17.0 | 0.168/49/17.0!
+    star 2@5 MISS  start 46 | 0.152/35/15.6 | 0.133/33/15.6 | 0.100/31/15.6 | 0.100/20/15.8 | 0.100/20/15.8!
+    star 2@6 match start 47 | 0.108/43/15.8 | 0.471/14/15.5 | 0.694/6/15.7 | 0.480/3/15.9 | 0.402/3/16.0
+    star 3@3 match start 44 | 0.282/35/16.9 | 0.231/39/15.7 | 0.533/11/15.7 | 0.559/10/15.8 | 0.590/6/16.1
+    star 3@4 MISS  start 33 | 0.344/42/17.9 | 0.301/33/16.0 | 0.114/29/15.2 | 0.101/18/15.5 | 0.101/19/15.7
+    star 3@5 MISS  start 46 | 0.132/44/16.2 | 0.100/42/16.1 | 0.100/29/15.0 | 0.100/29/15.0! | 0.100/29/15.0!
+    star 3@6 MISS  start 47 | 0.100/57/12.3 | 0.100/57/12.3! | 0.100/57/12.3! | 0.100/57/12.3! | 0.100/57/12.3!
+    asymmetric 2@3 match start 41 | 0.116/54/19.4 | 0.430/37/16.4 | 0.296/37/16.6 | 0.425/8/16.3 | 0.465/6/16.2
+    asymmetric 2@4 match start 27 | 0.698/24/15.6 | 0.408/15/16.6 | 0.378/8/16.4 | 0.512/7/16.3 | 0.630/4/16.2
+    asymmetric 2@5 match start 41 | 0.100/19/15.8 | 0.491/15/16.1 | 0.532/7/16.0 | 0.583/7/16.1 | 0.239/4/16.1
+    asymmetric 2@6 match start 41 | 0.244/16/15.9 | 0.275/13/16.1 | 0.696/8/16.1 | 0.343/6/16.1 | 0.261/4/16.2
+    asymmetric 3@3 match start 41 | 0.317/30/17.0 | 0.514/12/15.6 | 0.681/10/15.8 | 0.540/8/15.9 | 0.314/6/16.0
+    asymmetric 3@4 match start 54 | 0.147/25/16.5 | 0.456/12/15.7 | 0.689/9/15.8 | 0.382/8/15.9 | 0.366/5/15.9
+    asymmetric 3@5 match start 43 | 0.218/30/15.5 | 0.547/11/15.8 | 0.280/11/16.0 | 0.299/8/16.0 | 0.460/4/15.9
+    asymmetric 3@6 match start 42 | 0.102/19/15.5 | 0.524/11/15.9 | 0.240/10/16.0 | 0.550/6/16.0 | 0.557/3/16.0
+    c_shape 2@3 MISS  start 149 | 0.129/141/9.1 | 0.100/147/9.3 | 0.100/111/9.5 | 0.100/111/9.5! | 0.100/111/9.5!
+    c_shape 2@4 match start 101 | 0.100/47/13.4 | 0.562/12/16.7 | 0.588/5/16.3 | 0.458/6/16.1 | 0.554/3/16.0
+    c_shape 2@5 MISS  start 98 | 0.105/95/15.5 | 0.100/95/15.3 | 0.100/95/15.3! | 0.100/95/15.3 | 0.100/95/15.3!
+    c_shape 2@6 MISS  start 99 | 0.100/97/15.5 | 0.109/97/15.1 | 0.109/97/15.1! | 0.100/95/5.6 | 0.100/95/5.6!
+    c_shape 3@3 MISS  start 105 | 0.112/97/16.0 | 0.112/97/16.0! | 0.112/97/16.0! | 0.112/97/16.0! | 0.112/97/16.0!
+    c_shape 3@4 match start 102 | 0.103/63/16.2 | 0.343/18/15.4 | 0.560/6/16.1 | 0.517/5/15.9 | 0.607/4/15.9
+    c_shape 3@5 MISS  start 98 | 0.100/60/13.3 | 0.100/51/13.3 | 0.100/51/13.3! | 0.100/51/13.3! | 0.100/51/13.3!
+    c_shape 3@6 MISS  start 99 | 0.100/77/15.5 | 0.100/77/15.5 | 0.100/77/15.5! | 0.100/77/15.5! | 0.100/77/15.5!
+seconds 1.8
