@@ -1,0 +1,79 @@
+PART 1. Recount
+  rows: 48 per arm; reviewed 14, untouched 34, of them new 21, controls 12, earlier probe 1
+  from the saved answer: new 21 match/lower/higher [17, 0, 4]; untouched 34 [29, 1, 4]; reviewed 14 [11, 1, 2]; all 48 [40, 2, 6]; saved labels agree on 48 of 48
+    by shape on the 21: peanut 6 of 6, star 1 of 4, asymmetric 5 of 5, c_shape 5 of 6
+    misses on the 21: ['star 2@3', 'star 2@5', 'star 3@5', 'c_shape 2@3']; lower anywhere: ['circle 3@5', 'kite 2@6']
+    all 6 misses on 48 rows: ['star 2@3', 'star 2@5', 'star 2@6', 'star 3@3', 'star 3@5', 'c_shape 2@3']; of them failing their own paired check 6; matched or lower rows failing it 0
+    on the 34: all at once (16) matches 22, of which this arm misses []; the ladder as run (17) matches 11, of which this arm misses ['star 2@3']
+    mean area error on the 21: saved 24.09%, raw 8.41%, cost rule 8.41%, all at once 14.35%, ladder as run 23.68%, fit from the right outline 4.38%
+    six pairs, circle: saved 0.73%, raw 2.94%, cost rule 0.73%; raw unused score/own line 1.477/1.910, 2.009/2.148
+    six pairs, kite: saved 1.87%, raw 6.49%, cost rule 1.87%; raw unused score/own line 1.413/1.732, 1.124/1.527
+    six pairs, peanut: saved 12.11%, raw 4.33%, cost rule 4.33%; raw unused score/own line 1.450/1.509, 1.233/1.516
+    six pairs, star: saved 32.23%, raw 7.82%, cost rule 7.82%; raw unused score/own line 20.558/1.797, 1.256/1.981
+    six pairs, asymmetric: saved 13.49%, raw 3.63%, cost rule 3.63%; raw unused score/own line 1.656/1.739, 1.055/1.769
+    six pairs, c_shape: saved 18.68%, raw 2.70%, cost rule 2.70%; raw unused score/own line 1.681/1.713, 1.692/1.704
+  from its circle: new 21 match/lower/higher [13, 0, 8]; untouched 34 [25, 0, 9]; reviewed 14 [12, 0, 2]; all 48 [37, 0, 11]; saved labels agree on 48 of 48
+    by shape on the 21: peanut 3 of 6, star 4 of 4, asymmetric 5 of 5, c_shape 1 of 6
+    misses on the 21: ['peanut 2@5', 'peanut 3@4', 'peanut 3@5', 'c_shape 2@3', 'c_shape 2@5', 'c_shape 3@4', 'c_shape 3@5', 'c_shape 3@6']; lower anywhere: []
+    all 11 misses on 48 rows: ['kite 2@5', 'peanut 2@5', 'peanut 3@4', 'peanut 3@5', 'c_shape 2@3', 'c_shape 2@5', 'c_shape 2@6', 'c_shape 3@3', 'c_shape 3@4', 'c_shape 3@5', 'c_shape 3@6']; of them failing their own paired check 9; matched or lower rows failing it 0
+    on the 34: all at once (16) matches 22, of which this arm misses ['kite 2@5', 'peanut 3@4', 'peanut 3@5', 'c_shape 2@5', 'c_shape 3@5', 'c_shape 3@6']; the ladder as run (17) matches 11, of which this arm misses ['c_shape 3@4']
+    mean area error on the 21: saved 24.09%, raw 21.53%, cost rule 11.71%, all at once 14.35%, ladder as run 23.68%, fit from the right outline 4.38%
+    six pairs, circle: saved 0.73%, raw 3.05%, cost rule 0.73%; raw unused score/own line 1.461/1.970, 1.995/2.150
+    six pairs, kite: saved 1.87%, raw 4.28%, cost rule 1.87%; raw unused score/own line 1.170/1.573, 1.125/1.530
+    six pairs, peanut: saved 12.11%, raw 4.33%, cost rule 4.33%; raw unused score/own line 1.450/1.509, 1.233/1.516
+    six pairs, star: saved 32.23%, raw 2.49%, cost rule 2.49%; raw unused score/own line 1.485/1.957, 1.256/1.981
+    six pairs, asymmetric: saved 13.49%, raw 3.63%, cost rule 3.63%; raw unused score/own line 1.656/1.739, 1.055/1.769
+    six pairs, c_shape: saved 18.68%, raw 68.92%, cost rule 18.68%; raw unused score/own line 137.698/1.923, 2419.048/1.138
+  on the 21: all at once matches 11, the ladder as run 8, the cheaper of those two 15; the cheaper of the two new arms 20
+  stage stops: {'from_saved': {'misfit at most 1.21 per value': 183, 'step limit': 3, 'predicted drop below 1e-8': 15, 'no decreasing step': 39}, 'from_circle': {'misfit at most 1.21 per value': 137, 'step limit': 5, 'predicted drop below 1e-8': 40, 'no decreasing step': 58}}
+  from the saved answer: untouched rows with a stage in which every trial was refused: ['star 2@5', 'star 3@5']
+  from its circle: untouched rows with a stage in which every trial was refused: ['peanut 2@5', 'peanut 3@5', 'c_shape 2@3', 'c_shape 2@5', 'c_shape 3@4', 'c_shape 3@5', 'c_shape 3@6']
+  from the saved answer against my single fits (schedule L) on the 14 reviewed rows: same cost within 0.1 on 14, largest gap 0.0 (star 2@6)
+  from its circle against my single fits (schedule I) on the 14 reviewed rows: same cost within 0.1 on 14, largest gap 0.0 (star 2@4)
+
+PART 2. Plan, launch, failure and resume
+  8b426f764 the review that proposed the test: committed 22:19:29, pushed 22:19:31
+  9344cc3cb plan: committed 22:21:29, pushed 22:21:31
+  9d8fc57f0 runner and tests: committed 22:23:16, pushed 22:23:18
+  09d27c6af 95 finished paths and the failure: committed 22:23:48, pushed 22:23:51
+  0b8487c93 runner fix and the plan note: committed 22:24:17, pushed 22:24:19
+  2788e0ebf results: committed 22:27:50, pushed 22:27:53
+  first launch started 22:23:19, ended 22:23:27, finished paths 95, failures [(['c_shape', 2, 5], 'from_circle')]; scores read before the failure: 0; resume started 22:24:21, failures []
+  plan lines changed between the plan commit and the launch: 1 file changed, 1 insertion(+), 1 deletion(-); after the launch: 1 file changed, 15 insertions(+)
+  limits in the plan at launch: '11 of 21' True, 'three or more of the 34' True, '15 of 21 or more' True, '1.21 per real value' True
+  search records changed after the failure commit: ['results/active_sensing/2026-12-29_stop_at_the_noise_level/from_circle/fits/c_shape_2_5_A.json', 'results/active_sensing/2026-12-29_stop_at_the_noise_level/from_circle/forecasts/c_shape_2_5_A.json']; other files changed there: ['from_circle/scores', 'from_saved/scores', 'measurements.csv', 'state.json', 'summary.json']
+  code changed between launch and resume: ['experiments/choose_next_pair/noise_ladder.py      | 43 +++++++++++++++++++----', ' experiments/choose_next_pair/test_noise_ladder.py | 18 ++++++++++']
+  inputs with a changed hash between the two launches: ['experiments/choose_next_pair/noise_ladder.py']
+  fits holding a rejected field trial: [('from_circle', 'c_shape 2@5')]
+  replay under the final code, from the saved answer, peanut 2@5: every stage identical to the saved first-launch record: True
+  replay under the final code, from its circle, star 3@4: every stage identical to the saved first-launch record: True
+
+PART 3. What could make it look better than it is
+  the 21 new rows come from 8 histories (shape and draw); histories holding a row I had already looked at: 8
+  each history from the saved answer, by pair count 3 4 5 6 (= match, < lower, x higher; r marks a reviewed row):
+    circle: draw 2: = = = =r; draw 3: =r = < =
+    kite: draw 2: = = = <r; draw 3: =r = = =
+    peanut: draw 2: = = = =r; draw 3: =r = = =
+    star: draw 2: x =r x xr; draw 3: xr = x =r
+    asymmetric: draw 2: = = = =r; draw 3: =r = = =
+    c_shape: draw 2: x = = =r; draw 3: =r = = =
+  from the saved answer, all 8 rows of a shape matched or lower: circle 8, kite 8, peanut 8, star 3, asymmetric 8, c_shape 7
+  from its circle, all 8 rows of a shape matched or lower: circle 8, kite 7, peanut 5, star 8, asymmetric 8, c_shape 1
+  the 21 without asymmetric, which every search matches: from the saved answer 12 of 16, all at once 8, from its circle 8
+  four shapes at 3 pairs (8 rows): from the saved answer matched 5, area raw 15.25%, saved 26.62%, right outline 6.15%
+  four shapes at 4 pairs (8 rows): from the saved answer matched 8, area raw 4.04%, saved 26.87%, right outline 4.04%
+  four shapes at 5 pairs (8 rows): from the saved answer matched 6, area raw 7.11%, saved 22.30%, right outline 3.86%
+  four shapes at 6 pairs (8 rows): from the saved answer matched 7, area raw 4.62%, saved 19.13%, right outline 3.24%
+
+PART 4. The rule to decide on: the ten-number answer where it passes its own data check, else this path from it (the cost rule, from the saved answer)
+  ten-number answers passing their own check: 16 of 48, by shape [8, 8, 0, 0, 0, 0]
+  answers kept: saved 16, wide 32; kept answers passing their own check 42 of 48; kept answers failing it: ['star 2@3', 'star 2@5', 'star 2@6', 'star 3@3', 'star 3@5', 'c_shape 2@3']
+  circle: mean area error saved 1.34%, rule 1.34%, right outline 4.35%; rule by count [2.4, 1.2, 1.0, 0.7]; worst row 2.6%
+  kite: mean area error saved 3.58%, rule 3.58%, right outline 7.36%; rule by count [4.5, 4.9, 3.1, 1.9]; worst row 5.8%
+  peanut: mean area error saved 13.17%, rule 5.06%, right outline 5.06%; rule by count [6.1, 4.5, 5.3, 4.3]; worst row 8.1%
+  star: mean area error saved 36.18%, rule 11.11%, right outline 3.81%; rule by count [16.9, 3.8, 15.9, 7.8]; worst row 20.2%
+  asymmetric: mean area error saved 19.25%, rule 4.60%, right outline 4.60%; rule by count [6.3, 4.5, 4.0, 3.6]; worst row 6.4%
+  c_shape: mean area error saved 26.32%, rule 10.25%, right outline 3.81%; rule by count [31.7, 3.4, 3.2, 2.7]; worst row 57.7%
+  four shapes, 32 rows: saved 23.73%, rule 7.76%, right outline 4.32%; the same without the 6 flagged rows 4.29%
+  cost of one path from the saved answer: mean 0.61 s, longest 1.02 s, on one thread (48 paths)
+seconds 1.3
