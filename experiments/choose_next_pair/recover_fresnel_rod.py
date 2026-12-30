@@ -373,7 +373,7 @@ def corrected_stage(f, initial, keys, data):
                 scale=f.working(data), predicted_drops=drops, settled=bool(max(drops) <= f.fitter.MINIMUM_DROP))
 
 
-def guarded(f, continuous=False):
+def guarded(f, continuous=False, points=48):
     """Apply two extra shifted checks inside the existing fit and decision clocks."""
     def checked_model(n):
         model = original.L.stage_model(n)
@@ -382,7 +382,7 @@ def guarded(f, continuous=False):
             why = model.problem(q)
             if why:
                 return why
-            if continuous and not clearance(q) > 0:
+            if continuous and not clearance(q, points) > 0:
                 return 'positive chord bound not established'
             if not all(grids(q)):
                 return 'crosses at 65536 points on at least one grid'
@@ -428,10 +428,18 @@ def compare():
         start = perf_counter()
         try:
             # Same scoring and winner check as 38, with the extra guards on both neighbours.
-            return choose(*args)
+            if continuous:
+                guarded(f, continuous=True, points=96)
+            pick = choose(*args)
+            if continuous:
+                pick['neighbour_bounds_96'] = [clearance(x, 96) for x in pick['states'][1:]]
+                assert min(pick['neighbour_bounds_96']) > 0
+            return pick
         except Exception:
             choice_error['seconds'] = perf_counter()-start
             raise
+        finally:
+            guarded(f, continuous=continuous)
 
     choose = f.choose
     f.choose = timed_choice
