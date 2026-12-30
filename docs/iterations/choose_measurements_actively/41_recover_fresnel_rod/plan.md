@@ -199,3 +199,28 @@ Use the existing fine resolution of 96 for the continuous bound on
 the two auxiliary shapes only, on all choices. Keep 48 for trial
 acceptance. Both require positive clearance, plus the two shifted
 65,536 grids. No target was opened to make this choice. No extra fit.
+
+### Finish the stalled six-link fits before scoring
+
+[The locked decisions](../../../../results/active_sensing/2026-12-30_recover_fresnel_rod/stalled/closed.json)
+at `33e38c50c` are final. No more starts, pair choices or readings.
+The new guard kept the outlines simple but the active fit admitted
+zero changes after link three. Of 45 refused proposals, 44 lacked
+the bound. All three choices were made at that stalled shape, with
+the then current readings. Both sides stopped at the clearance limit.
+
+Preserve the stalled returns and their predictions. Withhold all 144
+targets until both the stalled and continued returns are frozen.
+Finish **only** the existing last stage on both sides within its
+unused 120-step and 300-trial allowance. Use the same objective,
+data, nodes, working-scale exit and acceptance checks. Account for
+prior steps, failed trials and seconds.
+
+Use constrained damped least squares so that the step accounts for the
+chord condition itself. Enforce it in the proposal using the squared
+divided differences on the same grid, with a small positive numerical
+margin. Begin the new proposal calculation at standard initial damping.
+This addresses a numerical stall and is a post hoc continuation.
+Record both returns, including a failure to improve. This is not a
+prospective test of a new acquisition rule. Run `finish`, push the
+locked returns, then `score` once for all records. No retuning.

@@ -503,12 +503,199 @@ def compare():
         write(state_file, state)
 
 
+
+class Chords:
+    """All distinct grid inequalities for the continuously checked boundary."""
+    def __init__(self, n=48):
+        k, b = original.L.stage_model(5).model(28).shape_basis()
+        z = np.exp(2j*np.pi*np.arange(n)/n)
+        i, j = np.triu_indices(n)
+        waves = z[:, None]**k
+        divided = np.empty((len(i), len(k)), complex)
+        off = i != j
+        divided[off] = (waves[i[off]]-waves[j[off]])/(z[i[off]]-z[j[off]])[:, None]
+        divided[~off] = waves*k/z[:, None]
+        self.map = divided@b
+        self.b = b
+        m = abs(k)
+        end = np.where(k > 0, m-1, m)
+        self.weights = np.array([m, end*(end+1)/2, end*(end+1)*(2*end+1)/6])
+        self.factor = .5*(2*np.pi/n)**2
+
+    def value_jac(self, q):
+        coeff = self.b@q[:-1]
+        w = self.map@q[:-1]
+        unit = coeff.conj()/np.maximum(abs(coeff), 1.e-30)
+        b0, b1, b2 = self.weights@abs(coeff)
+        d0, d1, d2 = self.weights@(unit[:, None]*self.b).real
+        penalty = self.factor*(b1*b1+b0*b2)+1.e-12*b0*b0
+        dp = self.factor*(2*b1*d1+b0*d2+b2*d0)+2.e-12*b0*d0
+        jac = 2*(w.conj()[:, None]*self.map).real-dp
+        return abs(w)**2-penalty, np.column_stack([jac, np.zeros(len(w))])
+
+
+def constrained(chords, q, values, damping):
+    """Minimise the B8 quadratic in C9 with the same positive chord condition."""
+    from scipy.optimize import minimize
+    _, _, g, h = values
+    scale = np.sqrt(h.diagonal()).clip(min=1.e-15)
+    a = h/scale[:, None]/scale[None, :]+damping*np.eye(len(q))
+    b = g/scale
+    area_scale = q[2]**2
+    saved = [None, None]
+
+    def constraint(x):
+        if saved[0] is None or not np.array_equal(x, saved[0]):
+            v, j = chords.value_jac(q+x/scale)
+            saved[:] = [x.copy(), (v/area_scale-1.e-8, j/area_scale/scale)]
+        return saved[1]
+
+    bounds = [(None, None)]*len(q)
+    bounds[2] = (-q[2]*scale[2], None)
+    bounds[-1] = ((original.fitter.LOW+original.fitter.INSIDE-q[-1])*scale[-1], None)
+    # Add violated constraints to the small subproblem. Check every row on exit.
+    active = np.array([constraint(np.zeros_like(q))[0].argmin()])
+    x = np.zeros_like(q)
+    for _ in range(12):
+        result = minimize(lambda u: (.5*u@a@u+b@u, a@u+b), x, method='SLSQP',
+                          jac=True, bounds=bounds, options=dict(ftol=1.e-10, maxiter=60),
+                          constraints=dict(type='ineq', fun=lambda u: constraint(u)[0][active],
+                                           jac=lambda u: constraint(u)[1][active]))
+        x = result.x
+        gaps = constraint(x)[0]
+        if np.isfinite(x).all() and gaps.min() >= -1.e-9:
+            return x/scale, result.message
+        if not np.isfinite(gaps).all() or gaps.argmin() in active:
+            return None, result.message
+        active = np.union1d(active, np.argsort(gaps)[:min(4, (gaps < 0).sum())])
+    return None, 'constraint pass limit'
+
+
+def finish_stage(f, stage, keys, data, chords):
+    tic = perf_counter()
+    prior = dict(steps=stage['steps'], trials=len(stage['trials']), stop=stage['stop'],
+                 loss=stage['loss'], seconds=stage['seconds'])
+    q = np.array(stage['q'])
+    model = f.L.stage_model(5)
+    values = material(q, keys, data)
+    np.testing.assert_allclose(values[1], stage['frames'][-1]['objective'])
+    damping = f.fitter.FIRST_DAMPING
+    trials, frames = stage['trials'], stage['frames']
+
+    def elapsed():
+        return prior['seconds']+perf_counter()-tic
+
+    stop = 'remaining budget exhausted'
+    while len(frames)-1 < 120 and len(trials) < 300:
+        if frames[-1]['loss'] <= f.WORKING_SCALE**2:
+            stop = 'working scale met'
+            break
+        if damping >= f.fitter.MOST_DAMPING:
+            stop = f.fitter.STALLED
+            break
+        move, message = constrained(chords, q, values, damping)
+        trial = dict(damping=damping, move=move, elapsed_seconds=elapsed(), constrained=message)
+        trials.append(trial)
+        if move is None:
+            trial['status'] = 'local solve failed'
+        else:
+            x = q+move
+            problem = model.problem(x)
+            if not problem and not f.polygon(f.outline(x, 16384)).is_valid:
+                problem = 'crosses at 16384 points'
+            if problem:
+                trial['status'] = problem
+            else:
+                candidate = material(x, keys, data)
+                trial['objective'] = candidate[1]
+                if candidate[1] < values[1]:
+                    q, values = x, candidate
+                    trial['status'] = 'accepted'
+                    frames.append(dict(iteration=len(frames), q=q.copy(), elapsed_seconds=elapsed(),
+                                  loss=values[0]*f.WORKING_SCALE**2/(2*data.size), objective=values[1],
+                                  permittivity=f.eps(q), chord_bound=clearance(q),
+                                  simple=True, xy_mm=f.xy(f.outline(q))))
+                    damping = max(f.fitter.LEAST_DAMPING, .3*damping)
+                    continue
+                trial['status'] = 'no decrease'
+        damping *= 10.
+    fine = material(q, keys, data, fine=True)
+    drops = [model.step(q, v, 0.)[1] for v in (values, fine)]
+    stage.update(steps=len(frames)-1, seconds=elapsed(), q=q, stop=stop,
+                 loss=frames[-1]['loss'], fine_loss=fine[0]*f.WORKING_SCALE**2/(2*data.size),
+                 predicted_drops=drops, settled=bool(max(drops) <= f.fitter.MINIMUM_DROP),
+                 before_constrained_step=prior)
+    return review(stage, keys)
+
+
+def finish():
+    import shutil
+    f = replay()
+    state = read(OUT/'state.json')
+    assert state['status'] == 'frozen' and state['sha256'] == f.hashes()
+    assert not state['failures'] and not (OUT/'heldout.json').exists()
+    chords = Chords()
+    test = np.array(read(OUT/'fits/shared_3.json')['stages'][-1]['q'])
+    v, j = chords.value_jac(test)
+    np.testing.assert_allclose(v.min(), clearance(test), atol=1.e-16)
+    direction = np.cos(np.arange(28))
+    step = 1.e-9
+    delta = chords.value_jac(test+step*direction)[0]-chords.value_jac(test-step*direction)[0]
+    err = np.linalg.norm(delta/(2*step)-j@direction)/np.linalg.norm(j@direction)
+    print('Chord derivative relative difference', err, flush=True)
+    assert err < 1.e-5
+    archive = OUT/'stalled'
+    archive.mkdir(exist_ok=False)
+    state.update(status='continuing', continuation_sha256=sources(f), continued=f.utc())
+    for name in ('state.json', 'review.json', 'closed.json', 'fits/active_6.json',
+                 'fits/preset_6.json', 'predictions/active_6.json', 'predictions/preset_6.json'):
+        (archive/name).parent.mkdir(exist_ok=True)
+        shutil.copy2(OUT/name, archive/name)
+    write(OUT/'state.json', state)
+    guarded(f, continuous=True)
+    table = f.Table()
+    table.parsed = [dict(entry, keys=tuple(map(tuple, entry['keys'])))
+                    for entry in read(OUT/'reveals.json')]
+    report = read(OUT/'review.json')
+    report['chord_derivative_relative_error'] = err
+    for arm in ('active', 'preset'):
+        p = f.path('fits', arm, 6)
+        obs = read(f.path('observations', arm, 6))
+        fit = read(p)
+        stage, = fit['stages']
+        fit['valid'] = finish_stage(f, stage, tuple(map(tuple, obs['keys'])),
+                                    f.unpack(obs['values']), chords)
+        fit['finished'] = f.utc()
+        write(p, fit)
+        if not fit['valid']:
+            state['failures'][arm] = dict(n=6, reason='Final numerical check failed')
+        report['outlines'][p.stem] = verify_frames([stage])
+        q = np.array(stage['q'])
+        write(f.path('predictions', arm, 6), dict(keys=f.HELD,
+              predicted=f.pack(f.fields(q, f.HELD, fine=True)[0]),
+              coarse=f.pack(f.fields(q, f.HELD)[0])))
+    state['checks']['records'] = f.verify(state['arms'], table)
+    report['records'] = state['checks']['records']
+    write(OUT/'review.json', report)
+    fixed = read(archive/'closed.json')['sha256']
+    for key, sha in fixed.items():
+        assert digest(archive/key if (archive/key).exists() else OUT/key) == sha
+    locked = f.hashes()
+    del locked['closed.json']
+    write(OUT/'closed.json', dict(closed=f.utc(), arms=state['arms'], failures=state['failures'],
+                                  sha256=locked, source_sha256=state['continuation_sha256']))
+    state.update(status='frozen', sha256=f.hashes(), finished=f.utc())
+    write(OUT/'state.json', state)
+
+
 if __name__ == '__main__':
     torch.set_num_threads(1)
     if sys.argv[1] == 'diagnose':
         diagnose()
     elif sys.argv[1] in ('prefix', 'regularize', 'material', 'correct'):
         prefix(sys.argv[1])
+    elif sys.argv[1] == 'finish':
+        finish()
     elif sys.argv[1] == 'guard':
         guard()
     elif sys.argv[1] == 'compare':
