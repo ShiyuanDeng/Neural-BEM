@@ -50,6 +50,20 @@ For every agent, in progress updates and final answers:
 - Runtime first: reuse saved evidence and keep tests to what the question
   needs. Validate rigorously only when asked.
 
+# Visualisations
+
+- When the user asks for a sensor-placement visualisation, use the current
+  format in `docs/iterations/choose_measurements_actively/` activities 34
+  and 36. Use a private page with side-by-side films for comparisons,
+  playback and step controls, full screen and a layout that fits phones.
+- Briefly introduce the sensor grid and who hears whom. Then keep
+  “Score of the new link” at top right, naming the pair shown. Mark
+  unavailable links and cases with no score. Label the vertical axis
+  “Loss” and briefly explain what it measures and which way is better.
+- Show cumulative runtime and iteration counts for each side at each
+  recorded update. Separate fitting and choosing time in the step table.
+  Use only saved timings. Show the solver, data checks and failures.
+
 # Iterations
 
 When asked to start or continue an iteration, record it in `docs/iterations/`:
