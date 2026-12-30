@@ -110,3 +110,10 @@ met the scale after three warm-up steps. The unchanged nodal release
 collapsed again at 2–4 GHz (5.84 mm and 13.08). No new pair was acquired.
 Keep the warm-up receipt under `control/warm.json`. Proceed with the
 planned smoothness extension using the same first two stages.
+
+### 30 December · Smoothing alone failed
+
+[The smoothness trial](../../../../results/active_sensing/2026-12-30_recover_fresnel_rod/fits/shared_3.json)
+avoided the early collapse. At 2–6 GHz its endpoint passed 16,384
+samples but crossed itself on both 65,536-point grids. No fourth link.
+Keep this failed path under `failed_smoothing/` for the next trial.
