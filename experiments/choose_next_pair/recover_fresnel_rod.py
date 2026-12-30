@@ -688,12 +688,127 @@ def finish():
     write(OUT/'state.json', state)
 
 
+
+FIX = dict(
+    cause='On three links with the same opening angle, radius and material had nearly parallel effects at 2 GHz. A better fit there made the five-frequency fit worse.',
+    change='Stop at the 20% working scale, smooth all shape changes, use the original log material prior and check the whole continuous outline. At six links also constrain the proposed step.',
+    decided_by='The first three measured links, the old warm-up trace and numerical checks. The missed crossing and later stalls prompted corrections after earlier paths were seen. No withheld score or nominal dimension chose a setting.',
+    variants_tried=[
+        '38: unrestricted warm-up shrank to 1.97 mm, permittivity 66.55. No active choice.',
+        'Early stop at 2 GHz alone: collapsed again at 4 GHz.',
+        'Added smoothing: the 6 GHz outline crossed itself.',
+        'Added material prior: fixed link four crossed on a finer check. Fixed six collapsed.',
+        'Continuous chord bound and scale exit at every stage: both reached six, but all three adaptive additions stalled without movement.',
+        'Same six links: constrained proposals used the remaining iteration allowance on each side. No new choices.'
+    ],
+    prior_exposure='Activity 38 exposed aggregate errors on these same withheld links and the published rod before the fix. Activity 41 read the withheld fields only after all paths and predictions were frozen. This is a development replay.',
+    withheld_results_seen_before_fix=True, published_rod_seen_before_fix=True,
+    withheld_fields_read_before_freeze_in_41=False, used_for_tuning=False)
+
+
+def score():
+    f = replay()
+    state = read(OUT/'state.json')
+    assert state['status'] == 'frozen' and state['sha256'] == f.hashes()
+    assert not (OUT/'heldout.json').exists() and (OUT/'stalled').is_dir()
+    assert state['arms'] == dict(active=[3, 4, 5, 6], preset=[3, 4, 5, 6])
+    assert all(not check['invalid'] for by_stage in read(OUT/'review.json')['outlines'].values()
+               for check in by_stage.values())
+    assert read(OUT/'before_choice.json')['chord_and_scale_at_all_stages']
+    frozen = {}
+    for p in sorted((OUT/'predictions').glob('*.json')):
+        saved = read(p)
+        assert tuple(map(tuple, saved['keys'])) == f.HELD
+        stages = read(OUT/'fits'/p.name)['stages']
+        for s in stages:
+            assert s['valid'] and s['postcheck_valid']
+            for row in s['frames']:
+                q = circle(row) if s['name'] == 'warm' else np.array(row['q'])
+                assert clearance(q) > 0
+        key = np.array(stages[-1]['q']).tobytes()
+        if key in frozen:
+            assert frozen[key] == saved
+        frozen[key] = saved
+
+    def from_disk(q, keys, *, fine=False):
+        assert keys == f.HELD
+        return f.unpack(frozen[q.tobytes()]['predicted' if fine else 'coarse']), None
+
+    table = f.Table()
+    assert read(OUT/'calibration.json')['raw_sha256'] == table.sha
+    film = {}
+    f.fields = from_disk
+    f.save_film = film.update
+    f.score(state['arms'], table, state['failures'])
+    assert len(table.parsed) == 1 and table.parsed[0]['keys'] == f.HELD
+    assert table.parsed[0]['at'] > read(OUT/'closed.json')['closed']
+    hidden = f.unpack(read(OUT/'heldout.json')['values'])
+    diagnostics = {}
+    for folder in ['failed_sampled', 'stalled']:
+        locked = read(OUT/folder/'closed.json')
+        diagnostics[folder] = {}
+        for arm in ['active', 'preset']:
+            name = f'predictions/{arm}_6.json'
+            p = OUT/folder/name
+            assert digest(p) == locked['sha256'][name]
+            saved = read(p)
+            assert tuple(map(tuple, saved['keys'])) == f.HELD
+            by_f = f.relative(f.unpack(saved['predicted']), hidden)
+            diagnostics[folder][arm] = dict(heldout_by_frequency=by_f,
+                                           heldout_relative_error=np.sqrt(np.mean(by_f**2)))
+    write(OUT/'diagnostic_scores.json', diagnostics)
+    film['fix'] = FIX
+    film['definitions']['valid'] = ('Positive chord bound, two shifted 65,536-point grids, no joint '
+                                    'collapse and a 48/96-node field gap below 1% on acquired links. '
+                                    'These numerical checks do not establish convergence.')
+    film['definitions']['timing'] += (' Includes unsuccessful trials, the shared early stages once '
+                                      'per path and the constrained continuation. Excludes failed '
+                                      'variants, verification, independent postchecks and film preparation.')
+    film['definitions']['loss'] = ('Mean squared relative complex field error over active frequencies. '
+                                   'Lower is better. Excludes shape and material penalties.')
+    for arm, records in film['arms'].items():
+        for row in records:
+            stage = row['stages'][-1]
+            row['postcheck_valid'] = stage['postcheck_valid']
+            row['failure'] = None
+            if not row['settled']:
+                if row['n'] == 6:
+                    row['failure'] = ('No further decreasing step after constrained continuation.'
+                                      if arm == 'active' else 'Reached the 120-step limit after continuation.')
+                elif row['n'] > 3 and stage['steps'] == 0:
+                    row['failure'] = 'No accepted change after adding this link.'
+                else:
+                    row['failure'] = 'Stalled before convergence.'
+            if row['n'] == 6:
+                by_f = f.relative(f.unpack(row['heldout_predicted']), f.unpack(row['heldout_measured']))
+                np.testing.assert_allclose(row['heldout_by_frequency'], by_f)
+                assert stage['steps'] <= 120 and len(stage['trials']) <= 300
+            print(arm, row['n'], 'held, area, radius, material, fit, choose, steps',
+                  [round(float(row[k]), 6) for k in ('heldout_relative_error', 'area_error',
+                   'radius_mm', 'permittivity', 'fit_seconds', 'choice_seconds', 'iterations')])
+    assert f.portable(film['arms']['active'][0]) == f.portable(film['arms']['preset'][0])
+    write(OUT/'scoring.json', dict(revealed=table.parsed, source_sha256=sources(f),
+                                  earlier=diagnostics, fix=FIX))
+    replay().save_film(film)
+    hashes = f.hashes()
+    for p in OUT.glob('*/state.json'):
+        hashes[str(p.relative_to(OUT))] = digest(p)
+    state.update(status='complete', score_finished=f.utc(), sha256=hashes,
+                 score_source_sha256=digest(SOURCE), holdout_accesses=1,
+                 interpretation='Both paths reached six. Neither endpoint was stationary.')
+    write(OUT/'state.json', state)
+    assert all(digest(OUT/k) == v for k, v in hashes.items())
+    print('Film', hashes['film.json'], 'files', len(hashes))
+
+
 if __name__ == '__main__':
     torch.set_num_threads(1)
     if sys.argv[1] == 'diagnose':
         diagnose()
     elif sys.argv[1] in ('prefix', 'regularize', 'material', 'correct'):
         prefix(sys.argv[1])
+    elif sys.argv[1] == 'score':
+        score()
     elif sys.argv[1] == 'finish':
         finish()
     elif sys.argv[1] == 'guard':
