@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from importlib.util import module_from_spec
 from pathlib import Path
 import sys
+import traceback
 
 import numpy as np
 import torch
@@ -221,12 +222,142 @@ def prefix(variant):
     print('Valid shared path:', record['valid'])
 
 
+
+def verify_frames(stages):
+    """Check all saved outlines, including the shared stages made before the shifted guard."""
+    report = {}
+    for stage in stages:
+        invalid = []
+        for row in stage['frames']:
+            q = circle(row) if stage['name'] == 'warm' else np.array(row['q'])
+            if not all(grids(q)):
+                invalid.append(row['iteration'])
+        report[stage['name']] = dict(frames=len(stage['frames']), invalid=invalid)
+    return report
+
+
+def guarded(f):
+    """Apply two extra shifted checks inside the existing fit and decision clocks."""
+    model = original.L.stage_model(5)
+
+    def problem(q):
+        why = model.problem(q)
+        if why:
+            return why
+        if not all(grids(q)):
+            return 'crosses at 65536 points on at least one grid'
+
+    checked = SimpleNamespace(**vars(model))
+    checked.problem = problem
+    f.L = SimpleNamespace(stage_model=lambda n: checked if n == 5 else original.L.stage_model(n))
+    f.evaluate = material
+
+
+def sources(f):
+    modules = (original, f.M, f.A, f.L, f.S, f.fitter, f.L.W, f.L.W.checked_fit,
+               f.L.W.checked_fit.M, f.D, f.rules, f.rod, f.measured)
+    paths = [SOURCE, PLAN, *[Path(m.__file__).relative_to(Path.cwd()) for m in modules]]
+    return {str(p): digest(p) for p in paths}
+
+
+def compare():
+    f = replay()
+    state_file = OUT/'state.json'
+    if state_file.exists() or (OUT/'closed.json').exists():
+        raise FileExistsError('Comparison already started')
+    table = f.Table()
+    obs = read(OUT/'observations/shared_3.json')
+    table.parsed.append(obs['reveal'])
+    assert tuple(map(tuple, obs['keys'])) == f.START
+    assert read(OUT/'fits/shared_3.json')['valid']
+    arms = dict(active=[3], preset=[3])
+    failures, outlines = {}, {}
+    state = dict(started=f.utc(), status='running', threads=torch.get_num_threads(),
+                 source_sha256=sources(f), arms=arms, failures=failures,
+                 numpy=np.__version__, torch=torch.__version__, checks={})
+    write(state_file, state)
+    guarded(f)
+    choice_error = {}
+
+    def timed_choice(*args):
+        start = perf_counter()
+        try:
+            # Same scoring and winner check as 38, with the extra guards on both neighbours.
+            return choose(*args)
+        except Exception:
+            choice_error['seconds'] = perf_counter()-start
+            raise
+
+    choose = f.choose
+    f.choose = timed_choice
+    try:
+        outlines['shared_3'] = verify_frames(read(OUT/'fits/shared_3.json')['stages'])
+        assert all(not item['invalid'] for item in outlines['shared_3'].values())
+        f.verify({'shared': [3]}, table)
+        write(OUT/'before_choice.json', dict(frozen=f.utc(), sha256=f.hashes(),
+              source_sha256=state['source_sha256'], shared_checks=outlines['shared_3'],
+              method='Early exit at 2 GHz, smooth shape terms, log material prior',
+              order=['active', 'preset'], heldout=f.HELD))
+        for arm in arms:
+            for n in range(4, 7):
+                choice_error.clear()
+                try:
+                    f.acquire(table, arm, n)
+                    name = f.stem(arm, n)
+                    path = f.path('fits', arm, n)
+                    fit = read(path)
+                    keys = tuple(map(tuple, read(f.path('observations', arm, n))['keys']))
+                    stage, = fit['stages']
+                    fit['valid'] = review(stage, keys)
+                    write(path, fit)
+                    outlines[name] = verify_frames([stage])
+                    assert all(not item['invalid'] for item in outlines[name].values())
+                    if arm == 'active':
+                        pick = read(f.path('picks', arm, n))
+                        assert all(all(grids(np.array(x))) for x in pick['states'])
+                    arms[arm].append(n)
+                    if not fit['valid']:
+                        raise ValueError('Failed endpoint check')
+                except Exception as error:
+                    failures[arm] = dict(n=n, reason=str(error), error=traceback.format_exc(),
+                                         **choice_error)
+                    traceback.print_exc()
+                    break
+                finally:
+                    write(OUT/'reveals.json', table.parsed)
+                    write(state_file, state)
+        state['checks']['records'] = f.verify(arms, table)
+        write(OUT/'review.json', dict(grids=[65536, 65536], offsets=[0, .5], outlines=outlines,
+                                      records=state['checks']['records']))
+        # No held-out target is needed to make or freeze predictions.
+        for arm, counts in arms.items():
+            for n in counts:
+                if arm == 'preset' and n == 3:
+                    continue
+                endpoint = read(f.path('fits', arm, n))['stages'][-1]
+                q = np.array(endpoint['q'])
+                write(f.path('predictions', arm, n), dict(
+                    keys=f.HELD, predicted=f.pack(f.fields(q, f.HELD, fine=True)[0]),
+                    coarse=f.pack(f.fields(q, f.HELD)[0])))
+        write(OUT/'closed.json', dict(closed=f.utc(), arms=arms, failures=failures, sha256=f.hashes(),
+                                      source_sha256=state['source_sha256']))
+        state['status'] = 'frozen'
+    except Exception:
+        state.update(status='failed', error=traceback.format_exc())
+        raise
+    finally:
+        state.update(sha256=f.hashes(), finished=f.utc())
+        write(state_file, state)
+
+
 if __name__ == '__main__':
     torch.set_num_threads(1)
     if sys.argv[1] == 'diagnose':
         diagnose()
     elif sys.argv[1] in ('prefix', 'regularize', 'material'):
         prefix(sys.argv[1])
+    elif sys.argv[1] == 'compare':
+        compare()
     elif sys.argv[1] == 'check':
         check(Path(sys.argv[2]) if len(sys.argv) > 2 else OUT/'fits/shared_3.json')
     else:

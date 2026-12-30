@@ -142,3 +142,10 @@ for each accepted frame and both local neighbours. Reject a trial that
 fails the shifted checks in addition to 38's guards. Charge those checks
 to the new fits and choices. Freeze both predictions at 48 and 96 nodes
 before scoring. Run `compare`, push the frozen records, then `score`.
+
+### Preflight receipt error
+
+[The receipt check](../../../../results/active_sensing/2026-12-30_recover_fresnel_rod/failed_receipt.json)
+stopped before the first choice. The reloaded JSON keys were lists
+and the mask check requires hashable pairs. Reload them as tuples
+and resume from the same shared fit. No fit, ranking or reveal occurred.
