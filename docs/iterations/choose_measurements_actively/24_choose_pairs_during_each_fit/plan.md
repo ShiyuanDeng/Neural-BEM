@@ -85,3 +85,16 @@ and up to twelve halvings for allowed neighbours. This affects placement
 only. No fallback to stored locations. Check polygons at 512, 1,024
 and 16,384 points, including the circle, warm-up and all stages.
 Use the standard library test runner available in the gf5 environment.
+
+## Interruption before the fifth pair
+
+The 02:16 UTC launch stopped in the paired star choice after four
+pairs. One neighbour still crossed after twelve halvings. I had added
+a stop there. [The continuous rule](../../../../experiments/choose_next_pair/continuous.py)
+records both endpoint problems and uses both endpoints at the
+[halving limit](../../../../experiments/choose_next_pair/rules.py#L216).
+Restore that behaviour for both arms. Keep the [failure record](../../../../results/active_sensing/2026-12-30_choose_pairs_during_each_fit/failed_before_pair_5.json)
+and the unchanged prefix. Resume from the four-pair star state with
+the command above plus `--resume`. No choice was made for pair five.
+No repeat fit or additional budget. Record any outstanding endpoint
+issues alongside the decisions and check the fitted outlines separately.
