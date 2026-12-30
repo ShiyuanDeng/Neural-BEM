@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Six fixed pairs against our rule</title>
-<meta name="claude:search" content="Explainer with two side-by-side films of a star and a C shape. Left: six evenly spaced fixed sensor pairs, each receiver hearing its own transmitter, all six links in use from the start. Right: three crossed links, then one new pair at a time, chosen by the fit. Score maps, link matrix, misfit and area error at every step.">
+<meta name="claude:search" content="Explainer with two side-by-side films of a star and a C shape. Left: six evenly spaced fixed sensor pairs, each receiver hearing its own transmitter, all six links in use from the start. Right: three crossed links, then one new pair at a time, chosen by the fit. Score maps, link matrix, misfit and area error at every step. Under each side: the accumulated runtime and iterations.">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111417);--ink:light-dark(#0b0b0b,#f1f2f3);--soft:light-dark(#52514e,#b3b7bc);--line:light-dark(#d9d8d3,#33383e);--blue:light-dark(#2a78d6,#6aa9f0);--pink:light-dark(#d6246e,#f0689c);--amber:light-dark(#eda100,#f2b430);--pale:light-dark(#e6effa,#18222e);--deep:light-dark(#0a2f63,#0c2747);--pass:light-dark(#0f7a54,#4cc79a);--fail:light-dark(#b3261e,#ff8a80);--empty:light-dark(#e3e6ea,#2a3036)}
@@ -31,15 +31,18 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 .bars{display:grid;gap:5px}.bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.bar span{display:flex;align-items:center;gap:8px;font-weight:600}.bar i{height:18px;border-radius:0 4px 4px 0}.bars b{margin-top:8px}
 @media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px}.v{grid-column:1/3}}
 @media(max-width:600px){button{padding:0 11px}.steps{grid-template-columns:repeat(12,minmax(0,1fr))}.steps button{font-size:13.5px;grid-column:span 3}.steps button:nth-child(n+5){grid-column:span 4}table{font-size:14px}.bar{grid-template-columns:118px minmax(0,1fr)}}
-</style></head><body>
+#later{border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-top:14px;scroll-margin-top:20px}#later h3{margin-bottom:8px}#laterwords{display:grid;gap:10px}a{color:inherit;text-underline-offset:3px}
+</style>
+<link rel="stylesheet" href="runtime.css"></head><body>
 
 <section class="band">
 <h1>Six fixed pairs, or three links and three choices</h1>
 <p class="lead">Both fits start from the same circle and end with six links. <b>Six fixed pairs:</b> sensors sit every 60° and each receiver hears the transmitter at its own spot. All six links are there from the start. <b>Our rule:</b> the fit starts with three crossed links, 1→2, 2→3 and 3→1. It then uses the outline it has so far to choose where each further pair goes, one link at a time.</p>
 <div class="row" id="shapes" role="group" aria-label="Shape"></div>
 <div class="stage">
-<div class="v film">
+<div class="v film" id="box">
 <video id="film" playsinline muted preload="auto" aria-label="Side by side film of a fit with six fixed pairs and a fit that chooses its own later pairs"></video>
+<div class="clocks" id="clocks"></div>
 <div class="play"><button id="play">Play</button><input type="range" id="scrub" min="0" max="58" step="0.05" value="0" aria-label="Position in the film"><span id="clock">0:00</span><button id="full">Full screen</button></div>
 <div class="steps" id="steps" role="group" aria-label="Step in the film"></div>
 <div class="row" style="justify-content:space-between"><label><input type="checkbox" id="hold"> Stop after each step</label><span class="soft" style="font-size:14px" id="long"></span></div>
@@ -47,6 +50,23 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 <div id="why"></div>
 <div id="facts"></div>
 </div>
+</section>
+
+<section class="band pale" id="runtime">
+<h2>Accumulated runtime, step by step</h2>
+<div class="two">
+<div><p>The clock under each half of the film adds up the computing time that the original run saved. It moves when a step ends: the warm-up, a frequency, the choice of a pair, or the fit with that pair. <b>The runs saved no time for single iterations,</b> only one time and one number of iterations for each step. So the clock stands still between two steps, and nothing in between was made up.</p>
+<p>Counted are all iterations of the fit and the time to choose each pair. Not counted are simulating the readings, checking results and saving files. The length of the film says nothing about computing time.</p></div>
+<div><h3>What these times can tell</h3><ul>
+<li><b>No speed ranking.</b> Each fit was timed once, on one CPU thread.</li>
+<li><b>The fixed star’s time is that of a stuck search.</b> <span id="stuck"></span></li>
+<li><b>The fixed pairs choose nothing,</b> so their clock stops after the fifth frequency, while the right goes on. <span id="cshape"></span></li>
+<li><b>Why our choices differ in time.</b> After the score map, the rule refines the angles step by step. For pair 4 it worked out the score 16 more times on the star and 125 on the C shape.</li>
+<li><b>The later run of the fixed star is not in here.</b> It has <a href="#later">its own clock</a>.</li>
+</ul></div>
+</div>
+<p class="soft" id="ledgerof" style="margin-top:26px"></p>
+<div class="two" id="ledger" style="margin-top:10px"></div>
 </section>
 
 <section class="band deep">
@@ -63,7 +83,8 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 <h2>What each fit became</h2>
 <div class="two">
 <div><h3>C shape: both pass, and end close together</h3><p id="cwords"></p><table><thead><tr><th>C shape</th><th>Six fixed pairs</th><th>Our rule</th></tr></thead><tbody id="careas"></tbody></table></div>
-<div><h3>Star: the fixed fit got stuck, so star is not ranked</h3><p id="starwords"></p><table><thead><tr><th>Star</th><th>Six fixed pairs</th><th>Our rule</th></tr></thead><tbody id="stareas"></tbody></table></div>
+<div><h3>Star: the fixed fit got stuck, so star is not ranked</h3><p id="starwords"></p><table><thead><tr><th>Star</th><th>Six fixed pairs</th><th>Our rule</th></tr></thead><tbody id="stareas"></tbody></table>
+<aside id="later"><h3>Later run, not in the film: the fixed star passes</h3><div id="laterwords"></div></aside></div>
 </div>
 <p class="soft" style="margin-top:20px">Area error is missing plus added area, divided by the true area. Passes or fails is the data check. Only the last row compares equal numbers of links.</p>
 </section>
@@ -97,10 +118,11 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 </ul></div>
 </div>
 <details style="margin-top:30px"><summary style="cursor:pointer;min-height:44px;font-weight:600">Where the numbers come from</summary>
-<ul style="margin-top:6px"><li>Fits: <code>results/active_sensing/2026-12-30_compare_adaptive_and_fixed_reception</code>, arms F and X, draw index 2, with the modal Müller and slider solver</li><li>Written results: activity 29 for the fits and activity 31 for these films, in <code>docs/iterations/choose_measurements_actively</code></li><li>Script for the films and these numbers: <code>experiments/choose_next_pair/video_against_crossed.py</code></li><li>The crossed fits here are new. Those on the page “Paired, mixed or crossed readings” came from an older solver.</li></ul></details>
+<ul style="margin-top:6px"><li>Fits: <code>results/active_sensing/2026-12-30_compare_adaptive_and_fixed_reception</code>, arms F and X, draw index 2, with the modal Müller and slider solver</li><li>Written results: activity 29 for the fits and activity 31 for these films, in <code>docs/iterations/choose_measurements_actively</code></li><li>Script for the films and these numbers: <code>experiments/choose_next_pair/video_against_crossed.py</code></li><li>Runtime: the timers saved in the same records, added up by <code>experiments/choose_next_pair/show_runtime.py</code>, activity 32</li><li>The crossed fits here are new. Those on the page “Paired, mixed or crossed readings” came from an older solver.</li></ul></details>
 </section>
 
 <script src="data.js"></script>
+<script src="runtime.js"></script>
 <script>{
 const $=i=>document.getElementById(i),N={star:'Star',c_shape:'C shape'},D=DATA.film,LEFT='F';
 const at=(n,i)=>DATA.times.scenes.find(s=>s[0]===n&&s[1]===i)[2],T=[0,at('start',0),at('stage',1),at('choose',4),at('choose',5),at('choose',6),at('end',0)];
@@ -113,8 +135,6 @@ const toggle=()=>{film.paused?start():film.pause()};
 $('play').onclick=toggle;film.onclick=()=>{if(!film.controls)toggle()};
 film.onplay=film.onpause=()=>{$('play').textContent=film.paused?'Play':'Pause'};
 $('scrub').oninput=e=>{seek(+e.target.value);film.pause()};
-$('full').onclick=()=>{const f=film.requestFullscreen||film.webkitEnterFullscreen;try{f?.call(film)?.catch?.(()=>{})}catch{}};
-document.addEventListener('fullscreenchange',()=>{film.controls=document.fullscreenElement===film});
 const clock=()=>{const t=film.currentTime;$('scrub').value=t;$('clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
 film.addEventListener('timeupdate',clock);film.addEventListener('seeked',clock);
 $('shapes').innerHTML=Object.keys(N).map(s=>`<button id="s-${s}" data-s="${s}">${N[s]}</button>`).join('');
@@ -132,8 +152,8 @@ function words(){
  const F=D[shape].F,X=D[shape].X;
  if(step===0)return['Six links against three','<p>On the left, all six receivers have heard their own transmitters before the film starts. On the right, three transmitters send one at a time, and the receiver at the next site listens: 1→2, 2→3 and 3→1.</p><p>So the left fit starts with twice as many readings.</p>'];
  if(step===1)return['Both sides start from the same circle',`<p>The warm-up uses only 0.4 GHz and moves only the centre, the radius and the material. ${shape==='star'?'It lands almost on the same circle on both sides.':'It lands on different circles, because the two sides fit different readings.'}</p>`];
- if(step===2){const a=F.stages[4],b=X.stages[4],w=s=>s.passes?'passes':'fails';return[shape==='star'?'The left star gets stuck in the third stage':'Both sides find the C as detail is released',shape==='star'?`<p>With 16 numbers free, the left outline folds a loop into its lower right and the loop’s neck closes. The stage ends at ${m2(F.stages[2].end)} misfit per value. After that the fit hardly moves. With all 28 numbers free, the outline checks refuse all 15 trial steps, so it ends at ${m2(a.end)} and fails.</p><p>The right side ends at ${m2(b.end)} and passes, with an area error of ${e1(X.states[6].area)} from three links. <b>The left fit is now finished.</b></p>`:`<p>With all five frequencies in, the left fit ends at ${m2(a.end)} misfit per value and ${w(a)}. The right ends at ${m2(b.end)} and ${w(b)}.</p><p>The area error is ${e1(F.states[6].area)} on the left, with six links, and ${e1(X.states[6].area)} on the right, with three. <b>The left fit is now finished.</b></p>`]}
- if(step===6)return[`With six links each: ${e1(F.states[6].area)} and ${area(X,6)}`,`<p>The left had its six links all along. The right chose three of its own as it went.</p><p>${shape==='star'?'The left search got stuck, so star is not ranked. A stuck search does not show that six fixed pairs hold too little information.':'Both pass the data check. This is one noise draw, so the difference is not a ranking.'}</p>`];
+ if(step===2){const a=F.stages[4],b=X.stages[4],w=s=>s.passes?'passes':'fails';return[shape==='star'?'The left star gets stuck in the third stage':'Both sides find the C as detail is released',shape==='star'?`<p>With 16 numbers free, the left outline folds a loop into its lower right and the loop’s neck closes. The stage ends at ${m2(F.stages[2].end)} misfit per value. After that the fit hardly moves. With all 28 numbers free, the outline checks refuse all 15 trial steps, so it ends at ${m2(a.end)} and fails.</p><p>The right side ends at ${m2(b.end)} and passes, with an area error of ${e1(X.states[6].area)} from three links. <b>The left fit is now finished.</b> A later run with another schedule <a href="#later">passes</a>.</p>`:`<p>With all five frequencies in, the left fit ends at ${m2(a.end)} misfit per value and ${w(a)}. The right ends at ${m2(b.end)} and ${w(b)}.</p><p>The area error is ${e1(F.states[6].area)} on the left, with six links, and ${e1(X.states[6].area)} on the right, with three. <b>The left fit is now finished.</b></p>`]}
+ if(step===6)return[`With six links each: ${e1(F.states[6].area)} and ${area(X,6)}`,`<p>The left had its six links all along. The right chose three of its own as it went.</p><p>${shape==='star'?'The left search got stuck, so star is not ranked. A later run with another schedule <a href="#later">passes</a>.':'Both pass the data check. This is one noise draw, so the difference is not a ranking.'}</p>`];
  const n=step+1,j=step+2,p=X.picks[n],s=X.stages[j];
  return[`The right fit chooses its pair ${n}`,`<p>From the outline it has after ${n-1} pairs, it puts ${spots(p)}. It has not seen a new reading yet. Then transmitter ${n} sends, and only receiver ${n} listens.</p><p>The left stays on its final outline, with ${6-n?`its six links against ${n}`:'six links on each side now'}.</p>`+(s.iterations===0?'<p>With the new reading, the fit finds no better step, so its outline does not move.</p>':'')]}
 function facts(){
@@ -145,7 +165,7 @@ function facts(){
  const n=step+1,j=step+2,s=X.stages[j];
  return table([['Chosen, transmitter → receiver','nothing to choose',place(X.picks[n])],['Links',6,n],['Misfit per value',`stays at ${m2(F.stages[4].end)}`,`${m2(s.start)} → ${m2(s.end)}`],['Data check',`at most ${m2(F.stages[4].limit)}: ${check(F.stages[4].passes)}`,`at most ${m2(s.limit)}: ${check(s.passes)}`],['Iterations','finished',s.iterations],['How it ended','finished',s.stop],['Area error',`stays at ${e1(F.states[6].area)}`,`${area(X,n-1)} → ${area(X,n)}`]])}
 function show(i){if(i===step)return;step=i;held=-1;for(const b of $('steps').children)b.setAttribute('aria-pressed',+b.dataset.t===i);const[h,p]=words();$('why').innerHTML=`<h3>${h}</h3>${p}`;$('facts').innerHTML=facts()}
-function load(s){shape=s;for(const b of $('shapes').children)b.setAttribute('aria-pressed',b.dataset.s===s);
+function load(s){shape=s;Runtime.load(s,N[s]);for(const b of $('shapes').children)b.setAttribute('aria-pressed',b.dataset.s===s);
  const from=step<0?0:T[step],on=!film.paused,url=`video/${s}.mp4`;film.poster=`video/${s}.jpg`;film.removeAttribute('src');film.load();want=from?from+.05:null;
  const use=u=>{if(shape===s){film.src=u;if(on)film.play().catch(()=>{})}};
  clip[s]?use(clip[s]):location.protocol==='file:'?use(url):fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>use(clip[s]=URL.createObjectURL(new Blob([b],{type:'video/mp4'})))).catch(()=>use(url));
@@ -163,7 +183,11 @@ $(i).innerHTML=[3,4,5,6].map(n=>row(`Right has ${n} links`,n===6?`<b>${l}</b>`:'
 $('places').innerHTML=[1,2,3,4,5,6].map(n=>row(`Pair ${n}`,`${60*(n-1)}°`,...['star','c_shape'].map(s=>n<4?`${120*(n-1)}°`:`${place(D[s].X.picks[n])}, chosen`))).join('');
 {const c=D.c_shape,t=D.star;
 $('cwords').textContent=`With six links each, the area error is ${e1(c.F.states[6].area)} for the fixed pairs and ${area(c.X,6)} for our rule. Ours starts further off, at ${area(c.X,3)} with three links, and is closer than the fixed fit from the fifth link on.`;
-$('starwords').textContent=`The fixed fit folds a loop into its outline at the third frequency and never gets out. It ends at ${e1(t.F.states[6].area)}, with a misfit of ${Math.round(t.F.stages[4].end)} per value against a limit of ${m2(t.F.stages[4].limit)}. That is a search that failed from this start. It does not show that six fixed pairs hold too little information. Our fit passes at every count and ends at ${area(t.X,6)}.`;
+$('starwords').textContent=`The fixed fit folds a loop into its outline at the third frequency and never gets out. It ends at ${e1(t.F.states[6].area)}, with a misfit of ${Math.round(t.F.stages[4].end)} per value against a limit of ${m2(t.F.stages[4].limit)}. That is a search that failed, not a verdict on six fixed pairs. Our fit passes at every count and ends at ${area(t.X,6)}.`;
 $('placewords').textContent='The fixed pairs stand every 60°. Our rule was free to put a transmitter and a receiver at two different angles. All six times it put them at one spot. So after its three crossed links, it adds ordinary pairs: transmitter 4 is heard by receiver 4 only.'}
+{const {films,sec,total,later}=Runtime,F=films.star.sides[0].steps,c=films.c_shape.sides.map(s=>s.steps.at(-1)),n=later.star,m=later.c_shape;
+$('stuck').textContent=`Of its ${sec(total(F[6]))}, ${sec(total(F[4])-total(F[3]))} went into the third frequency, where it folded its loop. It is not what six fixed pairs cost.`;
+$('cshape').textContent=`On the C shape, fixed took ${sec(total(c[0]))}. Our rule took ${sec(c[1][2])} to fit and ${sec(c[1][3])} to choose.`;
+$('laterwords').innerHTML=`<p>A later fit used the same six readings and the same start. It kept ${n.free[1]} numbers free at 0.6 GHz, where the fit in the film freed ${n.freed[1]}. After that, both freed 16, 22 and 28.</p><p>It ${n.passes?'<span class="pass">passes</span>':'<span class="fail">fails</span>'} the data check, with an area error of <b>${e1(n.area)}</b> instead of ${e1(n.before)}. So the six pairs held enough information here, and freeing outline detail later was enough to fix the star. With the same change, the C shape still passes, at ${e1(m.area)} as before.</p><p class="soft">This is one noise draw. The film, its clock and the table above keep the original run. The later fit has a clock of its own: ${sec(n.seconds)} and ${n.iterations} iterations.</p>`}
 load('star');
 }</script></body></html>

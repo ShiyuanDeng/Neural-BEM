@@ -2,6 +2,8 @@
 
 30 December 2026 · [Plan](plan.md) · [Page](page/index.html) · [Runner](../../../../experiments/choose_next_pair/crossed_start.py) · [Film script](../../../../experiments/choose_next_pair/video_adaptive_pairs.py) · [Activity 24, the paired and mixed fits](../24_choose_pairs_during_each_fit/results.md)
 
+**Later:** the page now also shows accumulated runtime and iterations ([activity 32](../32_show_accumulated_runtime/results.md)), at version `1798603431-101b`. The films are the same.
+
 **From three crossed readings, both shapes pass the data check at every count, the star included.** The paired star fit, with
 as many readings at the same three sites, fails at every count. This is one noise draw and one start, so it shows a search that got
 stuck from one set of three readings and not from the other. It does not show that crossed readings are better in general.

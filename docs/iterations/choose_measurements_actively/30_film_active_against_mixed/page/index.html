@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Active EM rule against our rule</title>
-<meta name="claude:search" content="Explainer with two side-by-side films of a star and a C shape. Both fits start from the same circle and the same three crossed sensor links, then add one link at a time. Left: the Active EM sensing rule, which compares the fit with one of 24 shapes sampled around it. Right: a rule that asks which link shrinks the doubt most. Score maps, chosen sensors, misfit and area error at every step.">
+<meta name="claude:search" content="Explainer with two side-by-side films of a star and a C shape. Both fits start from the same circle and the same three crossed sensor links, then add one link at a time. Left: the Active EM sensing rule, which compares the fit with one of 24 shapes sampled around it. Right: a rule that asks which link shrinks the doubt most. Score maps, chosen sensors, misfit and area error at every step. Under each side: the accumulated runtime and iterations.">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111417);--ink:light-dark(#0b0b0b,#f1f2f3);--soft:light-dark(#52514e,#b3b7bc);--line:light-dark(#d9d8d3,#33383e);--blue:light-dark(#2a78d6,#6aa9f0);--pink:light-dark(#d6246e,#f0689c);--amber:light-dark(#eda100,#f2b430);--pale:light-dark(#e6effa,#18222e);--deep:light-dark(#0a2f63,#0c2747);--pass:light-dark(#0f7a54,#4cc79a);--fail:light-dark(#b3261e,#ff8a80);--empty:light-dark(#e3e6ea,#2a3036)}
@@ -31,15 +31,17 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 .bars{display:grid;gap:5px}.bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.bar span{display:flex;align-items:center;gap:8px;font-weight:600}.bar i{height:18px;border-radius:0 4px 4px 0}.bars b{margin-top:8px}
 @media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px}.v{grid-column:1/3}}
 @media(max-width:600px){button{padding:0 11px}.steps{grid-template-columns:repeat(12,minmax(0,1fr))}.steps button{font-size:13.5px;grid-column:span 3}.steps button:nth-child(n+5){grid-column:span 4}table{font-size:14px}.bar{grid-template-columns:118px minmax(0,1fr)}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="runtime.css"></head><body>
 
 <section class="band">
 <h1>Two rules choose the next sensors from the same start</h1>
 <p class="lead">Both fits begin with the same circle and the same three crossed links, 1→2, 2→3 and 3→1. Up to there they are one and the same fit. Then each rule places three more pairs, one link at a time. <b>Active EM rule:</b> take the fit and a nearby shape that also matches the readings. Measure where the two would differ most. <b>Our rule:</b> measure where a new link would shrink the doubt left in the fit most.</p>
 <div class="row" id="shapes" role="group" aria-label="Shape"></div>
 <div class="stage">
-<div class="v film">
+<div class="v film" id="box">
 <video id="film" playsinline muted preload="auto" aria-label="Side by side film of two rules that choose the next sensor pairs from the same start"></video>
+<div class="clocks" id="clocks"></div>
 <div class="play"><button id="play">Play</button><input type="range" id="scrub" min="0" max="58" step="0.05" value="0" aria-label="Position in the film"><span id="clock">0:00</span><button id="full">Full screen</button></div>
 <div class="steps" id="steps" role="group" aria-label="Step in the film"></div>
 <div class="row" style="justify-content:space-between"><label><input type="checkbox" id="hold"> Stop after each step</label><span class="soft" style="font-size:14px" id="long"></span></div>
@@ -47,6 +49,22 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 <div id="why"></div>
 <div id="facts"></div>
 </div>
+</section>
+
+<section class="band pale" id="runtime">
+<h2>Accumulated runtime, step by step</h2>
+<div class="two">
+<div><p>The clock under each half of the film adds up the computing time that the original run saved. It moves when a step ends: the warm-up, a frequency, the choice of a pair, or the fit with that pair. <b>The runs saved no time for single iterations,</b> only one time and one number of iterations for each step. So the clock stands still between two steps, and nothing in between was made up.</p>
+<p>Counted are all iterations of the fit and the time to choose each pair. Not counted are simulating the readings, checking results and saving files. The length of the film says nothing about computing time.</p></div>
+<div><h3>What these times can tell</h3><ul>
+<li><b>No speed ranking.</b> Each side was timed once, on one CPU thread, the left about 20 minutes after the right.</li>
+<li><b>How far chance goes.</b> <span id="twice"></span></li>
+<li><b>Choosing took longer than fitting,</b> on both sides and both shapes. The Active EM time includes making and checking its 24 samples.</li>
+<li><b>Why our choices differ in time.</b> After the score map, the rule refines the angles step by step. For pair 4 it worked out the score 16 more times on the star and 125 on the C shape.</li>
+</ul></div>
+</div>
+<p class="soft" id="ledgerof" style="margin-top:26px"></p>
+<div class="two" id="ledger" style="margin-top:10px"></div>
 </section>
 
 <section class="band deep">
@@ -99,10 +117,11 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 </ul></div>
 </div>
 <details style="margin-top:30px"><summary style="cursor:pointer;min-height:44px;font-weight:600">Where the numbers come from</summary>
-<ul style="margin-top:6px"><li>Fits: <code>results/active_sensing/2026-12-30_compare_adaptive_and_fixed_reception</code>, arms R and X, draw index 2, with the modal Müller and slider solver</li><li>Left rule: <code>active-em-sensing</code> at <code>d7ce3e8</code>, adapted in <code>experiments/choose_next_pair/sample_reception.py</code></li><li>Written results: activity 29 for the fits and activity 30 for these films, in <code>docs/iterations/choose_measurements_actively</code></li><li>Script for the films and these numbers: <code>experiments/choose_next_pair/video_against_crossed.py</code></li><li>The right side is the same fit as on the page “Six fixed pairs against our rule”.</li></ul></details>
+<ul style="margin-top:6px"><li>Fits: <code>results/active_sensing/2026-12-30_compare_adaptive_and_fixed_reception</code>, arms R and X, draw index 2, with the modal Müller and slider solver</li><li>Left rule: <code>active-em-sensing</code> at <code>d7ce3e8</code>, adapted in <code>experiments/choose_next_pair/sample_reception.py</code></li><li>Written results: activity 29 for the fits and activity 30 for these films, in <code>docs/iterations/choose_measurements_actively</code></li><li>Script for the films and these numbers: <code>experiments/choose_next_pair/video_against_crossed.py</code></li><li>Runtime: the timers saved in the same records, added up by <code>experiments/choose_next_pair/show_runtime.py</code>, activity 32</li><li>The right side is the same fit as on the page “Six fixed pairs against our rule”.</li></ul></details>
 </section>
 
 <script src="data.js"></script>
+<script src="runtime.js"></script>
 <script>{
 const $=i=>document.getElementById(i),N={star:'Star',c_shape:'C shape'},D=DATA.film;
 const at=(n,i)=>DATA.times.scenes.find(s=>s[0]===n&&s[1]===i)[2],T=[0,at('start',0),at('stage',1),at('choose',4),at('choose',5),at('choose',6),at('end',0)];
@@ -115,8 +134,6 @@ const toggle=()=>{film.paused?start():film.pause()};
 $('play').onclick=toggle;film.onclick=()=>{if(!film.controls)toggle()};
 film.onplay=film.onpause=()=>{$('play').textContent=film.paused?'Play':'Pause'};
 $('scrub').oninput=e=>{seek(+e.target.value);film.pause()};
-$('full').onclick=()=>{const f=film.requestFullscreen||film.webkitEnterFullscreen;try{f?.call(film)?.catch?.(()=>{})}catch{}};
-document.addEventListener('fullscreenchange',()=>{film.controls=document.fullscreenElement===film});
 const clock=()=>{const t=film.currentTime;$('scrub').value=t;$('clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
 film.addEventListener('timeupdate',clock);film.addEventListener('seeked',clock);
 $('shapes').innerHTML=Object.keys(N).map(s=>`<button id="s-${s}" data-s="${s}">${N[s]}</button>`).join('');
@@ -146,7 +163,7 @@ function facts(){
  const n=step+1,j=step+2;
  return table([['Chosen, transmitter → receiver',...both(f=>place(f.picks[n]))],['Links',n,n],['Misfit per value',...both(f=>`${m2(f.stages[j].start)} → ${m2(f.stages[j].end)}`)],['Data check',...both(f=>`at most ${m2(f.stages[j].limit)}: ${check(f.stages[j].passes)}`)],['Iterations',...both(f=>f.stages[j].iterations)],['How it ended',...both(f=>f.stages[j].stop)],['Area error',...both(f=>`${area(f,n-1)} → ${area(f,n)}`)]])}
 function show(i){if(i===step)return;step=i;held=-1;for(const b of $('steps').children)b.setAttribute('aria-pressed',+b.dataset.t===i);const[h,p]=words();$('why').innerHTML=`<h3>${h}</h3>${p}`;$('facts').innerHTML=facts()}
-function load(s){shape=s;for(const b of $('shapes').children)b.setAttribute('aria-pressed',b.dataset.s===s);
+function load(s){shape=s;Runtime.load(s,N[s]);for(const b of $('shapes').children)b.setAttribute('aria-pressed',b.dataset.s===s);
  const from=step<0?0:T[step],on=!film.paused,url=`video/${s}.mp4`;film.poster=`video/${s}.jpg`;film.removeAttribute('src');film.load();want=from?from+.05:null;
  const use=u=>{if(shape===s){film.src=u;if(on)film.play().catch(()=>{})}};
  clip[s]?use(clip[s]):location.protocol==='file:'?use(url):fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>use(clip[s]=URL.createObjectURL(new Blob([b],{type:'video/mp4'})))).catch(()=>use(url));
@@ -166,5 +183,7 @@ $('samples').innerHTML=Object.keys(N).map(s=>[4,5,6].map(n=>{const p=D[s].R.pick
 $('cwords').textContent=`From three to six pairs, the area error is ${go(c.R)} with the Active EM rule and ${go(c.X)} with ours. The last pair made the Active EM fit slightly worse.`;
 $('starwords').textContent=`From three to six pairs, the area error is ${go(t.R)} with the Active EM rule and ${go(t.X)} with ours. Both fits pass at every count, so neither search got stuck here.`;
 $('placewords').textContent=`Each rule was free to put the transmitter and the receiver at two different angles. Ours chose one spot all six times. The Active EM rule did so five times. For the sixth pair on the star, it put them ${Math.round(t.R.picks[6].gap)}° apart: transmitter at ${deg(t.R.picks[6].pair[0])}, receiver at ${deg(t.R.picks[6].pair[1])}.`}
+{const {films,sec,total}=Runtime,fit=(s,j)=>sec(total(films[s].sides[j].steps[6]));
+$('twice').textContent=`Up to the fifth frequency, both sides do the very same work, and it was timed twice. The star took ${fit('star',0)} on the left and ${fit('star',1)} on the right, the C shape ${fit('c_shape',0)} and ${fit('c_shape',1)}. Differences of that size mean nothing.`}
 load('star');
 }</script></body></html>

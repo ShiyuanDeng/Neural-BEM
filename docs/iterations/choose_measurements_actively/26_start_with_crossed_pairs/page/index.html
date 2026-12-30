@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paired, mixed or crossed readings</title>
-<meta name="claude:search" content="Explainer with four side-by-side films of a star and a C shape. All fits start from the same circle and the same three sensor sites. Paired: each receiver hears its own transmitter, 3 links. Mixed: every receiver hears every transmitter, 9 links. Crossed: each receiver hears the site before it, 3 links. Each fit then chooses its own fourth, fifth and sixth pair, with the score map, link matrix, misfit and area error at every step.">
+<meta name="claude:search" content="Explainer with four side-by-side films of a star and a C shape. All fits start from the same circle and the same three sensor sites. Paired: each receiver hears its own transmitter, 3 links. Mixed: every receiver hears every transmitter, 9 links. Crossed: each receiver hears the site before it, 3 links. Each fit then chooses its own fourth, fifth and sixth pair, with the score map, link matrix, misfit and area error at every step. Under each side: the accumulated runtime and iterations.">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111417);--ink:light-dark(#0b0b0b,#f1f2f3);--soft:light-dark(#52514e,#b3b7bc);--line:light-dark(#d9d8d3,#33383e);--blue:light-dark(#2a78d6,#6aa9f0);--pink:light-dark(#d6246e,#f0689c);--amber:light-dark(#eda100,#f2b430);--pale:light-dark(#e6effa,#18222e);--deep:light-dark(#0a2f63,#0c2747);--pass:light-dark(#0f7a54,#4cc79a);--fail:light-dark(#b3261e,#ff8a80);--empty:light-dark(#e3e6ea,#2a3036)}
@@ -31,15 +31,17 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 .bars{display:grid;gap:5px}.bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.bar span{display:flex;align-items:center;gap:8px;font-weight:600}.bar i{height:18px;border-radius:0 4px 4px 0}.bars b{margin-top:8px}
 @media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px}.v{grid-column:1/3}}
 @media(max-width:600px){button{padding:0 11px}.steps{grid-template-columns:repeat(12,minmax(0,1fr))}.steps button{font-size:13.5px;grid-column:span 3}.steps button:nth-child(n+5){grid-column:span 4}table{font-size:14px}.bar{grid-template-columns:118px minmax(0,1fr)}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="runtime.css"></head><body>
 
 <section class="band">
 <h1>Two fits, one rule, and each picks its own next sensors</h1>
 <p class="lead">Every fit here starts from the same circle and the same three sites. What differs is who listens. <b>Paired:</b> a receiver hears its own transmitter, 3 links. <b>Mixed:</b> every receiver hears every transmitter, 9 links. <b>Crossed:</b> a receiver hears the site before it, again 3 links. From pair 4 on, each fit uses the outline it has so far to choose where its next transmitter and receiver go.</p>
 <div class="row"><div class="row" id="shapes" role="group" aria-label="Shape"></div><span style="width:14px"></span><div class="row" id="kinds" role="group" aria-label="Comparison"></div></div>
 <div class="stage">
-<div class="v film">
+<div class="v film" id="box">
 <video id="film" playsinline muted preload="auto" aria-label="Side by side film of two ways of listening, each fit choosing its own pairs"></video>
+<div class="clocks" id="clocks"></div>
 <div class="play"><button id="play">Play</button><input type="range" id="scrub" min="0" max="62" step="0.05" value="0" aria-label="Position in the film"><span id="clock">0:00</span><button id="full">Full screen</button></div>
 <div class="steps" id="steps" role="group" aria-label="Step in the film"></div>
 <div class="row" style="justify-content:space-between"><label><input type="checkbox" id="hold"> Stop after each step</label><span class="soft" style="font-size:14px" id="long"></span></div>
@@ -47,6 +49,22 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 <div id="why"></div>
 <div id="facts"></div>
 </div>
+</section>
+
+<section class="band pale" id="runtime">
+<h2>Accumulated runtime, step by step</h2>
+<div class="two">
+<div><p>The clock under each half of the film adds up the computing time that the original run saved. It moves when a step ends: the warm-up, a frequency, the choice of a pair, or the fit with that pair. <b>The runs saved no time for single iterations,</b> only one time and one number of iterations for each step. So the clock stands still between two steps, and nothing in between was made up.</p>
+<p>Counted are all iterations of the fit and the time to choose each pair. Not counted are simulating the readings, checking results and saving files. The length of the film says nothing about computing time.</p></div>
+<div><h3>What these times can tell</h3><ul>
+<li><b>No speed ranking.</b> Each fit was timed once. The paired and mixed fits ran one after another. The crossed fits are from a later run, where the star and the C shape ran side by side.</li>
+<li><b>Mixed chooses from more links.</b> Each mixed choice scores 7, 9 or 11 new links together. A paired or crossed choice scores one.</li>
+<li><b>One failed try is missing.</b> The first try at the paired star’s fifth pair stopped with an error and saved no time. Only the second try is counted. No fit was repeated.</li>
+<li><b>Not comparable with the two newer pages.</b> The fits here used an older solver.</li>
+</ul></div>
+</div>
+<p class="soft" id="ledgerof" style="margin-top:26px"></p>
+<div class="two" id="ledger" style="margin-top:10px"></div>
 </section>
 
 <section class="band deep">
@@ -105,10 +123,11 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 </ul></div>
 </div>
 <details style="margin-top:30px"><summary style="cursor:pointer;min-height:44px;font-weight:600">Where the numbers come from</summary>
-<ul style="margin-top:6px"><li>Paired and mixed fits: <code>results/active_sensing/2026-12-30_choose_pairs_during_each_fit</code>, arms A and C, draw index 2</li><li>Crossed fits: <code>results/active_sensing/2026-12-30_start_with_crossed_pairs</code>, arm X, same draw</li><li>Written results: activity 24 for the paired and mixed fits and activity 26 for the crossed fits and these films, in <code>docs/iterations/choose_measurements_actively</code></li><li>Script for the films and these numbers: <code>experiments/choose_next_pair/video_adaptive_pairs.py</code></li><li>These films replace slower ones on this page, kept as activity 25. The version before, with sensor positions taken over from another fit, is activity 22.</li></ul></details>
+<ul style="margin-top:6px"><li>Paired and mixed fits: <code>results/active_sensing/2026-12-30_choose_pairs_during_each_fit</code>, arms A and C, draw index 2</li><li>Crossed fits: <code>results/active_sensing/2026-12-30_start_with_crossed_pairs</code>, arm X, same draw</li><li>Written results: activity 24 for the paired and mixed fits and activity 26 for the crossed fits and these films, in <code>docs/iterations/choose_measurements_actively</code></li><li>Script for the films and these numbers: <code>experiments/choose_next_pair/video_adaptive_pairs.py</code></li><li>Runtime: the timers saved in the same records, added up by <code>experiments/choose_next_pair/show_runtime.py</code>, activity 32</li><li>These films replace slower ones on this page, kept as activity 25. The version before, with sensor positions taken over from another fit, is activity 22.</li></ul></details>
 </section>
 
 <script src="data.js"></script>
+<script src="runtime.js"></script>
 <script>{
 const $=i=>document.getElementById(i),N={star:'Star',c_shape:'C shape'},D=DATA.film;
 const ARM={mixed:'C',crossed:'X'},NAME={A:'Paired',C:'Mixed',X:'Crossed'},K={mixed:'Paired and mixed, 3 and 9 links',crossed:'Paired and crossed, 3 links each'};
@@ -122,8 +141,6 @@ const toggle=()=>{film.paused?start():film.pause()};
 $('play').onclick=toggle;film.onclick=()=>{if(!film.controls)toggle()};
 film.onplay=film.onpause=()=>{$('play').textContent=film.paused?'Play':'Pause'};
 $('scrub').oninput=e=>{seek(+e.target.value);film.pause()};
-$('full').onclick=()=>{const f=film.requestFullscreen||film.webkitEnterFullscreen;try{f?.call(film)?.catch?.(()=>{})}catch{}};
-document.addEventListener('fullscreenchange',()=>{film.controls=document.fullscreenElement===film});
 const clock=()=>{const t=film.currentTime;$('scrub').value=t;$('clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
 film.addEventListener('timeupdate',clock);film.addEventListener('seeked',clock);
 $('shapes').innerHTML=Object.keys(N).map(s=>`<button id="s-${s}" data-s="${s}">${N[s]}</button>`).join('');
@@ -159,7 +176,7 @@ function facts(){
  const n=step+1,j=step+2;
  return table([['Chosen, transmitter → receiver',...both(f=>place(f.picks[n]))],['Links',n,more(n)],['Misfit per value',...both(f=>`${m2(f.stages[j].start)} → ${m2(f.stages[j].end)}`)],['Data check',...both(f=>`at most ${m2(f.stages[j].limit)}: ${check(f.stages[j].passes)}`)],['Iterations',...both(f=>f.stages[j].iterations)],['How it ended',...both(f=>f.stages[j].stop)],['Area error',...both(f=>`${e1(f.states[n+2].area)} → ${e1(f.states[n+3].area)}`)]])}
 function show(i){if(i===step)return;step=i;held=-1;for(const b of $('steps').children)b.setAttribute('aria-pressed',+b.dataset.t===i);const[h,p]=words();$('why').innerHTML=`<h3>${h}</h3>${p}`;$('facts').innerHTML=facts()}
-function load(s,k){shape=s;kind=k;T=times(k);for(const b of $('shapes').children)b.setAttribute('aria-pressed',b.dataset.s===s);for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===k);
+function load(s,k){shape=s;kind=k;T=times(k);Runtime.load(`${k}_${s}`,`${N[s]}, ${NAME.A.toLowerCase()} and ${NAME[ARM[k]].toLowerCase()}`);for(const b of $('shapes').children)b.setAttribute('aria-pressed',b.dataset.s===s);for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===k);
  const long=DATA.times[k].length;$('scrub').max=long;$('long').textContent=`${Math.round(long)} seconds, no sound`;
  const from=step<0?0:T[step],on=!film.paused,key=`${k}_${s}`,url=`video/${key}.mp4`;film.poster=`video/${key}.jpg`;film.removeAttribute('src');film.load();want=from?from+.05:null;
  const use=u=>{if(shape===s&&kind===k){film.src=u;if(on)film.play().catch(()=>{})}};
