@@ -89,12 +89,25 @@ class SliderUpdate:
                     solve=SOLVES[self.device], prepare_device=self.device,
                     validity='coefficient area, sampled minimum speed and segment intersections')
 
-    def prepare(self, curve, update_modes, curve_modes):
+    def prepare(self, curve, update_modes, curve_modes, *, active_components=None):
+        """Optionally hold Cartesian components fixed in the slider solve.
+
+        The boolean mask follows the real-then-imaginary layout of dc. Restrict
+        the least squares problem itself so the retained columns account for
+        the holds. The ordinary full-band solve is unchanged.
+        """
         started = time.perf_counter()
         update_modes = integer(update_modes, 'update_modes', minimum=0)
         integer(curve_modes, 'curve_modes')
         if curve.band != curve_modes:
             raise ValueError('The accepted curve must already use the stage storage band.')
+        width = 2*curve_modes+1
+        active = None
+        if active_components is not None:
+            mask = np.asarray(active_components)
+            if mask.dtype != bool or mask.shape != (2*width,) or not mask.any():
+                raise ValueError('Expected a nonempty boolean selection of Cartesian components.')
+            active = np.flatnonzero(mask)
         harmonics = np.arange(1, update_modes+1)
         Q = SAMPLES_PER_MODE*curve_modes
         nodes = curve.nodes(Q)
@@ -104,21 +117,24 @@ class SliderUpdate:
         seconds = dict(sampling=time.perf_counter()-started)
         if self.device == 'cpu':
             clock = time.perf_counter()
-            normal_matrix, rhs = normal_equations(np, samples, self.xi)
+            normal_matrix, rhs = normal_equations(np, samples, self.xi, active)
             seconds.update(transfer=0., dense=time.perf_counter()-clock)
             clock = time.perf_counter()
             A, _, rank, _ = np.linalg.lstsq(normal_matrix, rhs, rcond=None)
             seconds['solve'] = time.perf_counter()-clock
         else:
-            A, rank, cuda_seconds = _cuda_solve(samples, self.xi)
+            A, rank, cuda_seconds = _cuda_solve(samples, self.xi, active)
             seconds.update(cuda_seconds)
-        width = 2*curve_modes+1
+        if active is not None:
+            full = np.zeros((2*width, A.shape[1]))
+            full[active] = A
+            A = full
         elapsed = time.perf_counter()-started
         self.counts['preparations'] += 1
         self.counts['preparation_seconds'] += elapsed
         for part, value in seconds.items():
             self.counts[part+'_seconds'] += value
-        self.counts['dropped_directions'] += 2*width-int(rank)
+        self.counts['dropped_directions'] += (2*width if active is None else len(active))-int(rank)
         return Prepared(curve, update_modes, curve_modes, self.length_unit_m,
                         np.concatenate(([0], harmonics, harmonics)),
                         ('a0', *[f'a{m}' for m in harmonics], *[f'b{m}' for m in harmonics]),
@@ -149,7 +165,7 @@ class SliderUpdate:
         return a
 
 
-def normal_equations(xp, samples, xi):
+def normal_equations(xp, samples, xi, active=None):
     """B^T B + xi U^T U and B^T H from the sampled curve, with xp numpy or torch."""
     speed, tangent, modes = samples.speed, samples.tangent, samples.modes
     normal = -1j*tangent
@@ -160,21 +176,25 @@ def normal_equations(xp, samples, xi):
     stretched = xp.conj(tangent)[:, None]*waves*(1j*modes)/speed[:, None]  # dJ/J = Re(stretched @ dc)
     B = xp.hstack((moved.real, -moved.imag))
     U = xp.hstack((stretched.real, -stretched.imag))
+    if active is not None:
+        B, U = B[:, active], U[:, active]
     U -= weights@U/weights.sum()                                            # uneven part only
     B, U, H = root*B, root*U, root*samples.basis
     return B.T@B+xi*U.T@U, B.T@H
 
 
-def _cuda_solve(samples, xi):
+def _cuda_solve(samples, xi, active=None):
     """A = (B^T B + xi U^T U)^+ B^T H on CUDA: one transfer in, rows and products, eigh, one transfer out."""
     seconds = {}
     clock = time.perf_counter()
     cuda = lambda x: torch.as_tensor(np.array(x, dtype=np.result_type(x, float)), device='cuda')
     samples = Samples(**{f.name: cuda(getattr(samples, f.name)) for f in fields(samples)})
+    if active is not None:
+        active = torch.as_tensor(active, device='cuda')
     torch.cuda.synchronize()
     seconds['transfer'] = time.perf_counter()-clock
     clock = time.perf_counter()
-    normal_matrix, rhs = normal_equations(torch, samples, xi)
+    normal_matrix, rhs = normal_equations(torch, samples, xi, active)
     torch.cuda.synchronize()
     seconds['dense'] = time.perf_counter()-clock
     clock = time.perf_counter()
