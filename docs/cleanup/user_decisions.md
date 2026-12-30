@@ -591,3 +591,18 @@ function, the object and the attribute; never use "it" for a code element.
 - **Repeated code (OBVIOUS).** The single-call charge pattern appears three
   times (`audit.py`, twice in `runner.py`), and the settings → method lookup
   three times in `campaign.py`.
+
+### One fit continues through six pairs
+
+30 December 2026. Activity 20 restarted the optimisation at every pair
+count. The user said “no no no delete any results or runs you just did.
+we DO NOT start from circles once we add a sensor. at each time we add
+frequency we also gradually release shape band limit, just do so uniformly,
+so devide 28/5. the algorithm ends at six pairs. hence we have finished a fit”.
+
+The user clarified “Keep all five frequencies and all 28 numbers active
+once released.” Remove the restarted run’s outputs. Start once from the
+centred circle at three pairs. Widen the shape band uniformly with
+frequency. Carry outline and material forward at four, five and six
+pairs with the whole band and all frequencies active. Only the six-pair
+end completes a fit. See [cleanup status](retire_restarted_fits.md).

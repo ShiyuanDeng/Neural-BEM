@@ -1,3 +1,5 @@
+**Withdrawn on 30 December 2026.** The user rejected restarting at each pair count. [Outputs removed](../../../cleanup/retire_restarted_fits.md). This plan is historical.
+
 # Can a wider fit from the centred circle handle mixed readings?
 
 30 December 2026. The user wrote
