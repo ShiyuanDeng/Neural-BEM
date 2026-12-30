@@ -1,0 +1,120 @@
+1. THE SINGLE START
+  three-pair records: 36 (A, B and R of 12 histories; C reads B's)
+  each starts at centre (0,0), radius 65 mm, permittivity 8, all else zero, exactly: yes
+  each has a fresh warm-up that left the 24 other outline numbers at zero: yes
+  no later record has a warm-up: yes
+  warm-up outcomes: {'NOISE_DISCREPANCY_REACHED': 17, 'COMPLETED_SCHEDULE': 19} | iterations 3 to 13
+
+2. THE RELEASE
+  my order of the 28 numbers agrees with the model's own outline basis: yes
+  numbers free in the plan's bands: [6, 12, 16, 22, 28] | planned [6, 12, 16, 22, 28]
+  every three-pair record has five stages with 6, 12, 16, 22, 28 numbers free, the planned ones, on 1 to 5 frequencies: yes
+  every held number stayed exactly zero through its stage: yes
+  each stage starts at the end of the one before (misfit there recomputed on the wider frequency set): yes
+
+3. THE CARRIES
+  transitions into pairs four, five and six: 144
+  each starts at the exact end of the pair count before (C at four from B at three), bit for bit: yes
+  each is one stage on all five frequencies, all 28 numbers free, no noise stop: yes
+  the misfit of that carried state on the new readings equals the recorded entry misfit: yes
+  the new readings keep every earlier reading unchanged in front: yes
+  control, a start with the radius 0.0001 mm off is noticed by that test: yes
+  only six-pair records are marked complete: yes
+  stages in all: 324 | stops {'misfit at most 1.21 per value': 127, 'step limit': 22, 'predicted drop below 1e-8': 71, 'no decreasing step': 104} | within 120 iterations and 300 trials, all valid: yes
+  singular solves or failed field trials recorded: 0
+  later stages that made no iteration at all: 9 of 144: {('star', 'R'): 6, ('star', 'A'): 3}
+  runner files unchanged since both launches: yes | launches 2026-12-30T01:16:01+00:00 2026-12-30T01:16:16+00:00 | failures 0
+
+4. RECOUNT OF results.md
+  area table, 96 cells of three numbers: cells that differ 0
+  pass and match table, 96 cells: cells that differ 0
+  group table, 64 cells with pass counts: cells that differ 0
+  comparison table, 6 rows, every row passing on both sides: rows that differ 0
+  table against activity 18, 7 rows: rows that differ 0
+  iteration and time table, 5 rows: rows that differ 0
+  states 180 | pass 164 | pass and match 156 | pass, higher 5 | pass, lower 3 | flagged, higher 16 | flagged, other 0 | references passing 180 | invalid 0
+  passes that do not match, by shape: {'circle': 2, 'kite': 6}
+  completed fits: iterations 67 to 485, seconds 0.697 to 4.373 | shared prefixes once: 10259 iterations, 91.47 s
+  first fit (peanut, draw 2, B): 2.35 s, 344 iterations | stop of the 48 last stages: {'no decreasing step': 29, 'step limit': 5, 'predicted drop below 1e-8': 14}
+  the planned test, flags on peanut, asymmetric and C shape at four to six pairs: {'A': '0/18', 'B': '0/18', 'C': '0/18', 'R': '0/18'}
+  flags on star, all counts: {'A': '8/8', 'B': '0/8', 'C': '0/8', 'R': '8/8'} | flags elsewhere: 0
+
+5. THE STAR FAILURES (stage: numbers free, misfit per value at entry > at end, stop, iterations, trials refused, slowest point of the outline over its mean speed; floor 0.100)
+  star draw 2, A:
+    3 pairs [ 6]    0.8 >   0.84 noise stop       0 it,  0 refused, slowest 1.000, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [12]    5.8 >   1.17 noise stop       3 it,  0 refused, slowest 0.503, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [16]   78.3 >   6.49 no lower trial  52 it, 31 refused, slowest 0.234, order -4 at  9.5% of the radius, +6 at  0.0%
+    3 pairs [22]   36.8 >  27.27 no lower trial  33 it, 33 refused, slowest 0.262, order -4 at 10.2% of the radius, +6 at  0.0%
+    3 pairs [28]  145.5 >   1.96 no lower trial  77 it,  1 refused, slowest 0.239, order -4 at  8.7% of the radius, +6 at  6.0%
+    4 pairs [28]   17.1 >   3.37 no lower trial  50 it, 41 refused, slowest 0.201, order -4 at  9.0% of the radius, +6 at  6.4% | area 15.7%, FLAG
+    5 pairs [28]   12.7 >  10.18 no lower trial  31 it, 32 refused, slowest 0.198, order -4 at  9.0% of the radius, +6 at  6.2% | area 15.8%, FLAG
+    6 pairs [28]   30.1 >  30.13 no lower trial   0 it, 15 refused, slowest 0.198, order -4 at  9.0% of the radius, +6 at  6.2% | area 15.8%, FLAG
+  star draw 2, B:
+    3 pairs [ 6]    1.0 >   1.00 noise stop       0 it,  0 refused, slowest 1.000, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [12]    3.8 >   1.23 settled         23 it,  0 refused, slowest 0.425, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [16]   71.5 >   2.06 no lower trial  26 it,  0 refused, slowest 0.100, order -4 at 22.5% of the radius, +6 at  0.0%
+    3 pairs [22]    4.9 >   1.70 no lower trial  18 it,  2 refused, slowest 0.174, order -4 at 15.1% of the radius, +6 at  0.0%
+    3 pairs [28]   20.4 >   0.57 no lower trial  25 it,  0 refused, slowest 0.592, order -4 at 12.9% of the radius, +6 at 11.9%
+    4 pairs [28]    1.2 >   0.79 no lower trial  12 it,  0 refused, slowest 0.539, order -4 at 12.5% of the radius, +6 at 12.4% | area 2.3%, pass
+    5 pairs [28]    1.1 >   0.89 settled          7 it,  0 refused, slowest 0.430, order -4 at 12.2% of the radius, +6 at 12.8% | area 2.3%, pass
+    6 pairs [28]    1.0 >   0.95 no lower trial  11 it,  0 refused, slowest 0.456, order -4 at 12.2% of the radius, +6 at 12.9% | area 1.8%, pass
+  star draw 2, R:
+    3 pairs [ 6]    0.6 >   0.61 noise stop       0 it,  0 refused, slowest 1.000, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [12]    6.4 >   1.20 noise stop       4 it,  0 refused, slowest 0.473, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [16]  117.0 >   5.82 no lower trial  50 it, 36 refused, slowest 0.196, order -4 at 13.0% of the radius, +6 at  0.0%
+    3 pairs [22]   33.4 >  17.66 no lower trial  28 it, 30 refused, slowest 0.228, order -4 at 14.5% of the radius, +6 at  0.0%
+    3 pairs [28]  128.0 > 128.03 no lower trial   0 it, 15 refused, slowest 0.228, order -4 at 14.5% of the radius, +6 at  0.0%
+    4 pairs [28]  118.5 > 118.48 no lower trial   0 it, 15 refused, slowest 0.228, order -4 at 14.5% of the radius, +6 at  0.0% | area 35.3%, FLAG
+    5 pairs [28]  161.9 > 161.93 no lower trial   0 it, 14 refused, slowest 0.228, order -4 at 14.5% of the radius, +6 at  0.0% | area 35.3%, FLAG
+    6 pairs [28]  177.6 > 177.63 no lower trial   0 it, 15 refused, slowest 0.228, order -4 at 14.5% of the radius, +6 at  0.0% | area 35.3%, FLAG
+  star draw 3, A:
+    3 pairs [ 6]    0.8 >   0.75 noise stop       0 it,  0 refused, slowest 1.000, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [12]    8.0 >   0.99 noise stop       3 it,  0 refused, slowest 0.393, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [16]  129.3 >   5.26 no lower trial  46 it, 35 refused, slowest 0.168, order -4 at 13.9% of the radius, +6 at  0.0%
+    3 pairs [22]   29.1 >  12.30 no lower trial  30 it, 31 refused, slowest 0.134, order -4 at 14.7% of the radius, +6 at  0.0%
+    3 pairs [28]  118.4 > 118.44 no lower trial   0 it, 15 refused, slowest 0.134, order -4 at 14.7% of the radius, +6 at  0.0%
+    4 pairs [28]  129.1 >  52.01 no lower trial  30 it, 31 refused, slowest 0.100, order -4 at 14.0% of the radius, +6 at  0.2% | area 32.4%, FLAG
+    5 pairs [28]  116.7 > 116.66 no lower trial   0 it, 15 refused, slowest 0.100, order -4 at 14.0% of the radius, +6 at  0.2% | area 32.4%, FLAG
+    6 pairs [28]  109.3 > 109.30 no lower trial   0 it, 15 refused, slowest 0.100, order -4 at 14.0% of the radius, +6 at  0.2% | area 32.4%, FLAG
+  star draw 3, B:
+    3 pairs [ 6]    1.2 >   1.19 noise stop       0 it,  0 refused, slowest 1.000, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [12]    5.1 >   0.98 noise stop       5 it,  0 refused, slowest 0.471, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [16]   79.2 >   2.49 no lower trial  19 it,  1 refused, slowest 0.100, order -4 at 22.9% of the radius, +6 at  0.0%
+    3 pairs [22]    4.8 >   1.77 no lower trial  32 it,  3 refused, slowest 0.166, order -4 at 15.0% of the radius, +6 at  0.0%
+    3 pairs [28]   17.4 >   0.59 no lower trial  32 it,  0 refused, slowest 0.454, order -4 at 12.3% of the radius, +6 at 12.0%
+    4 pairs [28]    1.5 >   0.68 no lower trial   7 it,  0 refused, slowest 0.436, order -4 at 11.7% of the radius, +6 at 12.7% | area 4.1%, pass
+    5 pairs [28]    0.9 >   0.79 no lower trial  13 it,  0 refused, slowest 0.391, order -4 at 11.8% of the radius, +6 at 13.0% | area 3.4%, pass
+    6 pairs [28]    0.9 >   0.84 settled          9 it,  0 refused, slowest 0.470, order -4 at 12.3% of the radius, +6 at 12.6% | area 1.9%, pass
+  star draw 3, R:
+    3 pairs [ 6]    0.9 >   0.88 noise stop       0 it,  0 refused, slowest 1.000, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [12]    7.6 >   1.19 noise stop       4 it,  0 refused, slowest 0.472, order -4 at  0.0% of the radius, +6 at  0.0%
+    3 pairs [16]  126.2 >   6.92 no lower trial  58 it, 35 refused, slowest 0.100, order -4 at 20.1% of the radius, +6 at  0.0%
+    3 pairs [22]   41.3 >  41.27 no lower trial   0 it, 14 refused, slowest 0.100, order -4 at 20.1% of the radius, +6 at  0.0%
+    3 pairs [28]   86.6 >  86.62 no lower trial   1 it, 16 refused, slowest 0.100, order -4 at 20.1% of the radius, +6 at  0.0%
+    4 pairs [28]  106.5 > 106.48 no lower trial   0 it, 15 refused, slowest 0.100, order -4 at 20.1% of the radius, +6 at  0.0% | area 37.9%, FLAG
+    5 pairs [28]  222.0 > 221.95 no lower trial   0 it, 15 refused, slowest 0.100, order -4 at 20.1% of the radius, +6 at  0.0% | area 37.9%, FLAG
+    6 pairs [28]  223.0 > 222.98 no lower trial   0 it, 15 refused, slowest 0.100, order -4 at 20.1% of the radius, +6 at  0.0% | area 37.9%, FLAG
+  nearest allowed drawing of the true star: order -4 at 12.5% of the radius, +6 at 12.5%, slowest 0.568
+  states with the slowest point within 0.005 of the floor: 26 of 180 | flagged among them 7 of 16 flagged
+  passing states at the floor: [('circle_2_4_B', 'matched'), ('circle_2_5_B', 'matched'), ('circle_2_6_B', 'higher'), ('circle_3_5_B', 'lower'), ('circle_3_6_B', 'matched'), ('circle_3_6_R', 'matched'), ('kite_2_4_B', 'matched'), ('kite_2_4_C', 'matched'), ('kite_2_5_C', 'higher'), ('kite_2_6_C', 'higher'), ('kite_3_3_B', 'matched'), ('kite_3_4_B', 'matched'), ('kite_3_4_R', 'matched'), ('kite_3_5_A', 'higher'), ('kite_3_5_B', 'matched'), ('kite_3_5_R', 'lower'), ('kite_3_6_A', 'higher'), ('kite_3_6_R', 'matched'), ('peanut_2_3_A', 'matched')]
+  activity 18, ordinary star readings, from_saved: 3 of 8 pass, mean area 11.11%
+  activity 18, ordinary star readings, from_circle: 8 of 8 pass, mean area 3.81%
+
+6. THE COMPARISON BY PATH (area error in percent; one path is one shape and draw)
+  peanut, asymmetric, C shape: 6 paths
+    B minus A: at six pairs mean -1.33, B lower on 6 of 6 paths, range -2.70 to -0.41 | all 24 states mean -1.36, B lower in 23; by count 3: -1.67, 4: -1.01, 5: -1.42, 6: -1.33
+    B minus R: at six pairs mean -0.15, B lower on 2 of 6 paths, range -2.02 to +0.79 | all 24 states mean -0.19, B lower in 13; by count 3: -0.65, 4: -0.10, 5: +0.12, 6: -0.15
+    C minus B: at six pairs mean +0.77, C lower on 0 of 6 paths, range +0.28 to +1.33 | all 18 states mean +0.51, C lower in 3; by count 4: +0.25, 5: +0.52, 6: +0.77
+    six-pair means: {'A': 3.55, 'B': 2.22, 'C': 2.99, 'R': 2.37} | saved ten-number answers {'A': 14.76, 'B': 15.38, 'C': 16.08, 'R': 14.56}
+  circle and kite: 4 paths
+    B minus A: at six pairs mean -2.13, B lower on 4 of 4 paths, range -4.27 to -0.39 | all 16 states mean -2.48, B lower in 15; by count 3: -1.38, 4: -3.15, 5: -3.26, 6: -2.13
+    B minus R: at six pairs mean -0.11, B lower on 3 of 4 paths, range -0.74 to +0.74 | all 16 states mean -1.27, B lower in 13; by count 3: -2.32, 4: -1.86, 5: -0.78, 6: -0.11
+    C minus B: at six pairs mean -0.05, C lower on 1 of 4 paths, range -1.07 to +0.79 | all 12 states mean +0.23, C lower in 2; by count 4: +0.36, 5: +0.38, 6: -0.05
+    six-pair means: {'A': 5.27, 'B': 3.13, 'C': 3.08, 'R': 3.25} | saved ten-number answers {'A': 1.3, 'B': 0.7, 'C': 0.47, 'R': 0.64}
+  circle and kite, B minus A on the 11 of 16 states where both match the reference cost: -2.66
+  28-number answer worse than the saved ten-number answer on circle and kite: 60 of 60 states
+  how activity 15 chose pairs four to six, A: {'original': 36} (both rules read the ten-number fit of the time)
+  how activity 15 chose pairs four to six, C: {'joint': 36} (both rules read the ten-number fit of the time)
+  completed fits whose last stage ran into the 120-iteration limit: [('circle_2_6_C', 'pass', 'matched'), ('circle_2_6_R', 'pass', 'matched'), ('peanut_2_6_B', 'pass', 'matched'), ('peanut_2_6_R', 'pass', 'matched'), ('asymmetric_3_6_B', 'pass', 'matched')]
+
+324 single misfit evaluations, no fit, 1 seconds
