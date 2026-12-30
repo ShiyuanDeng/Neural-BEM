@@ -112,6 +112,16 @@ def regularized(q, keys, data, fine=False):
     return m, cost+q@(extra*q), g+extra*q, h+np.diag(extra)
 
 
+def material(q, keys, data, fine=False):
+    """Use the existing log material width about the original start. No size prior."""
+    m, cost, g, h = regularized(q, keys, data, fine)
+    delta = q[-1]-original.M.circle()[-1]
+    precision = original.rules.PRIOR[-1]**-2
+    g[-1] += precision*delta
+    h[-1, -1] += precision
+    return m, cost+precision*delta**2, g, h
+
+
 def transfer(f, q, data):
     """Check the exit at the first nodal stage. There is no second single-tone descent."""
     start = perf_counter()
@@ -157,11 +167,12 @@ def review(stage, keys):
     return ok
 
 
-def prefix(control):
+def prefix(variant):
+    control = variant == 'prefix'
     f = replay()
     obs = OUT/'observations/shared_3.json'
     data = f.unpack(read(obs)['values'])
-    target = OUT/'control' if control else OUT
+    target = OUT/{'prefix': 'control', 'regularize': 'failed_smoothing', 'material': ''}[variant]
     path = target/'fits/shared_3.json'
     earlier = OUT/'control/fits/shared_3.json'
     if path.exists():
@@ -186,8 +197,12 @@ def prefix(control):
         for stage in stages:
             assert review(stage, f.START)
     else:
-        f.evaluate = regularized
+        f.evaluate = regularized if variant == "regularize" else material
         stages.extend(read(earlier)['stages'][:2])
+        # The added term is constant during the shared zero-move transfer.
+        if variant == 'material':
+            frame = stages[1]['frames'][0]
+            frame['objective'] += ((stages[1]['q'][-1]-f.M.circle()[-1])/f.rules.PRIOR[-1])**2
         record.update(reused_sha256=digest(earlier), shared_stages=2)
         assert len(stages) == 2 and all(s['valid'] for s in stages)
         q = np.array(stages[-1]['q'])
@@ -210,8 +225,8 @@ if __name__ == '__main__':
     torch.set_num_threads(1)
     if sys.argv[1] == 'diagnose':
         diagnose()
-    elif sys.argv[1] in ('prefix', 'regularize'):
-        prefix(sys.argv[1] == 'prefix')
+    elif sys.argv[1] in ('prefix', 'regularize', 'material'):
+        prefix(sys.argv[1])
     elif sys.argv[1] == 'check':
         check(Path(sys.argv[2]) if len(sys.argv) > 2 else OUT/'fits/shared_3.json')
     else:

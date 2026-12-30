@@ -117,3 +117,28 @@ planned smoothness extension using the same first two stages.
 avoided the early collapse. At 2–6 GHz its endpoint passed 16,384
 samples but crossed itself on both 65,536-point grids. No fourth link.
 Keep this failed path under `failed_smoothing/` for the next trial.
+
+### Third prefix · Penalise the poorly observed material change
+
+The stopped warm-up left the 2–3 GHz error at 18.9%, already inside the
+working scale. The first subsequent step raised contrast from 3.55 to
+4.71 despite smoothing. The shape penalty still leaves the diagnosed
+size–material direction free. Change one more term. In every nodal fit
+apply the acquisition rule's existing log material prior, centred on
+the prescribed initial contrast 2. The width is half the log span from
+[the rule](../../../../experiments/choose_next_pair/rules.py), about 0.67,
+independent of the published target. No bound, size prior or centre
+prior. Keep recovering contrast. Use the same comparison criteria.
+Run `material` and `check`. Save the common stages under `fits/`.
+
+### Freeze before any new acquisition
+
+The third path passed the stated checks. Its 2–6 GHz fit stalled with
+no decreasing step. All accepted outlines passed both grids, and both
+local neighbours exist after eight halvings. Retain the stall flag.
+Use the third path for both arms. No further changes to the objective
+or releases. At every addition check geometry on the same two grids
+for each accepted frame and both local neighbours. Reject a trial that
+fails the shifted checks in addition to 38's guards. Charge those checks
+to the new fits and choices. Freeze both predictions at 48 and 96 nodes
+before scoring. Run `compare`, push the frozen records, then `score`.
