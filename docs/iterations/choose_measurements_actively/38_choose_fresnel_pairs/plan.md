@@ -70,3 +70,14 @@ Write frozen calibration, observations, picks, stage records, checks,
 held-out predictions, `film.json` and hashes to
 [`results/active_sensing/2026-12-30_choose_fresnel_pairs`](../../../../results/active_sensing/2026-12-30_choose_fresnel_pairs/).
 Write the outcome in `results.md` here. Keep incomplete attempts separately.
+
+## First execution stopped, 30 December 2026
+
+The [failed attempt](../../../../results/active_sensing/2026-12-30_choose_fresnel_pairs_failed_geometry/state.json)
+used driver `a3552996b`. The 44-step shared warm-up reached relative
+permittivity 66.55. The 2 GHz stage hit 120 steps. At 2–3 GHz the
+first accepted crossing at 16,384 points was step 26, despite passing
+the inherited 512-point check. The stage stopped after 51 steps and
+failed the final geometry check. [Stage records](../../../../results/active_sensing/2026-12-30_choose_fresnel_pairs_failed_geometry/fits/shared_3.json)
+and [access log](../../../../results/active_sensing/2026-12-30_choose_fresnel_pairs_failed_geometry/reveals.json)
+show one three-link start. No choice or withheld reveal occurred.
