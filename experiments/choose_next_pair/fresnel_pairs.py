@@ -9,6 +9,7 @@ from functools import partial
 import json
 from pathlib import Path
 import platform
+import shutil
 import sys
 from time import perf_counter
 import traceback
@@ -25,6 +26,8 @@ from . import continuous_data as D, fitter, ladder_a as L, rules, scene as S
 from .frozen_placement import adaptive_pairs as A, mixed_circle as M
 
 OUT = Path('results/active_sensing/2026-12-30_choose_fresnel_pairs')
+FAILED = Path('results/active_sensing/2026-12-30_choose_fresnel_pairs_failed_geometry')
+PRIOR_CHECK = Path('results/multiple_interfaces/2026-12-01_compare_measured_circular_models/incident/summary.json')
 PLAN = Path('docs/iterations/choose_measurements_actively/38_choose_fresnel_pairs/plan.md')
 GHZ = (2, 3, 4, 5, 6)
 FREQ = np.array(GHZ)*1e9
@@ -230,18 +233,29 @@ def evaluate(q, keys, data, fine=False):
     return r@r, r@r+q@(p*q), a.T@r+p*q, a.T@a+np.diag(p)
 
 
-def stage(initial, keys, data):
+def stage(initial, keys, data, resume=None):
     """The wider nodal step and strict descent of checked_fit, with no noise stop."""
     tic = perf_counter()
     count = len(data)
     model = L.stage_model(count)
     free = M.BANDS[count-1]
     held = M.held_indices(free)
-    q = initial.copy()
+    trials, frames = [], []
+    damping = fitter.FIRST_DAMPING
+    if resume is not None:
+        assert count == 2 and keys == START
+        assert next(f['iteration'] for f in resume['frames'] if not f['simple']) == 26
+        frames = resume['frames'][:26]
+        trials = resume['trials'][:43]
+        assert len([r for r in trials if r['status'] == 'accepted']) == 25
+        np.testing.assert_array_equal(initial, frames[0]['q'])
+        damping = .3*trials[-1]['damping']
+        assert damping == resume['trials'][43]['damping'] == 84.72886094429997
+        tic -= frames[-1]['elapsed_seconds']
+    q = np.array(frames[-1]['q']) if frames else initial.copy()
     if model.problem(q):
         raise ValueError(model.problem(q))
     values = evaluate(q, keys, data)
-    trials, frames = [], []
 
     def step(x, v, damping):
         m, cost, g, h = v
@@ -261,7 +275,10 @@ def stage(initial, keys, data):
                            loss=values[0]*WORKING_SCALE**2/(2*data.size), objective=values[1],
                            permittivity=eps(q)))
 
-    record()
+    if frames:
+        np.testing.assert_allclose(values[1], frames[-1]['objective'], rtol=1e-12)
+    else:
+        record()
     damping = fitter.FIRST_DAMPING
     while len(frames)-1 < 120 and len(trials) < 300:
         if step(q, values, 0.)[1] <= fitter.STOP_DROP:
@@ -279,6 +296,8 @@ def stage(initial, keys, data):
             trial = q+move
             trial[-1] = max(trial[-1], fitter.LOW+fitter.INSIDE)
             problem = model.problem(trial)
+            if not problem and not polygon(outline(trial, 16384)).is_valid:
+                problem = 'crosses at 16384 points'
             if problem:
                 item['status'] = problem
             else:
@@ -303,8 +322,8 @@ def stage(initial, keys, data):
     seconds = perf_counter()-tic
     np.testing.assert_array_equal(q[held], initial[held])
     for frame in frames:
-        frame['xy_mm'] = xy(outline(frame['q']))
-        frame['simple'] = bool(polygon(outline(frame['q'], 16384)).is_valid)
+        frame['xy_mm'] = xy(outline(np.asarray(frame['q'])))
+        frame['simple'] = bool(polygon(outline(np.asarray(frame['q']), 16384)).is_valid)
     valid = bool(frames[-1]['simple'] and not model.problem(q))
     return dict(name=f'{GHZ[count-1]} GHz' if count == 1 else f'2–{GHZ[count-1]} GHz',
                 frequencies_ghz=GHZ[:count], free=free, q=q, frames=frames, seconds=seconds,
@@ -369,6 +388,35 @@ def stem(arm, n):
 
 def path(kind, arm, n):
     return OUT/kind/(stem(arm, n)+'.json')
+
+
+def resume_shared(table):
+    """Use the exact pushed prefixes and reveal receipt. No new target fields."""
+    previous = read(FAILED/'state.json')
+    assert previous['status'] == 'failed'
+    for file, checksum in previous['sha256'].items():
+        assert digest(FAILED/file) == checksum
+    for file in ('calibration.json', 'warm.json', 'picks/shared_3.json', 'observations/shared_3.json'):
+        (OUT/file).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(FAILED/file, OUT/file)
+    table.parsed = read(FAILED/'reveals.json')
+    for entry in table.parsed:
+        entry['keys'] = tuple(map(tuple, entry['keys']))
+    assert len(table.parsed) == 1 and table.parsed[0]['keys'] == START
+    record = read(FAILED/'fits/shared_3.json')
+    failed = record['stages'].pop()
+    record['resumed'] = utc()
+    obs = unpack(read(OUT/'observations/shared_3.json')['values'])
+    q = np.array(record['stages'][-1]['q'])
+    for count in range(2, 6):
+        end = stage(q, START, obs[:count], failed if count == 2 else None)
+        record['stages'].append(end)
+        write(OUT/'fits/shared_3.json', record)
+        if not end['valid']:
+            raise ValueError('Invalid shared stage with fine trial rejection')
+        q = end['q']
+    record.update(valid=True, finished=utc())
+    write(OUT/'fits/shared_3.json', record)
 
 
 def acquire(table, arm, n):
@@ -526,6 +574,12 @@ def score(arms, table, failures):
                 definitions=definitions, arms={}, failures=failures,
                 heldout=dict(links=[link(k) for k in HELD], count=len(HELD),
                              rule='Nominal Tx 10° then every 60°, with all measured Rx ending in 5°. Excluded from fitting and selection.'))
+    if '--resume' in sys.argv:
+        bad = read(FAILED/'fits/shared_3.json')['stages'][-1]
+        film['restart'] = dict(stage='2–3 GHz', reason='The 512-point check missed a crossing at step 26.',
+            change='Reject every trial with a crossing at 16,384 points, resuming after step 25.',
+            iterations_lost=bad['steps']-25, seconds_lost=bad['seconds']-bad['frames'][25]['elapsed_seconds'],
+            lost_work_in_totals=False, next_damping=bad['trials'][43]['damping'])
     summary = {}
     for arm, counts in arms.items():
         film['arms'][arm] = []
@@ -589,6 +643,28 @@ def physical_check():
     return dict(physical_modal_vs_nodal=err, derivative_relative_errors=cols, columns=[0, 2, 3, 27])
 
 
+def high_material_check(table):
+    """Check the previous calibration and physical air model without analysing any withheld total."""
+    previous = read(PRIOR_CHECK)['calibration']['rod']['factors']['cc_csi']
+    ref = unpack([[previous[str(g)][str(i)] for i in range(1, 37)] for g in GHZ])
+    np.testing.assert_allclose(ref, table.factors, rtol=1e-12)
+    q = np.array(read(FAILED/'fits/shared_3.json')['stages'][0]['q'])
+    curve = FourierCurve.circle(q[2]*SCALE/S.LENGTH, complex(*q[:2])*SCALE/S.LENGTH)
+    ctx = D.context(48)
+    z = locations(START)/S.LENGTH
+    acq = D.PointSourceAcquisition(np.c_[z[:, 0].real, z[:, 0].imag],
+                                   np.c_[z[:, 1].real, z[:, 1].imag], paired=True)
+    token = ctx.resolution_profile(curve.band)['production']
+    independent = np.array([D.modal_muller.forward_solve(curve,
+        D.Observation(k*S.LENGTH, acq, np.ones(acq.data_shape), f), eps(q), token,
+        context=ctx).prediction for k, f in zip(K, FREQ)])
+    err = np.linalg.norm(fields(q, START, fine=True)[0]-independent)/np.linalg.norm(independent)
+    assert err < 1.e-6
+    return dict(saved_calibration_sha256=digest(PRIOR_CHECK), factors_checked=ref.size,
+                max_relative_factor_error=np.max(abs(table.factors/ref-1)), warm_permittivity=eps(q),
+                physical_modal_vs_nodal_96=err, warm_radius_mm=q[2]*SCALE*1000)
+
+
 def main():
     torch.set_num_threads(1)
     OUT.mkdir(parents=True, exist_ok=False)
@@ -608,7 +684,12 @@ def main():
         table = Table()
         write(OUT/'calibration.json', table.calibration)
         state['checks'] = physical_check()
-        acquire(table, 'shared', 3)
+        if '--resume' in sys.argv:
+            state['checks']['before_resume'] = high_material_check(table)
+            state['resumed_from'] = str(FAILED)
+            resume_shared(table)
+        else:
+            acquire(table, 'shared', 3)
         for arm in arms:
             arms[arm].append(3)
             for n in range(4, 7):

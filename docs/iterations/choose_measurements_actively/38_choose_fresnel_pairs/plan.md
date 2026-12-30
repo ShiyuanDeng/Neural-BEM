@@ -81,3 +81,23 @@ the inherited 512-point check. The stage stopped after 51 steps and
 failed the final geometry check. [Stage records](../../../../results/active_sensing/2026-12-30_choose_fresnel_pairs_failed_geometry/fits/shared_3.json)
 and [access log](../../../../results/active_sensing/2026-12-30_choose_fresnel_pairs_failed_geometry/reveals.json)
 show one three-link start. No choice or withheld reveal occurred.
+
+## Amendment before resuming, 30 December 2026
+
+Coordinator approved one continuation from the last valid state with
+the same damping. Keep the failed suffix separately at `51f9df4a6`.
+First cross-check incident factors and air/length units against prior
+evidence and physical predictions at the high warm-up permittivity.
+No change to fit parameters, score, budget or reserved set.
+
+Resume 2–3 GHz after accepted step 25, trial 43, next damping
+84.72886094429997. Copy the original start and complete earlier stages.
+Require a simple polygon at 16,384 samples for each proposed update
+in addition to the old checks. Carry forward the original step and
+trial counters. Stop a path that cannot produce a valid geometry.
+
+Film frames retain the prefix through step 25, then the guarded suffix
+with its own elapsed clock added to the prefix. Charge both paths that
+shared work, including guard costs. Report the excluded failed suffix
+separately (26 accepted steps, 0.091918 s). With the same environment
+run `python -m experiments.choose_next_pair.fresnel_pairs --resume`.
