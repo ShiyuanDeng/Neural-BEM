@@ -165,10 +165,10 @@ Each path contributes one final state per setup. Differences are in
 percentage points, calculated before rounding. Negative values mean
 lower mean area error for the first setup.
 
-| Shapes | Paths | B minus A | B minus R | C minus B |
-| --- | ---: | ---: | ---: | ---: |
-| Peanut, asymmetric, C shape | 6 | -1.33 | -0.15 | +0.77 |
-| Circle and kite | 4 | -2.13 | -0.11 | -0.05 |
+- **Peanut, asymmetric and C shape (6 paths)** — B minus A was -1.33,
+  B minus R was -0.15 and C minus B was +0.77.
+- **Circle and kite (4 paths)** — B minus A was -2.13, B minus R was
+  -0.11 and C minus B was -0.05.
 
 On peanut, asymmetric and C shape, **joint placement (C) had higher
 area error than mixing at ordinary positions (B) on all six paths**,
