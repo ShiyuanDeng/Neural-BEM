@@ -5,6 +5,9 @@ transmitter, at the same sites. ``prepare`` reads the saved states and checks th
 stages, and misfit, limit, pass and area error worked out again from each saved outline. It stops at the first
 difference. ``render`` draws only those saved outlines: one fades out before the next fades in. No fit is run.
 
+On screen the misfit per value is called the loss since activity 34. The published films of activity 22 need this script as it was in
+commit d6691e966.
+
     export PYTHONPATH=solvers:. OMP_NUM_THREADS=1 NEXT_PAIR_DEVICE=cpu CUDA_VISIBLE_DEVICES=""
     python -m experiments.choose_next_pair.video_paired_and_mixed prepare --work <folder>
     python -m experiments.choose_next_pair.video_paired_and_mixed render --work <folder> [--stills 6 9] [--out <page folder>]
@@ -180,9 +183,9 @@ def moment(t):
         return name, index, (ease(s/.8), 0., 0., 0., 0.)
     if name == 'warm':
         return name, index, (0., 0., 0., 0., ease((s-.5)/1.))
-    if name == 'stage':                                                  # numbers open, the misfit at the start of the stage, then the new outline
+    if name == 'stage':                                                  # numbers open, the loss at the start of the stage, then the new outline
         return name, index, (ease(s/.5), 0., 0., ease((s-.3)/.5), ease((s-1.3)/1.))
-    if name == 'pair':                                                   # place, the new site sends, the older sites send again, misfit, new outline
+    if name == 'pair':                                                   # place, the new site sends, the older sites send again, loss, new outline
         return name, index, (ease(s/.6), part(s, .7, 2.), part(s, 2., 4.2), ease((s-4.3)/.5), ease((s-5.1)/1.))
     return name, index, (0.,)*5
 
@@ -257,7 +260,7 @@ def frame(figure, film, state):
         if scene in ('sites', 'fire', 'count'):
             half.who_hears_whom()
         else:
-            half.gap(), half.misfit(), half.orders(), half.errors()
+            half.gap(), half.loss(), half.orders(), half.errors()
     figure.add_artist(plt.Line2D([.5, .5], [.06, .9], color=SPINE, lw=1))
     key = place(28, 8, 1560, 30)
     key.axis('off'), key.set_xlim(0, 1560), key.set_ylim(0, 30)
@@ -266,7 +269,7 @@ def frame(figure, film, state):
     items = [('fitted shape', 146, line(color=AMBER, lw=3.5)), ('true shape', 136, line(color=INK, lw=1.8, ls=(0, (3, 2)))),
              ('missing or added area', 226, line(color=WAS, lw=11, solid_capstyle='butt')), ('transmitter', 134, dot('o', ms=10, color=ORANGE)),
              ('receiver', 112, dot('s', ms=9, color=GREEN)), ('link within a site', 188, dot('s', ms=11, color=SAME)),
-             ('link between two sites', 238, dot('s', ms=11, color=BLUE)), ('misfit at start, end of a stage', 0, lambda x: key.plot([x+4, x+22], [15, 15], 'o', ms=8, color=SURFACE, mec=NOW, mew=1.6) and key.plot([x+22], [15], 'o', ms=8, color=NOW))]
+             ('link between two sites', 238, dot('s', ms=11, color=BLUE)), ('loss at start, end of a stage', 0, lambda x: key.plot([x+4, x+22], [15, 15], 'o', ms=8, color=SURFACE, mec=NOW, mew=1.6) and key.plot([x+22], [15], 'o', ms=8, color=NOW))]
     x = 0
     for text, wide, draw in items:
         draw(x)
@@ -399,7 +402,7 @@ class Half:
             self.arrow(ax, aim+.07*(b-aim)+move, aim+max(.09, back*.93)*(b-aim)+move, GREEN, fade, 3.4, size=17)
 
     def matrix(self):
-        """The saved list of links: transmitter across, receiver up."""
+        """The sensor grid, from the saved list of links: transmitter across, receiver up."""
         left, say, plt, n = self.left, self.say, self.plt, self.pairs
         ax = self.place(left+470, 536, 282, 282)
         wide = n-1+self.p[0] if self.scene == 'pair' else n
@@ -422,14 +425,14 @@ class Half:
                 if heard > 0:
                     ax.add_patch(plt.Rectangle((t+.035, r+.035), .93, .93, color=SAME if t == r else BLUE, lw=0, alpha=heard, zorder=2))
                     ax.text(t+.5, r+.48, f'{t+1}→{r+1}', color='white', ha='center', va='center', fontsize=px(min(24, .3*cell)), fontweight='bold', alpha=heard, zorder=3, clip_on=True)
-        say(left+470, 852, 'Links heard', 18, fontweight='bold')
-        say(left+470, 831, 'transmitter → receiver', 15.5, color=MUTED)
+        say(left+436, 852, 'Sensor grid', 18, fontweight='bold')
+        say(left+436, 831, 'column sends, row listens', 15.5, color=MUTED)
         say(left+752, 848, f"{total} link{'s' if total != 1 else ''}", 26, fontweight='bold', ha='right')
 
     def who_hears_whom(self):
         """The start of the film: every transmitter on the left, every receiver on the right, one arrow for each link heard."""
         left, say = self.left, self.say
-        say(left+28, 440, 'Who hears whom', 18, fontweight='bold')
+        say(left+28, 440, 'Who listens to whom', 18, fontweight='bold')
         say(left+28, 419, 'one arrow for each link', 15.5, color=MUTED)
         ax = self.place(left+28, 76, 450, 330)
         ax.axis('off'), ax.set_xlim(0, 450), ax.set_ylim(0, 330)
@@ -508,12 +511,17 @@ class Half:
         say(left+28, 253, 'mm out or in, all the way round', 15.5, color=MUTED)
         say(left+28, 146, f"median {fact['typical']:.1f} mm, largest {fact['largest']:.1f} mm", 15.5, color=MUTED)
 
-    def misfit(self):
-        """Misfit per value at the start and end of every stage so far, with the line that stage has to reach."""
+    def loss(self):
+        """The loss at the start and end of every stage so far, with the line that stage has to reach.
+
+        It is the saved misfit per value: the squared gap between prediction and reading, in units of the noise, averaged over all values."""
         left, say = self.left, self.say
-        say(left+330, 456, 'Misfit per value', 18, fontweight='bold')
-        say(left+330, 437, 'noise alone gives about 1', 15.5, color=MUTED)
-        ax = self.place(left+366, 220, 226, 206)
+        say(left+330, 456, 'Loss', 18, fontweight='bold')
+        say(left+384, 456, 'noise alone gives about 1', 15.5, color=MUTED)
+        say(left+330, 437, 'how far the predictions are', 15.5, color=MUTED)
+        say(left+330, 419, 'from the readings, smaller is better', 15.5, color=MUTED)
+        say(left+324, 314, 'Loss', 16, rotation=90, ha='center', va='center')
+        ax = self.place(left+366, 220, 226, 188)
         ax.set_yscale('log'), ax.set_xlim(.4, 8.6), ax.set_ylim(.1, 300), ax.set_facecolor(SURFACE), ax.minorticks_off()
         ax.set_yticks((.1, 1, 10, 100)), ax.set_yticklabels(('0.1', '1', '10', '100'))
         ax.set_xticks(range(1, 9)), ax.set_xticklabels(('.4', '.6', '.8', '1.0', '1.2', '4', '5', '6'))
@@ -542,9 +550,9 @@ class Half:
         elif now >= 1:
             stage = self.facts['stages'][now-1]
             known = self.p[4] >= .5 or self.scene == 'end'
-            say(left+330, 163, f"data check: at most {stage['limit']:.2f}" if stage['passes'] is not None else f"stops early at {stage['limit']:.2f} or less", 15.5, color=MUTED)
+            say(left+330, 163, f"data check: loss at most {stage['limit']:.2f}" if stage['passes'] is not None else f"stops early at {stage['limit']:.2f} or less", 15.5, color=MUTED)
             if known:
-                say(left+330, 142, f"ends at {stage['end']:.2f}, {stage['iterations']} iteration{'' if stage['iterations'] == 1 else 's'}", 15.5)
+                say(left+330, 142, f"loss ends at {stage['end']:.2f}, {stage['iterations']} iteration{'' if stage['iterations'] == 1 else 's'}", 15.5)
 
     def orders(self):
         """The size of each outline order. Two numbers belong to each; the other four are the centre, the radius and the material."""

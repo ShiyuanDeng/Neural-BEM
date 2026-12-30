@@ -2,7 +2,8 @@
 
 30 December 2026 · [Plan](plan.md) · [Page](page/index.html) · [Script](../../../../experiments/choose_next_pair/video_against_crossed.py) · [Activity 29, the filmed fits](../29_compare_adaptive_and_fixed_reception/results.md)
 
-**Later:** the page now also shows accumulated runtime and iterations ([activity 32](../32_show_accumulated_runtime/results.md)), at version `1798603434-7096`. It also notes that the fixed star passes with [another schedule](../33_delay_shape_modes_on_fixed_pairs/results.md). The films are the same.
+**Later:** the page now also shows accumulated runtime and iterations ([activity 32](../32_show_accumulated_runtime/results.md)), at version `1798603434-7096`. It also notes that the fixed star passes with [another schedule](../33_delay_shape_modes_on_fixed_pairs/results.md). The films were the same then.
+**Since [activity 34](../34_label_loss_and_keep_score_map/results.md)** the films say “loss” for misfit per value and keep the score of the new link in view, at version `1798635380-d9e0`. No number changed.
 
 **Both films are done and on a new private page.** On the C shape both sides pass the data check and end close together, at 3.1% area error
 for the fixed pairs and 2.4% for our rule. On the star the fixed fit got stuck and fails. That is one noise draw and one start, so

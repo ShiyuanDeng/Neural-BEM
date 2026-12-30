@@ -7,6 +7,9 @@ saved runs: hashes, starts, choices, links, unchanged readings, the chain of sta
 worked out again. It stops at the first difference. ``render`` draws only saved outlines and saved scores. The panels come from
 activity 22's script. No fit is run. The films of activity 25 need this script as it was in commit eac9e094b.
 
+The top right of each side shows the sensor grid while the first links are heard, then a map of the score of the new link until the end:
+empty before the first choice, and after that always the map of the latest choice, with its pair named (activity 34).
+
     export PYTHONPATH=solvers:. OMP_NUM_THREADS=1 NEXT_PAIR_DEVICE=cpu CUDA_VISIBLE_DEVICES=""
     python -m experiments.choose_next_pair.video_adaptive_pairs prepare --work <folder>
     python -m experiments.choose_next_pair.video_adaptive_pairs render --work <folder> [--stills 6 9] [--out <page folder>]
@@ -42,6 +45,7 @@ def scenes(kind):
 
 SCENES = {kind: scenes(kind) for kind in FILMS}
 STARTS = {kind: np.append(0, np.cumsum([s[2] for s in v])) for kind, v in SCENES.items()}
+INTRO = 'sites', 'fire', 'count'                                      # the scenes that explain who listens to whom
 RAMP = ['#eef4fc', '#b3d1f3', '#5f9fe4', '#1f63b8', '#0a2f63']
 CLOSE = .5                                                           # degrees: below this the two sensors of a pair are drawn and named as one spot
 
@@ -236,7 +240,7 @@ def moment(kind, t):
     ease, part = V.ease, V.part
     if name == 'choose':                                                 # the scores of the outline on screen, then the pick
         return name, index, (ease(s/.7), ease((s-2.1)/.5), 0., 0., 0.)
-    if name == 'pair':                                                   # the new pair sends, the older ones send again, misfit, new outline
+    if name == 'pair':                                                   # the new pair sends, the older ones send again, loss, new outline
         wait = 1.6 if kind == 'mixed' else .2
         return name, index, (ease(s/.4), part(s, .4, 1.4), part(s, 1.4, 1.4+wait), ease((s-1.4-wait)/.4), ease((s-1.8-wait)/.8))
     early = {'sites': (ease(s/.4), ease((s-.3)/.4), ease((s-.6)/.4), 0., 0.), 'fire': (part(s, .05, 1.2), 0., 0., 0., 0.), 'count': (ease(s/.5), 0., 0., 0., 0.),
@@ -267,16 +271,16 @@ def heading(film, scene, k, p):
     area = lambda a, j: f"{both[a]['states'][j+2]['area']:.1f}%"
     told = lambda j: f"Data check: paired {word('A', j)}, {other} {word(right, j)}. Area error: {area('A', j)} against {area(right, j)}."
     if scene == 'sites':
-        return f'{name}: the same three sites to start', 'Each site, at 0°, 120° and 240°, holds a transmitter and a receiver. Every later pair is chosen by each fit for itself.'
+        return f'{name}: the same three sites to start', 'Each site holds a transmitter and a receiver. Top right is the sensor grid: transmitters across, receivers up. A filled cell is a link heard.'
     if scene == 'fire':
-        return f'{name}: transmitter {k} sends', (f'Left: only receiver {k}, at the same site, listens. Right: only receiver {k%3+1}, at the next site, listens.' if crossed else
-                                                 f'Left: only receiver {k}, at the same site, listens. Right: receivers 1, 2 and 3 all listen.')
+        return f'{name}: transmitter {k} sends', (f'Left: only receiver {k}, at the same site, listens. Right: only receiver {k%3+1}, at the next site, listens. Each link fills one cell.' if crossed else
+                                                 f'Left: only receiver {k}, at the same site, listens. Right: receivers 1, 2 and 3 all listen. Each link fills one cell.')
     if scene == 'count':
         if crossed:
             return f'{name}: 3 links on each side', 'The same number of readings, from different paths. Left: out and back to one site. Right: from each site to the next.'
         return f'{name}: 3 links against 9', 'The six extra links join two different sites, once in each direction: 1 to 2, and also 2 to 1.'
     if scene == 'start':
-        return f'{name}: one start', 'Each side starts once, from the same centred 65 mm circle with contrast 2.'
+        return f'{name}: one start', 'Each side starts once, from the same centred 65 mm circle with contrast 2. The score of the new link takes the place of the grid.'
     if scene == 'warm':
         return f'{name}: warm-up at 0.4 GHz', 'The warm-up moves only the centre, the radius and the material.'
     if scene == 'stage':
@@ -301,6 +305,17 @@ def heading(film, scene, k, p):
     return f'{name}: after six pairs', f'Three shared sites, then three pairs that each fit chose for itself. {told(7)}'
 
 
+def marks(key, scene, trials, measured):
+    """The part of the key that changes: the sensor grid at the beginning, then the score map with the loss, or with the trial shapes."""
+    dot = lambda *a, **k: lambda x: key.plot([x+13], [15], *a, **k)
+    if scene in INTRO:
+        return [('link within a pair', 188, dot('s', ms=11, color=SAME)), ('link between two pairs', 0, dot('s', ms=11, color=BLUE))]
+    return [(measured, 230, dot('o', ms=7, color=SURFACE, mec=INK, mew=1.2)),
+            ('chosen pair', 148, lambda x: [key.plot([x+13], [15], 'o', ms=11, color='none', mec=c, mew=w) for c, w in ((INK, 4), ('white', 1.8))]),
+            (trials, 0, lambda x: key.plot([x, x+26], [15, 15], color=VIOLET, lw=1.8)) if scene == 'choose' else
+            ('loss at start, end of a stage', 0, lambda x: key.plot([x+4, x+22], [15, 15], 'o', ms=8, color=SURFACE, mec=NOW, mew=1.6) and key.plot([x+22], [15], 'o', ms=8, color=NOW))]
+
+
 def frame(figure, film, state):
     import matplotlib.pyplot as plt
     figure.clear()
@@ -314,11 +329,10 @@ def frame(figure, film, state):
     for arm, left in zip(film.arms, (0, WIDE//2)):
         half = Half(film, arm, left, state, place, say, plt)
         half.ring()
-        half.scores() if half.choice else half.matrix()
-        if scene in ('sites', 'fire', 'count'):
-            half.who_hears_whom()
+        if scene in INTRO:
+            half.matrix(), half.who_hears_whom()
         else:
-            half.gap(), half.misfit(), half.orders(), half.errors()
+            half.scores(), half.gap(), half.loss(), half.orders(), half.errors()
     figure.add_artist(plt.Line2D([.5, .5], [.06, .9], color=SPINE, lw=1))
     key = place(28, 8, 1560, 30)
     key.axis('off'), key.set_xlim(0, 1560), key.set_ylim(0, 30)
@@ -327,10 +341,7 @@ def frame(figure, film, state):
     items = [('fitted shape', 146, line(color=AMBER, lw=3.5)), ('true shape', 136, line(color=INK, lw=1.8, ls=(0, (3, 2)))),
              ('missing or added area', 226, line(color=WAS, lw=11, solid_capstyle='butt')), ('transmitter', 134, dot('o', ms=10, color=ORANGE)),
              ('receiver', 112, dot('s', ms=9, color=GREEN))]
-    items += ([('two trial shapes, also scored', 292, line(color=VIOLET, lw=1.8)), ('link already measured' if film.kind == 'crossed' else 'pair already measured', 220, dot('o', ms=7, color=SURFACE, mec=INK, mew=1.2)),
-               ('chosen pair', 0, lambda x: [key.plot([x+13], [15], 'o', ms=11, color='none', mec=c, mew=w) for c, w in ((INK, 4), ('white', 1.8))])] if scene == 'choose' else
-              [('link within a pair', 188, dot('s', ms=11, color=SAME)), ('link between two pairs', 238, dot('s', ms=11, color=BLUE)),
-               ('misfit at start, end of a stage', 0, lambda x: key.plot([x+4, x+22], [15, 15], 'o', ms=8, color=SURFACE, mec=NOW, mew=1.6) and key.plot([x+22], [15], 'o', ms=8, color=NOW))])
+    items += marks(key, scene, 'two trial shapes, also scored', 'link already measured' if film.kind == 'crossed' else 'pair already measured')
     x = 0
     for text, wide, draw_ in items:
         draw_(x)
@@ -344,6 +355,12 @@ class Half(V.Half):
     def __init__(self, film, arm, left, state, place, say, plt):
         scene, index, p = state
         self.choice = (index, *p[:2]) if scene == 'choose' else None
+        # The saved score map on screen: its pair, how visible it is, and how far the pick is marked. None before the first choice.
+        self.map = dict(pair=(index, 1., 1.), end=(6, 1., 1.)).get(scene)
+        if self.choice and p[0] >= .5:
+            self.map = index, 2*p[0]-1, p[1]
+        elif self.choice and index > 4:                                  # the map of the choice before fades out first
+            self.map = index-1, 1-2*p[0], 1.
         if self.choice:                                                  # a choice changes no reading and no outline: the finished last scene stays
             state = (*(('stage', 5) if index == 4 else ('pair', index-1)), (1.,)*5)
         # Later pairs may have two sites, so a link is within a pair or between two pairs, also in the opening.
@@ -438,45 +455,62 @@ class Half(V.Half):
             move = -side if apart((self.stations[t][0], self.stations[r][1])) < 6 else 0
             self.arrow(ax, aim+.07*(b-aim)+move, aim+max(.09, back*.93)*(b-aim)+move, GREEN, fade, 3.4, size=17)
 
-    def misfit(self):
+    def loss(self):
         """Activity 22's panel. A stage that ends below the chart gets an arrow at its lower edge."""
-        super().misfit()
+        super().loss()
         ax, now = self.plt.gcf().axes[-1], self.new-1
         for j, stage in enumerate(self.facts['stages'], 1):
             end = 1 if j < now or self.scene == 'end' else max(0, 2*self.p[4]-1) if j == now else 0
             if stage['end'] < ax.get_ylim()[0] and end > 0:
                 ax.plot(j, 1.22*ax.get_ylim()[0], 'v', ms=8, color=NOW, alpha=end, zorder=5)
 
+    def unscored(self):
+        """Why there is no map: the line under the heading, then what stands in the empty map."""
+        return 'empty until the first choice, pair 4', ('No score yet', 'The first map comes with', 'the choice of pair 4')
+
     def scores(self):
-        """The saved score of every transmitter and receiver angle, 10 degrees apart, and the pair taken after refining between them."""
+        """The saved score of every transmitter and receiver angle, 10 degrees apart, and the pair taken after refining between them.
+        It stays until the next choice, under the name of the pair that it chose. A side without a map says why."""
         from matplotlib.colors import LinearSegmentedColormap
-        left, say, (n, shown, picked) = self.left, self.say, self.choice
-        pick, grid = self.facts['picks'][str(n)], self.data[f'{self.arm}_{n}_scores']
-        ramp = LinearSegmentedColormap.from_list('score', RAMP)
-        ax = self.place(left+480, 532, 276, 276)
+        left, say, (n, shown, picked) = self.left, self.say, self.map or (None, 0., 0.)
+        heard = sum(v >= .5 for v in self.fresh.values())
+        say(left+28, 846, f"{heard} link{'s' if heard != 1 else ''}", 18, fontweight='bold')
+        ax = self.place(left+486, 548, 264, 264)
         ax.set_facecolor(SURFACE), ax.set_aspect('equal'), ax.set_xlim(-5, 355), ax.set_ylim(-5, 355)
-        ax.imshow(grid.T, extent=(-5, 355, -5, 355), origin='lower', cmap=ramp, vmin=pick['low'], vmax=pick['high'], alpha=shown, interpolation='nearest', zorder=1)
         ticks = (0, 90, 180, 270)
         ax.set_xticks(ticks), ax.set_yticks(ticks), ax.set_xticklabels([f'{v}°' for v in ticks]), ax.set_yticklabels([f'{v}°' for v in ticks])
         ax.tick_params(colors=MUTED, labelsize=px(15), length=3, color=SPINE, pad=4)
         for side, spine in ax.spines.items():
-            spine.set(color=SPINE, visible=side in ('left', 'bottom'))
+            spine.set(color=SPINE, visible=side in ('left', 'bottom') or n is None)
+        say(left+618, 508, 'transmitter angle', 15, color=MUTED, ha='center'), say(left+427, 680, 'receiver angle', 15, color=MUTED, rotation=90, ha='center', va='center')
         wrap = lambda a: (a+5) % 360-5
-        for tx, rx in self.facts['measured'][:n-1]:
+        for tx, rx in self.facts['measured'][:n-1 if n else self.pairs]:
             ax.plot(wrap(tx), wrap(rx), 'o', ms=7, color=SURFACE, mec=INK, mew=1.2, zorder=3, clip_on=False)
-        if picked > 0:
-            tx, rx = map(wrap, pick['pair'])
-            ax.plot([tx, tx, -5], [-5, rx, rx], color=INK, lw=1, ls=(0, (2, 2)), alpha=.8*picked, zorder=3)
-            for colour, wide in ((INK, 5), ('white', 2.2)):
-                ax.plot(tx, rx, 'o', ms=15, color='none', mec=colour, mew=wide, alpha=picked, zorder=5, clip_on=False)
-            ax.plot(tx, -5, 'o', ms=10, color=ORANGE, mec=SURFACE, mew=1, alpha=picked, zorder=6, clip_on=False)
-            ax.plot(-5, rx, 's', ms=9, color=GREEN, mec=SURFACE, mew=1, alpha=picked, zorder=6, clip_on=False)
-        links = pick['links']
-        say(left+436, 852, f"Score of {'the new link' if links == 1 else f'the {links} new links'}", 18, fontweight='bold')
-        say(left+436, 831, 'transmitter across, receiver up', 15.5, color=MUTED)
-        bar = self.place(left+560, 486, 116, 9)                          # each side has its own scale: one link cannot score what eleven do
-        bar.imshow(np.linspace(0, 1, 64)[None], cmap=ramp, aspect='auto', alpha=shown), bar.axis('off')
-        say(left+552, 485, f"lowest {pick['low']:.1f}", 14, color=MUTED, ha='right', alpha=shown), say(left+684, 485, f"{pick['high']:.1f} highest", 14, color=MUTED, alpha=shown)
+        title = f"Score of the new link{'s' if self.arm == 'C' else ''}"
+        if n is None:
+            note, lines = self.unscored()
+            for k, line in enumerate(lines):                             # the upper left corner, clear of the links on the diagonal
+                ax.text(6, 326-27*k, line, fontsize=px(18 if k == 0 else 15.5), color=INK if k == 0 else MUTED, fontweight='bold' if k == 0 else 'normal', zorder=4)
+        else:
+            pick, grid = self.facts['picks'][str(n)], self.data[f'{self.arm}_{n}_scores']
+            ramp, links = LinearSegmentedColormap.from_list('score', RAMP), pick.get('links', 1)
+            title = title if links == 1 else f'Score of {links} new links'
+            note = (f'latest map: it chose pair {n}'+(', the last one' if n == 6 else '') if not self.choice or n != self.choice[0] else
+                    f'the best place for pair {n} is marked' if picked > 0 else f'scoring every place for pair {n}')
+            ax.imshow(grid.T, extent=(-5, 355, -5, 355), origin='lower', cmap=ramp, vmin=pick['low'], vmax=pick['high'], alpha=shown, interpolation='nearest', zorder=1)
+            if picked > 0:
+                tx, rx = map(wrap, pick['pair'])
+                ax.plot([tx, tx, -5], [-5, rx, rx], color=INK, lw=1, ls=(0, (2, 2)), alpha=.8*picked*shown, zorder=3)
+                for colour, wide in ((INK, 5), ('white', 2.2)):
+                    ax.plot(tx, rx, 'o', ms=15, color='none', mec=colour, mew=wide, alpha=picked*shown, zorder=5, clip_on=False)
+                ax.plot(tx, -5, 'o', ms=10, color=ORANGE, mec=SURFACE, mew=1, alpha=picked*shown, zorder=6, clip_on=False)
+                ax.plot(-5, rx, 's', ms=9, color=GREEN, mec=SURFACE, mew=1, alpha=picked*shown, zorder=6, clip_on=False)
+            bar = self.place(left+560, 486, 116, 9)                      # each map has its own scale: one link cannot score what eleven do
+            bar.imshow(np.linspace(0, 1, 64)[None], cmap=ramp, aspect='auto', alpha=shown), bar.axis('off')
+            say(left+552, 485, f"lowest {pick['low']:.1f}", 14, color=MUTED, ha='right', alpha=shown), say(left+684, 485, f"{pick['high']:.1f} highest", 14, color=MUTED, alpha=shown)
+            say(left+750, 848, f'Pair {n}', 26, fontweight='bold', ha='right')
+        say(left+436, 852, title, 18, fontweight='bold')
+        say(left+436, 831, note, 15.5, color=MUTED if n is None else INK)
 
     def errors(self):
         left, say = self.left, self.say

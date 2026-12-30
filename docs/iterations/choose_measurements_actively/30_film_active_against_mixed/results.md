@@ -2,7 +2,8 @@
 
 30 December 2026 · [Plan](plan.md) · [Page](page/index.html) · [Script](../../../../experiments/choose_next_pair/video_against_crossed.py) · [Activity 29, the filmed fits](../29_compare_adaptive_and_fixed_reception/results.md)
 
-**Later:** the page now also shows accumulated runtime and iterations ([activity 32](../32_show_accumulated_runtime/results.md)), at version `1798603433-aa9d`. The films are the same.
+**Later:** the page now also shows accumulated runtime and iterations ([activity 32](../32_show_accumulated_runtime/results.md)), at version `1798603433-aa9d`. The films were the same then.
+**Since [activity 34](../34_label_loss_and_keep_score_map/results.md)** the films say “loss” for misfit per value and keep the score of the new link in view, at version `1798635376-b930`. No number changed.
 
 **From the same three crossed links, both rules end close together, and every fit passes the data check.** At six links the area error is
 3.0% for the Active EM rule and 2.4% for ours on the C shape, and 3.7% against 3.8% on the star. This is one noise draw and one

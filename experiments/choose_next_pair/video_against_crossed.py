@@ -6,6 +6,8 @@ error worked out again. It stops at the first difference. An arm that stopped ea
 one of 24 shapes sampled around it, which the records call its rival. It is no separate solution, so the film calls it a sample. The
 panels, timing and controls come from activity 26's script. No fit is run.
 
+The score of the new link stays in view as there. The six fixed pairs never choose, so their map stays empty and says so.
+
     export PYTHONPATH=solvers:. OMP_NUM_THREADS=1 NEXT_PAIR_DEVICE=cpu CUDA_VISIBLE_DEVICES=""
     python -m experiments.choose_next_pair.video_against_crossed prepare --film fixed --work <folder>
     python -m experiments.choose_next_pair.video_against_crossed render --film fixed --work <folder> [--stills 6 29] [--out <page folder>]
@@ -273,16 +275,16 @@ def heading(film, scene, k, p):
             return f"Still one and the same fit on both sides. Data check: {word('X', 3)}. Area error: {area('X', 3)}."
         return f"Data check: left {word(left, n)}, right {word('X', n)}. Area error: {area(left, n)} against {area('X', n)}."+(' Left has stopped.' if halted(n) else '')
     if scene == 'sites':
-        return ((f'{name}: six fixed pairs against three sites', 'Left: all six pairs, 60° apart, are measured before the fit starts. Right: three sites to start, the rest to be chosen.') if fixed else
-                (f'{name}: the same three sites to start', 'Each site, at 0°, 120° and 240°, holds a transmitter and a receiver. Only the rule for the later pairs differs.'))
+        return ((f'{name}: six fixed pairs against three sites', 'Left: all six pairs are measured before the fit. Right: three sites to start. Each sensor grid has transmitters across, receivers up. A filled cell is a link heard.') if fixed else
+                (f'{name}: the same three sites to start', 'Each site holds a transmitter and a receiver. Top right is the sensor grid: transmitters across, receivers up. A filled cell is a link heard.'))
     if scene == 'fire':
-        return ((f'{name}: right, transmitter {k} sends', f'Right: only receiver {k%3+1}, at the next site, listens. Left: each receiver has already heard its own transmitter.') if fixed else
-                (f'{name}: transmitter {k} sends', f'On both sides only receiver {k%3+1}, at the next site, listens.'))
+        return ((f'{name}: right, transmitter {k} sends', f'Right: only receiver {k%3+1}, at the next site, listens, and one cell fills. Left: each receiver has already heard its own transmitter.') if fixed else
+                (f'{name}: transmitter {k} sends', f'On both sides only receiver {k%3+1}, at the next site, listens. Each link fills one cell.'))
     if scene == 'count':
         return ((f'{name}: 6 links against 3', 'Left has all its readings. Right has half as many, and will choose where the other three come from.') if fixed else
                 (f'{name}: the same 3 links on each side', 'The same three readings, noise included. Any difference later comes from the rule.'))
     if scene == 'start':
-        return f'{name}: one start', 'Each side starts once, from the same centred 65 mm circle with contrast 2.'
+        return f'{name}: one start', 'Each side starts once, from the same centred 65 mm circle with contrast 2. The score of the new link takes the place of the grid.'
     if scene == 'warm':
         return f'{name}: warm-up at 0.4 GHz', 'The warm-up moves only the centre, the radius and the material.'
     if scene == 'stage':
@@ -325,11 +327,10 @@ def frame(figure, film, state):
     for arm, left in zip(film.arms, (0, WIDE//2)):
         half = Half(film, arm, left, state, place, say, plt)
         half.ring()
-        half.scores() if half.choice else half.matrix()
-        if scene in ('sites', 'fire', 'count'):
-            half.who_hears_whom()
+        if scene in A.INTRO:
+            half.matrix(), half.who_hears_whom()
         else:
-            half.gap(), half.misfit(), half.orders(), half.errors()
+            half.scores(), half.gap(), half.loss(), half.orders(), half.errors()
     figure.add_artist(plt.Line2D([.5, .5], [.06, .9], color=SPINE, lw=1))
     key = place(28, 8, 1560, 30)
     key.axis('off'), key.set_xlim(0, 1560), key.set_ylim(0, 30)
@@ -338,10 +339,7 @@ def frame(figure, film, state):
     items = [('fitted shape', 146, line(color=AMBER, lw=3.5)), ('true shape', 136, line(color=INK, lw=1.8, ls=(0, (3, 2)))),
              ('missing or added area', 226, line(color=WAS, lw=11, solid_capstyle='butt')), ('transmitter', 134, dot('o', ms=10, color=ORANGE)),
              ('receiver', 112, dot('s', ms=9, color=GREEN))]
-    items += ([('trial shapes, also scored' if film.kind == 'fixed' else 'sampled or trial shapes', 262, line(color=VIOLET, lw=1.8)), ('link already measured', 220, dot('o', ms=7, color=SURFACE, mec=INK, mew=1.2)),
-               ('chosen pair', 0, lambda x: [key.plot([x+13], [15], 'o', ms=11, color='none', mec=c, mew=w) for c, w in ((INK, 4), ('white', 1.8))])] if scene == 'choose' else
-              [('link within a pair', 188, dot('s', ms=11, color=SAME)), ('link between two pairs', 238, dot('s', ms=11, color=BLUE)),
-               ('misfit at start, end of a stage', 0, lambda x: key.plot([x+4, x+22], [15, 15], 'o', ms=8, color=SURFACE, mec=NOW, mew=1.6) and key.plot([x+22], [15], 'o', ms=8, color=NOW))])
+    items += A.marks(key, scene, 'trial shapes, also scored' if film.kind == 'fixed' else 'sampled or trial shapes', 'link already measured')
     x = 0
     for text, wide, draw_ in items:
         draw_(x)
@@ -427,7 +425,7 @@ class Half(A.Half):
         if self.arm != 'F':
             return super().who_hears_whom()
         left, say, seen = self.left, self.say, self.p[0] if self.scene == 'sites' else 1.
-        say(left+28, 440, 'Who hears whom', 18, fontweight='bold')
+        say(left+28, 440, 'Who listens to whom', 18, fontweight='bold')
         say(left+28, 419, 'one arrow for each link', 15.5, color=MUTED)
         ax = self.place(left+28, 76, 450, 330)
         ax.axis('off'), ax.set_xlim(0, 450), ax.set_ylim(0, 330)
@@ -443,9 +441,9 @@ class Half(A.Half):
             say(left+520, 128, '60 values in all. Each link gives', 15.5, color=MUTED, alpha=self.p[0])
             say(left+520, 107, '2 values at each of 5 frequencies', 15.5, color=MUTED, alpha=self.p[0])
 
-    def misfit(self):
+    def loss(self):
         """The panel of activity 26. A stage that starts above the chart gets an arrow, and a side with fewer stages says why."""
-        super().misfit()
+        super().loss()
         ax, count, now = self.plt.gcf().axes[-1], len(self.facts['stages']), self.new-1
         high = ax.get_ylim()[1]
         for j, stage in enumerate(self.facts['stages'], 1):
@@ -454,35 +452,10 @@ class Half(A.Half):
         if self.arm == 'F' or self.over:
             ax.text((count+.5+8.6)/2, 6, 'no later\npairs' if self.arm == 'F' else 'stopped', color=MUTED, fontsize=px(15), ha='center', va='center', linespacing=1.3)
 
-    def scores(self):
-        """The saved score of every transmitter and receiver angle, 10 degrees apart, and the pair taken after refining between them."""
-        from matplotlib.colors import LinearSegmentedColormap
-        left, say, (n, shown, picked) = self.left, self.say, self.choice
-        pick, grid = self.facts['picks'][str(n)], self.data[f'{self.arm}_{n}_scores']
-        ramp = LinearSegmentedColormap.from_list('score', A.RAMP)
-        ax = self.place(left+480, 532, 276, 276)
-        ax.set_facecolor(SURFACE), ax.set_aspect('equal'), ax.set_xlim(-5, 355), ax.set_ylim(-5, 355)
-        ax.imshow(grid.T, extent=(-5, 355, -5, 355), origin='lower', cmap=ramp, vmin=pick['low'], vmax=pick['high'], alpha=shown, interpolation='nearest', zorder=1)
-        ticks = (0, 90, 180, 270)
-        ax.set_xticks(ticks), ax.set_yticks(ticks), ax.set_xticklabels([f'{v}°' for v in ticks]), ax.set_yticklabels([f'{v}°' for v in ticks])
-        ax.tick_params(colors=MUTED, labelsize=px(15), length=3, color=SPINE, pad=4)
-        for side, spine in ax.spines.items():
-            spine.set(color=SPINE, visible=side in ('left', 'bottom'))
-        wrap = lambda a: (a+5) % 360-5
-        for tx, rx in self.facts['measured'][:n-1]:
-            ax.plot(wrap(tx), wrap(rx), 'o', ms=7, color=SURFACE, mec=INK, mew=1.2, zorder=3, clip_on=False)
-        if picked > 0:
-            tx, rx = map(wrap, pick['pair'])
-            ax.plot([tx, tx, -5], [-5, rx, rx], color=INK, lw=1, ls=(0, (2, 2)), alpha=.8*picked, zorder=3)
-            for colour, wide in ((INK, 5), ('white', 2.2)):
-                ax.plot(tx, rx, 'o', ms=15, color='none', mec=colour, mew=wide, alpha=picked, zorder=5, clip_on=False)
-            ax.plot(tx, -5, 'o', ms=10, color=ORANGE, mec=SURFACE, mew=1, alpha=picked, zorder=6, clip_on=False)
-            ax.plot(-5, rx, 's', ms=9, color=GREEN, mec=SURFACE, mew=1, alpha=picked, zorder=6, clip_on=False)
-        say(left+436, 852, 'Score of the new link', 18, fontweight='bold')
-        say(left+436, 831, 'transmitter across, receiver up', 15.5, color=MUTED)
-        bar = self.place(left+560, 486, 116, 9)                          # each side has its own scale: the two rules score different things
-        bar.imshow(np.linspace(0, 1, 64)[None], cmap=ramp, aspect='auto', alpha=shown), bar.axis('off')
-        say(left+552, 485, f"lowest {pick['low']:.1f}", 14, color=MUTED, ha='right', alpha=shown), say(left+684, 485, f"{pick['high']:.1f} highest", 14, color=MUTED, alpha=shown)
+    def unscored(self):
+        if self.arm == 'F':
+            return 'stays empty on this side', ('This side never chooses', 'All six places were fixed', 'before the fit began,', 'so nothing is scored')
+        return ('stays empty on this side', ('No score', 'This side stopped', 'before its first choice')) if self.over else super().unscored()
 
     def errors(self):
         left, say = self.left, self.say
