@@ -11,10 +11,10 @@ This is the first of the two. [Activity 31](../31_film_fixed_against_mixed/plan.
 
 From the same three crossed readings, which pairs does each rule choose, and what does each fit become?
 
-| | Left: rival rule | Right: our rule |
+| | Left: Active EM rule | Right: our rule |
 |---|---|---|
-| Asks | Where would two shapes that both fit the readings differ, after refitting? | Which link shrinks the doubt around the fit most? |
-| Source | [The Active EM sensing report](../source_report_active_em_sensing.md) and its [instructions](../source_experiment_instructions.md) | [Activity 24](../24_choose_pairs_during_each_fit/results.md) |
+| Asks | Where would the fit and a nearby shape that still fits differ most, after the fit adapts? | Which link shrinks the doubt around the fit most? |
+| Source | The sibling repository `active-em-sensing` at `d7ce3e8`, as specified in [activity 29](../29_compare_adaptive_and_fixed_reception/plan.md) | [Activity 24](../24_choose_pairs_during_each_fit/results.md) |
 | Start | Links 1→2, 2→3, 3→1 at 0°, 120°, 240° | The same three readings |
 | Pairs 4 to 6 | One link each, chosen from its own fit | One link each, chosen from its own fit |
 
@@ -32,31 +32,22 @@ used here.
 Activity 26's layout, playback controls and panels, at its shorter timing. New in this film:
 
 - Both sides are the same fit until the first choice. The film says so.
-- **How the rival was looked for.** The user decided: "Allow multiple starts only for the rival search, keeping the main fit centred". So
-  at each choice the left panel gives the number of starts, how many ended in a shape that passes the data check, and how many of those
-  are distinct from the fit. The main fit on screen is still the single centred one.
-- **A rival is drawn only if one was saved.** With no rival, the panel says "no rival", draws no score map, and names the fallback
-  the run used. A map appears only where the run saved a score grid.
+- **How the left side finds its second shape.** The user decided: "shall we start with circle then from there compute 24 candidates?" So there is
+  one centred fit, and at each choice 24 shapes are sampled around it. Each must still fit the readings. The one that differs most in area
+  is compared with the fit. The panel gives how many of the 24 were usable, and draws the one used.
+- **It is a local sample, not a rival solution.** It shows doubt around one answer and says nothing about a separate one. The film and
+  page never call it a rival. This differs from the report, which asks for separate fits.
+- With no usable sample this rule stops. There is no fallback. A score map appears only where the run saved a grid.
 - An arm that stopped early stays on its last saved outline, with the reason on screen.
-
-## Records the left side needs
-
-Activity 29's format, with this in each `picks/` file of arm R. One file per choice, also when no rival is found.
-
-- **The search:** which baseline it follows, the number of starts or samples, how they were drawn, seed, settings and any budget reached.
-- **`pool`, one entry per start or sample, failures included:** q, misfit, fine misfit, limit, pass, valid, simple outline or not,
-  distance to the main fit, and the line for "distinct" with its unit.
-- **Counts:** run, passing, passing and distinct. `rival`: its pool index, or null. Whether the main fit itself passes.
-- **`decision`** ("rival", "fallback" or a stop) with the reason and the exact rule name.
-- **`grid_sites` and `grid_gains`:** the rule's own score on the 10° grid, transmitter by receiver, or null when nothing was scored.
-  Then the pick, its score, and whether it was refined off the grid. For a fallback, the distance it maximised.
 
 ## Success criteria
 
 - Every file activity 29 recorded matches its hash. Misfit, limit, pass, area error, score grid and picks recompute from the saved
   states. Both sides have equal readings and equal fits up to three pairs.
+- Of the 24 samples at each choice, misfits, passes, distances and the one used recompute. The left score recomputes with activity 03's
+  own profiled-gap function, not with the code that made the choice.
 - Each choice was saved before its reading, and came from that side's own last fit.
-- Failures, crossings, missing rivals and fallbacks are on the page and in `results.md`.
+- Failures, crossings, unusable samples and stops are on the page and in `results.md`.
 - Both films decode in full and play at 1280, 720 and 390 px, light and dark, and from disk. No sideways scrolling.
 - A **new** private page holds these files, the same by hash as `page/` here. All older pages keep their versions.
 
@@ -74,7 +65,8 @@ $film render --film active --work W --workers 12 --out docs/iterations/choose_me
 $film page --film active --work W --out docs/iterations/choose_measurements_actively/30_film_active_against_mixed/page
 ```
 
-**Chosen by the user:** two extra pages in the same format; the left rule, "the original rival-based rule from the Active EM sensing
-report"; the right side, "three crossed readings at the start, then one link per new pair". **By the coordinator:** star and C shape,
-draw 2, activity 29's fits only, new pages with every old one kept. **By the user, later:** several starts, in the rival search only.
-**By investigator-placement:** the number and kind of those starts, the line for "distinct", and the fallback. **By me:** the names on screen, the "no rival" panel, one script for both films.
+**Chosen by the user:** two extra pages in the same format; the left rule, first as "the original rival-based rule from the Active EM sensing
+report", then "for active em sensing you have the repo next to here", then the 24 candidates quoted above; the right side, "three crossed
+readings at the start, then one link per new pair". An earlier answer, several starts for a rival search, is replaced by the 24 candidates.
+**By the coordinator:** star and C shape, draw 2, activity 29's fits only, new pages with every old one kept.
+**By investigator-placement:** the details of the 24 samples. **By me:** the names on screen, one script for both films.

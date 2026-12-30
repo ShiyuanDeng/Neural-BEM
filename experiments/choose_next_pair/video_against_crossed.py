@@ -1,9 +1,10 @@
-"""Two films of our rule on a crossed start (arm X, right), against the rival rule (arm R) or six fixed pairs (arm F), left.
+"""Two films of our rule on a crossed start (arm X, right), against the Active EM rule (arm R) or six fixed pairs (arm F), left.
 
 Everything drawn is read from activity 29's records, whose format is in that activity's plan. ``prepare`` checks them first: hashes,
 starts, choices saved before their readings, unchanged earlier readings, the chain of stages, and score, misfit, limit, pass and area
-error worked out again. It stops at the first difference. An arm that stopped early keeps its last outline. A score map or a rival is
-drawn only if the run saved one. The panels, timing and controls come from activity 26's script. No fit is run.
+error worked out again. It stops at the first difference. An arm that stopped early keeps its last outline. Arm R compares its fit with
+one of 24 shapes sampled around it, which the records call its rival. It is no separate solution, so the film calls it a sample. The
+panels, timing and controls come from activity 26's script. No fit is run.
 
     export PYTHONPATH=solvers:. OMP_NUM_THREADS=1 NEXT_PAIR_DEVICE=cpu CUDA_VISIBLE_DEVICES=""
     python -m experiments.choose_next_pair.video_against_crossed prepare --film fixed --work <folder>
@@ -26,7 +27,7 @@ from .video_grid_and_free import (AMBER, BLUE, DRAWN, FPS, GREEN, HIGH, INK, MUT
 RUN = Path('results/active_sensing/2026-12-30_compare_adaptive_and_fixed_reception')
 NAMES, DRAW, COUNTS, CROSS = V.NAMES, 2, A.COUNTS, A.CROSS
 FILMS = dict(active='RX', fixed='FX')
-ARMS = dict(R='Rival rule', F='Six fixed pairs', X='Our rule')
+ARMS = dict(R='Active EM rule', F='Six fixed pairs', X='Our rule')
 SCENES, STARTS = A.SCENES['crossed'], A.STARTS['crossed']                # the shorter timing of activity 26
 SPACED = [60.*k for k in range(6)]
 words, spot, apart = A.words, A.spot, A.apart
@@ -39,7 +40,8 @@ def prepare_arm(job):
     from scipy.spatial import cKDTree
     from bem_inverse.io import curve_from, digest, read
     from experiments.benchmark import campaign as B
-    from . import adaptive_pairs as P, cross_pair as X, fitter, ladder_a as L, mixed_circle as M, modal_fit as MF, scene as S, score
+    from . import adaptive_pairs as P, continuous_data as D, cross_pair as X, fitter, ladder_a as L, mixed_circle as M, modal_fit as MF
+    from . import rules as R, scene as S, score, table as T
     from .replay_fits import readings
 
     def same(a, b, what, rtol=1e-8):
@@ -83,6 +85,47 @@ def prepare_arm(job):
                     reach=[float(10*max(np.abs(around-v).min() for v in z)) for z in arrays[f'{arm}_{n}_ends']],
                     crossing=[crosses(100*MF.state(e).points(SURE)) for e in trials])
 
+    def sampled(pick, end, n):
+        """The left rule: the 24 samples, the one used, and its score of the grid and the pick by activity 03's own function."""
+        pool, limit = pick['pool'], fitter.LINES['p95'](end['N'])
+        if len(pool) != 24 or pick['decision'] != 'rival':
+            raise ValueError(f'{shape} {arm} {n}: {len(pool)} samples, {pick["decision"]}.')
+        area = lambda state: polygon(1000*state.points(512))
+        middle, ends = area(MF.state(q)), []
+        for k, x in enumerate(pool):
+            z = np.array(x['q'])
+            m, finer = (float(MF.misfit(z, pairs, row, fine=f)) for f in (False, True))
+            same([m, finer, limit], [x['misfit'], x['fine_misfit'], x['limit']], f'misfit of sample {k}', 1e-7)
+            shape_ = area(MF.state(z))
+            away = shape_.symmetric_difference(middle).area if shape_.is_valid else np.nan
+            if x['passed']:
+                same(away, x['distance'], f'distance of sample {k}', 1e-6)
+                if max(m, finer) > limit or crosses(100*MF.state(z).points(SURE)):
+                    raise ValueError(f'{shape} {arm} {n}: sample {k} should not have passed.')
+            ends.append(away if x['passed'] and x['distinct'] else -1.)
+        best = int(np.argmax(ends))
+        if best != pick['rival'] or ends[best] <= 0 or not pick['main_passed'] or max(end['M'], end['M_fine']) > limit:
+            raise ValueError(f'{shape} {arm} {n}: another sample should have been used.')
+        other, physics = np.array(pool[best]['q']), D.context(MF.CUTOFFS[0])
+        np.testing.assert_array_equal(other, pick['rival_q'])
+        old = MF.jacobian_rows(physics, q, heard).reshape(-1, MF.SIZE)
+        old = np.vstack((old, np.diag(1/L.stage_model(5).prior(MF.SIZE))))
+
+        def left(links):
+            some = S.AnglePairs(links, repeated=True)
+            d = (MF.fields(other, some, physics=physics)[0]-MF.fields(q, some, physics=physics)[0]).T/T.ETA
+            return R.profiled(old, MF.jacobian_rows(physics, q, links)[0], np.concatenate((d.real, d.imag), axis=1))
+        grid = np.array(pick['grid_gains'])
+        same(left(X.GRID).reshape(grid.shape), grid, 'the score of the grid', 1e-5)
+        same(left(np.array([pick['pair']]))[0], pick['gain'], 'the score of the pick', 1e-5)
+        if pick['gain'] < grid.max():
+            raise ValueError(f'{shape} {arm} {n}: the pick is not the best score.')
+        arrays[f'{arm}_{n}_ends'] = 100*MF.state(other).points(DRAWN)[None]
+        usable = sum(v > 0 for v in ends)
+        return dict(usable=usable, found=f'{usable} of 24 samples still fit, the furthest is drawn', away=ends[best], share=100*ends[best]/middle.area,
+                    misfit=pool[best]['misfit']/end['N'], contrast=float(MF.state(other).permittivity/S.BACKGROUND_PERMITTIVITY),
+                    reach=float(10*np.abs(arrays[f'{arm}_{n}_ends'][0][:, None]-arrays[f'{arm}_{len(states)-1}_outline'][None]).min(1).max()))
+
     q, past, row, heard, stopped = M.circle(), None, None, None, None
     counts = (6,) if arm == 'F' else COUNTS
     for n in counts:
@@ -104,14 +147,13 @@ def prepare_arm(job):
             if pick['previous_fit'] != digest(RUN/'fits'/before) or pick['previous_observations'] != digest(RUN/'observations'/before):
                 raise ValueError(f'{name}: the choice was made from another fit.')
             np.testing.assert_array_equal(stations, past+[pick['pair']])
-            more = information(pick, end, n) if arm == 'X' else rival(pick, q, end, pairs, row, heard, arrays, f'{arm}_{n}')
-            grid = None if pick.get('grid_gains') is None else np.array(pick['grid_gains'], float)
-            if grid is not None:
-                if np.any(np.array(pick['grid_sites']) != np.arange(0, 360, 10)):
-                    raise ValueError(f'{name}: another grid.')
-                arrays[f'{arm}_{n}_scores'] = grid
-            picks[n] = dict(pair=stations[-1], gap=apart(stations[-1]), gain=pick.get('gain'), low=None if grid is None else float(np.nanmin(grid)),
-                            high=None if grid is None else float(np.nanmax(grid)), limit=fitter.LINES['p95'](end['N'])/end['N'], **more)
+            more = information(pick, end, n) if arm == 'X' else sampled(pick, end, n)
+            grid = np.array(pick['grid_gains'], float)                   # transmitter, then receiver
+            if np.any(np.array(pick['grid_sites']) != np.arange(0, 360, 10)):
+                raise ValueError(f'{name}: another grid.')
+            arrays[f'{arm}_{n}_scores'] = grid
+            picks[n] = dict(pair=stations[-1], gap=apart(stations[-1]), gain=pick['gain'], low=float(grid.min()), high=float(grid.max()),
+                            limit=fitter.LINES['p95'](end['N'])/end['N'], **more)
         if slots != (list(CROSS)+[(k, k) for k in range(3, n)] if arm != 'F' else [(k, k) for k in range(6)]):
             raise ValueError(f'{name}: unexpected links.')
         heard = [(stations[t][0], stations[r][1]) for t, r in slots]     # the angles of each link
@@ -256,9 +298,9 @@ def heading(film, scene, k, p):
             return title, ('No new reading yet. The right fit scores every pair of angles: how much would the new link shrink the doubt? Left is finished.' if p[1] == 0 else
                            f"The best score wins: {words(pick('X')['pair'])}. Left keeps its six links.")
         if p[1] == 0:
-            return title, 'No new reading yet. '+('Left has stopped.' if halted(k) else 'Left looks for another shape that also fits.')+' Right scores how much a new link would shrink the doubt.'
-        mine = 'Left has stopped.' if halted(k) else f"Left, {'best rival score' if pick(left)['rival'] else 'no rival, farthest place'}: {words(pick(left)['pair'], short=True)}."
-        return title, f"{mine} Right, best score: {words(pick('X')['pair'], short=True)}."
+            return title, 'No new reading yet. '+('Left has stopped.' if halted(k) else 'Left: where would the fit and a nearby shape that still fits differ most?')+' Right: what shrinks the doubt most?'
+        mine = 'Left has stopped.' if halted(k) else f"Each side takes its own best score. Left: {words(pick(left)['pair'], short=True)}."
+        return title, f"{mine} Right: {words(pick('X')['pair'], short=True)}."
     if scene == 'pair':
         title = f"{name}: {'right adds' if fixed or halted(k) else 'adding'} pair {k}"
         if p[4] >= .5:
@@ -296,7 +338,7 @@ def frame(figure, film, state):
     items = [('fitted shape', 146, line(color=AMBER, lw=3.5)), ('true shape', 136, line(color=INK, lw=1.8, ls=(0, (3, 2)))),
              ('missing or added area', 226, line(color=WAS, lw=11, solid_capstyle='butt')), ('transmitter', 134, dot('o', ms=10, color=ORANGE)),
              ('receiver', 112, dot('s', ms=9, color=GREEN))]
-    items += ([('trial shapes, also scored' if film.kind == 'fixed' else 'rival or trial shapes', 262, line(color=VIOLET, lw=1.8)), ('link already measured', 220, dot('o', ms=7, color=SURFACE, mec=INK, mew=1.2)),
+    items += ([('trial shapes, also scored' if film.kind == 'fixed' else 'sampled or trial shapes', 262, line(color=VIOLET, lw=1.8)), ('link already measured', 220, dot('o', ms=7, color=SURFACE, mec=INK, mew=1.2)),
                ('chosen pair', 0, lambda x: [key.plot([x+13], [15], 'o', ms=11, color='none', mec=c, mew=w) for c, w in ((INK, 4), ('white', 1.8))])] if scene == 'choose' else
               [('link within a pair', 188, dot('s', ms=11, color=SAME)), ('link between two pairs', 238, dot('s', ms=11, color=BLUE)),
                ('misfit at start, end of a stage', 0, lambda x: key.plot([x+4, x+22], [15, 15], 'o', ms=8, color=SURFACE, mec=NOW, mew=1.6) and key.plot([x+22], [15], 'o', ms=8, color=NOW))])
@@ -334,7 +376,7 @@ class Half(A.Half):
     def ring(self):
         import shapely.affinity
         left, say, plt, data = self.left, self.say, self.plt, self.data
-        about = dict(R=(192, 'asks where two shapes that both fit would differ'), F=(272, '60° apart, all measured from the start'),
+        about = dict(R=(262, 'asks where two shapes that still fit differ'), F=(272, '60° apart, all measured from the start'),
                      X=(168, 'asks which link shrinks the doubt most') if self.film.kind == 'active' else (168, 'three crossed links, then one at a time'))[self.arm]
         say(left+28, 878, ARMS[self.arm], 28, fontweight='bold')
         say(left+about[0], 878, about[1], 18, color=MUTED)
@@ -347,7 +389,7 @@ class Half(A.Half):
         for name, alpha, look in curves:
             z = V.ZOOM*np.append(data[name], data[name][0])
             ax.plot(z.real, z.imag, alpha=alpha, solid_joinstyle='round', **look)
-        for z in data.get(f'{self.arm}_{self.choice[0]}_ends', ()) if self.choice else ():   # our rule's two trial shapes, or the rival
+        for z in data.get(f'{self.arm}_{self.choice[0]}_ends', ()) if self.choice else ():   # our rule's two trial shapes, or the left rule's sample
             z = V.ZOOM*np.append(z, z[0])
             ax.plot(z.real, z.imag, color=VIOLET, lw=1.5, alpha=.9*self.choice[1], zorder=4.5)
         self.sensors(ax)
@@ -413,20 +455,19 @@ class Half(A.Half):
             ax.text((count+.5+8.6)/2, 6, 'no later\npairs' if self.arm == 'F' else 'stopped', color=MUTED, fontsize=px(15), ha='center', va='center', linespacing=1.3)
 
     def scores(self):
-        """The saved score of every transmitter and receiver angle, 10 degrees apart, if the rule scored them, and the chosen pair."""
+        """The saved score of every transmitter and receiver angle, 10 degrees apart, and the pair taken after refining between them."""
         from matplotlib.colors import LinearSegmentedColormap
         left, say, (n, shown, picked) = self.left, self.say, self.choice
-        pick, grid = self.facts['picks'][str(n)], self.data.get(f'{self.arm}_{n}_scores')
+        pick, grid = self.facts['picks'][str(n)], self.data[f'{self.arm}_{n}_scores']
         ramp = LinearSegmentedColormap.from_list('score', A.RAMP)
         ax = self.place(left+480, 532, 276, 276)
         ax.set_facecolor(SURFACE), ax.set_aspect('equal'), ax.set_xlim(-5, 355), ax.set_ylim(-5, 355)
-        if grid is not None:
-            ax.imshow(grid.T, extent=(-5, 355, -5, 355), origin='lower', cmap=ramp, vmin=pick['low'], vmax=pick['high'], alpha=shown, interpolation='nearest', zorder=1)
+        ax.imshow(grid.T, extent=(-5, 355, -5, 355), origin='lower', cmap=ramp, vmin=pick['low'], vmax=pick['high'], alpha=shown, interpolation='nearest', zorder=1)
         ticks = (0, 90, 180, 270)
         ax.set_xticks(ticks), ax.set_yticks(ticks), ax.set_xticklabels([f'{v}°' for v in ticks]), ax.set_yticklabels([f'{v}°' for v in ticks])
         ax.tick_params(colors=MUTED, labelsize=px(15), length=3, color=SPINE, pad=4)
         for side, spine in ax.spines.items():
-            spine.set(color=SPINE, visible=grid is None or side in ('left', 'bottom'))
+            spine.set(color=SPINE, visible=side in ('left', 'bottom'))
         wrap = lambda a: (a+5) % 360-5
         for tx, rx in self.facts['measured'][:n-1]:
             ax.plot(wrap(tx), wrap(rx), 'o', ms=7, color=SURFACE, mec=INK, mew=1.2, zorder=3, clip_on=False)
@@ -437,11 +478,8 @@ class Half(A.Half):
                 ax.plot(tx, rx, 'o', ms=15, color='none', mec=colour, mew=wide, alpha=picked, zorder=5, clip_on=False)
             ax.plot(tx, -5, 'o', ms=10, color=ORANGE, mec=SURFACE, mew=1, alpha=picked, zorder=6, clip_on=False)
             ax.plot(-5, rx, 's', ms=9, color=GREEN, mec=SURFACE, mew=1, alpha=picked, zorder=6, clip_on=False)
-        say(left+436, 852, 'Score of the new link' if grid is not None else 'No rival, so no score', 18, fontweight='bold', color=INK if grid is not None else V.FAIL)
+        say(left+436, 852, 'Score of the new link', 18, fontweight='bold')
         say(left+436, 831, 'transmitter across, receiver up', 15.5, color=MUTED)
-        if grid is None:
-            say(left+480, 485, pick['instead'], 15.5, color=MUTED, alpha=picked)
-            return
         bar = self.place(left+560, 486, 116, 9)                          # each side has its own scale: the two rules score different things
         bar.imshow(np.linspace(0, 1, 64)[None], cmap=ramp, aspect='auto', alpha=shown), bar.axis('off')
         say(left+552, 485, f"lowest {pick['low']:.1f}", 14, color=MUTED, ha='right', alpha=shown), say(left+684, 485, f"{pick['high']:.1f} highest", 14, color=MUTED, alpha=shown)
