@@ -1,0 +1,472 @@
+{
+  "policy": "real_only",
+  "policy_version": "1.1.0",
+  "outcome": "COMPLETED_SCHEDULE",
+  "detail": null,
+  "final_curve": {
+    "real": [
+      8.41752527621053e-20,
+      -3.619265964052388e-18,
+      -9.250709115829191e-16,
+      3.40084852503948e-15,
+      0.06707102081138482,
+      0.2687504956210772,
+      -5.570963645741017e-17,
+      1.1210124980173969e-15,
+      -4.568730811257133e-16
+    ],
+    "imag": [
+      1.841247090377357e-17,
+      6.958695394057416e-18,
+      -1.7132595373113929e-15,
+      -1.972867423647467e-15,
+      0.5357483258825526,
+      -3.7728298654705605e-15,
+      1.2865662218837613e-17,
+      6.719873694875722e-16,
+      8.375831299859032e-16
+    ]
+  },
+  "stages": [
+    {
+      "stage": "warmup_real",
+      "M": 1,
+      "K_geometry": 4,
+      "outcome": "NORMAL_OPTIMIZER_RETURN",
+      "stop": "loss_tolerance",
+      "detail": null,
+      "accepted_steps": 3,
+      "initial_loss": 0.3672365001334922,
+      "final_loss": 0.018414568092202682,
+      "seconds": 0.3004441760131158,
+      "work": {
+        "work_units": 36,
+        "stage": "warmup_real",
+        "stage_units": 36,
+        "stage_quota": 600,
+        "cap": 13412,
+        "solves": {
+          "warmup_real:initial_objective": 1,
+          "warmup_real:contrast_derivative": 4,
+          "warmup_real:candidate": 27
+        },
+        "reciprocal_batches": {
+          "warmup_real:derivative": 4
+        },
+        "failed": {},
+        "seconds": 0.30053863298962824
+      },
+      "curve": {
+        "real": [
+          8.41752527621053e-20,
+          -3.619265964052388e-18,
+          -9.250709115829191e-16,
+          3.40084852503948e-15,
+          0.06707102081138482,
+          0.2687504956210772,
+          -5.570963645741017e-17,
+          1.1210124980173969e-15,
+          -4.568730811257133e-16
+        ],
+        "imag": [
+          1.841247090377357e-17,
+          6.958695394057416e-18,
+          -1.7132595373113929e-15,
+          -1.972867423647467e-15,
+          0.5357483258825526,
+          -3.7728298654705605e-15,
+          1.2865662218837613e-17,
+          6.719873694875722e-16,
+          8.375831299859032e-16
+        ]
+      },
+      "nodes": 192,
+      "entry_contrast": 2.0,
+      "contrast": 3.5534400978773286,
+      "physics_failures": [],
+      "geometry_proposals": 27
+    }
+  ],
+  "decisions": [
+    {
+      "index": 0,
+      "operation": {
+        "operation": "fit",
+        "label": "warmup_real",
+        "purpose": "Warm up the prescribed curve on the lowest real frequency; M=1, K_geometry=2*M+2",
+        "entry": "previous operation completed or exhausted its stage quota",
+        "transition": "advance on normal/quota return; any hard/numerical failure ends the fit; full real catalog at declared noise discrepancy ends the fit",
+        "details": {
+          "accuracy_profile": {
+            "production": 192,
+            "refined": 448,
+            "kind": "modal_muller",
+            "nodal_resolution": null,
+            "token": "8*K_trace",
+            "K_trace": 24,
+            "K_trace_refined": 56,
+            "coefficient_workspace": {
+              "production": 48,
+              "refined": 48
+            },
+            "refinement": "raise K_trace by 32; hold coefficient workspace fixed; frontier and endpoint audit only"
+          },
+          "expected_noise_loss": 0.0,
+          "noise_threshold": null,
+          "weight_rule": "equal frequency weights",
+          "stopping": [
+            "loss tolerance",
+            "gradient infinity norm",
+            "relative step",
+            "iteration cap",
+            "stage quota",
+            "global work/time cap",
+            "numerical refusal"
+          ]
+        },
+        "stage": {
+          "label": "warmup_real",
+          "weights": [
+            1.0
+          ],
+          "update_modes": 1,
+          "curve_modes": 4,
+          "nodes": 192,
+          "iterations": 44,
+          "quota": 600,
+          "resolution_kind": "modal",
+          "wavenumbers": [
+            2.0958450219516815
+          ],
+          "M": 1,
+          "K_geometry": 4,
+          "frequencies_hz": [
+            2000000000.0
+          ],
+          "damping": [
+            0.0
+          ]
+        },
+        "optimizer": {
+          "initial_damping": 0.001,
+          "damping_increase": 10.0,
+          "damping_decrease": 0.3,
+          "max_damping_trials": 5,
+          "max_backtracks": 7,
+          "gradient_tolerance": 1e-07,
+          "loss_tolerance": 0.020000000000000004,
+          "relative_step_tolerance": 1e-07,
+          "scaling_floor": 1.0,
+          "step_bounds_m": [
+            0.012,
+            0.018,
+            0.006
+          ],
+          "residual_floor": 1e-12,
+          "domain_box": [
+            [
+              -5.999999999999999,
+              -5.999999999999999
+            ],
+            [
+              6.000000000000001,
+              6.000000000000001
+            ]
+          ],
+          "step_control": "coefficient",
+          "physical_step_bound_m": 0.006,
+          "damping_rule": "schedule",
+          "hanke_ratio": 0.7,
+          "metric": "marquardt",
+          "detectability_factor": 2.5,
+          "log_model": false,
+          "reach_fraction": 0.0,
+          "damping_floor_relative": 1e-06,
+          "geometry_proposal_cap": 2000,
+          "progress_window": 5,
+          "minimum_relative_progress": 0.01,
+          "avoid_terminal_linearization": false,
+          "plain_progress_exit": false,
+          "loss_cut_exit": false,
+          "loss_cut_ratio": 0.1,
+          "loss_cut_first_step": 4,
+          "record_diagnostics": false
+        },
+        "cleanup_band": null,
+        "geometry_update": "z + A a, A = (B^T B + xi U^T U)^+ B^T H: normal velocity h, even relative speed change; no refit",
+        "cleanup": "none"
+      },
+      "reason": "resolved stage entered",
+      "work": {
+        "work_units": 0,
+        "stage": "warmup_real",
+        "stage_units": 0,
+        "stage_quota": 600,
+        "cap": 13412,
+        "solves": {},
+        "reciprocal_batches": {},
+        "failed": {},
+        "seconds": 2.378599310759455e-05
+      }
+    },
+    {
+      "index": 1,
+      "operation": {
+        "operation": "fit",
+        "label": "warmup_real",
+        "purpose": "Warm up the prescribed curve on the lowest real frequency; M=1, K_geometry=2*M+2",
+        "entry": "previous operation completed or exhausted its stage quota",
+        "transition": "advance on normal/quota return; any hard/numerical failure ends the fit; full real catalog at declared noise discrepancy ends the fit",
+        "details": {
+          "accuracy_profile": {
+            "production": 192,
+            "refined": 448,
+            "kind": "modal_muller",
+            "nodal_resolution": null,
+            "token": "8*K_trace",
+            "K_trace": 24,
+            "K_trace_refined": 56,
+            "coefficient_workspace": {
+              "production": 48,
+              "refined": 48
+            },
+            "refinement": "raise K_trace by 32; hold coefficient workspace fixed; frontier and endpoint audit only"
+          },
+          "expected_noise_loss": 0.0,
+          "noise_threshold": null,
+          "weight_rule": "equal frequency weights",
+          "stopping": [
+            "loss tolerance",
+            "gradient infinity norm",
+            "relative step",
+            "iteration cap",
+            "stage quota",
+            "global work/time cap",
+            "numerical refusal"
+          ]
+        },
+        "stage": {
+          "label": "warmup_real",
+          "weights": [
+            1.0
+          ],
+          "update_modes": 1,
+          "curve_modes": 4,
+          "nodes": 192,
+          "iterations": 44,
+          "quota": 600,
+          "resolution_kind": "modal",
+          "wavenumbers": [
+            2.0958450219516815
+          ],
+          "M": 1,
+          "K_geometry": 4,
+          "frequencies_hz": [
+            2000000000.0
+          ],
+          "damping": [
+            0.0
+          ]
+        },
+        "optimizer": {
+          "initial_damping": 0.001,
+          "damping_increase": 10.0,
+          "damping_decrease": 0.3,
+          "max_damping_trials": 5,
+          "max_backtracks": 7,
+          "gradient_tolerance": 1e-07,
+          "loss_tolerance": 0.020000000000000004,
+          "relative_step_tolerance": 1e-07,
+          "scaling_floor": 1.0,
+          "step_bounds_m": [
+            0.012,
+            0.018,
+            0.006
+          ],
+          "residual_floor": 1e-12,
+          "domain_box": [
+            [
+              -5.999999999999999,
+              -5.999999999999999
+            ],
+            [
+              6.000000000000001,
+              6.000000000000001
+            ]
+          ],
+          "step_control": "coefficient",
+          "physical_step_bound_m": 0.006,
+          "damping_rule": "schedule",
+          "hanke_ratio": 0.7,
+          "metric": "marquardt",
+          "detectability_factor": 2.5,
+          "log_model": false,
+          "reach_fraction": 0.0,
+          "damping_floor_relative": 1e-06,
+          "geometry_proposal_cap": 2000,
+          "progress_window": 5,
+          "minimum_relative_progress": 0.01,
+          "avoid_terminal_linearization": false,
+          "plain_progress_exit": false,
+          "loss_cut_exit": false,
+          "loss_cut_ratio": 0.1,
+          "loss_cut_first_step": 4,
+          "record_diagnostics": false
+        },
+        "cleanup_band": null,
+        "geometry_update": "z + A a, A = (B^T B + xi U^T U)^+ B^T H: normal velocity h, even relative speed change; no refit",
+        "cleanup": "none"
+      },
+      "reason": "stage returned",
+      "outcome": "NORMAL_OPTIMIZER_RETURN",
+      "stop": "loss_tolerance",
+      "final_loss": 0.018414568092202682
+    }
+  ],
+  "localization": {},
+  "final_stage": {
+    "label": "warmup_real",
+    "M": 1,
+    "K_geometry": 4,
+    "nodes": 192,
+    "fit_geometry_update": null
+  },
+  "fit_work": {
+    "work_units": 36,
+    "stage": "warmup_real",
+    "stage_units": 36,
+    "stage_quota": 600,
+    "cap": 13412,
+    "solves": {
+      "warmup_real:initial_objective": 1,
+      "warmup_real:contrast_derivative": 4,
+      "warmup_real:candidate": 27
+    },
+    "reciprocal_batches": {
+      "warmup_real:derivative": 4
+    },
+    "failed": {},
+    "seconds": 0.3005862599966349
+  },
+  "fit_and_localization_seconds": 0.3005862599966349,
+  "fit_and_localization_units": 36,
+  "total_seconds": 0.3006228279991774,
+  "physics": {
+    "solver": "modal_muller",
+    "execution": {
+      "device": "cpu",
+      "frequency_threads": 1,
+      "acceleration": "spd016",
+      "geometry": "both",
+      "resolution": 512,
+      "nodal_geometry_reuse": "off",
+      "nodal_resolution_profile": "fixed",
+      "audit_frequency_batch": 1,
+      "validity_order": "certificate_first",
+      "stage_entry_reuse": false,
+      "preparation_device": "follow"
+    },
+    "settings": {
+      "trace_minimum": 64,
+      "trace_step": 32,
+      "window_margin": 64,
+      "log_tolerance": 1e-16,
+      "radial_tolerance": 1e-15,
+      "graf_tolerance": 1e-16,
+      "series_loss": 1e-09,
+      "max_log_degree": null,
+      "cached_geometries": 4,
+      "coefficient_workspace": 48,
+      "trace_cutoff": 24,
+      "table_mode": false
+    },
+    "counts": {
+      "evaluation_attempts": 32,
+      "evaluations": 32,
+      "failed_evaluations": 0,
+      "derivative_attempts": 4,
+      "derivatives": 4,
+      "failed_derivatives": 0,
+      "disk_batches": 0,
+      "geometry_cache_hits": 4,
+      "geometry": 28,
+      "assembly": 32,
+      "waves": 32,
+      "factorization": 32,
+      "fields": 32,
+      "recording_io": 36,
+      "jacobian": 4
+    },
+    "devices": {
+      "cpu-modal": 32
+    },
+    "fallback_reasons": {},
+    "seconds": {
+      "evaluation_attempts": 0.0,
+      "geometry": 0.09319875403889455,
+      "assembly": 0.14627321796433534,
+      "waves": 0.024180884065572172,
+      "factorization": 0.0027915780374314636,
+      "fields": 0.0021034550009062514,
+      "recording_io": 0.00023248701472766697,
+      "evaluations": 0.27122992809745483,
+      "derivative_attempts": 0.0,
+      "jacobian": 0.00031757201941218227,
+      "derivatives": 0.00033006198646035045
+    },
+    "stage_seconds": {
+      "geometry": 0.09319875403889455,
+      "waves": 0.024180884065572172,
+      "assembly": 0.14627321796433534,
+      "factorization": 0.0027915780374314636,
+      "fields": 0.0021034550009062514,
+      "jacobian": 0.00031757201941218227
+    },
+    "work_semantics": "actual dispatched evaluations and derivative batches, including speculative threads; optimizer ledger separately retains SPD reservation/charge semantics",
+    "localization_model": "exact homogeneous disk Mie series, qualified by selected backend",
+    "discretization": "Fourier-Galerkin traces |m|<=K_trace; Chebyshev radial and log|W|^2 expansions on window K_trace+margin; Graf sources/receivers; no boundary collocation",
+    "sampling": {
+      "operator_boundary_collocation": false,
+      "interval_proposal_torus_grid": true,
+      "frontier_geometry_quadrature": true,
+      "end_to_end_sample_free": false
+    },
+    "certificate_arithmetic": "exact-arithmetic residual inequality with heuristic FFT allowance; not interval verified",
+    "execution_note": "Execution.device selects geometry preparation and assembly (modal_cuda on CUDA); scalar kernels, Graf waves, LU, fields and Jacobian on the CPU; Execution.acceleration selects only the Mie grid; Execution.resolution is not used",
+    "retained_state": "up to 4 prepared geometries per device (device arrays for CUDA); LU factors on the host in handles"
+  },
+  "geometry_work": {
+    "preparations": 4,
+    "trial_constructions": 27,
+    "refused_trials": 0,
+    "preparation_seconds": 0.001343717027339153,
+    "trial_seconds": 0.023506177036324516,
+    "sampling_seconds": 0.0008305109950015321,
+    "transfer_seconds": 0.0,
+    "dense_seconds": 0.000290516996756196,
+    "solve_seconds": 0.00021760798699688166,
+    "dropped_directions": 4
+  },
+  "geometry_update": "slider",
+  "geometry_settings": {
+    "name": "slider_even_speed_change",
+    "length_unit_m": 0.05,
+    "construction": "z + A a, A = (B^T B + xi U^T U)^+ B^T H: normal velocity h, even relative speed change; no refit",
+    "coordinates": "real Fourier coefficients of normal distance h (m) in normalized arclength",
+    "gauge": "none: keeps the existing speed unevenness; no refit",
+    "xi": 10.0,
+    "samples": "32K points uniform in t, arclength weights J 2pi/Q",
+    "solve": "pseudo-inverse of the normal equations (numpy lstsq, default rcond)",
+    "prepare_device": "cpu",
+    "validity": "coefficient area, sampled minimum speed and segment intersections"
+  },
+  "level_penalty": null,
+  "material": {
+    "name": "log_contrast_finite_difference",
+    "log_step_bound": 0.25,
+    "derivative_step": 1e-06,
+    "held_stages": []
+  },
+  "initial_contrast": 2.0,
+  "final_contrast": 3.5534400978773286
+}

@@ -149,3 +149,42 @@ before scoring. Run `compare`, push the frozen records, then `score`.
 stopped before the first choice. The reloaded JSON keys were lists
 and the mask check requires hashable pairs. Reload them as tuples
 and resume from the same shared fit. No fit, ranking or reveal occurred.
+
+### Correct the missed crossing before scoring · 30 December
+
+The first locked comparison in `58931544a` has a numerical failure.
+Fixed six collapsed and missed the resolution tolerance. More seriously,
+fixed four passed both grids and then **crossed itself** on each shifted
+131,072-point grid and at 262,144 points. The saved 65,536 checks
+cannot establish a valid comparison. No holdout has been decoded here.
+
+Keep that comparison, all predictions and the exact frozen receipts under
+[failed_sampled](../../../../results/active_sensing/2026-12-30_recover_fresnel_rod/failed_sampled/).
+Amend the budget by one shared continuation from the saved 2 GHz
+state, one matched pair of paths and up to three new score grids.
+This is a numerical correction before scoring. No further retry.
+The first run exposed its six additions to the investigator. This is a
+development replay. No previous extra reading is passed to the new
+policy before its own reveal.
+
+- Keep the same start, warm-up, data split, objective, releases, gain,
+  preset and limits. The 2 GHz stop prevented a collapse there, but
+  carrying single-frequency work past the same scale at later prefixes
+  still admitted the failure. Apply that same 20% working discrepancy
+  stop at entry and after each accepted change at every frequency and
+  pair count. Record stops separately from stationarity. Never label
+  this a noise test.
+- Require a positive lower bound on squared chord length divided by
+  squared unit-circle chord length for every trial and local neighbour.
+  The diagonal limit measures speed. Use 48 points per angle, the
+  working nodal resolution. The finite Fourier series gives uniform
+  bounds on the quotient and its first two derivatives. Bound linear
+  interpolation error of the squared modulus in both angles by the
+  sum of the two second derivative bounds times grid spacing squared
+  divided by eight. Reject inconclusive trials. This is conservative
+  and evaluated in double precision. Keep the two shifted checks.
+- Test the guard on the missed crossing and the centred start first.
+  Run `guard`, `correct`, `compare` and `score`. Freeze this rule
+  before fitting and the new paths before the sole held-out reveal.
+  Score the first frozen paths only as diagnostics. Send the corrected
+  records to the visualiser with the failures and history.

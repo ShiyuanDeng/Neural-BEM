@@ -173,7 +173,7 @@ def prefix(variant):
     f = replay()
     obs = OUT/'observations/shared_3.json'
     data = f.unpack(read(obs)['values'])
-    target = OUT/{'prefix': 'control', 'regularize': 'failed_smoothing', 'material': ''}[variant]
+    target = OUT/{'prefix': 'control', 'regularize': 'failed_smoothing', 'material': '', 'correct': ''}[variant]
     path = target/'fits/shared_3.json'
     earlier = OUT/'control/fits/shared_3.json'
     if path.exists():
@@ -201,7 +201,9 @@ def prefix(variant):
         f.evaluate = regularized if variant == "regularize" else material
         stages.extend(read(earlier)['stages'][:2])
         # The added term is constant during the shared zero-move transfer.
-        if variant == 'material':
+        if variant == 'correct':
+            guarded(f, continuous=True)
+        if variant in ('material', 'correct'):
             frame = stages[1]['frames'][0]
             frame['objective'] += ((stages[1]['q'][-1]-f.M.circle()[-1])/f.rules.PRIOR[-1])**2
         record.update(reused_sha256=digest(earlier), shared_stages=2)
@@ -236,20 +238,162 @@ def verify_frames(stages):
     return report
 
 
-def guarded(f):
+
+def clearance(q, n=48):
+    """Lower bound for the squared divided difference on the full two-angle torus.
+
+    W(t,s) = (z(t)-z(s))/(exp(it)-exp(is)) is a trigonometric polynomial.
+    A positive k contributes powers 0..k-1 in either argument, a negative k
+    contributes -1..k. Bound each derivative by the sum of absolute terms.
+    Tensor linear interpolation of |W|^2 then costs at most twice the 1D error.
+    Use an explicit floating-point margin, without claiming interval arithmetic.
+    """
+    c = original.L.stage_model(5).state(q).coefficients
+    k = np.arange(len(c))-len(c)//2
+    z = np.exp(2j*np.pi*np.arange(n)/n)
+    wave = z[:, None]**k
+    x = wave@c
+    off = ~np.eye(n, dtype=bool)
+    w = np.empty((n, n), complex)
+    w[off] = (x[:, None]-x[None, :])[off]/(z[:, None]-z[None, :])[off]
+    np.fill_diagonal(w, (wave@(k*c))/z)
+    m = abs(k)
+    end = np.where(k > 0, m-1, m)
+    b0 = abs(c)@m
+    b1 = abs(c)@(end*(end+1)/2)
+    b2 = abs(c)@(end*(end+1)*(2*end+1)/6)
+    allowance = .5*(2*np.pi/n)**2*(b1*b1+b0*b2)
+    return float(np.min(abs(w)**2)-allowance-1.e-12*b0**2)
+
+
+def guard():
+    from shapely import is_valid_reason
+    failed = OUT/'failed_sampled'
+    checks = {}
+    for p in sorted((failed/'fits').glob('*.json')):
+        q = np.array(read(p)['stages'][-1]['q'])
+        z = original.outline(q, 262144)
+        checks[p.stem] = dict(grids_65536=grids(q), bound=clearance(q),
+                             shifted_131072=[is_valid_reason(original.polygon(z[j::2]))
+                                             for j in range(2)],
+                             at_262144=is_valid_reason(original.polygon(z)))
+    test = checks['preset_4']
+    assert all(test['grids_65536']) and test['bound'] < 0
+    assert all('Self-intersection' in reason for reason in test['shifted_131072'])
+    start = original.M.circle()
+    np.testing.assert_allclose(clearance(start), start[2]**2, rtol=1e-10)
+    write(OUT/'guard.json', dict(start=clearance(start), old_endpoints=checks,
+                                  source_sha256=digest(SOURCE), plan_sha256=digest(PLAN)))
+    print(test)
+
+
+def corrected_stage(f, initial, keys, data):
+    """Activity 38's descent with the scale exit and a continuous geometry guard."""
+    tic = perf_counter()
+    count = len(data)
+    model = f.L.stage_model(count)
+    free = f.M.BANDS[count-1]
+    held = f.M.held_indices(free)
+    q, damping = initial.copy(), f.fitter.FIRST_DAMPING
+    trials, frames = [], []
+    if model.problem(q):
+        raise ValueError('Invalid incoming state')
+    values = material(q, keys, data)
+
+    def step(v, damping):
+        m, cost, g, h = v
+        g, h = g.copy(), h.copy()
+        g[held] = h[held, :] = h[:, held] = 0.
+        h[held, held] = 1.e40
+        try:
+            move, drop = model.step(q, (m, cost, g, h), damping)
+        except np.linalg.LinAlgError:
+            return None, np.inf
+        if move is not None:
+            move[held] = 0.
+        return move, drop
+
+    def record():
+        frames.append(dict(iteration=len(frames), q=q.copy(), elapsed_seconds=perf_counter()-tic,
+                           loss=values[0]*f.WORKING_SCALE**2/(2*data.size), objective=values[1],
+                           permittivity=f.eps(q), chord_bound=clearance(q)))
+
+    record()
+    while len(frames)-1 < 120 and len(trials) < 300:
+        if frames[-1]['loss'] <= f.WORKING_SCALE**2:
+            stop = 'working scale met'
+            break
+        if step(values, 0.)[1] <= f.fitter.STOP_DROP:
+            stop = f.fitter.CONVERGED
+            break
+        if damping >= f.fitter.MOST_DAMPING:
+            stop = f.fitter.STALLED
+            break
+        move, _ = step(values, damping)
+        trial = dict(damping=damping, move=move, elapsed_seconds=perf_counter()-tic)
+        trials.append(trial)
+        if move is None:
+            trial['status'] = 'local solve failed'
+        else:
+            x = q+move
+            x[-1] = max(x[-1], f.fitter.LOW+f.fitter.INSIDE)
+            problem = model.problem(x)
+            if not problem and not f.polygon(f.outline(x, 16384)).is_valid:
+                problem = 'crosses at 16384 points'
+            if problem:
+                trial['status'] = problem
+            else:
+                try:
+                    candidate = material(x, keys, data)
+                except (RuntimeError, FloatingPointError, np.linalg.LinAlgError) as error:
+                    trial['status'] = str(error)
+                else:
+                    trial['objective'] = candidate[1]
+                    if candidate[1] < values[1]:
+                        q, values = x, candidate
+                        trial['status'] = 'accepted'
+                        record()
+                        damping = max(f.fitter.LEAST_DAMPING, .3*damping)
+                        continue
+                    trial['status'] = 'no decrease'
+        damping *= 10.
+    else:
+        stop = 'accepted step limit' if len(frames)-1 == 120 else 'trial limit'
+    fine = material(q, keys, data, fine=True)
+    drops = [step(v, 0.)[1] for v in (values, fine)]
+    seconds = perf_counter()-tic
+    np.testing.assert_array_equal(q[held], initial[held])
+    for frame in frames:
+        frame['xy_mm'] = f.xy(f.outline(frame['q']))
+        frame['simple'] = frame['chord_bound'] > 0
+    assert all(row['simple'] for row in frames)
+    return dict(name=f'2–{f.GHZ[count-1]} GHz', frequencies_ghz=f.GHZ[:count], free=free, q=q,
+                frames=frames, seconds=seconds, steps=len(frames)-1, trials=trials, stop=stop,
+                valid=True, loss=frames[-1]['loss'], fine_loss=fine[0]*f.WORKING_SCALE**2/(2*data.size),
+                scale=f.working(data), predicted_drops=drops, settled=bool(max(drops) <= f.fitter.MINIMUM_DROP))
+
+
+def guarded(f, continuous=False):
     """Apply two extra shifted checks inside the existing fit and decision clocks."""
-    model = original.L.stage_model(5)
+    def checked_model(n):
+        model = original.L.stage_model(n)
 
-    def problem(q):
-        why = model.problem(q)
-        if why:
-            return why
-        if not all(grids(q)):
-            return 'crosses at 65536 points on at least one grid'
+        def problem(q):
+            why = model.problem(q)
+            if why:
+                return why
+            if continuous and not clearance(q) > 0:
+                return 'positive chord bound not established'
+            if not all(grids(q)):
+                return 'crosses at 65536 points on at least one grid'
 
-    checked = SimpleNamespace(**vars(model))
-    checked.problem = problem
-    f.L = SimpleNamespace(stage_model=lambda n: checked if n == 5 else original.L.stage_model(n))
+        checked = SimpleNamespace(**vars(model))
+        checked.problem = problem
+        return checked
+
+    f.L = SimpleNamespace(stage_model=checked_model)
+    if continuous:
+        f.stage = lambda initial, keys, data: corrected_stage(f, initial, keys, data)
     f.evaluate = material
 
 
@@ -276,7 +420,8 @@ def compare():
                  source_sha256=sources(f), arms=arms, failures=failures,
                  numpy=np.__version__, torch=torch.__version__, checks={})
     write(state_file, state)
-    guarded(f)
+    continuous = (OUT/'guard.json').exists()
+    guarded(f, continuous=continuous)
     choice_error = {}
 
     def timed_choice(*args):
@@ -297,7 +442,7 @@ def compare():
         write(OUT/'before_choice.json', dict(frozen=f.utc(), sha256=f.hashes(),
               source_sha256=state['source_sha256'], shared_checks=outlines['shared_3'],
               method='Early exit at 2 GHz, smooth shape terms, log material prior',
-              order=['active', 'preset'], heldout=f.HELD))
+              chord_and_scale_at_all_stages=continuous, order=['active', 'preset'], heldout=f.HELD))
         for arm in arms:
             for n in range(4, 7):
                 choice_error.clear()
@@ -354,8 +499,10 @@ if __name__ == '__main__':
     torch.set_num_threads(1)
     if sys.argv[1] == 'diagnose':
         diagnose()
-    elif sys.argv[1] in ('prefix', 'regularize', 'material'):
+    elif sys.argv[1] in ('prefix', 'regularize', 'material', 'correct'):
         prefix(sys.argv[1])
+    elif sys.argv[1] == 'guard':
+        guard()
     elif sys.argv[1] == 'compare':
         compare()
     elif sys.argv[1] == 'check':
