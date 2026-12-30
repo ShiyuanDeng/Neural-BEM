@@ -279,7 +279,6 @@ def stage(initial, keys, data, resume=None):
         np.testing.assert_allclose(values[1], frames[-1]['objective'], rtol=1e-12)
     else:
         record()
-    damping = fitter.FIRST_DAMPING
     while len(frames)-1 < 120 and len(trials) < 300:
         if step(q, values, 0.)[1] <= fitter.STOP_DROP:
             stop = fitter.CONVERGED
@@ -290,6 +289,8 @@ def stage(initial, keys, data, resume=None):
         move, _ = step(q, values, damping)
         item = dict(damping=damping, move=move, elapsed_seconds=perf_counter()-tic)
         trials.append(item)
+        if resume is not None and len(trials) == 44:
+            assert item["damping"] == resume["trials"][43]["damping"]
         if move is None:
             item['status'] = 'local solve failed'
         else:
