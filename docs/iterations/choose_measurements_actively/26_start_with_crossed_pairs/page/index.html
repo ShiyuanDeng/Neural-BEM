@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paired, mixed or crossed readings</title>
+<meta name="claude:search" content="Explainer with four side-by-side films of a star and a C shape. All fits start from the same circle and the same three sensor sites. Paired: each receiver hears its own transmitter, 3 links. Mixed: every receiver hears every transmitter, 9 links. Crossed: each receiver hears the site before it, 3 links. Each fit then chooses its own fourth, fifth and sixth pair, with the score map, link matrix, misfit and area error at every step.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111417);--ink:light-dark(#0b0b0b,#f1f2f3);--soft:light-dark(#52514e,#b3b7bc);--line:light-dark(#d9d8d3,#33383e);--blue:light-dark(#2a78d6,#6aa9f0);--pink:light-dark(#d6246e,#f0689c);--amber:light-dark(#eda100,#f2b430);--pale:light-dark(#e6effa,#18222e);--deep:light-dark(#0a2f63,#0c2747);--pass:light-dark(#0f7a54,#4cc79a);--fail:light-dark(#b3261e,#ff8a80);--empty:light-dark(#e3e6ea,#2a3036)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.film{--w:min(100vw - 32px,max(1100px,(100vh - 150px)*1.6),1760px);width:var(--w);margin:0 0 0 calc((100% - var(--w))/2)}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700;max-width:22ch}h2{font-size:clamp(26px,3vw,36px);max-width:26ch}h3{font-size:20px;line-height:1.25}
+p{margin:0;max-width:68ch}.lead{font-size:18px;margin:14px 0 24px}.soft{color:var(--soft)}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stage{display:grid;gap:22px;margin-top:14px}
+video{display:block;width:100%;aspect-ratio:8/5;background:#fcfcfb;border-radius:6px;cursor:pointer}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.steps button{padding:0 4px}
+label{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:15px}input{width:20px;height:20px;accent-color:var(--blue)}
+#why,#facts{display:grid;gap:12px;align-content:start}
+.play{display:flex;gap:10px;align-items:center;margin-top:8px}.play button{flex:none}#play{min-width:78px}#clock{font-variant-numeric:tabular-nums;font-size:14px}input[type=range]{flex:1;height:44px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top}th{font-weight:600}thead th{border:0}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+.deep{background:var(--deep);color:#fff}.deep ol{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:26px 34px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.deep li p{margin-top:8px;color:#dbe7f6}
+.two{display:grid;gap:36px 56px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));margin-top:22px}.two>div{display:grid;gap:12px;align-content:start}
+.pale{background:var(--pale)}ul{margin:0;padding-left:20px;display:grid;gap:9px;max-width:70ch}code{font-size:14px;overflow-wrap:anywhere}
+.bars{display:grid;gap:5px}.bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.bar span{display:flex;align-items:center;gap:8px;font-weight:600}.bar i{height:18px;border-radius:0 4px 4px 0}.bars b{margin-top:8px}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px}.v{grid-column:1/3}}
+@media(max-width:600px){button{padding:0 11px}.steps{grid-template-columns:repeat(12,minmax(0,1fr))}.steps button{font-size:13.5px;grid-column:span 3}.steps button:nth-child(n+5){grid-column:span 4}table{font-size:14px}.bar{grid-template-columns:118px minmax(0,1fr)}}
+</style></head><body>
+
+<section class="band">
+<h1>Two fits, one rule, and each picks its own next sensors</h1>
+<p class="lead">Every fit here starts from the same circle and the same three sites. What differs is who listens. <b>Paired:</b> a receiver hears its own transmitter, 3 links. <b>Mixed:</b> every receiver hears every transmitter, 9 links. <b>Crossed:</b> a receiver hears the site before it, again 3 links. From pair 4 on, each fit uses the outline it has so far to choose where its next transmitter and receiver go.</p>
+<div class="row"><div class="row" id="shapes" role="group" aria-label="Shape"></div><span style="width:14px"></span><div class="row" id="kinds" role="group" aria-label="Comparison"></div></div>
+<div class="stage">
+<div class="v film">
+<video id="film" playsinline muted preload="auto" aria-label="Side by side film of two ways of listening, each fit choosing its own pairs"></video>
+<div class="play"><button id="play">Play</button><input type="range" id="scrub" min="0" max="62" step="0.05" value="0" aria-label="Position in the film"><span id="clock">0:00</span><button id="full">Full screen</button></div>
+<div class="steps" id="steps" role="group" aria-label="Step in the film"></div>
+<div class="row" style="justify-content:space-between"><label><input type="checkbox" id="hold"> Stop after each step</label><span class="soft" style="font-size:14px" id="long"></span></div>
+</div>
+<div id="why"></div>
+<div id="facts"></div>
+</div>
+</section>
+
+<section class="band deep">
+<h2>The rule is shared. The positions are not.</h2>
+<ol>
+<li><h3>Start the same</h3><p>Every fit begins at a centred circle, with a radius of 65 mm and contrast 2. The three sites are at 0°, 120° and 240°, each with a transmitter and a receiver at one spot.</p></li>
+<li><h3>Add detail with frequency</h3><p>Five frequencies come in one by one, from 0.4 to 1.2 GHz. The fit may use 6, 12, 16, 22 and then all 28 numbers of the outline and material. Nothing already added is dropped.</p></li>
+<li><h3>Choose from the fit</h3><p>Before any new reading, the fit tries transmitter and receiver angles all round the ring. The score says how much the new links would shrink the doubt left in the outline and material. The best score wins.</p></li>
+<li><h3>Measure, then go on</h3><p>Only now are the new links measured. The fit continues from the outline and material it already has. The next pair is chosen from the result.</p></li>
+</ol>
+</section>
+
+<section class="band">
+<h2>Same three sites, same number of readings, other paths</h2>
+<div class="two">
+<div><p>The mixed start has three times as many readings as the paired one, so that film cannot say whether it is the listening or the extra readings that help. The crossed start takes only three: 1→2, 2→3 and 3→1. They are three of the nine mixed readings, noise included.</p>
+<p id="crosswords"></p>
+<p><b>This is one noise draw.</b> On the star it shows a search that got stuck from one set of three readings and not from the other. It does not show that crossed readings are better in general. On the C shape the two end close together.</p></div>
+<div><h3>The fits after their first three sites</h3><table><thead><tr><th></th><th>Paired</th><th>Mixed</th><th>Crossed</th></tr></thead><tbody id="three"></tbody></table><p class="soft">Area error is missing plus added area, divided by the true area. Passes or fails is the data check.</p></div>
+</div>
+</section>
+
+<section class="band pale">
+<h2>Where each fit put its own pairs</h2>
+<div class="two">
+<div><p>Every fit was free to place the transmitter and the receiver at two different angles. Every paired and crossed choice put them at one spot. All six mixed choices put them apart, by 7° to 132°.</p>
+<p>The rule is the same, but a mixed choice scores 7, 9 and then 11 new links together, because the new transmitter is heard by everyone and the new receiver hears everyone. A paired or crossed choice scores one new link. After the start, a crossed fit adds ordinary pairs: transmitter 4 is heard by receiver 4 only.</p></div>
+<div><table><thead><tr><th>Transmitter → receiver</th><th>Paired</th><th>Mixed</th><th>Crossed</th></tr></thead><tbody id="places"></tbody></table></div>
+</div>
+</section>
+
+<section class="band">
+<h2>What each fit became</h2>
+<div class="two">
+<div><h3>C shape: every fit passes at every count</h3><p id="cwords"></p><p><b>Mixed has more readings,</b> 36 links against 6 at six pairs. The fits differ in who listens, in how much is measured and, from pair 4 on, in where. The films cannot separate these.</p><table><thead><tr><th>C shape</th><th>Paired</th><th>Mixed</th><th>Crossed</th></tr></thead><tbody id="careas"></tbody></table></div>
+<div><h3>Star: the paired search got stuck, so star is not ranked</h3><p id="starwords"></p><p><b>So its later choices rest on a wrong outline.</b> The rule also scores two trial shapes, stepped either way from the fit. For the paired pairs 5 and 6, these stayed almost on the fit and share its pinched neck, so they cross themselves. The rule used them anyway, and the film says so.</p><table><thead><tr><th>Star</th><th>Paired</th><th>Mixed</th><th>Crossed</th></tr></thead><tbody id="stareas"></tbody></table></div>
+</div>
+</section>
+
+<section class="band pale">
+<h2>How to read the panels</h2>
+<div class="two">
+<div><ul>
+<li><b>Score map.</b> Transmitter angle across, receiver angle up, in steps of 10°. Darker is better. Small circles are links already measured. In the mixed film only those within a pair are marked. The search then refines the angles between those steps, so the chosen pair can lie off the grid. Each map has its own colour scale. The purple outlines are the two trial shapes that share the score with the fit.</li>
+<li><b>Ring.</b> A disc is a transmitter and a square is a receiver. Where the two are apart, the transmitter and its number stand just outside the ring line, and the receiver and its number just inside. The angles are exact.</li>
+<li><b>Gap to the true outline.</b> A close-up where the fit is furthest off, in true proportions. The plot below it follows the whole outline and shows how far the true one lies outside (+) or inside (−). Both sides always share one scale.</li>
+<li><b>Misfit per value.</b> The hollow dot is the misfit when a stage starts, with its new readings. The filled dot is where the stage ends. A green dot passes the data check and a red cross fails it. An arrow at the lower edge marks a stage that ends below the chart. The dashed line at 1.21 only lets one of the first four stages stop early.</li>
+<li><b>Outline detail.</b> Each row is one wave pattern in the outline, from coarse to fine, and uses two of the 28 numbers. The other four are the centre, the radius and the material. An empty row is still held at zero.</li>
+</ul></div>
+<div><h3>What the films do not show</h3><ul>
+<li><b>The rule never sees the true outline.</b> It is drawn so that you can judge the fit.</li>
+<li><b>No steps between stages.</b> Each side has ten saved outlines: the circle, the warm-up, five stages and three added pairs. One fades out before the next fades in. Nothing in between was made up.</li>
+<li><b>The score is a rough guide.</b> It averages over the fit and two trial shapes, stepped either way along the direction the fit is least sure of. At 16 of the 18 choices, neither trial shape matches the readings well enough to pass the data check. One of them reaches nearly 4 cm from the fit, at pair 4 of the mixed C shape. These films do not test whether shorter steps would choose other pairs.</li>
+<li><b>No general winner.</b> The readings are simulated, with one start, two shapes and one noise draw.</li>
+<li><b>One flaw in a saved outline.</b> From four pairs on, the paired star outline has a neck pinched shut, with an overlap of about 0.001 mm². It is drawn as saved and is too small to see. That fit fails the data check anyway.</li>
+</ul></div>
+</div>
+<details style="margin-top:30px"><summary style="cursor:pointer;min-height:44px;font-weight:600">Where the numbers come from</summary>
+<ul style="margin-top:6px"><li>Paired and mixed fits: <code>results/active_sensing/2026-12-30_choose_pairs_during_each_fit</code>, arms A and C, draw index 2</li><li>Crossed fits: <code>results/active_sensing/2026-12-30_start_with_crossed_pairs</code>, arm X, same draw</li><li>Written results: activity 24 for the paired and mixed fits and activity 26 for the crossed fits and these films, in <code>docs/iterations/choose_measurements_actively</code></li><li>Script for the films and these numbers: <code>experiments/choose_next_pair/video_adaptive_pairs.py</code></li><li>These films replace slower ones on this page, kept as activity 25. The version before, with sensor positions taken over from another fit, is activity 22.</li></ul></details>
+</section>
+
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),N={star:'Star',c_shape:'C shape'},D=DATA.film;
+const ARM={mixed:'C',crossed:'X'},NAME={A:'Paired',C:'Mixed',X:'Crossed'},K={mixed:'Paired and mixed, 3 and 9 links',crossed:'Paired and crossed, 3 links each'};
+const times=k=>{const at=(n,i)=>DATA.times[k].scenes.find(s=>s[0]===n&&s[1]===i)[2];return[0,at('start',0),at('stage',1),at('choose',4),at('choose',5),at('choose',6),at('end',0)]};
+const L=['Links','Start','Frequencies','Pair 4','Pair 5','Pair 6','End'],film=$('film');
+let shape='star',kind='mixed',T=times(kind),step=-1,held=-1,want=null,go2=false;const clip={};
+const seek=t=>{if(film.readyState>0)film.currentTime=t;else want=t};
+film.addEventListener('loadedmetadata',()=>{if(want!==null){film.currentTime=want;want=null}if(go2){go2=false;film.play().catch(()=>{})}});
+const start=()=>{if(film.readyState>0)film.play().catch(()=>{});else go2=true};
+const toggle=()=>{film.paused?start():film.pause()};
+$('play').onclick=toggle;film.onclick=()=>{if(!film.controls)toggle()};
+film.onplay=film.onpause=()=>{$('play').textContent=film.paused?'Play':'Pause'};
+$('scrub').oninput=e=>{seek(+e.target.value);film.pause()};
+$('full').onclick=()=>{const f=film.requestFullscreen||film.webkitEnterFullscreen;try{f?.call(film)?.catch?.(()=>{})}catch{}};
+document.addEventListener('fullscreenchange',()=>{film.controls=document.fullscreenElement===film});
+const clock=()=>{const t=film.currentTime;$('scrub').value=t;$('clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+film.addEventListener('timeupdate',clock);film.addEventListener('seeked',clock);
+$('shapes').innerHTML=Object.keys(N).map(s=>`<button id="s-${s}" data-s="${s}">${N[s]}</button>`).join('');
+$('kinds').innerHTML=Object.keys(K).map(k=>`<button id="k-${k}" data-k="${k}">${K[k]}</button>`).join('');
+$('steps').innerHTML=L.map((l,i)=>`<button id="t-${i}" data-t="${i}">${l}</button>`).join('');
+
+const e1=v=>v.toFixed(1)+'%',m2=v=>v<.01?'&lt;0.01':v.toFixed(2),check=p=>p?'<span class="pass">passes</span>':'<span class="fail">fails</span>';
+const table=(rows,first='')=>`<table><thead><tr><th>${first}</th><th>Paired</th><th>${NAME[ARM[kind]]}</th></tr></thead><tbody>${rows.map(([h,a,b])=>`<tr><th>${h}</th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`;
+const deg=v=>Math.round(v)%360+'°',place=p=>p.gap<.5?`${deg(p.pair[0])}, one spot`:`${deg(p.pair[0])} → ${deg(p.pair[1])}`;
+const both=f=>['A',ARM[kind]].map(a=>f(D[shape][a]));
+const FREE=[6,12,16,22,28],GHZ=['0.4','0.6','0.8','1.0','1.2'];
+const spots=p=>p.gap<.5?`both sensors at ${deg(p.pair[0])}`:`its transmitter at ${deg(p.pair[0])} and its receiver at ${deg(p.pair[1])}`;
+function words(){
+ const A=D[shape].A,B=D[shape][ARM[kind]],star=shape==='star',cross=kind==='crossed';
+ if(step===0)return cross?['Three readings on each side','<p>The three transmitters send one at a time. On the left, the receiver at the same site listens. On the right, it is the receiver at the next site: 1→2, 2→3 and 3→1. Each transmitter adds one link on each side.</p><p>In the link matrix, pink cells are links within a pair and blue cells are links between two pairs.</p>']
+  :['The same three sites, but more listeners','<p>The three transmitters send one at a time. On the left, only the receiver at the same site listens, so each transmitter adds one link. On the right all three listen, so each adds three.</p><p>In the link matrix, pink cells are links within a pair and blue cells are links between two pairs. The left side only ever fills the diagonal.</p>'];
+ if(step===1)return['Both sides start from the same circle',`<p>The warm-up uses only 0.4 GHz and moves only the centre, the radius and the material. ${star?'It lands almost on the same circle on both sides.':'It lands on different circles, because the two sides fit different readings.'}</p>`];
+ if(step===2)return[star?'The left star goes wrong in the third stage':'Both sides find the C as detail is released',star
+  ?`<p>With 16 numbers free, the left fit ends at ${m2(A.stages[2].end)} misfit per value and the right at ${m2(B.stages[2].end)}. The left outline has bent into the wrong shape by then.</p><p>With all 28 numbers, the right falls to ${m2(B.stages[4].end)} and passes. The left stops at ${m2(A.stages[4].end)}, above its limit of ${m2(A.stages[4].limit)}, and fails.${cross?' Both sides have the same number of readings and the same limit.':''}</p>`
+  :(cross?`<p>With 12 numbers, the right side cannot explain its readings up to 0.6 GHz: it ends at ${m2(B.stages[1].end)}. With 16 it can, now up to 0.8 GHz. The left side reaches the noise line in each of the first four stages.</p>`
+   :`<p>With 6 numbers, the right side cannot explain its nine links at 0.4 GHz: it ends at ${m2(B.stages[0].end)}. With 12 it can. The left side reaches the noise line in each of the first four stages.</p>`)
+   +`<p>With all five frequencies in, both sides pass the data check. The area error is ${e1(A.states[6].area)} on the left and ${e1(B.states[6].area)} on the right.</p>`];
+ if(step===6)return[`After six pairs: ${e1(A.states[9].area)} on the left, ${e1(B.states[9].area)} on the right`,star?`<p>Left fails the data check at every count and right passes at every count. The left search got stuck, so star is left unranked.</p>${cross?'<p>Both sides used the same number of readings throughout.</p>':''}`:`<p>Both sides pass the data check at every count. Each has its own three later pairs, and ${cross?'both have six links.':'mixed has six times as many links.'}</p>`];
+ const n=step+1,j=step+2,a=A.stages[j],p=A.picks[n],q=B.picks[n];
+ return[`Each fit chooses its own pair ${n}`,`<p>From the outline it has after ${n-1} pairs, the left fit puts ${spots(p)}. The right fit puts ${spots(q)}. Neither has seen a new reading yet.</p><p>${cross?`Then each side gains one link: transmitter ${n} is heard by receiver ${n} only.`:`Then the left side gains one link and the right side gains ${2*n-1}: the new transmitter is heard by all ${n} receivers, and the new receiver hears the ${n-1} older transmitters.`}</p>`+(p.flawed?'<p><b>The left choice is doubtful.</b> It comes from a fit that fails the data check, and both trial shapes behind its score cross themselves.</p>':star?'<p>The left choice comes from a fit that already fails the data check.</p>':'')+(a.iterations===0?'<p>With the new reading, the left fit finds no better step, so its outline does not move.</p>':'')]}
+function facts(){
+ const S=D[shape];
+ const more=n=>kind==='mixed'?n*n:n;
+ if(step===0)return table([3,4,5,6].map(n=>[`${n} pairs`,`${n} links, ${10*n} values`,`${more(n)} links, ${10*more(n)} values`]));
+ if(step===1)return table([['Circle, area error',...both(f=>e1(f.states[0].area))],['After the warm-up',...both(f=>e1(f.states[1].area))],['Contrast (true 4.00)',...both(f=>`${m2(f.states[0].contrast)} → ${m2(f.states[1].contrast)}`)],['Iterations',...both(f=>f.states[1].iterations)]]);
+ if(step===2)return table(GHZ.map((g,i)=>[`${g} GHz, ${FREE[i]} numbers`,...both(f=>{const s=f.stages[i];return `${m2(s.start)} → ${m2(s.end)}${s.passes===null?'':', '+check(s.passes)}`})]),'Misfit per value')+'<p class="soft">The start of a stage includes its new frequency.</p>';
+ if(step===6)return table([3,4,5,6].map(n=>[`${n} pairs`,...both(f=>`${e1(f.states[n+3].area)}, ${check(f.stages[n+1].passes)}`)]),'Area error, data check');
+ const n=step+1,j=step+2;
+ return table([['Chosen, transmitter → receiver',...both(f=>place(f.picks[n]))],['Links',n,more(n)],['Misfit per value',...both(f=>`${m2(f.stages[j].start)} → ${m2(f.stages[j].end)}`)],['Data check',...both(f=>`at most ${m2(f.stages[j].limit)}: ${check(f.stages[j].passes)}`)],['Iterations',...both(f=>f.stages[j].iterations)],['How it ended',...both(f=>f.stages[j].stop)],['Area error',...both(f=>`${e1(f.states[n+2].area)} → ${e1(f.states[n+3].area)}`)]])}
+function show(i){if(i===step)return;step=i;held=-1;for(const b of $('steps').children)b.setAttribute('aria-pressed',+b.dataset.t===i);const[h,p]=words();$('why').innerHTML=`<h3>${h}</h3>${p}`;$('facts').innerHTML=facts()}
+function load(s,k){shape=s;kind=k;T=times(k);for(const b of $('shapes').children)b.setAttribute('aria-pressed',b.dataset.s===s);for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===k);
+ const long=DATA.times[k].length;$('scrub').max=long;$('long').textContent=`${Math.round(long)} seconds, no sound`;
+ const from=step<0?0:T[step],on=!film.paused,key=`${k}_${s}`,url=`video/${key}.mp4`;film.poster=`video/${key}.jpg`;film.removeAttribute('src');film.load();want=from?from+.05:null;
+ const use=u=>{if(shape===s&&kind===k){film.src=u;if(on)film.play().catch(()=>{})}};
+ clip[key]?use(clip[key]):location.protocol==='file:'?use(url):fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>use(clip[key]=URL.createObjectURL(new Blob([b],{type:'video/mp4'})))).catch(()=>use(url));
+ const i=step<0?0:step;step=-1;show(i)}
+$('shapes').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.s,kind)};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(b)load(shape,b.dataset.k)};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.t;held=-1;seek(T[i]+.05);show(i);start()};
+film.addEventListener('timeupdate',()=>{const t=film.currentTime;if(want!==null||film.paused&&t===0)return;let i=T.findLastIndex(v=>t>=v);if(i<0)i=0;
+ if($('hold').checked&&!film.paused&&i===step+1&&held!==step){held=step;film.pause();return}
+ show(i)});
+
+const row=(h,f)=>`<tr><th>${h}</th>${f}</tr>`,cells=(s,f,arms=['A','C','X'])=>arms.map(a=>`<td>${f(D[s][a])}</td>`).join('');
+const spot=p=>p.gap<.5?deg(p.pair[0]):`${deg(p.pair[0])} → ${deg(p.pair[1])}`,area=n=>f=>`${e1(f.states[n+3].area)}, ${check(f.stages[n+1].passes)}`;
+$('places').innerHTML=Object.keys(N).map(s=>[4,5,6].map(n=>row(`${N[s]}, pair ${n}`,cells(s,f=>spot(f.picks[n])))).join('')).join('');
+for(const[s,i]of[['c_shape','careas'],['star','stareas']])$(i).innerHTML=[3,4,5,6].map(n=>row(`${n} pairs`,cells(s,area(n)))).join('');
+$('three').innerHTML=row('Links heard','<td>3</td><td>9</td><td>3</td>')+row('Values','<td>30</td><td>90</td><td>30</td>')+Object.keys(N).map(s=>row(N[s],cells(s,area(3)))).join('');
+{const C=D.c_shape,S=D.star,v=(f,n)=>e1(f.states[n+3].area);
+$('crosswords').textContent=`On the star, the paired fit gets stuck and fails the data check at every count. The crossed fit passes at every count, with an area error of ${v(S.X,3)} after three readings and ${v(S.X,6)} after six. On the C shape both pass: the paired fit goes from ${v(C.A,3)} to ${v(C.A,6)}, the crossed fit from ${v(C.X,3)} to ${v(C.X,6)}.`;
+$('cwords').textContent=`From three pairs to six, the area error goes from ${v(C.A,3)} to ${v(C.A,6)} for paired, ${v(C.C,3)} to ${v(C.C,6)} for mixed and ${v(C.X,3)} to ${v(C.X,6)} for crossed. The last pair does not help the paired or the mixed fit: both were slightly closer with five.`;
+$('starwords').textContent=`The paired fit goes wrong in the third frequency stage and fails the data check at three pairs. Pair 4 lowers its area error from ${v(S.A,3)} to ${v(S.A,4)}. At pairs 5 and 6 it finds no better step at all. The mixed and crossed fits pass at every count.`}
+load('star','mixed');
+}</script></body></html>

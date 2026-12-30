@@ -1,10 +1,11 @@
-"""Videos of two fits that each choose their own pairs four to six, from the saved states of activity 24.
+"""Videos of two fits side by side that each choose their own pairs four to six, from the saved states of activities 24 and 26.
 
-Left is arm A: each receiver hears only its own transmitter. Right is arm C: every receiver hears every transmitter. Both
-start from one circle and the same three pairs, then each side places its next pair with one shared rule, scored on its own
-outline before the new readings exist. ``prepare`` checks the saved run: hashes, starts, choices, links, unchanged
-readings, the chain of stages, and score, misfit, limit, pass and area error worked out again. It stops at the first
-difference. ``render`` draws only saved outlines and saved scores. The panels come from activity 22's script. No fit is run.
+Left is always arm A: each receiver hears only its own transmitter. Right is arm C, where every receiver hears every transmitter, or
+arm X, where the first three links cross from one site to the next. All start from one circle and the same three sites, then each
+side places its next pair with one shared rule, scored on its own outline before the new readings exist. ``prepare`` checks the
+saved runs: hashes, starts, choices, links, unchanged readings, the chain of stages, and score, misfit, limit, pass and area error
+worked out again. It stops at the first difference. ``render`` draws only saved outlines and saved scores. The panels come from
+activity 22's script. No fit is run. The films of activity 25 need this script as it was in commit eac9e094b.
 
     export PYTHONPATH=solvers:. OMP_NUM_THREADS=1 NEXT_PAIR_DEVICE=cpu CUDA_VISIBLE_DEVICES=""
     python -m experiments.choose_next_pair.video_adaptive_pairs prepare --work <folder>
@@ -24,14 +25,23 @@ from . import video_paired_and_mixed as V
 from .video_grid_and_free import (AMBER, BLUE, DRAWN, FPS, GREEN, HIGH, INK, MUTED, NOW, ORANGE, SAME, SPINE, SURE,
                                   SURFACE, VIOLET, WAS, WIDE, crosses, px)
 
-RUN = Path('results/active_sensing/2026-12-30_choose_pairs_during_each_fit')
-NAMES, ARMS, DRAW, COUNTS = V.NAMES, dict(A='Paired', C='Mixed'), 2, (3, 4, 5, 6)
+RUN, CROSSED = (Path('results/active_sensing')/v for v in ('2026-12-30_choose_pairs_during_each_fit', '2026-12-30_start_with_crossed_pairs'))
+NAMES, ARMS, DRAW, COUNTS = V.NAMES, dict(A='Paired', C='Mixed', X='Crossed'), 2, (3, 4, 5, 6)
+RUNS, FILMS = dict(A=RUN, C=RUN, X=CROSSED), dict(mixed='AC', crossed='AX')
+CROSS = [(0, 1), (1, 2), (2, 0)]                                      # arm X at the start: transmitter site, receiver site
 GHZ, FREE, DPI = V.GHZ, V.FREE, V.DPI
-SCENES = [('sites', 0, 3.6)]+[('fire', k, 3.) for k in (1, 2, 3)]+[('count', 0, 4.4), ('start', 0, 2.6), ('warm', 0, 2.8)]
-SCENES += [('stage', j, 4. if j < 5 else 5.6) for j in (1, 2, 3, 4, 5)]
-SCENES += [scene for n in COUNTS[1:] for scene in (('choose', n, 5.6), ('pair', n, 7.6))]+[('end', 0, 4.4)]
-STARTS = np.append(0, np.cumsum([s[2] for s in SCENES]))
-LENGTH = float(STARTS[-1])
+
+
+def scenes(kind):
+    """(name, index, seconds). An added pair is shorter where no older transmitter sends again."""
+    pair = 5.7 if kind == 'mixed' else 4.3
+    return ([('sites', 0, 1.7)]+[('fire', k, 1.3) for k in (1, 2, 3)]+[('count', 0, 2.4), ('start', 0, 2.), ('warm', 0, 2.1)]
+            + [('stage', j, 3. if j < 5 else 4.2) for j in (1, 2, 3, 4, 5)]
+            + [scene for n in COUNTS[1:] for scene in (('choose', n, 4.3), ('pair', n, pair))]+[('end', 0, 3.6)])
+
+
+SCENES = {kind: scenes(kind) for kind in FILMS}
+STARTS = {kind: np.append(0, np.cumsum([s[2] for s in v])) for kind, v in SCENES.items()}
 RAMP = ['#eef4fc', '#b3d1f3', '#5f9fe4', '#1f63b8', '#0a2f63']
 CLOSE = .5                                                           # degrees: below this the two sensors of a pair are drawn and named as one spot
 
@@ -56,6 +66,7 @@ def words(pair, short=False):
 # --- data -------------------------------------------------------------------------------------------------------------
 def prepare_arm(job):
     shape, arm = job
+    run, rule = RUNS[arm], 'C' if arm == 'C' else 'A'                    # a crossed start is one link a pair, as in arm A
     import shapely
     from scipy.spatial import cKDTree
     from bem_inverse.io import curve_from, digest, read
@@ -91,20 +102,21 @@ def prepare_arm(job):
     q, past, row = M.circle(), None, None
     for n in COUNTS:
         name = M.filename((shape, DRAW, n, arm))
-        fit, seen, scored = (read(RUN/part/name) for part in ('fits', 'observations', 'scores'))
-        if fit['observations_sha256'] != digest(RUN/'observations'/name):
+        fit, seen, scored = (read(run/part/name) for part in ('fits', 'observations', 'scores'))
+        if fit['observations_sha256'] != digest(run/'observations'/name):
             raise ValueError(f'{name}: the fit used other readings.')
         stations = [list(map(float, s)) for s in seen['stations']]
         if n == 3:
-            np.testing.assert_array_equal(stations, C.INITIAL)
+            sites = [s for s, _ in C.INITIAL]
+            np.testing.assert_array_equal(stations, [(sites[t], sites[r]) for t, r in (CROSS if arm == 'X' else [(k, k) for k in range(3)])])
         else:                                                            # the choice: from the last outline, before the new readings
-            pick = read(RUN/'picks'/name)
+            pick = read(run/'picks'/name)
             before = M.filename((shape, DRAW, n-1, arm))
-            if pick['previous_fit'] != digest(RUN/'fits'/before) or pick['previous_observations'] != digest(RUN/'observations'/before):
+            if pick['previous_fit'] != digest(run/'fits'/before) or pick['previous_observations'] != digest(run/'observations'/before):
                 raise ValueError(f'{name}: the choice was made from another fit.')
             np.testing.assert_array_equal(pick['states'][0], q)
             np.testing.assert_array_equal(stations, past+[pick['pair']])
-            gain = P.Gain(P.layout([tuple(s) for s in past], arm), arm, end)
+            gain = P.Gain(P.layout([tuple(s) for s in past], rule), rule, end)
             np.testing.assert_allclose(gain.states, pick['states'], rtol=1e-8, atol=1e-12)
             grid = np.array(pick['grid_gains'])                          # transmitter, then receiver
             same(gain(X.GRID).reshape(grid.shape), grid, 'the score of the grid', 1e-7)
@@ -125,13 +137,14 @@ def prepare_arm(job):
                             limit=fitter.LINES['p95'](end['N'])/end['N'], crossing=[crosses(100*model.state(e).points(SURE)) for e in trials],
                             contrasts=[float(model.state(np.array(e)).permittivity/S.BACKGROUND_PERMITTIVITY) for e in pick['states'][1:]])
         slots = [tuple(s) for s in seen['slots']]
-        if set(slots) != {(t, r) for t in range(n) for r in range(n) if arm == 'C' or t == r} or len(slots) != (n if arm == 'A' else n*n):
+        if set(slots) != {(t, r) for t in range(n) for r in range(n) if arm == 'C' or t == r} or len(slots) != (n*n if arm == 'C' else n):
             raise ValueError(f'{name}: unexpected links.')
         np.testing.assert_array_equal(seen['pairs'], S.canonical_degrees([(stations[t][0], stations[r][1]) for t, r in slots]))
         data = readings(seen)
         if row is not None:
             np.testing.assert_array_equal(data[:, :row.shape[1]], row)
-        past, row, links[n] = stations, data, slots
+        past, row = stations, data
+        links[n] = [CROSS[t] if arm == 'X' and t < 3 else (t, r) for t, r in slots]
         pairs = S.AnglePairs(seen['pairs'], repeated=True)
         np.testing.assert_array_equal(fit['start'], q)                   # the circle at three pairs, then the last outline and material
         if n == 3:
@@ -162,30 +175,35 @@ def prepare_arm(job):
         same(limit, scored['limit'], 'limit of the data check')
         if not stages[-1]['passes'] == end['passes'] == scored['passed']:
             raise ValueError(f'{name}: pass or fail differs from the saved run.')
-    return arrays, dict(states=states, stages=stages, links=links, stations=stations, picks=picks), row[:, [slots.index((k, k)) for k in range(3)]]
+    placed = [(a, a) for a in sites]+stations[3:] if arm == 'X' else stations   # as drawn: three sites, then the chosen pairs
+    first = {link: row[:, k] for k, link in enumerate(links[6]) if max(link) < 3}
+    return arrays, dict(states=states, stages=stages, links=links, stations=placed, measured=stations, picks=picks), first
 
 
 def prepare(work, workers):
     from bem_inverse.io import digest, read
-    run = read(RUN/'state.json')
-    if run['status'] != 'complete' or run['failures']:
-        raise ValueError(f"The saved run is {run['status']}, with failures {run['failures']}.")
-    changed = [path for path, value in run['sha256'].items() if digest(Path(path)) != value]
-    if changed:
-        raise ValueError(f'Changed since the run: {changed}')
-    recorded = {Path(p) for p in run['sha256']}
-    if any(p not in recorded for part in ('fits', 'observations', 'picks', 'scores') for p in (RUN/part).glob('*.json')):
-        raise ValueError('A saved file has no recorded hash.')
+    for folder in (RUN, CROSSED):
+        run = read(folder/'state.json')
+        if run['status'] != 'complete' or run['failures']:
+            raise ValueError(f"{folder} is {run['status']}, with failures {run['failures']}.")
+        changed = [path for path, value in run['sha256'].items() if digest(Path(path)) != value]
+        if changed:
+            raise ValueError(f'Changed since the run: {changed}')
+        recorded = {Path(p) for p in run['sha256']}
+        if any(p not in recorded for part in ('fits', 'observations', 'picks', 'scores') for p in (folder/part).glob('*.json')):
+            raise ValueError('A saved file has no recorded hash.')
     work.mkdir(parents=True, exist_ok=True)
     jobs = [(s, a) for s in NAMES for a in ARMS]
     with ProcessPoolExecutor(workers) as pool:
         done = dict(zip(jobs, pool.map(prepare_arm, jobs)))
     facts = {}
     for shape in NAMES:
-        (left, a, first), (right, c, other) = (done[shape, arm] for arm in ARMS)
-        np.testing.assert_allclose(first, other, rtol=0, atol=1e-12)     # the same three pairs give both sides the same readings and noise
-        np.savez_compressed(work/f'{shape}.npz', **left, **{k: v for k, v in right.items() if k != 'truth'})
-        facts[shape] = dict(A=a, C=c)
+        every = done[shape, 'C'][2]                                      # all nine ordered links between the three sites
+        for arm in 'AX':                                                 # the other two arms had three of these nine readings, noise included
+            for link, values in done[shape, arm][2].items():
+                np.testing.assert_allclose(values, every[link], rtol=0, atol=1e-12)
+        np.savez_compressed(work/f'{shape}.npz', **{k: v for arm in ARMS for k, v in done[shape, arm][0].items()})
+        facts[shape] = {arm: done[shape, arm][1] for arm in ARMS}
         for arm in ARMS:
             print(f"{shape} {arm}: {len(facts[shape][arm]['stages'])} stages and {len(facts[shape][arm]['picks'])} choices worked out again")
             for k, x in enumerate(facts[shape][arm]['states']):
@@ -204,52 +222,57 @@ def page(work, out):
                                for n, p in f[a]['picks'].items()})
                 for a in ARMS} for s, f in facts.items()}
     out.mkdir(parents=True, exist_ok=True)
-    scenes = [[name, k, round(float(t), 2)] for (name, k, _), t in zip(SCENES, STARTS)]
-    (out/'data.js').write_text('const DATA='+json.dumps(dict(length=round(LENGTH, 2), scenes=scenes, film=film), separators=(',', ':'), ensure_ascii=False)+';\n')
+    times = {kind: dict(length=round(float(STARTS[kind][-1]), 2), scenes=[[name, k, round(float(t), 2)] for (name, k, _), t in zip(SCENES[kind], STARTS[kind])]) for kind in FILMS}
+    (out/'data.js').write_text('const DATA='+json.dumps(dict(times=times, film=film), separators=(',', ':'), ensure_ascii=False)+';\n')
 
 
 # --- time -------------------------------------------------------------------------------------------------------------
-def moment(t):
+def moment(kind, t):
     """(scene, index, five progress values from 0 to 1). Still moments repeat, so they are drawn once."""
-    k = min(int(np.searchsorted(STARTS, t, 'right'))-1, len(SCENES)-1)
-    (name, index, _), s = SCENES[k], t-STARTS[k]
+    k = min(int(np.searchsorted(STARTS[kind], t, 'right'))-1, len(SCENES[kind])-1)
+    (name, index, _), s = SCENES[kind][k], t-STARTS[kind][k]
     ease, part = V.ease, V.part
     if name == 'choose':                                                 # the scores of the outline on screen, then the pick
-        return name, index, (ease(s/1.), ease((s-2.9)/.7), 0., 0., 0.)
+        return name, index, (ease(s/.7), ease((s-2.1)/.5), 0., 0., 0.)
     if name == 'pair':                                                   # the new pair sends, the older ones send again, misfit, new outline
-        return name, index, (ease(s/.6), part(s, .6, 1.9), part(s, 1.9, 4.), ease((s-4.1)/.5), ease((s-4.8)/1.))
-    early = {'sites': (ease(s/.6), ease((s-.5)/.6), ease((s-1.)/.6), 0., 0.), 'fire': (part(s, .2, 2.4), 0., 0., 0., 0.), 'count': (ease(s/.8), 0., 0., 0., 0.),
-             'start': (ease(s/.8), 0., 0., 0., 0.), 'warm': (0., 0., 0., 0., ease((s-.5)/1.)), 'stage': (ease(s/.5), 0., 0., ease((s-.3)/.5), ease((s-1.3)/1.))}
+        wait = 1.6 if kind == 'mixed' else .2
+        return name, index, (ease(s/.4), part(s, .4, 1.4), part(s, 1.4, 1.4+wait), ease((s-1.4-wait)/.4), ease((s-1.8-wait)/.8))
+    early = {'sites': (ease(s/.4), ease((s-.3)/.4), ease((s-.6)/.4), 0., 0.), 'fire': (part(s, .05, 1.2), 0., 0., 0., 0.), 'count': (ease(s/.5), 0., 0., 0., 0.),
+             'start': (ease(s/.6), 0., 0., 0., 0.), 'warm': (0., 0., 0., 0., ease((s-.4)/.8)), 'stage': (ease(s/.4), 0., 0., ease((s-.2)/.4), ease((s-.9)/.8))}
     return name, index, early.get(name, (0.,)*5)
 
 
 # --- drawing ----------------------------------------------------------------------------------------------------------
 class Film:
-    def __init__(self, shape, work):
-        self.shape, self.data = shape, dict(np.load(work/f'{shape}.npz'))
+    def __init__(self, kind, shape, work):
+        self.kind, self.arms, self.shape, self.data = kind, FILMS[kind], shape, dict(np.load(work/f'{shape}.npz'))
         self.facts = json.loads((work/'facts.json').read_text())[shape]
         self.sites = [a for a, _ in self.facts['A']['stations'][:3]]     # the start only; every later position belongs to one side
         count = len(self.facts['A']['states'])
         # Both sides always share the scale of the close-up. It is as wide as the largest gap still to come on either side needs.
         steps = (2, 3, 5, 10, 15, 20, 30, 40, 60, 80, 120)
-        far = [max(self.facts[a]['states'][k]['largest'] for a in ARMS) for k in range(count)]
+        far = [max(self.facts[a]['states'][k]['largest'] for a in self.arms) for k in range(count)]
         self.window = [next(v for v in steps if v >= 1.08*max(far[k:])) for k in range(count)]
-        self.most = 1.05*max(self.data[f'{a}_{k}_orders'].max() for a in ARMS for k in range(count))
-        self.still = {(a, k): np.array_equal(self.data[f'{a}_{k}_outline'], self.data[f'{a}_{k-1}_outline']) for a in ARMS for k in range(1, count)}
+        self.most = 1.05*max(self.data[f'{a}_{k}_orders'].max() for a in self.arms for k in range(count))
+        self.still = {(a, k): np.array_equal(self.data[f'{a}_{k}_outline'], self.data[f'{a}_{k-1}_outline']) for a in self.arms for k in range(1, count)}
 
 
 def heading(film, scene, k, p):
     """Title and the line under it."""
-    name, both = NAMES[film.shape], {a: film.facts[a] for a in ARMS}
+    name, both, (_, right) = NAMES[film.shape], film.facts, film.arms
+    crossed, other = film.kind == 'crossed', ARMS[right].lower()
     word = lambda a, j: 'passes' if both[a]['stages'][j]['passes'] else 'fails'
     area = lambda a, j: f"{both[a]['states'][j+2]['area']:.1f}%"
-    told = lambda j: f"Data check: paired {word('A', j)}, mixed {word('C', j)}. Area error: {area('A', j)} against {area('C', j)}."
+    told = lambda j: f"Data check: paired {word('A', j)}, {other} {word(right, j)}. Area error: {area('A', j)} against {area(right, j)}."
     if scene == 'sites':
-        return f'{name}: the same three pairs to start', 'Both sides start with pairs at 0°, 120° and 240°, transmitter and receiver at one spot. Every later pair is chosen by each fit for itself.'
+        return f'{name}: the same three sites to start', 'Each site, at 0°, 120° and 240°, holds a transmitter and a receiver. Every later pair is chosen by each fit for itself.'
     if scene == 'fire':
-        return f'{name}: transmitter {k} sends', f'Left: only receiver {k}, of the same pair, listens. Right: receivers 1, 2 and 3 all listen.'
+        return f'{name}: transmitter {k} sends', (f'Left: only receiver {k}, at the same site, listens. Right: only receiver {k%3+1}, at the next site, listens.' if crossed else
+                                                 f'Left: only receiver {k}, at the same site, listens. Right: receivers 1, 2 and 3 all listen.')
     if scene == 'count':
-        return f'{name}: 3 links against 9', 'The six extra links join two different pairs, once in each direction: 1 to 2, and also 2 to 1.'
+        if crossed:
+            return f'{name}: 3 links on each side', 'The same number of readings, from different paths. Left: out and back to one site. Right: from each site to the next.'
+        return f'{name}: 3 links against 9', 'The six extra links join two different sites, once in each direction: 1 to 2, and also 2 to 1.'
     if scene == 'start':
         return f'{name}: one start', 'Each side starts once, from the same centred 65 mm circle with contrast 2.'
     if scene == 'warm':
@@ -263,16 +286,17 @@ def heading(film, scene, k, p):
     if scene == 'choose':
         title = f'{name}: each fit chooses its pair {k}'
         if p[1] == 0:
-            return title, 'No new reading yet. From its own outline, each side scores every pair of angles: how much would the new links shrink the doubt?'
-        return title, f"Each side takes its own best score. Left: {words(both['A']['picks'][str(k)]['pair'])}. Right: {words(both['C']['picks'][str(k)]['pair'])}."
+            return title, 'No new reading yet. From its own outline, each side scores every pair of angles: how much would the new link'+('' if crossed else 's')+' shrink the doubt?'
+        return title, f"Each side takes its own best score. Left: {words(both['A']['picks'][str(k)]['pair'])}. Right: {words(both[right]['picks'][str(k)]['pair'])}."
     if scene == 'pair':
         title = f'{name}: adding pair {k}'
         if p[4] >= .5:
             return title, told(k+1)
-        return title, (f'Now the readings. Transmitter {k} sends. Left: only receiver {k} listens. Right: all {k} receivers listen.' if p[2] == 0 else
+        return title, (f'Now the reading. On each side, transmitter {k} sends and only receiver {k} listens.' if crossed and p[3] == 0 else
+                       f'Now the readings. Transmitter {k} sends. Left: only receiver {k} listens. Right: all {k} receivers listen.' if p[2] == 0 else
                        f'Right only: transmitters 1 to {k-1} send again, one at a time, so that receiver {k} hears them too.' if p[3] == 0 else
                        'Go on from the outline on screen, with no restart. All five frequencies and all 28 numbers stay in use.')
-    return f'{name}: after six pairs', f'Three shared pairs, then three that each fit chose for itself. {told(7)}'
+    return f'{name}: after six pairs', f'Three shared sites, then three pairs that each fit chose for itself. {told(7)}'
 
 
 def frame(figure, film, state):
@@ -285,7 +309,7 @@ def frame(figure, film, state):
     say(28, 956, title, 30, fontweight='bold')
     say(28, 925, line, 20, color=MUTED)
     say(1572, 958, 'one noise draw'+(', star is left unranked' if film.shape == 'star' else ''), 17, color=MUTED, ha='right')
-    for arm, left in zip(ARMS, (0, WIDE//2)):
+    for arm, left in zip(film.arms, (0, WIDE//2)):
         half = Half(film, arm, left, state, place, say, plt)
         half.ring()
         half.scores() if half.choice else half.matrix()
@@ -301,7 +325,7 @@ def frame(figure, film, state):
     items = [('fitted shape', 146, line(color=AMBER, lw=3.5)), ('true shape', 136, line(color=INK, lw=1.8, ls=(0, (3, 2)))),
              ('missing or added area', 226, line(color=WAS, lw=11, solid_capstyle='butt')), ('transmitter', 134, dot('o', ms=10, color=ORANGE)),
              ('receiver', 112, dot('s', ms=9, color=GREEN))]
-    items += ([('two trial shapes, also scored', 292, line(color=VIOLET, lw=1.8)), ('pair already measured', 220, dot('o', ms=7, color=SURFACE, mec=INK, mew=1.2)),
+    items += ([('two trial shapes, also scored', 292, line(color=VIOLET, lw=1.8)), ('link already measured' if film.kind == 'crossed' else 'pair already measured', 220, dot('o', ms=7, color=SURFACE, mec=INK, mew=1.2)),
                ('chosen pair', 0, lambda x: [key.plot([x+13], [15], 'o', ms=11, color='none', mec=c, mew=w) for c, w in ((INK, 4), ('white', 1.8))])] if scene == 'choose' else
               [('link within a pair', 188, dot('s', ms=11, color=SAME)), ('link between two pairs', 238, dot('s', ms=11, color=BLUE)),
                ('misfit at start, end of a stage', 0, lambda x: key.plot([x+4, x+22], [15, 15], 'o', ms=8, color=SURFACE, mec=NOW, mew=1.6) and key.plot([x+22], [15], 'o', ms=8, color=NOW))])
@@ -328,7 +352,7 @@ class Half(V.Half):
     def sending(self):
         """The transmitter that sends now, the receivers that listen, and how far the wave has come."""
         if self.scene == 'pair' and 0 < self.p[2] < 1:                   # on the left nobody listens to the older ones again, so they do not send
-            if self.arm == 'A':
+            if self.arm != 'C':
                 return None
             old = self.index-1
             t = min(int(self.p[2]*old), old-1)
@@ -338,9 +362,10 @@ class Half(V.Half):
     def ring(self):
         import shapely.affinity
         left, say, plt, data = self.left, self.say, self.plt, self.data
-        paired = self.arm == 'A'
+        about = dict(A=(144, 'each receiver hears only its own transmitter'), C=(136, 'every receiver hears every transmitter'),
+                     X=(162, 'the first three receivers hear another site'))[self.arm]
         say(left+28, 878, ARMS[self.arm], 28, fontweight='bold')
-        say(left+(144 if paired else 136), 878, 'each receiver hears only its own transmitter' if paired else 'every receiver hears every transmitter', 18, color=MUTED)
+        say(left+about[0], 878, about[1], 18, color=MUTED)
         ax = self.place(left+20, 494, 384, 384)
         ax.axis('off'), ax.set_aspect('equal'), ax.set_xlim(-V.REACH, V.REACH), ax.set_ylim(-V.REACH, V.REACH)
         ax.add_patch(plt.Circle((0, 0), V.RING, fill=False, ec=SPINE, lw=1.6, zorder=1))
@@ -411,6 +436,15 @@ class Half(V.Half):
             move = -side if apart((self.stations[t][0], self.stations[r][1])) < 6 else 0
             self.arrow(ax, aim+.07*(b-aim)+move, aim+max(.09, back*.93)*(b-aim)+move, GREEN, fade, 3.4, size=17)
 
+    def misfit(self):
+        """Activity 22's panel. A stage that ends below the chart gets an arrow at its lower edge."""
+        super().misfit()
+        ax, now = self.plt.gcf().axes[-1], self.new-1
+        for j, stage in enumerate(self.facts['stages'], 1):
+            end = 1 if j < now or self.scene == 'end' else max(0, 2*self.p[4]-1) if j == now else 0
+            if stage['end'] < ax.get_ylim()[0] and end > 0:
+                ax.plot(j, 1.22*ax.get_ylim()[0], 'v', ms=8, color=NOW, alpha=end, zorder=5)
+
     def scores(self):
         """The saved score of every transmitter and receiver angle, 10 degrees apart, and the pair taken after refining between them."""
         from matplotlib.colors import LinearSegmentedColormap
@@ -426,7 +460,7 @@ class Half(V.Half):
         for side, spine in ax.spines.items():
             spine.set(color=SPINE, visible=side in ('left', 'bottom'))
         wrap = lambda a: (a+5) % 360-5
-        for tx, rx in self.stations[:n-1]:
+        for tx, rx in self.facts['measured'][:n-1]:
             ax.plot(wrap(tx), wrap(rx), 'o', ms=7, color=SURFACE, mec=INK, mew=1.2, zorder=3, clip_on=False)
         if picked > 0:
             tx, rx = map(wrap, pick['pair'])
@@ -471,19 +505,19 @@ def draw(job):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    shape, frames, path, work, still = job
-    film, last, picture = Film(shape, work), None, None
+    kind, shape, frames, path, work, still = job
+    film, last, picture = Film(kind, shape, work), None, None
     figure = plt.figure(figsize=(WIDE/100, HIGH/100), dpi=DPI, facecolor=SURFACE)
     pipe = None if still else subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{WIDE*DPI//100}x{HIGH*DPI//100}', '-r', str(FPS), '-i', '-',
                                                 '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-threads', '1', '-pix_fmt', 'yuv420p', str(path)], stdin=subprocess.PIPE)
     for k in frames:
-        state = moment(k/FPS)
+        state = moment(kind, k/FPS)
         if state != last:
             frame(figure, film, state)
             figure.canvas.draw()
             last, picture = state, np.asarray(figure.canvas.buffer_rgba()).tobytes()
         if still:
-            figure.savefig(path/f'{shape}_{k/FPS:04.1f}.png', facecolor=SURFACE)
+            figure.savefig(path/f'{kind}_{shape}_{k/FPS:04.1f}.png', facecolor=SURFACE)
         else:
             pipe.stdin.write(picture)
     if pipe:
@@ -493,28 +527,29 @@ def draw(job):
     return path
 
 
-def render(work, out, shapes, stills, workers):
+def render(work, out, films, shapes, stills, workers):
     if stills:
         with ProcessPoolExecutor(workers) as pool:
-            list(pool.map(draw, [(s, [round(t*FPS)], work, work, True) for s in shapes for t in stills]))
+            list(pool.map(draw, [(f, s, [round(t*FPS)], work, work, True) for f in films for s in shapes for t in stills]))
         return
-    pieces = np.array_split(np.arange(round(LENGTH*FPS)), max(6, workers))
-    jobs = [(s, piece.tolist(), work/f'{s}_{k:02d}.mp4', work, False) for s in shapes for k, piece in enumerate(pieces)]
+    jobs = [(f, s, piece.tolist(), work/f'{f}_{s}_{k:02d}.mp4', work, False) for f in films for s in shapes
+            for k, piece in enumerate(np.array_split(np.arange(round(STARTS[f][-1]*FPS)), 12))]
     with ProcessPoolExecutor(workers) as pool:
-        done = list(pool.map(draw, jobs))
+        done = list(pool.map(draw, jobs, chunksize=1))
     (out/'video').mkdir(parents=True, exist_ok=True)
 
-    def join(s):                                                         # join the parts, compress once more, and take the poster from the film
-        listing, film = work/f'{s}.txt', out/'video'/f'own_pairs_{s}.mp4'
-        listing.write_text(''.join(f"file '{Path(p).resolve()}'\n" for p, job in zip(done, jobs) if job[0] == s))
+    def join(job):                                                       # join the parts, compress once more, and take the poster from the film
+        f, s = job
+        listing, film = work/f'{f}_{s}.txt', out/'video'/f'{f}_{s}.mp4'
+        listing.write_text(''.join(f"file '{Path(p).resolve()}'\n" for p, job in zip(done, jobs) if job[:2] == (f, s)))
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(listing), '-c:v', 'libx264', '-crf', '23',
-                        '-preset', 'slow', '-tune', 'animation', '-g', '120', '-threads', '8', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(film)], check=True)
-        chosen = STARTS[SCENES.index(('choose', 4, 5.6))]+4.6
+                        '-preset', 'slow', '-tune', 'animation', '-g', '120', '-threads', '5', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(film)], check=True)
+        chosen = STARTS[f][[x[:2] for x in SCENES[f]].index(('choose', 4))]+3.6
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(chosen), '-i', str(film), '-frames:v', '1', '-vf', 'scale=1600:-2:flags=lanczos', '-q:v', '3',
-                        str(out/'video'/f'{s}.jpg')], check=True)
+                        str(out/'video'/f'{f}_{s}.jpg')], check=True)
 
-    with ThreadPoolExecutor(2) as pool:
-        list(pool.map(join, shapes))
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(join, [(f, s) for f in films for s in shapes]))
 
 
 if __name__ == '__main__':
@@ -523,6 +558,7 @@ if __name__ == '__main__':
     parser.add_argument('--work', type=Path, required=True, help='a folder for the prepared states, the parts and the stills')
     parser.add_argument('--out', type=Path)
     parser.add_argument('--shapes', nargs='+', choices=tuple(NAMES), default=tuple(NAMES))
+    parser.add_argument('--films', nargs='+', choices=tuple(FILMS), default=tuple(FILMS))
     parser.add_argument('--stills', nargs='*', type=float)
     parser.add_argument('--workers', type=int, default=4)
     args = parser.parse_args()
@@ -531,4 +567,4 @@ if __name__ == '__main__':
     elif args.what == 'page':
         page(args.work, args.out or args.work)
     else:
-        render(args.work, args.out or args.work, args.shapes, args.stills, args.workers)
+        render(args.work, args.out or args.work, args.films, args.shapes, args.stills, args.workers)
