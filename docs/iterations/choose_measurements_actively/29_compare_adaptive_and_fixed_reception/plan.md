@@ -119,3 +119,57 @@ exists. It has no farthest fallback. Hold R pending clarification.
 This launch runs only X and F using the command above. The checks
 read truth only after each measured fit and never return scores to
 the picker. File hashes include the solver modules and each output.
+
+## Confirmed R design before its launch
+
+After comparing the report with the sibling repository, the user asked
+“shall we start with circle then from there compute 24 candidates?”
+and left the smaller choices to me. Use the **local sample rule** from
+`active-em-sensing` at `d7ce3e8` (`uncertainty/compatible.py`,
+`examples/rank_pairs.py` and `design.py`). This resolves the hold above.
+There is one centred fit per shape. The 24 candidates are alternative
+states around the current fitted answer, never starts for new inversions.
+No sample replaces the main fit. They do not demonstrate separate minima.
+
+- R uses exactly X’s crossed readings at three and the same solver,
+  physical constraints, prior widths, five frequencies and stopping
+  rules. Assert identical initial data and all five initial fitted
+  stages. Make its own decisions after three, four and five links.
+- At each decision use the sibling defaults of 12 Gaussian directions
+  and their negatives, seed 20261221, in the current fit’s regularised
+  Gauss–Newton metric. Use the 28 physical coordinates and log material.
+  Scale both signs together into legal geometry, then shorten each ray
+  using its linear prediction and up to three direct checks. Compare
+  each link’s five complex readings as one trace. Allow an increase
+  of at most the mean original squared residual per link on any link.
+  Save all attempts. Check geometry at 16,384 points as well.
+- Also require the main fit and selected sample to pass the 95% data
+  check at both modal resolutions. Use the largest symmetric difference
+  in area from the centre among verified samples (512-point polygons,
+  above 0.000001 mm² to ignore numerical equality). This local distinction
+  is separate from the report’s test for competing solutions. Stop if
+  no eligible pair of states exists. No farthest fallback.
+- Predict the difference at each proposed new link. Use the fitted
+  centre’s Jacobian for both old and new observations. Append the
+  inverse prior widths from X to the whitened old rows. Score the
+  squared residual after a linear least-squares compensation as in the
+  sibling’s profiled gap. Use the same 36 by 36 ordered grid, seeds and
+  continuous BFGS refinements as X. No future reading enters this choice.
+  Verify each winning score separately. Two R fits, at most six choices
+  and 144 proposals with up to three checks each. No full refits of
+  candidate states. Preserve X and F, including their hashes.
+
+For the visualiser, `picks/*_R.json` has `decision` (rival or stop),
+`reason`, `rule`, `settings`, `main_passed`, `pool` (24 entries),
+`counts` (run, passing, distinct), `rival` (zero-based pool index or
+null), `rival_q`, `grid_sites`, `grid_gains`, `pair`, `gain`,
+`refinements` and `links_added`. Each entry includes `q`, `misfit`,
+`fine_misfit`, `limit`, `valid`, `simple`, `passed` (all checks),
+`distance` (mm²), `distinct`, `source` and `attempts`. The key
+“rival” here means a verified local sample only. Name it as such on
+the page. Use the same environment as above.
+
+```bash
+python -m unittest experiments.choose_next_pair.test_sample_reception
+python -m experiments.choose_next_pair.sample_reception --out "$out"
+```
