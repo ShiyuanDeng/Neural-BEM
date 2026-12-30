@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Active EM rule against our rule</title>
+<meta name="claude:search" content="Explainer with two side-by-side films of a star and a C shape. Both fits start from the same circle and the same three crossed sensor links, then add one link at a time. Left: the Active EM sensing rule, which compares the fit with one of 24 shapes sampled around it. Right: a rule that asks which link shrinks the doubt most. Score maps, chosen sensors, misfit and area error at every step.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111417);--ink:light-dark(#0b0b0b,#f1f2f3);--soft:light-dark(#52514e,#b3b7bc);--line:light-dark(#d9d8d3,#33383e);--blue:light-dark(#2a78d6,#6aa9f0);--pink:light-dark(#d6246e,#f0689c);--amber:light-dark(#eda100,#f2b430);--pale:light-dark(#e6effa,#18222e);--deep:light-dark(#0a2f63,#0c2747);--pass:light-dark(#0f7a54,#4cc79a);--fail:light-dark(#b3261e,#ff8a80);--empty:light-dark(#e3e6ea,#2a3036)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.film{--w:min(100vw - 32px,max(1100px,(100vh - 150px)*1.6),1760px);width:var(--w);margin:0 0 0 calc((100% - var(--w))/2)}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700;max-width:22ch}h2{font-size:clamp(26px,3vw,36px);max-width:26ch}h3{font-size:20px;line-height:1.25}
+p{margin:0;max-width:68ch}.lead{font-size:18px;margin:14px 0 24px}.soft{color:var(--soft)}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stage{display:grid;gap:22px;margin-top:14px}
+video{display:block;width:100%;aspect-ratio:8/5;background:#fcfcfb;border-radius:6px;cursor:pointer}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.steps button{padding:0 4px}
+label{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:15px}input{width:20px;height:20px;accent-color:var(--blue)}
+#why,#facts{display:grid;gap:12px;align-content:start}
+.play{display:flex;gap:10px;align-items:center;margin-top:8px}.play button{flex:none}#play{min-width:78px}#clock{font-variant-numeric:tabular-nums;font-size:14px}input[type=range]{flex:1;height:44px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top}th{font-weight:600}thead th{border:0}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+.deep{background:var(--deep);color:#fff}.deep ol{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:26px 34px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.deep li p{margin-top:8px;color:#dbe7f6}
+.two{display:grid;gap:36px 56px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));margin-top:22px}.two>div{display:grid;gap:12px;align-content:start}
+.pale{background:var(--pale)}ul{margin:0;padding-left:20px;display:grid;gap:9px;max-width:70ch}code{font-size:14px;overflow-wrap:anywhere}
+.bars{display:grid;gap:5px}.bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.bar span{display:flex;align-items:center;gap:8px;font-weight:600}.bar i{height:18px;border-radius:0 4px 4px 0}.bars b{margin-top:8px}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px}.v{grid-column:1/3}}
+@media(max-width:600px){button{padding:0 11px}.steps{grid-template-columns:repeat(12,minmax(0,1fr))}.steps button{font-size:13.5px;grid-column:span 3}.steps button:nth-child(n+5){grid-column:span 4}table{font-size:14px}.bar{grid-template-columns:118px minmax(0,1fr)}}
+</style></head><body>
+
+<section class="band">
+<h1>Two rules choose the next sensors from the same start</h1>
+<p class="lead">Both fits begin with the same circle and the same three crossed links, 1→2, 2→3 and 3→1. Up to there they are one and the same fit. Then each rule places three more pairs, one link at a time. <b>Active EM rule:</b> take the fit and a nearby shape that also matches the readings. Measure where the two would differ most. <b>Our rule:</b> measure where a new link would shrink the doubt left in the fit most.</p>
+<div class="row" id="shapes" role="group" aria-label="Shape"></div>
+<div class="stage">
+<div class="v film">
+<video id="film" playsinline muted preload="auto" aria-label="Side by side film of two rules that choose the next sensor pairs from the same start"></video>
+<div class="play"><button id="play">Play</button><input type="range" id="scrub" min="0" max="58" step="0.05" value="0" aria-label="Position in the film"><span id="clock">0:00</span><button id="full">Full screen</button></div>
+<div class="steps" id="steps" role="group" aria-label="Step in the film"></div>
+<div class="row" style="justify-content:space-between"><label><input type="checkbox" id="hold"> Stop after each step</label><span class="soft" style="font-size:14px" id="long"></span></div>
+</div>
+<div id="why"></div>
+<div id="facts"></div>
+</div>
+</section>
+
+<section class="band deep">
+<h2>Same fit, same readings, another question</h2>
+<ol>
+<li><h3>Start the same</h3><p>One centred circle, 65 mm in radius, contrast 2. Three crossed links, noise included. Five frequencies come in one by one, and the fit may use 6, 12, 16, 22 and then all 28 numbers of the outline and material.</p></li>
+<li><h3>Active EM: sample 24 shapes</h3><p>They lie around the fit, in 12 random directions and their opposites. A shape counts only if it still matches every reading and passes the data check. The one whose area differs most from the fit is kept.</p></li>
+<li><h3>Active EM: where do they differ?</h3><p>For every pair of angles, the rule predicts how far apart the two shapes’ readings would be, after the fit has bent as far as it can to hide the gap. The largest gap left wins.</p></li>
+<li><h3>Ours: what shrinks the doubt?</h3><p>For every pair of angles, the rule works out how much a new link would narrow what the fit still leaves open in outline and material. The best score wins.</p></li>
+</ol>
+</section>
+
+<section class="band">
+<h2>Both rules end close together</h2>
+<div class="two">
+<div><h3>C shape: Active EM is closer sooner, ours ends closer</h3><p id="cwords"></p><table><thead><tr><th>C shape</th><th>Active EM rule</th><th>Our rule</th></tr></thead><tbody id="careas"></tbody></table></div>
+<div><h3>Star: ours is closer sooner, the end is nearly level</h3><p id="starwords"></p><table><thead><tr><th>Star</th><th>Active EM rule</th><th>Our rule</th></tr></thead><tbody id="stareas"></tbody></table></div>
+</div>
+<p class="soft" style="margin-top:20px">Area error is missing plus added area, divided by the true area. Passes or fails is the data check. Every row compares equal numbers of links, and the first row is one and the same fit.</p>
+</section>
+
+<section class="band pale">
+<h2>Where each rule put its pairs</h2>
+<div class="two">
+<div><p id="placewords"></p></div>
+<div><table><thead><tr><th>Transmitter → receiver</th><th>Active EM rule</th><th>Our rule</th></tr></thead><tbody id="places"></tbody></table>
+<h3 style="margin-top:14px">The shape that the Active EM rule compared</h3><table><thead><tr><th></th><th>Usable samples</th><th>Missing plus added area</th><th>Largest score</th></tr></thead><tbody id="samples"></tbody></table></div>
+</div>
+</section>
+
+<section class="band">
+<h2>How to read the panels</h2>
+<div class="two">
+<div><ul>
+<li><b>Score map.</b> Transmitter angle across, receiver angle up, in steps of 10°. Darker is better. Small circles are links already measured. The search then refines the angles between those steps, so the chosen pair can lie off the grid. Each map has its own scale, and the two rules score different things, so their numbers cannot be compared.</li>
+<li><b>Purple outlines.</b> On the left, the one sampled shape that is compared with the fit. On the right, the two trial shapes that share our score with the fit.</li>
+<li><b>Link matrix.</b> Pink cells are links within a pair and blue cells are links between two pairs.</li>
+<li><b>Gap to the true outline.</b> A close-up where the fit is furthest off, in true proportions. The plot below it follows the whole outline and shows how far the true one lies outside (+) or inside (−). Both sides always share one scale.</li>
+<li><b>Misfit per value.</b> The hollow dot is the misfit when a stage starts, with its new readings. The filled dot is where the stage ends. A green dot passes the data check and a red cross fails it. The dashed line at 1.21 only lets one of the first four stages stop early.</li>
+<li><b>Outline detail.</b> Each row is one wave pattern in the outline, from coarse to fine, and uses two of the 28 numbers. The other four are the centre, the radius and the material. An empty row is still held at zero.</li>
+</ul></div>
+<div><h3>What the films do not show</h3><ul>
+<li><b>No winner.</b> The readings are simulated, with one start, two shapes and one noise draw.</li>
+<li><b>A sample is not a rival solution.</b> The 24 shapes lie close to the fit. They show doubt around one answer. They cannot show that a quite different shape would match the readings as well.</li>
+<li><b>This is the rule as its code has it.</b> It follows the <code>active-em-sensing</code> repository, moved to these shapes, sensors and solver. The written report on Active EM sensing asks for separate fits from many starts instead. That was not run.</li>
+<li><b>The rules never see the true outline.</b> It is drawn so that you can judge the fit.</li>
+<li><b>No steps between stages.</b> Each side has ten saved outlines. One fades out before the next fades in. Nothing in between was made up.</li>
+<li><b>Two kinds of nearby shape.</b> Every sampled shape on the left passes the data check. Our two trial shapes are stepped further out, and at five of our six choices neither passes. So the two rules do not judge the same doubt.</li>
+<li><b>Some fits stopped at their step limit.</b> The star with three links, on both sides, and the left star with four links stopped after 120 steps. They pass the data check all the same.</li>
+</ul></div>
+</div>
+<details style="margin-top:30px"><summary style="cursor:pointer;min-height:44px;font-weight:600">Where the numbers come from</summary>
+<ul style="margin-top:6px"><li>Fits: <code>results/active_sensing/2026-12-30_compare_adaptive_and_fixed_reception</code>, arms R and X, draw index 2, with the modal Müller and slider solver</li><li>Left rule: <code>active-em-sensing</code> at <code>d7ce3e8</code>, adapted in <code>experiments/choose_next_pair/sample_reception.py</code></li><li>Written results: activity 29 for the fits and activity 30 for these films, in <code>docs/iterations/choose_measurements_actively</code></li><li>Script for the films and these numbers: <code>experiments/choose_next_pair/video_against_crossed.py</code></li><li>The right side is the same fit as on the page “Six fixed pairs against our rule”.</li></ul></details>
+</section>
+
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),N={star:'Star',c_shape:'C shape'},D=DATA.film;
+const at=(n,i)=>DATA.times.scenes.find(s=>s[0]===n&&s[1]===i)[2],T=[0,at('start',0),at('stage',1),at('choose',4),at('choose',5),at('choose',6),at('end',0)];
+const L=['Links','Start','Frequencies','Pair 4','Pair 5','Pair 6','End'],film=$('film');
+let shape='star',step=-1,held=-1,want=null,go2=false;const clip={};
+const seek=t=>{if(film.readyState>0)film.currentTime=t;else want=t};
+film.addEventListener('loadedmetadata',()=>{if(want!==null){film.currentTime=want;want=null}if(go2){go2=false;film.play().catch(()=>{})}});
+const start=()=>{if(film.readyState>0)film.play().catch(()=>{});else go2=true};
+const toggle=()=>{film.paused?start():film.pause()};
+$('play').onclick=toggle;film.onclick=()=>{if(!film.controls)toggle()};
+film.onplay=film.onpause=()=>{$('play').textContent=film.paused?'Play':'Pause'};
+$('scrub').oninput=e=>{seek(+e.target.value);film.pause()};
+$('full').onclick=()=>{const f=film.requestFullscreen||film.webkitEnterFullscreen;try{f?.call(film)?.catch?.(()=>{})}catch{}};
+document.addEventListener('fullscreenchange',()=>{film.controls=document.fullscreenElement===film});
+const clock=()=>{const t=film.currentTime;$('scrub').value=t;$('clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+film.addEventListener('timeupdate',clock);film.addEventListener('seeked',clock);
+$('shapes').innerHTML=Object.keys(N).map(s=>`<button id="s-${s}" data-s="${s}">${N[s]}</button>`).join('');
+$('steps').innerHTML=L.map((l,i)=>`<button id="t-${i}" data-t="${i}">${l}</button>`).join('');
+$('scrub').max=DATA.times.length;$('long').textContent=`${Math.round(DATA.times.length)} seconds, no sound`;
+
+const e1=v=>v.toFixed(1)+'%',m2=v=>v<.01?'&lt;0.01':v.toFixed(2),check=p=>p?'<span class="pass">passes</span>':'<span class="fail">fails</span>';
+const table=(rows,first='')=>`<table><thead><tr><th>${first}</th><th>Active EM rule</th><th>Our rule</th></tr></thead><tbody>${rows.map(([h,a,b])=>`<tr><th>${h}</th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`;
+const deg=v=>Math.round(v)%360+'°',place=p=>p.gap<.5?`${deg(p.pair[0])}, one spot`:`${deg(p.pair[0])} → ${deg(p.pair[1])}`;
+const spots=p=>p.gap<.5?`both sensors at ${deg(p.pair[0])}`:`its transmitter at ${deg(p.pair[0])} and its receiver at ${deg(p.pair[1])}`;
+const FREE=[6,12,16,22,28],GHZ=['0.4','0.6','0.8','1.0','1.2'];
+const both=f=>['R','X'].map(a=>f(D[shape][a]));
+const area=(f,n)=>e1(f.states[n+3].area),pass=(f,n)=>f.stages[n+1].passes;
+function words(){
+ const R=D[shape].R,X=D[shape].X;
+ if(step===0)return['The same three crossed links','<p>Three transmitters send one at a time. On both sides, only the receiver at the next site listens: 1→2, 2→3 and 3→1. The readings are the same, noise included.</p><p>In the link matrix, blue cells are links between two pairs. Links within a pair, in pink, come later.</p>'];
+ if(step===1)return['One start, one fit','<p>Both sides begin at the same circle. The warm-up uses only 0.4 GHz and moves only the centre, the radius and the material. The two sides cannot differ yet.</p>'];
+ if(step===2){const b=X.stages[4];return['Still one and the same fit',`<p>Five frequencies come in one by one, and more numbers are set free each time. With all 28 numbers, the fit ends at ${m2(b.end)} misfit per value and ${b.passes?'passes':'fails'} the data check. The area error is ${e1(X.states[6].area)}.</p><p><b>From here on the two rules decide for themselves.</b></p>`]}
+ if(step===6)return[`After six pairs: ${area(R,6)} and ${area(X,6)}`,'<p>Both sides started from the same fit and added three links each. Only the rule differs.</p><p>This is one noise draw, so the difference is not a ranking.</p>'];
+ const n=step+1,j=step+2,p=R.picks[n],q=X.picks[n];
+ return[`Each rule chooses its pair ${n}`,`<p><b>Active EM rule:</b> ${p.usable} of its 24 sampled shapes still fit. The one used has ${p.share.toFixed(1)}% of missing plus added area against the fit. The two would differ most with ${spots(p)}.</p><p><b>Our rule:</b> the doubt shrinks most with ${spots(q)}.</p><p>Neither has seen a new reading yet. Then each side gains one link: transmitter ${n} is heard by receiver ${n} only.</p>`+(['R','X'].map(a=>D[shape][a].stages[j].iterations===0?`<p>With the new reading, the ${a==='R'?'left':'right'} fit finds no better step, so its outline does not move.</p>`:'').join(''))]}
+function facts(){
+ if(step===0)return table([3,4,5,6].map(n=>[n===3?'At the start':`With pair ${n}`,...both(()=>`${n} links, ${10*n} values`)]),'Readings in use');
+ if(step===1)return table([['Circle, area error',...both(f=>e1(f.states[0].area))],['After the warm-up',...both(f=>e1(f.states[1].area))],['Contrast (true 4.00)',...both(f=>`${m2(f.states[0].contrast)} → ${m2(f.states[1].contrast)}`)],['Iterations',...both(f=>f.states[1].iterations)]]);
+ if(step===2)return table(GHZ.map((g,i)=>[`${g} GHz, ${FREE[i]} numbers`,...both(f=>{const s=f.stages[i];return `${m2(s.start)} → ${m2(s.end)}${s.passes===null?'':', '+check(s.passes)}`})]),'Misfit per value')+'<p class="soft">The start of a stage includes its new frequency.</p>';
+ if(step===6)return table([3,4,5,6].map(n=>[`${n} pairs`,...both(f=>`${area(f,n)}, ${check(pass(f,n))}`)]).concat([['Contrast (true 4.00)',...both(f=>m2(f.states[9].contrast))],['Largest gap',...both(f=>`${f.states[9].largest.toFixed(1)} mm`)]]),'Area error, data check');
+ const n=step+1,j=step+2;
+ return table([['Chosen, transmitter → receiver',...both(f=>place(f.picks[n]))],['Links',n,n],['Misfit per value',...both(f=>`${m2(f.stages[j].start)} → ${m2(f.stages[j].end)}`)],['Data check',...both(f=>`at most ${m2(f.stages[j].limit)}: ${check(f.stages[j].passes)}`)],['Iterations',...both(f=>f.stages[j].iterations)],['How it ended',...both(f=>f.stages[j].stop)],['Area error',...both(f=>`${area(f,n-1)} → ${area(f,n)}`)]])}
+function show(i){if(i===step)return;step=i;held=-1;for(const b of $('steps').children)b.setAttribute('aria-pressed',+b.dataset.t===i);const[h,p]=words();$('why').innerHTML=`<h3>${h}</h3>${p}`;$('facts').innerHTML=facts()}
+function load(s){shape=s;for(const b of $('shapes').children)b.setAttribute('aria-pressed',b.dataset.s===s);
+ const from=step<0?0:T[step],on=!film.paused,url=`video/${s}.mp4`;film.poster=`video/${s}.jpg`;film.removeAttribute('src');film.load();want=from?from+.05:null;
+ const use=u=>{if(shape===s){film.src=u;if(on)film.play().catch(()=>{})}};
+ clip[s]?use(clip[s]):location.protocol==='file:'?use(url):fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>use(clip[s]=URL.createObjectURL(new Blob([b],{type:'video/mp4'})))).catch(()=>use(url));
+ const i=step<0?0:step;step=-1;show(i)}
+$('shapes').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.s)};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.t;held=-1;seek(T[i]+.05);show(i);start()};
+film.addEventListener('timeupdate',()=>{const t=film.currentTime;if(want!==null||film.paused&&t===0)return;let i=T.findLastIndex(v=>t>=v);if(i<0)i=0;
+ if($('hold').checked&&!film.paused&&i===step+1&&held!==step){held=step;film.pause();return}
+ show(i)});
+
+
+const row=(h,...c)=>`<tr><th>${h}</th>${c.map(v=>`<td>${v}</td>`).join('')}</tr>`;
+for(const[s,i]of[['c_shape','careas'],['star','stareas']])$(i).innerHTML=[3,4,5,6].map(n=>row(`${n} pairs`,...['R','X'].map(a=>`${area(D[s][a],n)}, ${check(pass(D[s][a],n))}`))).join('');
+$('places').innerHTML=Object.keys(N).map(s=>[4,5,6].map(n=>row(`${N[s]}, pair ${n}`,...['R','X'].map(a=>place(D[s][a].picks[n])))).join('')).join('');
+$('samples').innerHTML=Object.keys(N).map(s=>[4,5,6].map(n=>{const p=D[s].R.picks[n];return row(`${N[s]}, pair ${n}`,`${p.usable} of 24`,`${p.share.toFixed(1)}%`,m2(p.gain))}).join('')).join('');
+{const c=D.c_shape,t=D.star,go=f=>`${area(f,3)}, ${area(f,4)}, ${area(f,5)} and ${area(f,6)}`;
+$('cwords').textContent=`From three to six pairs, the area error is ${go(c.R)} with the Active EM rule and ${go(c.X)} with ours. The last pair made the Active EM fit slightly worse.`;
+$('starwords').textContent=`From three to six pairs, the area error is ${go(t.R)} with the Active EM rule and ${go(t.X)} with ours. Both fits pass at every count, so neither search got stuck here.`;
+$('placewords').textContent=`Each rule was free to put the transmitter and the receiver at two different angles. Ours chose one spot all six times. The Active EM rule did so five times. For the sixth pair on the star, it put them ${Math.round(t.R.picks[6].gap)}° apart: transmitter at ${deg(t.R.picks[6].pair[0])}, receiver at ${deg(t.R.picks[6].pair[1])}.`}
+load('star');
+}</script></body></html>
