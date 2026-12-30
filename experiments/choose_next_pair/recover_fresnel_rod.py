@@ -1,4 +1,7 @@
 """Activity 41. Isolate the measured rod replay from the frozen activity 38 code."""
+from dataclasses import replace
+from time import perf_counter
+from types import SimpleNamespace
 from importlib.util import module_from_spec
 from pathlib import Path
 import sys
@@ -92,10 +95,123 @@ def diagnose():
               'loss_2', 'loss_all', 'phase_spread')]+row['log_radius_material_cosines'], 5))
 
 
+
+class EarlyWarmup(original.D._Warmup):
+    """C12 stage exit, on the inherited 20% working scale. Do not assert a noise level."""
+
+    def _config(self, problem, observations):
+        config, weights, expected = super()._config(problem, observations)
+        return replace(config, loss_tolerance=.5*original.WORKING_SCALE**2), weights, expected
+
+
+def regularized(q, keys, data, fine=False):
+    """Extend the same quadratic penalty through the previously free shape terms."""
+    m, cost, g, h = original.evaluate(q, keys, data, fine)
+    extra = np.zeros_like(q)
+    extra[3:original.S.NUMBERS-1] = 1/max(original.L.stage_model(len(data)).SCALES)**2
+    return m, cost+q@(extra*q), g+extra*q, h+np.diag(extra)
+
+
+def transfer(f, q, data):
+    """Check the exit at the first nodal stage. There is no second single-tone descent."""
+    start = perf_counter()
+    m, cost, _, _ = f.evaluate(q, f.START, data)
+    loss = m*f.WORKING_SCALE**2/(2*data.size)
+    assert loss <= f.WORKING_SCALE**2
+    frame = dict(iteration=0, q=q, elapsed_seconds=perf_counter()-start, loss=loss,
+                 objective=cost, permittivity=f.eps(q), xy_mm=f.xy(f.outline(q)), simple=True)
+    fine = f.evaluate(q, f.START, data, fine=True)
+    return dict(name='2 GHz', frequencies_ghz=[2], free=6, q=q, frames=[frame],
+                seconds=perf_counter()-start, steps=0, trials=[], stop='working scale met on entry',
+                valid=not f.L.stage_model(1).problem(q), loss=loss,
+                fine_loss=fine[0]*f.WORKING_SCALE**2/(2*data.size), scale=f.working(data),
+                predicted_drops=[None, None], settled=False)
+
+
+def grids(q):
+    """Sample both interleaved grids via one oversampled inverse Fourier transform."""
+    c = original.L.stage_model(5).state(q).coefficients
+    n = 65536
+    modes = np.arange(len(c))-len(c)//2
+    spectrum = np.zeros(2*n, complex)
+    spectrum[modes] = c
+    z = np.fft.ifft(spectrum, norm='forward')*original.SCALE
+    return [bool(original.polygon(z[i::2]).is_valid) for i in (0, 1)]
+
+
+def review(stage, keys):
+    q = np.array(stage['q'])
+    n = len(stage['frequencies_ghz'])
+    coarse = original.fields(q, keys, n)[0]
+    fine = original.fields(q, keys, n, fine=True)[0]
+    gap = np.linalg.norm(fine-coarse)/np.linalg.norm(fine)
+    state = original.L.stage_model(n).state(q)
+    radius = np.sqrt(state.area/np.pi)*original.SCALE*1000
+    valid = grids(q)
+    collapsed = radius < 26/4 and original.eps(q) > 2*4
+    ok = bool(stage['valid'] and all(valid) and gap < .01 and not collapsed)
+    stage.update(guard_valid=stage['valid'], valid=ok, postcheck_valid=all(valid),
+                 grids_65536=valid, resolution_gap=gap, radius_mm=radius, collapse=bool(collapsed))
+    print(stage['name'], stage['steps'], stage['stop'], 'loss, radius, material, gap',
+          np.round([stage['frames'][-1]['loss'], radius, original.eps(q), gap], 6), valid, flush=True)
+    return ok
+
+
+def prefix(control):
+    f = replay()
+    obs = OUT/'observations/shared_3.json'
+    data = f.unpack(read(obs)['values'])
+    target = OUT/'control' if control else OUT
+    path = target/'fits/shared_3.json'
+    earlier = OUT/'control/fits/shared_3.json'
+    if path.exists():
+        raise FileExistsError(path)
+    record = dict(started=f.utc(), observations_sha256=digest(obs), stages=[], valid=False,
+                  plan_sha256=digest(PLAN), source_sha256=digest(SOURCE))
+    stages = record['stages']
+    if control:
+        f.OUT = target
+        f.D = SimpleNamespace(**vars(f.D))
+        f.D._Warmup = EarlyWarmup
+        q, warm = f.warm(data)
+        stages.append(warm)
+        write(path, record)
+        check(path)
+        old = read(OLD/'fits/shared_3.json')['stages'][0]['frames']
+        first = next(i for i, r in enumerate(old) if r['loss'] <= f.WORKING_SCALE**2)
+        assert first == warm['steps']
+        for a, b in zip(warm['frames'], old[:first+1], strict=True):
+            np.testing.assert_allclose(circle(a), circle(b), rtol=1e-10, atol=1e-12)
+        stages.append(transfer(f, q, data[:1]))
+        for stage in stages:
+            assert review(stage, f.START)
+    else:
+        f.evaluate = regularized
+        stages.extend(read(earlier)['stages'][:2])
+        record.update(reused_sha256=digest(earlier), shared_stages=2)
+        assert len(stages) == 2 and all(s['valid'] for s in stages)
+        q = np.array(stages[-1]['q'])
+    write(path, record)
+    for count in range(2, 6):
+        stage = f.stage(q, f.START, data[:count])
+        stages.append(stage)
+        ok = review(stage, f.START)
+        write(path, record)
+        if not ok:
+            record['failure'] = 'Shared stage failed review at '+stage['name']
+            break
+        q = stage['q']
+    record.update(valid='failure' not in record, finished=f.utc())
+    write(path, record)
+    print('Valid shared path:', record['valid'])
+
+
 if __name__ == '__main__':
     torch.set_num_threads(1)
     if sys.argv[1] == 'diagnose':
         diagnose()
+    elif sys.argv[1] in ('prefix', 'regularize'):
+        prefix(sys.argv[1] == 'prefix')
     elif sys.argv[1] == 'check':
         check(Path(sys.argv[2]) if len(sys.argv) > 2 else OUT/'fits/shared_3.json')
     else:

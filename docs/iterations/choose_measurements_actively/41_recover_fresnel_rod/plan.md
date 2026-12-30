@@ -71,3 +71,42 @@ same states. Check whether the three phase residuals at the centred
 start shrink together or keep a common bias after translation. Verify
 the pinned raw data, incident factors, units and all 15 starting readings
 independently. Run `diagnose` and the separate `check` regression command.
+
+### Freeze the corrections before the first prefix trial
+
+The old 2 GHz derivatives are nearly parallel after translation. The
+angular separation is identical for all three links. These are the two
+reasons to limit early work and stabilise shape changes.
+
+1. Test early stopping alone as a diagnostic control. At 2 GHz stop at
+   the first accepted state with relative field error at or below the
+   existing 20% working scale. This scale comes from 38 and is not an
+   estimate of measured noise. At the 2 GHz nodal stage check this same
+   criterion and carry the state if met. Resume 38's usual schedule at
+   2–3 GHz. Compare to the old trajectory, including the first step to
+   meet the criterion. Command `prefix` saves this control in `control/`.
+2. For the comparison use the same early exit and extend 38's smoothness
+   penalty to the previously unpenalised shape terms. The 2–3 GHz fit
+   has twelve real readings for twelve free numbers, all at the same
+   opening angle. Cap the width for each deformation coefficient at
+   that of the first already penalised order (3), 0.005 in internal
+   lengths. This changes only orders −1, −2, +2. Keep centre, scale
+   and material free. No radius, material value or shape from a reference
+   is supplied. The acquisition rule and its prior stay fixed for comparison.
+   Command `regularize` reuses the identical early prefix and times.
+3. Compare training loss, shape size, material, geometry and 48/96
+   agreement of the two prefixes. Use the regularised path as specified
+   above, regardless of which has lower fitted loss. Require no joint
+   collapse by the previous check, no intersections at 65,536 points
+   on both grids (offsets zero and half a sample), and a relative field
+   difference below 1% between resolutions at each endpoint, one
+   twentieth of the working scale. Stop for diagnosis if it fails.
+   No fourth link, published scoring or held-out scoring in either test.
+
+### 30 December · Early-stop control failed
+
+[Shared control](../../../../results/active_sensing/2026-12-30_recover_fresnel_rod/control/fits/shared_3.json)
+met the scale after three warm-up steps. The unchanged nodal release
+collapsed again at 2–4 GHz (5.84 mm and 13.08). No new pair was acquired.
+Keep the warm-up receipt under `control/warm.json`. Proceed with the
+planned smoothness extension using the same first two stages.
