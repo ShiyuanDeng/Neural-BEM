@@ -65,6 +65,23 @@ export PATH="$HOME/miniconda3/envs/gf5/bin:$PATH" LD_LIBRARY_PATH="$HOME/minicon
 export PYTHONPATH=solvers:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1 SC_FREQUENCY_THREADS=1 NEXT_PAIR_DEVICE=cpu CUDA_VISIBLE_DEVICES=""
 out=results/active_sensing/2026-12-30_choose_pairs_during_each_fit
-python -m pytest -q experiments/choose_next_pair/test_adaptive_pairs.py
+python -m unittest experiments.choose_next_pair.test_adaptive_pairs
 python -m experiments.choose_next_pair.adaptive_pairs --out "$out"
 ```
+
+## Implementation choices before fitting
+
+Use activity 15’s ordered search on **both** sides. Score all 36 by 36
+ordered positions at 10° spacing, then refine from the best overall,
+10° gap and co-located seeds, removing duplicate seeds. Both angles
+remain free in the same periodic BFGS refinement. Retain the best grid
+or refined answer. Save the grid by Tx row and Rx column and every
+refinement evaluation. Check the winning score separately in reading space.
+
+Use the full model’s existing prior widths for all 28 columns and
+the original information rule’s arc-length-weighted normal motion and
+material change, 95% reach with a minimum of one squared noise unit
+and up to twelve halvings for allowed neighbours. This affects placement
+only. No fallback to stored locations. Check polygons at 512, 1,024
+and 16,384 points, including the circle, warm-up and all stages.
+Use the standard library test runner available in the gf5 environment.
