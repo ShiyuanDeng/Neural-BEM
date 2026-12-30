@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measured rod, six links each</title>
+<meta name="claude:search" content="Explainer with one side-by-side film of fits to a plastic rod measured in a laboratory in 2001. Both sides share three crossed sensor links, then add three more. Left: preset pairs. Right: pairs chosen by a score map. Shows the sensor grid, the score of each new link, loss, area error, error on withheld links, accumulated runtime and iterations, and how the fit was repaired. Neither fit settled.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111417);--ink:light-dark(#0b0b0b,#f1f2f3);--soft:light-dark(#52514e,#b3b7bc);--line:light-dark(#d9d8d3,#33383e);--blue:light-dark(#2a78d6,#6aa9f0);--pink:light-dark(#d6246e,#f0689c);--amber:light-dark(#eda100,#f2b430);--pale:light-dark(#e6effa,#18222e);--deep:light-dark(#0a2f63,#0c2747);--pass:light-dark(#0f7a54,#4cc79a);--fail:light-dark(#b3261e,#ff8a80);--empty:light-dark(#e3e6ea,#2a3036)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.film{--w:min(100vw - 32px,max(1100px,(100vh - 150px)*1.6),1760px);width:var(--w);margin:0 0 0 calc((100% - var(--w))/2)}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700;max-width:22ch}h2{font-size:clamp(26px,3vw,36px);max-width:26ch}h3{font-size:20px;line-height:1.25}
+p{margin:0;max-width:68ch}.lead{font-size:18px;margin:14px 0 24px}.soft{color:var(--soft)}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stage{display:grid;gap:22px;margin-top:14px}
+video{display:block;width:100%;aspect-ratio:8/5;background:#fcfcfb;border-radius:6px;cursor:pointer}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.steps button{padding:0 4px}
+label{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:15px}input{width:20px;height:20px;accent-color:var(--blue)}
+#why,#facts{display:grid;gap:12px;align-content:start}
+.play{display:flex;gap:10px;align-items:center;margin-top:8px}.play button{flex:none}#play{min-width:78px}#clock{font-variant-numeric:tabular-nums;font-size:14px}input[type=range]{flex:1;height:44px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top}th{font-weight:600}thead th{border:0}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+.deep{background:var(--deep);color:#fff}.deep ol{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:26px 34px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.deep li p{margin-top:8px;color:#dbe7f6}
+.two{display:grid;gap:36px 56px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));margin-top:22px}.two>div{display:grid;gap:12px;align-content:start}
+.pale{background:var(--pale)}ul{margin:0;padding-left:20px;display:grid;gap:9px;max-width:70ch}code{font-size:14px;overflow-wrap:anywhere}
+.bars{display:grid;gap:5px}.bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.bar span{display:flex;align-items:center;gap:8px;font-weight:600}.bar i{height:18px;border-radius:0 4px 4px 0}.bars b{margin-top:8px}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px}.v{grid-column:1/3}}
+@media(max-width:600px){button{padding:0 11px}.steps{grid-template-columns:repeat(12,minmax(0,1fr))}.steps button{font-size:13.5px;grid-column:span 3}.steps button:nth-child(n+5){grid-column:span 4}table{font-size:14px}.bar{grid-template-columns:118px minmax(0,1fr)}}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:520px){.clocks .sum b{min-height:3.1em}}
+</style>
+<link rel="stylesheet" href="runtime.css"></head><body>
+<section class="band">
+<h1>On the measured rod, preset pairs ended closer than our rule's picks</h1>
+<p class="lead">These are real readings of a plastic rod, taken in 2001 at the Institut Fresnel. Both sides start with the same three links and add three more: from a preset list on the left, chosen by the fit on the right. <b>With six links each, the left is <span id="lead6"></span> off on withheld readings and the right <span id="leadx"></span>.</b> The left shape comes close to the rod. The right one stays too small and too dense. <b>This is no verdict on the two ways to choose.</b> Neither fit settled, and an earlier attempt came out the other way round.</p>
+<div class="stage" style="margin-top:0">
+<div class="v film" id="box">
+<video id="film" playsinline muted preload="auto" aria-label="Side by side film of fits to a measured rod: preset pairs on the left, pairs chosen by our rule on the right"></video>
+<div class="clocks" id="clocks"></div>
+<div class="play"><button id="play">Play</button><input type="range" id="scrub" min="0" max="58" step="0.05" value="0" aria-label="Position in the film"><span id="clock">0:00</span><button id="full">Full screen</button></div>
+<div class="steps" id="steps" role="group" aria-label="Step in the film"></div>
+<div class="row" style="justify-content:space-between"><label><input type="checkbox" id="hold"> Stop after each step</label><span class="soft" style="font-size:14px" id="long"></span></div>
+</div>
+<div id="why"></div>
+<div id="facts"></div>
+</div>
+</section>
+
+<section class="band pale">
+<h2>The left shape lies close to a second estimate of the rod</h2>
+<div class="two">
+<div><div id="shapes" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px"></div>
+<p class="soft" style="font-size:14px"><b style="color:var(--amber)">Orange</b> is the fitted shape with six links. <b>Dashed</b> is the published rod. <b style="color:var(--blue)">Dotted blue</b> is the same rod at the place estimated from all readings.</p></div>
+<div><p>The paper gives the rod's place only roughly. A circle fitted earlier to all readings lies <span id="apart"></span> away from it. That is an estimate too, not a survey. <b>If the rod did stand there, a perfect fit would still count as <span id="perfect"></span> wrong</b> in the film, which measures from the published place.</p>
+<p>Measured from the estimated place, the left shape is <b id="movedp"></b> off and the right <b id="movedx"></b>. That circle used all readings, the withheld ones too. It is only for judging: neither side used it, to fit or to choose.</p></div>
+</div>
+<table style="margin-top:28px"><thead><tr><th></th><th>Published rod</th><th>Shared, 3 links</th><th>Preset, 6 links</th><th>Our rule, 6 links</th></tr></thead><tbody id="rodrows"></tbody></table>
+<p class="soft" style="margin-top:10px">Radius is that of a circle with the same area.</p>
+</section>
+
+<section class="band" id="runtime">
+<h2>Accumulated runtime, step by step</h2>
+<div class="two">
+<div><p>The clock under each half of the film adds up the computing time that the run saved. It moves when a step ends: the warm-up, a frequency, the choice of a pair, or the fit with that pair. <b>Between two steps the clock stands still,</b> and nothing in between was made up.</p>
+<p>Counted are all iterations of the fits shown here, with their failed tries and the checks inside them. The length of the film says nothing about computing time.</p></div>
+<div><h3>What these times can tell</h3><ul id="timewords"></ul></div>
+</div>
+<p class="soft" id="ledgerof" style="margin-top:26px"></p>
+<div class="two" id="ledger" style="margin-top:10px"></div>
+</section>
+
+<section class="band deep">
+<h2>How the repair was found</h2>
+<ol id="chain"></ol>
+</section>
+
+<section class="band">
+<h2>The order changed on the way</h2>
+<div class="two">
+<div><table><thead><tr><th>Error on withheld links, 6 links</th><th>Preset pairs</th><th>Our rule</th></tr></thead><tbody id="earlier"></tbody></table>
+<p class="soft">Smaller is better. All three attempts were scored together, once, after the last fit was frozen. No fit followed.</p></div>
+<div><p>In the first full attempt our rule was ahead, with other links: <span id="oldpicks">120° → 180°, 250° → 190° and 40° → 340°</span>. That attempt does not count, because the left outline crossed itself. Its right side passed the point checks, but not the stricter check that came later.</p>
+<p><b>This was not a blind test.</b> The withheld errors of the first, failed test and the published rod were known before the repair. By its record, the changes were decided on the three starting links and on numerical failures, never on a withheld error or the rod's size.</p></div>
+</div>
+</section>
+
+<section class="band pale">
+<h2>Readings that neither six-link fit used</h2>
+<div class="two">
+<div><p><span id="heldcount"></span> measured links were set aside before these fits began. Neither side used them, to fit or to choose. They show whether a fit can predict what it has not seen.</p>
+<p>Predicting no rod at all gives 100%. Do not expect zero: even the circle fitted earlier to all readings, these included, is about <span id="floor"></span> off on them at 2 to 6 GHz. The right side is closer at 2, 3 and 4 GHz, the left at 5 and 6 GHz.</p></div>
+<div><table><thead><tr><th>Error on withheld links</th><th>Shared, 3</th><th>Preset, 6</th><th>Our rule, 6</th></tr></thead><tbody id="heldrows"></tbody></table></div>
+</div>
+<h3 style="margin-top:34px">Link by link</h3>
+<table style="margin-top:8px"><thead><tr><th>Links</th><th>Preset pairs</th><th>Our rule</th></tr></thead><tbody id="steprows"></tbody></table>
+<p class="soft" style="margin-top:10px">First the area error from the published place, then the error on withheld links.</p>
+</section>
+
+<section class="band">
+<h2>Our rule always picked the closest receiver it could get</h2>
+<div class="two">
+<div><p>All three chosen links have the receiver 60° from the transmitter. That is the edge of what was measured: receivers stood only 60° to 300° away. The preset links all span 120°. A sensor pair at one spot, as in the simulated films, is not possible with these readings.</p>
+<p>The angles are those of the data file, with a transmitter every 10° and a receiver every 5°. The calibration turns all transmitters back by 2.5°. The rings in the film show the turned places, so a transmitter stands slightly beside its label.</p></div>
+<div><table><thead><tr><th>Link</th><th>Preset pairs</th><th>Our rule</th><th>Its score</th></tr></thead><tbody id="places"></tbody></table></div>
+</div>
+</section>
+
+<section class="band pale">
+<h2>How to read the panels</h2>
+<div class="two">
+<div><ul>
+<li><b>Sensor grid.</b> At the top right for the first 8 seconds. Each column is a transmitter and each row is a receiver. A filled cell means that this receiver heard this transmitter.</li>
+<li><b>Score of the new link.</b> At the top right from the start of the fit to the end. It says how much one more link should shrink the doubt about shape and material, averaged over the fit and two trial shapes near it. Darker is better. <b>Blank</b> means that the link was never measured, is already used, or is withheld. The left map stays empty, because its places were preset.</li>
+<li><b>Gap to the published rod.</b> The close-up shows where the gap is largest. The strip below shows it all the way round.</li>
+<li><b>Loss.</b> How far the predictions are from the readings in use. Smaller is better. It is the squared gap as a share of the squared size of the readings, averaged over the frequencies. The hollow dot is the loss when a stage starts, the filled dot where it ends. The fit also pays a price for rough shapes and for a material far from its start, which is not in this loss.</li>
+<li><b>The line below the loss</b> says how the stage ended. <b>Under 20%:</b> a stopping mark set in advance, not a noise level. <b>Stuck:</b> no tried step was better. <b>Step limit:</b> all 120 iterations used. The noise is not known, so there is no pass or fail.</li>
+<li><b>Withheld error.</b> The same kind of gap, not squared, on links that neither side used, to fit or to choose.</li>
+<li><b>Outline detail.</b> Each row is one wave pattern in the outline, from coarse to fine, and uses two of the 28 numbers. The other four are the centre, the radius and the material. An empty row is still held at zero.</li>
+</ul></div>
+<div><h3>What this test cannot tell</h3><ul id="limits"></ul>
+<aside style="border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:grid;gap:10px"><h3>The first test failed</h3><p>This page first showed that test. With three links the fit shrank to 2.0 mm and permittivity 55.7, and its outline crossed itself. Our rule could not score any link. The preset side went on for diagnosis and ended 61.0% off on the withheld links.</p><p>Its film, numbers and records are kept in activities 38 and 39.</p></aside></div>
+</div>
+<details style="margin-top:30px"><summary style="cursor:pointer;min-height:44px;font-weight:600">Where the numbers come from</summary>
+<ul style="margin-top:6px"><li>Readings: file <code>dielTM_dec8f.txt</code> of the 2001 Fresnel database, 2 to 6 GHz</li><li>Fits: <code>results/active_sensing/2026-12-30_recover_fresnel_rod</code>. Nodal solver with 48 nodes, checked with 96. Warm-up with the modal Müller and slider solver.</li><li>The estimated place: <code>results/bem/baseline_data/csi_adapter/2026-11-18/cylinder_info</code>, a circle fitted to all readings from 1 to 8 GHz</li><li>Checks: every outline shown is free of crossings on two shifted grids of 65,536 points and by a bound on the whole curve. 48 and 96 nodes agree to better than 1% on the links in use.</li><li>Written results: activity 41 for the fits and activity 43 for this film, in <code>docs/iterations/choose_measurements_actively</code></li><li>Script for the film, the clocks and these numbers: <code>experiments/choose_next_pair/video_measured_rod.py</code></li></ul></details>
+</section>
+
+<script src="data.js"></script>
+<script src="runtime.js"></script>
+<script>{
+const $=i=>document.getElementById(i),{film:D,top:TOP}=DATA,P=D.P,X=D.X,GHZ=TOP.frequencies_ghz,C=TOP.circle,TR=TOP.truth;
+const at=(n,i)=>DATA.times.scenes.find(s=>s[0]===n&&s[1]===i)[2],T=[0,at('start',0),at('stage',1),at('choose',4),at('choose',5),at('choose',6),at('end',0)];
+const L=['Links','Start','Frequencies','Pair 4','Pair 5','Pair 6','End'],film=$('film');
+let step=-1,held=-1,want=null,go2=false;
+const seek=t=>{if(film.readyState>0)film.currentTime=t;else want=t};
+film.addEventListener('loadedmetadata',()=>{if(want!==null){film.currentTime=want;want=null}if(go2){go2=false;film.play().catch(()=>{})}});
+const start=()=>{if(film.readyState>0)film.play().catch(()=>{});else go2=true};
+const toggle=()=>{film.paused?start():film.pause()};
+$('play').onclick=toggle;film.onclick=()=>{if(!film.controls)toggle()};
+film.onplay=film.onpause=()=>{$('play').textContent=film.paused?'Play':'Pause'};
+$('scrub').oninput=e=>{seek(+e.target.value);film.pause()};
+const clock=()=>{const t=film.currentTime;$('scrub').value=t;$('clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+film.addEventListener('timeupdate',clock);film.addEventListener('seeked',clock);
+$('steps').innerHTML=L.map((l,i)=>`<button id="t-${i}" data-t="${i}">${l}</button>`).join('');
+$('scrub').max=DATA.times.length;$('long').textContent=`${Math.round(DATA.times.length)} seconds, no sound`;
+
+const e1=v=>v.toFixed(1)+'%',ls=v=>v<1?v.toFixed(3):v.toFixed(2),mm=v=>v.toFixed(1)+' mm',its=n=>`${n} iteration${n===1?'':'s'}`;
+const row=(h,...c)=>`<tr><th>${h}</th>${c.map(v=>`<td>${v}</td>`).join('')}</tr>`;
+const table=(rows,first='')=>`<table><thead><tr><th>${first}</th><th>Preset pairs</th><th>Our rule</th></tr></thead><tbody>${rows.map(r=>row(...r)).join('')}</tbody></table>`;
+const place=m=>`${Math.round(m[0])}° → ${Math.round(m[1])}°`,both=f=>[P,X].map(f);
+const state=(f,n)=>f.states[n+3],area=(f,n)=>e1(state(f,n).area),kept=(f,n)=>e1(state(f,n).withheld),stage=(f,n)=>f.stages[n+1];
+const how=s=>s.stop.includes('scale met')?(s.iterations?'stopped once under 20%':'already under 20%'):s.stop==='no decreasing step'?'stuck, no better step':'reached the limit of 120 iterations';
+const count=n=>X.picks[n].open.toLocaleString('en-US'),score=n=>X.picks[n].high.toFixed(1);
+function words(){
+ const w=P.states[1],s3=state(P,3),p6=state(P,6),x6=state(X,6),b=stage(P,6).before,n=step+1;
+ if(step===0)return['The same three links on both sides','<p>Three transmitters send one at a time, and the receiver a third of the way round listens: 1→2, 2→3 and 3→1. Both sides use the very same readings.</p><p>The sensor grid, top right, has a column for each transmitter and a row for each receiver. A filled cell is a link heard. When the fit starts, the score of the new link takes its place.</p>'];
+ if(step===1)return['The warm-up now stops in time',`<p>It uses only ${GHZ[0]} GHz and moves only the centre, the radius and the material. After ${w.iterations} iterations it is within 20% of the readings and stops, at ${mm(w.radius)} and permittivity ${w.permittivity.toFixed(2)}.</p><p>In the first test it went on, and the circle shrank to 2.0 mm.</p>`];
+ if(step===2)return['With three links the shared fit gets stuck',`<p>At 2 and 3 GHz the fit is already within 20% of the readings and takes no step. It takes ${P.stages[2].iterations} iterations at 4 GHz and ${P.stages[3].iterations} at 5 GHz. With 6 GHz it takes ${P.stages[4].iterations} more and then finds no better step.</p><p>On the way it moves away from the rod: the area error goes from ${e1(w.area)} to ${area(P,3)}. It ends too small and too dense, at ${mm(s3.radius)} and permittivity ${s3.permittivity.toFixed(2)}.</p>`];
+ if(step===3)return['Pair 4: only the left moves, and only a little',`<p>Our rule scores ${count(4)} unused links and takes the best, ${place(X.measured[3])}. The left takes ${place(P.measured[3])} from its list.</p><p>The left moves for ${its(stage(P,4).iterations)}, with little effect. The right finds no better step, so its shape stays.</p>`];
+ if(step===4)return['Pair 5: the right is still stuck',`<p>Our rule scores ${count(5)} links from the same shape as before and takes ${place(X.measured[4])}. Again its fit finds no better step.</p><p>The left adds ${place(P.measured[4])} and moves for ${its(stage(P,5).iterations)}. Its error on withheld links goes from ${kept(P,4)} to ${kept(P,5)}.</p>`];
+ if(step===5)return['Pair 6: both get going again, with a second step rule',`<p>Our rule takes ${place(X.measured[5])}, the left ${place(P.measured[5])}. Both fits get stuck first, the left after ${b.steps} iterations and the right at once. They then go on with a step rule that keeps clear of forbidden outlines. It was added after the run had shown this.</p><p>The left grows to ${mm(p6.radius)} and permittivity ${p6.permittivity.toFixed(2)}, and runs into its limit of 120 iterations. The right gets stuck again at ${mm(x6.radius)} and ${x6.permittivity.toFixed(2)}.</p>`];
+ return['The left is closer, but neither fit settled',`<p>The error on withheld links is ${kept(P,6)} on the left and ${kept(X,6)} on the right. The published rod has ${TR.radius_mm} mm and permittivity ${TR.permittivity}. The left is near that in size, less so in material. The right is far off in both.</p><p>The published place is only approximate. Measured from the place estimated from all readings, the area error is ${e1(p6.moved)} against ${e1(x6.moved)}.</p>`]}
+function facts(){
+ const n=step+1;
+ if(step===0)return table([3,4,5,6].map(n=>[n===3?'At the start':`After pair ${n}`,...both(()=>`${n} links, ${10*n} values`)]),'Readings in use');
+ if(step===1)return table([['Radius (published 15 mm)',...both(f=>`${mm(f.states[0].radius)} → ${mm(f.states[1].radius)}`)],['Permittivity (published 3)',...both(f=>`${f.states[0].permittivity.toFixed(2)} → ${f.states[1].permittivity.toFixed(2)}`)],['Area error',...both(f=>`${e1(f.states[0].area)} → ${e1(f.states[1].area)}`)],['Iterations',...both(f=>f.states[1].iterations)]]);
+ if(step===2)return table(GHZ.map((g,i)=>[`${g} GHz, ${P.stages[i].free} numbers`,...both(f=>{const s=f.stages[i];return`${ls(s.start)} → ${ls(s.end)}, ${its(s.iterations)}, ${how(s)}`})]),'Loss, start → end')+'<p class="soft">Loss is how far the predictions are from the readings. Smaller is better. The start of a stage includes its new frequency. Both columns are one and the same fit.</p>';
+ if(step===6)return table([['Links',6,6],['Withheld error',...both(f=>`<b>${kept(f,6)}</b>`)],['Area error, published place',...both(f=>area(f,6))],['Area error, estimated place',...both(f=>e1(state(f,6).moved))],['Radius (published 15 mm)',...both(f=>mm(state(f,6).radius))],['Permittivity (published 3)',...both(f=>state(f,6).permittivity.toFixed(2))],['Did the fit settle?',...both(f=>`<span class="fail">no</span>, ${how(stage(f,6))}`)]]);
+ return table([['Transmitter → receiver',place(P.measured[n-1])+', preset',place(X.measured[n-1])+', chosen'],['Score of that link','not scored',`${score(n)}, best of ${count(n)}`],['Loss, start → end',...both(f=>`${ls(stage(f,n).start)} → ${ls(stage(f,n).end)}`)],['Iterations',...both(f=>{const s=stage(f,n);return s.before?`${s.iterations}, of which ${s.before.steps} before it first got stuck`:s.iterations})],['How it ended',...both(f=>how(stage(f,n)))],['Area error',...both(f=>`${area(f,n-1)} → ${area(f,n)}`)],['Withheld error',...both(f=>`${kept(f,n-1)} → ${kept(f,n)}`)]])}
+function show(i){if(i===step)return;step=i;held=-1;for(const b of $('steps').children)b.setAttribute('aria-pressed',+b.dataset.t===i);const[h,p]=words();$('why').innerHTML=`<h3>${h}</h3>${p}`;$('facts').innerHTML=facts()}
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.t;held=-1;seek(T[i]+.05);show(i);start()};
+film.addEventListener('timeupdate',()=>{const t=film.currentTime;if(want!==null||film.paused&&t===0)return;let i=T.findLastIndex(v=>t>=v);if(i<0)i=0;
+ if($('hold').checked&&!film.paused&&i===step+1&&held!==step){held=step;film.pause();return}
+ show(i)});
+
+{const s3=state(P,3),p6=state(P,6),x6=state(X,6),{sec,total,films}=Runtime,[l,r]=films.rod.sides.map(v=>v.steps),E=TOP.earlier,old=(k,a)=>e1(100*E[k][a].heldout_relative_error);
+$('lead6').textContent=kept(P,6);$('leadx').textContent=kept(X,6);
+$('apart').textContent=mm(Math.hypot(C.centre[0]-TR.center_mm[0],C.centre[1]-TR.center_mm[1]));$('perfect').textContent=Math.round(C.perfect)+'%';$('movedp').textContent=e1(p6.moved);$('movedx').textContent=e1(x6.moved);$('floor').textContent=Math.round(C.off)+'%';
+$('shapes').innerHTML=[['Preset pairs',P],['Our rule',X]].map(([h,f])=>`<figure style="margin:0"><figcaption style="font-weight:600;margin-bottom:6px">${h}</figcaption><svg viewBox="-20 -49 40 40" role="img" aria-label="${h}: fitted shape with six links, the published rod and the same rod at the place estimated from all readings" style="display:block;width:100%;background:var(--bg);border-radius:6px" fill="none" stroke-width="2.2"><circle cx="${TR.center_mm[0]}" cy="${-TR.center_mm[1]}" r="${TR.radius_mm}" stroke="var(--ink)" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/><circle cx="${C.centre[0]}" cy="${-C.centre[1]}" r="${TR.radius_mm}" stroke="var(--blue)" stroke-dasharray="2 5" stroke-linecap="round" stroke-width="3" vector-effect="non-scaling-stroke"/><polygon points="${f.shape.map(([x,y])=>`${x},${-y}`).join(' ')}" stroke="var(--amber)" stroke-width="3.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></figure>`).join('');
+const xy=s=>s.centre.map(v=>v.toFixed(1)).join(', ')+' mm',three=[s3,p6,x6];
+$('rodrows').innerHTML=[['Radius',mm(TR.radius_mm),...three.map(s=>mm(s.radius))],['Permittivity',`${TR.permittivity} ± 0.3`,...three.map(s=>s.permittivity.toFixed(2))],['Centre, across and up',TR.center_mm.map(v=>v.toFixed(1)).join(', ')+' mm',...three.map(xy)],['Area error, published place','',...three.map(s=>e1(s.area))],['Area error, estimated place','',...three.map(s=>e1(s.moved))]].map(v=>row(...v)).join('');
+$('chain').innerHTML=[['The cause',`All three starting links have the same angle between transmitter and receiver. Seen that way at 2 GHz, a small, dense rod looks almost like a large, light one. The first fit slid along that direction.`],['Four changes to the fit','Stop a stage once it is within 20% of the readings. Smooth every part of the shape. Hold the material loosely near its starting value of 2. Check the whole outline for crossings, not only points on it.'],['Two failures on the way','Stopping early was not enough alone, nor with smoothing. With the material held, both sides reached six links, but the left outline crossed itself at pair 4 and collapsed at pair 6.'],['Then both got stuck',`With the stricter outline check, the right took no step at pairs 4, 5 and 6. A second step rule let both sides go on, with the same six links and within the same limit of 120 iterations. That is the run shown here.`]].map(([h,t])=>`<li><h3>${h}</h3><p>${t}</p></li>`).join('');
+$('earlier').innerHTML=[['First full attempt',`${old('failed_sampled','preset')}, <span class="fail">not valid</span>`,old('failed_sampled','active')],['Stricter outline check, both stuck',old('stalled','preset'),old('stalled','active')],['Second step rule, <b>shown here</b>',`<b>${kept(P,6)}</b>`,`<b>${kept(X,6)}</b>`]].map(v=>row(...v)).join('');
+const six=r.at(-1)[2]-r.at(-2)[2];
+$('timewords').innerHTML=[`<b>Three links are one shared fit,</b> run once and shown on both clocks: ${sec(total(r[6]))} and ${its(r[6][4])}. The warm-up, with the slower modal solver, takes ${sec(total(r[1]))} of it.`,`<b>The left</b> ends at ${sec(total(l.at(-1)))} and ${its(l.at(-1)[4])}. Its places are preset, so it spends nothing on choosing.`,`<b>The right</b> ends at ${sec(total(r.at(-1)))} and ${its(r.at(-1)[4])}. Its three choices take ${sec(r.at(-1)[3])} in all. Its fit with pair 6 alone takes ${sec(six)}, nearly all of it under the second step rule.`,`<b>Not counted:</b> the failed and discarded attempts, reading and saving files, the checks after the run, and the scoring.`,`<b>No speed comparison.</b> The two sides did different amounts of work, timed once on one CPU thread.`].map(v=>`<li>${v}</li>`).join('');
+$('limits').innerHTML=[`<b>No winner between the two ways to choose.</b> The order turned round when the last step rule changed.`,`<b>Our rule could not use its own gains.</b> It chose pairs 5 and 6 from the same shape as pair 4, because its fit had not moved in between.`,`<b>One rod, one start, one set of three links.</b> Another start or other first links may behave differently.`,`<b>The fits are not finished.</b> More iterations or another step rule could change both.`,`<b>The rule never sees the published rod.</b> It is drawn so that you can judge the fit.`,`<b>No steps between stages.</b> One saved outline fades out before the next fades in. Nothing in between was made up.`].map(v=>`<li>${v}</li>`).join('');
+$('steprows').innerHTML=[3,4,5,6].map(n=>row(`${n}${n===3?', shared':''}`,...both(f=>`${area(f,n)} · ${kept(f,n)}`))).join('');
+$('heldcount').textContent=TOP.heldout.count;
+$('heldrows').innerHTML=GHZ.map((g,i)=>row(`${g} GHz`,...three.map(s=>e1(s.each[i])))).join('')+row('All five',...three.map(s=>`<b>${e1(s.withheld)}</b>`));
+$('places').innerHTML=[1,2,3,4,5,6].map(n=>row(n,place(P.measured[n-1])+(n>3?', preset':''),place(X.measured[n-1])+(n>3?', chosen':''),n>3?`${score(n)}, lowest ${X.picks[n].low.toFixed(1)}`:'given')).join('')}
+Runtime.load('rod','Measured rod');film.poster='video/rod.jpg';
+const url='video/rod.mp4',use=u=>{film.src=u};
+location.protocol==='file:'?use(url):fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>use(URL.createObjectURL(new Blob([b],{type:'video/mp4'})))).catch(()=>use(url));
+show(0);
+}</script></body></html>

@@ -13,6 +13,10 @@ And the dashed outline is the published rod, whose position was never surveyed e
 pinched neck. A state that crosses itself is drawn as saved and marked in red. A side that stopped keeps its last outline, with the
 reason, and the film then says that there is no comparison.
 
+A record with a ``fix`` (activity 41) also gets: how each stage ended, beside the loss; the scores of its earlier attempts, for the page;
+and a second area error, against the same rod moved to where a circle fitted earlier to all readings lies. That place is an estimate, about
+4 mm from the published one. If the rod did stand there, a perfect fit would already count as 36% wrong.
+
     export PYTHONPATH=solvers:. OMP_NUM_THREADS=1 NEXT_PAIR_DEVICE=cpu CUDA_VISIBLE_DEVICES=""
     python -m experiments.choose_next_pair.video_measured_rod prepare --work <folder> [--source <film.json>]
     python -m experiments.choose_next_pair.video_measured_rod render --work <folder> [--stills 6 29] [--out <page folder>]
@@ -31,6 +35,7 @@ from . import video_adaptive_pairs as A, video_paired_and_mixed as V
 from .video_grid_and_free import (AMBER, BLUE, DRAWN, FPS, GREEN, HIGH, INK, MUTED, NOW, ORANGE, SPINE, SURFACE, VIOLET, WAS, WIDE, crosses, px)
 
 SOURCE = Path('results/active_sensing/2026-12-30_choose_fresnel_pairs/film.json')
+CIRCLE = Path('results/bem/baseline_data/csi_adapter/2026-11-18/cylinder_info/cylinder_info.json')   # the circle fitted to all readings, 1 to 8 GHz
 ARMS, KEYS, COUNTS = dict(P='Preset pairs', X='Our rule'), dict(P='preset', X='active'), A.COUNTS
 SCENES, STARTS = A.SCENES['crossed'], A.STARTS['crossed']                # the timing of the other films
 LINKS = [(0, 1), (1, 2), (2, 0)]                                      # the start: transmitter site, receiver site
@@ -69,6 +74,7 @@ def prepare_arm(arm, film):
     middle, radius = np.array(truth['center_mm'], float), float(truth['radius_mm'])
     round_ = middle+radius*np.column_stack([f(np.linspace(0, 2*np.pi, 20000, endpoint=False)) for f in (np.cos, np.sin)])
     solid = shapely.Polygon(round_)
+    moved = shapely.Polygon(round_-middle+film['circle']['centre']) if film.get('fix') else None   # the same rod at the place estimated from all readings
 
     def check(good, what):
         if not good:
@@ -92,7 +98,8 @@ def prepare_arm(arm, film):
         arrays[name+'_outline'], arrays[name+'_gap'] = z/10, -away       # the published rod lies outside where the fit is inside it
         arrays[name+'_orders'] = np.array([100*abs(size[a])/abs(size[1]) for a in V.ORDERS])
         states.append(dict(area=area, permittivity=float(frame['permittivity']), typical=float(np.median(abs(away))), largest=float(abs(away).max()), crosses=bool(where), where=where,
-                           centre=[middle_.x, middle_.y], radius=float(np.sqrt(shape.area/np.pi))))
+                           centre=[middle_.x, middle_.y], radius=float(np.sqrt(shape.area/np.pi)))
+                      | (dict(moved=100*shape.symmetric_difference(moved).area/moved.area) if moved else {}))
 
     past, last, fitting, choosing, count = [], None, 0., 0., 0
     for n, record in zip(COUNTS, records):
@@ -153,7 +160,8 @@ def prepare_arm(arm, film):
             if n == 3 and j == 0:
                 states[-1]['iterations'] = stage['steps']
                 continue
-            stages.append(dict(pairs=n, frequencies=j, start=first['loss'], end=end['loss'], iterations=stage['steps'], free=stage['free'], stop=stage.get('stop'), valid=bool(stage.get('valid', True)) and not states[-1]['crosses']))
+            stages.append(dict(pairs=n, frequencies=j, start=first['loss'], end=end['loss'], iterations=stage['steps'], free=stage['free'], stop=stage.get('stop'), valid=bool(stage.get('valid', True)) and not states[-1]['crosses'])
+                          | (dict(before=stage['before_constrained_step']) if 'before_constrained_step' in stage else {}))
         check(record['iterations'] == count and fitting >= before, f'{n}: the iterations do not add up')
         check(abs(states[-1]['area']-100*record['area_error']) < .05, f"{n}: area error {states[-1]['area']} now and {100*record['area_error']} saved")
         states[-1]['withheld'] = 100*record['heldout_relative_error']
@@ -180,6 +188,13 @@ def prepare(source, work):
     film = json.loads(source.read_text())
     work.mkdir(parents=True, exist_ok=True)
     arrays, facts, ghz = {}, {}, film['frequencies_ghz']
+    if film.get('fix'):
+        best = json.loads(CIRCLE.read_text())['least_squares']['from_nominal']
+        film['circle'] = dict(centre=[best['end']['x_mm'], best['end']['y_mm']], radius=best['end']['radius_mm'], permittivity=best['end']['permittivity'],
+                              off=100*float(np.sqrt(np.mean(np.square(best['relative_residual'][1:6])))))   # its own error on all readings, 2 to 6 GHz
+        half = np.hypot(*(np.array(film['circle']['centre'])-film['truth']['center_mm']))/(2*film['truth']['radius_mm'])
+        film['circle']['perfect'] = 100*(2-4/np.pi*(np.arccos(half)-half*np.sqrt(1-half**2)))   # area error of a perfect rod there, against the published place
+        film['earlier'] = json.loads((source.parent/'diagnostic_scores.json').read_text())   # frozen attempts that were scored in the same pass
     if len(ghz) != 5:
         raise ValueError('The film has room for five frequencies.')
     for arm in ARMS:
@@ -222,6 +237,10 @@ def page(work, out):
     top['heldout'] = {k: v for k, v in top['heldout'].items() if k != 'links'}
     top['failures'] = {a: {k: v for k, v in f.items() if k != 'error'} for a, f in top.get('failures', {}).items()}   # the traces name folders of this computer
     film = {a: {k: facts[a][k] for k in ('states', 'stages', 'picks', 'measured', 'last')} for a in ARMS}
+    if top.get('fix'):                                                   # the last outlines, for the still picture of the two places (mm)
+        z = np.load(work/'rod.npz')
+        for a in ARMS:
+            film[a]['shape'] = [[round(10*v.real, 1), round(10*v.imag, 1)] for v in z[f"{a}_{len(facts[a]['states'])-1}_outline"][::DRAWN//120]]
     times = dict(length=round(float(STARTS[-1]), 2), scenes=[[name, k, round(float(t), 2)] for (name, k, _), t in zip(SCENES, STARTS)])
     out.mkdir(parents=True, exist_ok=True)
     (out/'data.js').write_text('const DATA='+json.dumps(short(dict(times=times, top=top, film=film)), separators=(',', ':'), ensure_ascii=False)+';\n')
@@ -258,9 +277,17 @@ class Film:
         ends = [v for f in both for s in f['stages'] for v in (s['start'], s['end'])]
         self.span = 10.**np.floor(np.log10(.9*min(ends))), 10.**np.ceil(np.log10(1.1*max(ends)))
         self.free = [s['free'] for s in both[1]['stages'][:5]]
+        self.fix = bool(self.top.get('fix'))
         self.stopped, self.broken = both[1]['last'] < 6, both[0]['broken']  # our rule ended early; the shared start already crosses itself
         self.marks = any(s['crosses'] for f in both for s in f['states'])
         self.opens = [next((j for j, free in enumerate(self.free) if free >= 6+2*k), 5) for k in range(12)]   # the frequency that frees each order
+
+
+def ending(stage):
+    """How a stage of the repaired fit ended, in a few words beside its loss."""
+    off = f"{100*np.sqrt(stage['end']):.0f}%"
+    return (f'stops once under 20%, now {off}' if 'scale met' in stage['stop'] else f'stuck: no better step, {off} off' if stage['stop'] == 'no decreasing step' else
+            f'step limit reached, {off} off' if 'budget' in stage['stop'] else f'about {off} off the readings')
 
 
 def heading(film, scene, k, p):
@@ -292,8 +319,11 @@ def heading(film, scene, k, p):
         return f'Measured rod: warm-up at {ghz[0]} GHz', 'The warm-up moves only the centre, the radius and the material.'
     if scene == 'stage':
         title = f'Measured rod: frequency stage {k} of 5'
+        if film.fix and k < 5 and p[4] >= .5:
+            taken = X['stages'][k-1]['iterations']
+            return title, ('Already under the 20% stop mark, so the fit takes no step here.' if not taken else f"Under the 20% stop mark after {taken} iteration{'' if taken == 1 else 's'}, so this stage ends.")+' Both sides are still the same fit.'
         if k == 5 and p[4] >= .5:
-            return title, f"Still the same fit on both sides. Area error: {percent(end(X, 3)['area'])}. Error on withheld links: {percent(end(X, 3)['withheld'])}."+(' The outline crosses itself.' if film.broken else '')
+            return title, f"Still the same fit on both sides. Area error: {percent(end(X, 3)['area'])}. Error on withheld links: {percent(end(X, 3)['withheld'])}."+(' The outline crosses itself.' if film.broken else ' It got stuck before settling.' if film.fix else '')
         return title, (f'Fit the {ghz[0]} GHz readings with {film.free[0]} numbers free. Both sides are still the same fit.' if k == 1 else
                        f'Add {ghz[k-1]} GHz, now with {film.free[k-1]} numbers free. Keep every earlier frequency and go on from the outline on screen.')
     if scene == 'choose':
@@ -304,9 +334,15 @@ def heading(film, scene, k, p):
     if scene == 'pair':
         title = f'Measured rod: adding pair {k}'
         if p[4] >= .5:
-            return title, told(k)
+            return title, told(k)+('' if not film.fix else ' Neither fit has settled.' if k == 6 else ' Right found no better step, so its shape stays.' if not X['stages'][k+1]['iterations'] else '')
+        if film.fix and p[3] > 0 and 'before' in X['stages'][k+1]:
+            return title, 'Both fits get stuck first. They go on with a second step rule, added after the run had shown this. The links stay the same.'
         return title, (f'Now the reading is opened. On each side, transmitter {k} sends and only receiver {k} listens.' if p[3] == 0 else
                        'Go on from the outline on screen, with no restart. All five frequencies stay in use.')
+    if film.fix:
+        a, b = end(P, 6), end(X, 6)
+        return 'Measured rod: six links each', (f"Area error: {percent(a['area'])} against {percent(b['area'])}, or {percent(a['moved'])} against {percent(b['moved'])} from the place all readings suggest. "
+                                                f"Withheld links: {percent(a['withheld'])} against {percent(b['withheld'])}.")
     return 'Measured rod: six links each', told(6)
 
 
@@ -319,7 +355,7 @@ def frame(figure, film, state):
     title, line = heading(film, scene, index, p)
     say(28, 956, title, 30, fontweight='bold')
     say(28, 925, line, 20, color=MUTED)
-    say(1572, 958, f"measured data · {SOLVER} · {'failed test, no comparison' if film.stopped else 'one rod, no ranking'}", 17, color=MUTED, ha='right')
+    say(1572, 958, f"measured data · {SOLVER} · {'failed test, no comparison' if film.stopped else 'one rod, neither fit settled' if film.fix else 'one rod, no ranking'}", 17, color=MUTED, ha='right')
     for arm, left in zip(ARMS, (0, WIDE//2)):
         half = Half(film, arm, left, state, place, say, plt)
         half.ring()
@@ -557,7 +593,7 @@ class Half(A.Half):
         elif now >= 1 and (self.p[4] >= .5 or self.scene == 'end'):
             stage = self.facts['stages'][now-1]
             say(left+330, 163, f"loss ends at {three(stage['end'])}, {stage['iterations']} iteration{'' if stage['iterations'] == 1 else 's'}", 15.5)
-            say(left+330, 142, f"about {100*np.sqrt(stage['end']):.0f}% off the readings" if stage['valid'] else 'not valid: it crosses itself', 15.5, color=MUTED if stage['valid'] else V.FAIL)
+            say(left+330, 142, (ending(stage) if self.film.fix else f"about {100*np.sqrt(stage['end']):.0f}% off the readings") if stage['valid'] else 'not valid: it crosses itself', 15.5, color=MUTED if stage['valid'] else V.FAIL)
 
     def orders(self):
         """The size of each outline order. Two numbers belong to each; the other four are the centre, the radius and the material."""
