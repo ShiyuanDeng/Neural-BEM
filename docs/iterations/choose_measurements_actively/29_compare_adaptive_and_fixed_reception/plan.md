@@ -108,3 +108,14 @@ export NUMEXPR_NUM_THREADS=1 SC_FREQUENCY_THREADS=1 NEXT_PAIR_DEVICE=cpu CUDA_VI
 out=results/active_sensing/2026-12-30_compare_adaptive_and_fixed_reception
 python -m experiments.choose_next_pair.compare_reception --out "$out" --arms X F
 ```
+
+## Scope of the first launch
+
+The user subsequently allowed “multiple starts only for the rival
+search, keeping the main fit centred”. The sibling repository at
+`d7ce3e8`, examples/rank_pairs.py, uses a verified local perturbation,
+includes prior rows in the gap and raises when no distinct sample
+exists. It has no farthest fallback. Hold R pending clarification.
+This launch runs only X and F using the command above. The checks
+read truth only after each measured fit and never return scores to
+the picker. File hashes include the solver modules and each output.
