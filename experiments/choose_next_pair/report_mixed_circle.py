@@ -1,4 +1,4 @@
-"""Read frozen activity 20 evidence. Write one row per fit and a two-draw outline figure."""
+"""Read frozen activity 21 evidence. Write one row per saved state and a two-draw outline figure."""
 import argparse
 import csv
 from pathlib import Path
@@ -10,9 +10,9 @@ from matplotlib.lines import Line2D
 import numpy as np
 
 from bem_inverse.io import curve_from, read
-from .mixed_circle import B, KEYS, S, W, circle, filename
+from .mixed_circle import B, BANDS, KEYS, S, W, circle, filename, held_indices
 
-DOC = Path('docs/iterations/choose_measurements_actively/20_fit_mixed_readings_from_the_circle')
+DOC = Path('docs/iterations/choose_measurements_actively/21_continue_one_fit_to_six_pairs')
 NAMES = ('Circle', 'Kite', 'Peanut', 'Star', 'Asymmetric', 'C shape')
 
 
@@ -23,13 +23,29 @@ def measurements(out):
         name = filename(key)
         record, r = [read(out/folder/name) for folder in ('fits', 'scores')]
         assert tuple(record['case']) == tuple(r['case']) == key
-        np.testing.assert_array_equal(record['start'], circle())
-        stages, warm = record['stages'], record['warmup']
-        assert len(stages) == 5 and not any(warm['q'][3:-1]) and not any(stages[0]['q'][3:-1])
-        assert r['iterations'] == sum(x['steps'] for x in stages)+warm['iterations']
-        assert r['seconds'] >= warm['seconds'] and r['seconds'] == record['seconds']
-        for j, x in enumerate(stages, 1):
-            assert x['free'] == (4 if j == 1 else 28) and x['N']*5 == j*r['values']
+        shape, draw, n, arm = key
+        stages = record['stages']
+        assert record['complete'] == (n == 6)
+        if n == 3:
+            np.testing.assert_array_equal(record['start'], circle())
+            warm = record['warmup']
+            assert len(stages) == 5 and not any(warm['q'][3:-1])
+            q, steps, elapsed = warm['q'], warm['iterations'], 0.
+            assert r['seconds'] >= warm['seconds']
+        else:
+            prev = (shape, draw, n-1, 'B' if arm == 'C' and n == 4 else arm)
+            before = read(out/'fits'/filename(prev))
+            assert 'warmup' not in record and len(stages) == 1
+            np.testing.assert_array_equal(record['start'], before['stages'][-1]['q'])
+            q, steps, elapsed = record['start'], before['iterations'], before['seconds']
+        assert r['iterations'] == steps+sum(x['steps'] for x in stages)
+        assert r['seconds'] == record['seconds'] == elapsed+record['increment_seconds']
+        for j, x in enumerate(stages, 1 if n == 3 else 5):
+            held = held_indices(BANDS[j-1])
+            assert x['free'] == BANDS[j-1] and x['N']*5 == j*r['values']
+            np.testing.assert_array_equal(held, x['held'])
+            np.testing.assert_array_equal(np.asarray(q)[held], np.asarray(x['q'])[held])
+            q = x['q']
             assert (x['stop'].startswith('misfit')) == (j < 5 and x['M'] <= 1.21*x['N'])
         assert r['passed'] == (r['valid'] and max(r['misfit'], r['fine_misfit']) <= r['limit'])
         assert (r['comparison'] == 'matched') == (max(abs(r['cost_gap']), abs(r['fine_gap'])) <= 1.)
@@ -37,7 +53,7 @@ def measurements(out):
         result = dict(zip(('shape', 'draw', 'pairs', 'setup'), key))
         result.update({k: v for k, v in r.items() if k not in ('case', 'errors', 'reference')})
         result.update(reference_cost=r['reference']['cost'], reference_fine_cost=r['reference']['cost_fine'])
-        for j, stage in enumerate(stages, 1):
+        for j, stage in enumerate(stages, 1 if n == 3 else 5):
             result[f'iterations_{j}'] = stage['steps']
             result[f'stop_{j}'] = stage['stop']
         table.append(result)
@@ -47,13 +63,19 @@ def measurements(out):
         writer = csv.DictWriter(f, list(table[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(table)
+    with (out/'completed_fits.csv').open('w', newline='') as f:
+        keys = ['shape', 'draw', 'setup', 'iterations', 'seconds', 'warmup_iterations', 'warmup_seconds',
+                'area_pct', 'passed', 'comparison']
+        writer = csv.DictWriter(f, keys, extrasaction='ignore', lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(r for r in table if r['complete'])
     return curves, {k: r['passed'] for k, r in zip(KEYS, table)}
 
 
 def figure(curves, passed, target):
     ink, blue, orange = '#233448', '#007399', '#cf481c'
     fig = plt.figure(figsize=(18, 13.1), facecolor='white')
-    fig.text(.097, .955, 'Fitted outlines from the centred circle', fontsize=23, color=ink, weight='bold')
+    fig.text(.097, .955, 'One fit from three pairs through six', fontsize=23, color=ink, weight='bold')
     fig.text(.097, .925, 'Each row uses one scale across both pair counts. A cross marks a draw that failed the data check.',
              color=ink, fontsize=13)
     handles = [Line2D([], [], color=c, lw=2, ls=ls, label=text)
@@ -90,7 +112,7 @@ def figure(curves, passed, target):
                     if not passed[key]:
                         ax.plot(.08 if draw == 2 else .92, .925, 'x', color=color, ms=7,
                                 mew=2, transform=ax.transAxes)
-    fig.text(.097, .027, 'B and C share the same three-pair fit. Every panel shows the full fit, including failed draws.',
+    fig.text(.097, .027, 'B and C share the three-pair state. Each later pair continues from the previous outline and material.',
              color=ink, fontsize=12)
     target.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(target, dpi=160)
