@@ -4,6 +4,7 @@
 
 **Later:** the page now also shows accumulated runtime and iterations ([activity 32](../32_show_accumulated_runtime/results.md)), at version `1798603433-aa9d`. The films were the same then.
 **Since [activity 34](../34_label_loss_and_keep_score_map/results.md)** the films say “loss” for misfit per value and keep the score of the new link in view, at version `1798635376-b930`. No number changed.
+**Since [activity 36](../36_show_nodal_fits_on_both_pages/results.md)** page and films show the nodal solver, at version `1798636048-8fa9`. Places, area errors and passes stay the same to the digits shown here. The runtimes fall to 1.61 to 4.15 s.
 
 **From the same three crossed links, both rules end close together, and every fit passes the data check.** At six links the area error is
 3.0% for the Active EM rule and 2.4% for ours on the C shape, and 3.7% against 3.8% on the star. This is one noise draw and one

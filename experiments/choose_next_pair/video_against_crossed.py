@@ -1,8 +1,9 @@
 """Two films of our rule on a crossed start (arm X, right), against the Active EM rule (arm R) or six fixed pairs (arm F), left.
 
-Everything drawn is read from activity 29's records, whose format is in that activity's plan. ``prepare`` checks them first: hashes,
-starts, choices saved before their readings, unchanged earlier readings, the chain of stages, and score, misfit, limit, pass and area
-error worked out again. It stops at the first difference. An arm that stopped early keeps its last outline. Arm R compares its fit with
+Everything drawn is read from activity 35's records, all from the nodal solver, in the format of activity 29's plan. ``prepare`` checks
+them first: hashes, starts, choices saved before their readings, unchanged earlier readings, the chain of stages, arm X against
+activity 26, and score, misfit, limit, pass and area error worked out again with the nodal functions, at 48 and 96 nodes. It stops at
+the first difference. The films of the modal solver need this script as it was in commit dc2fcccc6. An arm that stopped early keeps its last outline. Arm R compares its fit with
 one of 24 shapes sampled around it, which the records call its rival. It is no separate solution, so the film calls it a sample. The
 panels, timing and controls come from activity 26's script. No fit is run.
 
@@ -26,7 +27,8 @@ from . import video_adaptive_pairs as A, video_paired_and_mixed as V
 from .video_grid_and_free import (AMBER, BLUE, DRAWN, FPS, GREEN, HIGH, INK, MUTED, NOW, ORANGE, SAME, SPINE, SURE,
                                   SURFACE, VIOLET, WAS, WIDE, crosses, px)
 
-RUN = Path('results/active_sensing/2026-12-30_compare_adaptive_and_fixed_reception')
+RUN = Path('results/active_sensing/2026-12-30_compare_nodal_reception')
+SOLVER = 'nodal solver'
 NAMES, DRAW, COUNTS, CROSS = V.NAMES, 2, A.COUNTS, A.CROSS
 FILMS = dict(active='RX', fixed='FX')
 ARMS = dict(R='Active EM rule', F='Six fixed pairs', X='Our rule')
@@ -42,8 +44,8 @@ def prepare_arm(job):
     from scipy.spatial import cKDTree
     from bem_inverse.io import curve_from, digest, read
     from experiments.benchmark import campaign as B
-    from . import adaptive_pairs as P, continuous_data as D, cross_pair as X, fitter, ladder_a as L, mixed_circle as M, modal_fit as MF
-    from . import rules as R, scene as S, score, table as T
+    from .frozen_placement import adaptive_pairs as P, mixed_circle as M
+    from . import continuous as C, cross_pair as X, fitter, ladder_a as L, rules as R, scene as S, score, table as T
     from .replay_fits import readings
 
     def same(a, b, what, rtol=1e-8):
@@ -54,11 +56,12 @@ def prepare_arm(job):
     polygon = lambda z: shapely.Polygon(np.column_stack((z.real, z.imag)))
     true, fine = 100*truth.points(DRAWN), 100*truth.points(SURE)
     tree, solid = cKDTree(np.column_stack((fine.real, fine.imag))), polygon(fine)
-    arrays, states, stages, links, picks = dict(truth=true), [], [], {}, {}
+    arrays, states, stages, links, picks, model = dict(truth=true), [], [], {}, {}, L.stage_model(5)
+    misfit = lambda x, some, data, fine=False: float(L.stage_model(len(data)).evaluate(x, some, data, T.ETA, fine=fine)[0])   # 48 nodes, or 96
 
     def keep(q):
         """One saved state as drawn: outline (cm), distance of the true outline from it (mm, + outside), order sizes (% of radius)."""
-        state, name, overlap = MF.state(q), f'{arm}_{len(states)}', 0.
+        state, name, overlap = model.state(q), f'{arm}_{len(states)}', 0.
         z, dense = 100*state.points(DRAWN), 100*state.points(SURE)
         if crosses(z) or crosses(dense):
             overlap = 100*abs(polygon(dense).area-shapely.make_valid(polygon(dense)).area)
@@ -81,11 +84,11 @@ def prepare_arm(job):
         if pick['gain'] < grid.max():
             raise ValueError(f'{shape} {arm} {n}: the pick is not the best score.')
         trials = [np.array(e) for e in pick['states'][1:]]               # stepped both ways from the fit along its least certain direction
-        arrays[f'{arm}_{n}_ends'] = np.array([100*MF.state(e).points(DRAWN) for e in trials])
+        arrays[f'{arm}_{n}_ends'] = np.array([100*model.state(e).points(DRAWN) for e in trials])
         around = arrays[f'{arm}_{len(states)-1}_outline']
-        return dict(misfits=[float(MF.misfit(e, pairs, row)/end['N']) for e in trials], problems=pick['end_problems'], halved=pick['halved'],
+        return dict(misfits=[misfit(e, pairs, row)/end['N'] for e in trials], problems=pick['end_problems'], halved=pick['halved'],
                     reach=[float(10*max(np.abs(around-v).min() for v in z)) for z in arrays[f'{arm}_{n}_ends']],
-                    crossing=[crosses(100*MF.state(e).points(SURE)) for e in trials])
+                    crossing=[crosses(100*model.state(e).points(SURE)) for e in trials])
 
     def sampled(pick, end, n):
         """The left rule: the 24 samples, the one used, and its score of the grid and the pick by activity 03's own function."""
@@ -93,39 +96,39 @@ def prepare_arm(job):
         if len(pool) != 24 or pick['decision'] != 'rival':
             raise ValueError(f'{shape} {arm} {n}: {len(pool)} samples, {pick["decision"]}.')
         area = lambda state: polygon(1000*state.points(512))
-        middle, ends = area(MF.state(q)), []
+        middle, ends = area(model.state(q)), []
         for k, x in enumerate(pool):
             z = np.array(x['q'])
-            m, finer = (float(MF.misfit(z, pairs, row, fine=f)) for f in (False, True))
+            m, finer = (misfit(z, pairs, row, f) for f in (False, True))
             same([m, finer, limit], [x['misfit'], x['fine_misfit'], x['limit']], f'misfit of sample {k}', 1e-7)
-            shape_ = area(MF.state(z))
+            shape_ = area(model.state(z))
             away = shape_.symmetric_difference(middle).area if shape_.is_valid else np.nan
             if x['passed']:
                 same(away, x['distance'], f'distance of sample {k}', 1e-6)
-                if max(m, finer) > limit or crosses(100*MF.state(z).points(SURE)):
+                if max(m, finer) > limit or crosses(100*model.state(z).points(SURE)):
                     raise ValueError(f'{shape} {arm} {n}: sample {k} should not have passed.')
             ends.append(away if x['passed'] and x['distinct'] else -1.)
         best = int(np.argmax(ends))
         if best != pick['rival'] or ends[best] <= 0 or not pick['main_passed'] or max(end['M'], end['M_fine']) > limit:
             raise ValueError(f'{shape} {arm} {n}: another sample should have been used.')
-        other, physics = np.array(pool[best]['q']), D.context(MF.CUTOFFS[0])
+        other = np.array(pool[best]['q'])
         np.testing.assert_array_equal(other, pick['rival_q'])
-        old = MF.jacobian_rows(physics, q, heard).reshape(-1, MF.SIZE)
-        old = np.vstack((old, np.diag(1/L.stage_model(5).prior(MF.SIZE))))
+        slopes = lambda links: C.jacobian_rows(model.model(P.SIZE), q, links, T.ETA)[0]
+        old = np.vstack((slopes(heard).reshape(-1, P.SIZE), np.diag(1/model.prior(P.SIZE))))
 
         def left(links):
             some = S.AnglePairs(links, repeated=True)
-            d = (MF.fields(other, some, physics=physics)[0]-MF.fields(q, some, physics=physics)[0]).T/T.ETA
-            return R.profiled(old, MF.jacobian_rows(physics, q, links)[0], np.concatenate((d.real, d.imag), axis=1))
+            d = (model.fields(other, some)[0]-model.fields(q, some)[0]).T/T.ETA
+            return R.profiled(old, slopes(links), np.concatenate((d.real, d.imag), axis=1))
         grid = np.array(pick['grid_gains'])
         same(left(X.GRID).reshape(grid.shape), grid, 'the score of the grid', 1e-5)
         same(left(np.array([pick['pair']]))[0], pick['gain'], 'the score of the pick', 1e-5)
         if pick['gain'] < grid.max():
             raise ValueError(f'{shape} {arm} {n}: the pick is not the best score.')
-        arrays[f'{arm}_{n}_ends'] = 100*MF.state(other).points(DRAWN)[None]
+        arrays[f'{arm}_{n}_ends'] = 100*model.state(other).points(DRAWN)[None]
         usable = sum(v > 0 for v in ends)
         return dict(usable=usable, found=f'{usable} of 24 samples still fit, the furthest is drawn', away=ends[best], share=100*ends[best]/middle.area,
-                    misfit=pool[best]['misfit']/end['N'], contrast=float(MF.state(other).permittivity/S.BACKGROUND_PERMITTIVITY),
+                    misfit=pool[best]['misfit']/end['N'], contrast=float(model.state(other).permittivity/S.BACKGROUND_PERMITTIVITY),
                     reach=float(10*np.abs(arrays[f'{arm}_{n}_ends'][0][:, None]-arrays[f'{arm}_{len(states)-1}_outline'][None]).min(1).max()))
 
     q, past, row, heard, stopped = M.circle(), None, None, None, None
@@ -177,12 +180,12 @@ def prepare_arm(job):
             raise ValueError(f'{name}: {len(fit["stages"])} stages.')
         for j, end in enumerate(fit['stages'], 1 if first else 5):
             limit = fitter.LINES['p95'](end['N'])
-            same(MF.misfit(q, pairs, data[:j]), end['start_M'], 'misfit at the start of a stage')
+            same(misfit(q, pairs, data[:j]), end['start_M'], 'misfit at the start of a stage')
             held = M.held_indices(V.FREE[j-1])
             np.testing.assert_array_equal(np.array(end['q'])[held], q[held])
             q = np.array(end['q'])
-            same(MF.misfit(q, pairs, data[:j]), end['M'], 'misfit')
-            same(MF.misfit(q, pairs, data[:j], fine=True), end['M_fine'], 'misfit at the finer cutoff')
+            same(misfit(q, pairs, data[:j]), end['M'], 'misfit')
+            same(misfit(q, pairs, data[:j], True), end['M_fine'], 'misfit at 96 nodes')
             if end['N'] != 2*j*len(slots) or end['free'] != V.FREE[j-1]:
                 raise ValueError(f'{name} stage {j}: not the expected stage.')
             keep(q)
@@ -198,6 +201,18 @@ def prepare_arm(job):
     if arm == 'F':                                                       # the same six links at every moment of the film
         links = {n: links[6] for n in COUNTS}
     return arrays, dict(states=states, stages=stages, links=links, stations=past, measured=heard, picks=picks, last=last, stopped=stopped), row
+
+
+def reused(shape):
+    """Arm X is activity 26's fit, and arm R shares its three-link part: the same numbers and the same clocks. Only the slots are named anew."""
+    from bem_inverse.io import read
+    renamed = {'case', 'slots', 'stations', 'observations_sha256', 'previous_fit', 'previous_observations'}
+    for arm, n in [('X', n) for n in COUNTS]+[('R', 3)]:
+        for part in ('observations', 'fits', 'picks') if n > 3 else ('observations', 'fits'):
+            old, new = (read(run/part/f'{shape}_{DRAW}_{n}_{a}.json') for run, a in ((A.CROSSED, 'X'), (RUN, arm)))
+            other = [k for k in old if k not in renamed and old[k] != new[k]]
+            if other:
+                raise ValueError(f'{shape} {arm} {n}: {part} differ from activity 26 in {other}.')
 
 
 def prepare(kind, work, workers):
@@ -220,6 +235,7 @@ def prepare(kind, work, workers):
     for shape in NAMES:
         arrays = {k: v for a in arms for k, v in done[shape, a][0].items()}
         facts[shape] = {a: done[shape, a][1] for a in arms}
+        reused(shape)
         if kind == 'active':                                             # one fit on one set of readings until the first choice
             np.testing.assert_array_equal(done[shape, 'R'][2][:, :3], done[shape, 'X'][2][:, :3])
             for k in range(7):
@@ -323,7 +339,7 @@ def frame(figure, film, state):
     title, line = heading(film, scene, index, p)
     say(28, 956, title, 30, fontweight='bold')
     say(28, 925, line, 20, color=MUTED)
-    say(1572, 958, 'one noise draw, no ranking', 17, color=MUTED, ha='right')
+    say(1572, 958, f'{SOLVER} · one noise draw, no ranking', 17, color=MUTED, ha='right')
     for arm, left in zip(film.arms, (0, WIDE//2)):
         half = Half(film, arm, left, state, place, say, plt)
         half.ring()

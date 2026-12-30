@@ -4,6 +4,8 @@ Each page folder gets ``runtime.js`` (the numbers, then the display code) and ``
 they are, and no fit is run. The runs timed the warm-up, each frequency stage and each choice of a pair, never a single iteration, so
 the clock moves at the end of a step and nothing is filled in between. It moves on the frame where the film itself moves on: the pick
 appears, or the fitted outline is replaced. Every record is checked against its run's manifest, and against the numbers in the film.
+Pages 30 and 31 show the nodal fits of activity 35. Its new fits also timed each step inside a stage, but the right side comes from
+activity 26, which did not. So every clock keeps to the ends of steps. The modal clocks need this script as in commit dc2fcccc6.
 
     export PYTHONPATH=solvers:. NEXT_PAIR_DEVICE=cpu CUDA_VISIBLE_DEVICES=""
     python -m experiments.choose_next_pair.show_runtime
@@ -17,9 +19,10 @@ from .video_grid_and_free import FPS
 
 ROOT, VIEW = Path('docs/iterations/choose_measurements_actively'), Path(__file__).parent/'runtime_view'
 RESULTS = Path('results/active_sensing')
-BOTH, LATER = RESULTS/'2026-12-30_compare_adaptive_and_fixed_reception', RESULTS/'2026-12-30_delay_shape_modes_on_fixed_pairs'
+BOTH = RESULTS/'2026-12-30_compare_nodal_reception'
+LATER = BOTH/'later'
 RUNS = dict(A=A.RUN, C=A.RUN, X=A.CROSSED), dict(R=BOTH, F=BOTH, X=BOTH)
-NAMES = dict(A='Paired', C='Mixed', X='Crossed'), dict(R='Active EM rule', F='Six fixed pairs', X='Our rule')
+NAMES = dict(A='Paired', C='Mixed', X='Crossed'), dict(R='Active EM rule, nodal solver', F='Six fixed pairs, nodal solver', X='Our rule, nodal solver')
 PAGES = {'26_start_with_crossed_pairs': (0, dict(mixed='AC', crossed='AX')), '30_film_active_against_mixed': (1, dict(active='RX')),
          '31_film_fixed_against_mixed': (1, dict(fixed='FX'))}
 SPARE = .02                                                              # seconds of a fit's clock that may lie outside its stages
@@ -82,15 +85,15 @@ def moments(kind):
 
 
 def later(shape):
-    """Activity 33: the fixed pairs again, with one release of outline detail held back. A separate run with its own clock."""
+    """The fixed pairs again, with one release of outline detail held back, as in activity 33. A separate fit with its own clock."""
     folder, name = LATER/shape/'hold', f'{shape}_{A.DRAW}_6_F.json'
     fit, scores, old, before = read(folder/'fit.json'), read(folder/'scores.json'), record(BOTH, 'fits', name), record(BOTH, 'scores', name)
     record(BOTH, 'observations', name)
     if (scores['fit_sha256'], fit['observations_sha256'], fit['source_sha256']) != (digest(folder/'fit.json'), old['observations_sha256'], digest(BOTH/'fits'/name)):
         raise ValueError(f'{folder}: not the fit that was scored, or not the same readings.')
-    if fit['start'] != old['start'] or scores['success'] is not (max(scores['checked_misfits']) <= scores['limit']):
+    if fit['start'] != old['start'] or scores['passed'] is not (scores['valid'] and max(scores['checked_misfits']) <= scores['limit']):
         raise ValueError(f'{folder}: another start, or a pass that does not follow from the misfit.')
-    return dict(area=round(scores['area_pct'], 2), before=round(before['area_pct'], 2), passes=scores['success'], misfit=round(max(scores['checked_misfits'])/60, 2), limit=round(scores['limit']/60, 2),
+    return dict(area=round(scores['area_pct'], 2), before=round(before['area_pct'], 2), passes=scores['passed'], misfit=round(max(scores['checked_misfits'])/60, 2), limit=round(scores['limit']/60, 2),
                 free=fit['bands'], freed=[s['free'] for s in old['stages']], seconds=round(100*fit['seconds']), iterations=fit['iterations'])
 
 

@@ -4,6 +4,7 @@
 
 **Later:** the page now also shows accumulated runtime and iterations ([activity 32](../32_show_accumulated_runtime/results.md)), at version `1798603434-7096`. It also notes that the fixed star passes with [another schedule](../33_delay_shape_modes_on_fixed_pairs/results.md). The films were the same then.
 **Since [activity 34](../34_label_loss_and_keep_score_map/results.md)** the films say “loss” for misfit per value and keep the score of the new link in view, at version `1798635380-d9e0`. No number changed.
+**Since [activity 36](../36_show_nodal_fits_on_both_pages/results.md)** page and films show the nodal solver, at version `1798636052-d72e`. **The fixed star now passes, at 2.4% area error.** The rest of this report describes the modal run, where it failed.
 
 **Both films are done and on a new private page.** On the C shape both sides pass the data check and end close together, at 3.1% area error
 for the fixed pairs and 2.4% for our rule. On the star the fixed fit got stuck and fails. That is one noise draw and one start, so
