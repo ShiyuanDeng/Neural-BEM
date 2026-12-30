@@ -188,3 +188,14 @@ policy before its own reveal.
   before fitting and the new paths before the sole held-out reveal.
   Score the first frozen paths only as diagnostics. Send the corrected
   records to the visualiser with the failures and history.
+
+### Before reranking · Check local neighbours at the fine resolution
+
+The corrected shared fit passed but stalled at the conservative
+48-point bound. Using the three starting links only, the smallest
+neighbour pair in 32 halvings still gave one inconclusive bound
+(−5.98e−14). At 96 points both bounds were positive after two halvings.
+Use the existing fine resolution of 96 for the continuous bound on
+the two auxiliary shapes only, on all choices. Keep 48 for trial
+acceptance. Both require positive clearance, plus the two shifted
+65,536 grids. No target was opened to make this choice. No extra fit.
