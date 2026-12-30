@@ -1,4 +1,4 @@
-"""Activity 20. Fit only recorded measurements from a fresh TG-002 circle at each count."""
+"""Activity 21. Start at three pairs, widen with frequency and continue through pair six."""
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from functools import partial
@@ -14,7 +14,8 @@ from . import continuous_data as D, cross_pair as X, ladder_a as L, noise_ladder
 from . import replay_wider_a as W, scene as S, score, table as T
 from .replay_fits import readings, utc
 
-TIMING = ('peanut', 2, 6, 'B')
+TIMING = ('peanut', 2, 'B')
+BANDS = (6, 12, 16, 22, 28)
 PRIOR = Path('results/active_sensing/2026-12-29_stop_at_the_noise_level/from_saved')
 KEYS = [(s, d, n, a) for s in W.SHAPES for d in W.DRAWS for n in W.COUNTS
         for a in 'ABCR' if n > 3 or a != 'C']
@@ -88,7 +89,7 @@ def check(meta):
     model, q = L.stage_model(5), circle()
     checks = {}
     for arm in 'BCR':
-        pairs, _ = observation(meta, (*TIMING[:3], arm))
+        pairs, _ = observation(meta, (*TIMING[:2], 6, arm))
         prediction, jac = model.fields(q, pairs, jacobian=True)
         reference = D.fields(initial(), 2., pairs, D.context(D.REFINED))
         error = np.linalg.norm(prediction-reference)/np.linalg.norm(reference)
@@ -124,28 +125,76 @@ def warmup(curve, pairs, data):
                 contrast=warm['final_contrast'], outcome=warm['outcome'])
 
 
-def search(out, meta, key):
-    pairs, data = observation(meta, key)
-    curve = initial()
-    record = dict(case=key, start=circle(), stages=[])
-    tic = perf_counter()
+def held_indices(free):
+    orders = S.FAMILY[2:]+W.EXTRA
+    active = sorted(orders, key=lambda k: (abs(k), k))[:(free-4)//2]
+    held = [j for i, k in enumerate(orders) if k not in active for j in (3+2*i, 4+2*i)]
+    assert len(held) == 28-free
+    return np.asarray(held, dtype=int)
+
+
+def frequency_stage(q, pairs, data):
+    """Hold unused complex orders, keeping the original stage checks and noise stop."""
+    count = len(data)
+    model, free = L.stage_model(count), BANDS[count-1]
+    held = held_indices(free)
+    original = model.step
+
+    def restricted(x, values, damping):
+        m, cost, g, h = values
+        g, h = g.copy(), h.copy()
+        g[held] = h[held, :] = h[:, held] = 0.
+        h[held, held] = 1.e40
+        move, drop = original(x, (m, cost, g, h), damping)
+        if move is not None:
+            move[held] = 0.
+        return move, drop
+
+    if held.size:
+        model.step = restricted
     try:
-        warm = warmup(curve, pairs, data)
-        warm['seconds'] = perf_counter()-tic
-        record['warmup'] = warm
-        q = warm['q']
-        for count in range(1, 6):
-            end = N.stage(q, pairs, data[:count], circle_only=count == 1)
-            record['stages'].append(end)
-            q = np.asarray(end['q'])
-        record['seconds'] = perf_counter()-tic
-        record['iterations'] = warm['iterations']+sum(x['steps'] for x in record['stages'])
-    except Exception:
-        record.update(seconds=perf_counter()-tic, error=traceback.format_exc())
-        raise
+        result = N.stage(q, pairs, data)
     finally:
-        write(out/'fits'/filename(key), record)
-    return record['seconds']
+        model.step = original
+    np.testing.assert_array_equal(q[held], np.asarray(result['q'])[held])
+    result.update(free=free, held=held)
+    return result
+
+
+def search(out, meta, case):
+    shape, draw, arm = case
+    if arm == 'C':
+        prefix = read(out/'fits'/filename((shape, draw, 3, 'B')))
+        q = np.asarray(prefix['stages'][-1]['q'])
+        elapsed, iterations = prefix['seconds'], prefix['iterations']
+    else:
+        q, elapsed, iterations = circle(), 0., 0
+    for n in range(4 if arm == 'C' else 3, 7):
+        key = shape, draw, n, arm
+        pairs, data = observation(meta, key)
+        record = dict(case=key, start=q, stages=[])
+        tic = perf_counter()
+        try:
+            if n == 3:
+                warm = warmup(initial(), pairs, data)
+                warm['seconds'] = perf_counter()-tic
+                record['warmup'] = warm
+                q = warm['q']
+                iterations += warm['iterations']
+            for count in (range(1, 6) if n == 3 else (5,)):
+                end = frequency_stage(q, pairs, data[:count])
+                record['stages'].append(end)
+                q = np.asarray(end['q'])
+                iterations += end['steps']
+            record['increment_seconds'] = perf_counter()-tic
+            elapsed += record['increment_seconds']
+            record.update(seconds=elapsed, iterations=iterations, complete=n == 6)
+        except Exception:
+            record.update(seconds=elapsed+perf_counter()-tic, error=traceback.format_exc())
+            raise
+        finally:
+            write(out/'fits'/filename(key), record)
+    return elapsed
 
 
 def cost(fit):
@@ -177,9 +226,10 @@ def diagnose(out, meta, key):
     saved = read(source(meta, key))
     err = score.errors(model.state(q), truth)
     area = min(2., err['area_error']) if end['valid'] else 2.
-    result.update(case=key, errors=err, area_pct=100*area, valid=end['valid'], passed=end['passes'],
+    prefix = read(out/'fits'/filename((shape, draw, 3, 'B' if arm == 'C' else arm)))
+    result.update(case=key, errors=err, complete=n == 6, increment_seconds=record['increment_seconds'], area_pct=100*area, valid=end['valid'], passed=end['passes'],
                   settled=end['stationary'], iterations=record['iterations'], seconds=record['seconds'],
-                  warmup_iterations=record['warmup']['iterations'], warmup_seconds=record['warmup']['seconds'],
+                  warmup_iterations=prefix['warmup']['iterations'], warmup_seconds=prefix['warmup']['seconds'],
                   values=end['N'], misfit=end['M'], fine_misfit=end['M_fine'], penalty=end['penalty'],
                   limit=X.fitter.LINES['p95'](end['N']), **cost(end), reference=cost(ref),
                   reference_area_pct=100*min(2., score.errors(model.state(ref_q), truth)['area_error']),
@@ -206,12 +256,13 @@ def run(out, timing):
     else:
         prior = read(out/'timing.json')
         assert prior['status'] == 'complete' and hashes == prior['sha256']
-        assert list((out/'fits').glob('*.json')) == [out/'fits'/filename(TIMING)]
+        assert set((out/'fits').glob('*.json')) == {
+            out/'fits'/filename((*TIMING[:2], n, 'B')) for n in W.COUNTS}
         assert not (out/'state.json').exists()
     state = out/('timing.json' if timing else 'state.json')
     info = dict(started=utc(), status='running', workers=1 if timing else 8, threads=1, sha256=hashes,
                 source=W.SOURCE, noise=T.ETA, frequencies=S.FREQUENCIES_HZ, contrast_start=2.,
-                radius_m=.065, nodes=[48,96], orders=W.EXTRA, search=[] if timing else prior['search'],
+                radius_m=.065, bands=BANDS, nodes=[48,96], orders=W.EXTRA, search=[] if timing else prior['search'],
                 diagnose=[], failures=[])
 
     def save():
@@ -230,12 +281,14 @@ def run(out, timing):
             print('Mixed fit including warm-up', elapsed, flush=True)
         else:
             with ProcessPoolExecutor(max_workers=8, initializer=W.one_thread) as pool:
-                for phase in (search, diagnose):
+                # C must wait until B has frozen the common three-pair state.
+                first = [(s,d,a) for s in W.SHAPES for d in W.DRAWS for a in 'ABR' if (s,d,a) != TIMING]
+                joint = [(s,d,'C') for s in W.SHAPES for d in W.DRAWS]
+                for phase, keys in ((search, first), (search, joint), (diagnose, KEYS)):
                     label = phase.__name__
                     info['phase'] = label
                     save()
-                    jobs = {pool.submit(phase, out, meta, k): k for k in KEYS
-                            if phase != search or k != TIMING}
+                    jobs = {pool.submit(phase, out, meta, k): k for k in keys}
                     for job in as_completed(jobs):
                         try:
                             info[label].append(dict(case=jobs[job], seconds=job.result()))
