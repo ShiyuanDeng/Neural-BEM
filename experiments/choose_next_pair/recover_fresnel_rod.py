@@ -267,7 +267,7 @@ def compare():
         raise FileExistsError('Comparison already started')
     table = f.Table()
     obs = read(OUT/'observations/shared_3.json')
-    table.parsed.append(obs['reveal'])
+    table.parsed.append(dict(obs['reveal'], keys=tuple(map(tuple, obs['reveal']['keys']))))
     assert tuple(map(tuple, obs['keys'])) == f.START
     assert read(OUT/'fits/shared_3.json')['valid']
     arms = dict(active=[3], preset=[3])
