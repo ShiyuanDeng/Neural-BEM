@@ -53,3 +53,13 @@ class AdaptivePairsTests(unittest.TestCase):
                 assert after.slots[:len(before.slots)] == before.slots
                 assert len(after.links) == (len(sites) if arm == 'A' else len(sites)**2)
                 assert tuple(after.links[len(before.links)]) == pair
+
+    def test_twelve_halvings_record_unresolved_problem_without_replacing_endpoints(self):
+        from unittest.mock import patch
+        q = A.M.circle()
+        with patch.object(A.S, 'state_problem', return_value='crosses itself'):
+            ends, halves, problems = A.neighbours(A.L.stage_model(5), q, np.eye(28), 100., 30)
+        self.assertEqual(halves, 12)
+        self.assertEqual(problems, ['crosses itself']*2)
+        np.testing.assert_allclose(np.mean(ends, axis=0), q)
+        self.assertAlmostEqual(np.linalg.norm(ends[1]-q), 2.**-12)

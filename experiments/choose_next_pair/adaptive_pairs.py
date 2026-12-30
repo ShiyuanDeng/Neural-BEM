@@ -51,10 +51,12 @@ def neighbours(model, q, precision, misfit, count):
     reach = np.sqrt(max(X.fitter.LINES['p95'](count)-misfit, 1.))
     for halves in range(13):
         ends = [q-reach*direction, q+reach*direction]
-        if all(x[2] > 0 and S.state_problem(model.state(x)) is None for x in ends):
-            return ends, halves
+        problems = [S.state_problem(model.state(x)) if x[2] > 0 else 'radius not positive'
+                    for x in ends]
+        # continuous.Gain records any remaining problems and still uses both ends.
+        if not any(problems) or halves == 12:
+            return ends, halves, problems
         reach *= .5
-    raise ValueError('No valid neighbours in twelve halvings')
 
 
 class Gain:
@@ -70,7 +72,8 @@ class Gain:
             raise ValueError('Expected a valid full fit to the current readings')
         first = C.jacobian_rows(self.model, q, current.links, T.ETA).reshape(-1, SIZE)
         penalty = np.diag(1/self.prior**2)
-        ends, self.halved = neighbours(model, q, first.T@first+penalty, end['M'], len(first))
+        ends, self.halved, self.end_problems = neighbours(
+            model, q, first.T@first+penalty, end['M'], len(first))
         self.states = np.stack([q, *ends])
         other = C.jacobian_rows(self.model, ends, current.links, T.ETA).reshape(2, -1, SIZE)
         self.past = np.stack([first, *other])
@@ -136,7 +139,8 @@ def choose(current, arm, end):
     np.testing.assert_allclose(direct, value, atol=1.e-7, rtol=1.e-8)
     return dict(pair=pair.tolist(), gap_deg=C.gap(pair), gain=value, direct_gain=direct,
                 stations=current.stations, slots=current.slots, states=gain.states, prior=gain.prior,
-                halved=gain.halved, misfit=end['M'], values=end['N'], links_added=gain.additions(pair),
+                halved=gain.halved, end_problems=gain.end_problems, misfit=end['M'],
+                values=end['N'], links_added=gain.additions(pair),
                 grid_sites=C.SITES, grid_gains=values.reshape(len(C.SITES), -1),
                 refinements=refinements, seconds=perf_counter()-started)
 
@@ -164,9 +168,15 @@ def continue_fit(pairs, data, previous, record):
                   complete=record['case'][2] == 6)
 
 
-def acquire(out, shape, arm, ring, noise):
+def acquire(out, shape, arm, ring, noise, resume_after=None):
     stations, previous, past = list(C.INITIAL), None, None
-    for n in range(3, 7):
+    if resume_after:
+        prior_name = M.filename((shape, DRAW, resume_after, arm))
+        previous = read(out/'fits'/prior_name)
+        past = read(out/'observations'/prior_name)
+        stations = past['stations']
+        design = layout(stations, arm)
+    for n in range(resume_after+1 if resume_after else 3, 7):
         key = shape, DRAW, n, arm
         name = M.filename(key)
         if previous:
@@ -283,10 +293,10 @@ def check_path(out, shape, arm, curve):
         prior_data, prior_row, previous_name = data, row, name
 
 
-def run(out):
+def run(out, resume):
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
-    out.mkdir(parents=True, exist_ok=False)
+    out.mkdir(parents=True, exist_ok=resume)
     targets = {s: B.INPUTS/'inputs'/s/'truth.json' for s in SHAPES}
     modules = [C, D, X, M, M.W, M.W.checked_fit, M.N, L, R, S, T, X.fitter, score, F,
                M.W.checked_fit.M]
@@ -295,6 +305,17 @@ def run(out):
                 arms='AC', frequencies=S.FREQUENCIES_HZ, bands=M.BANDS, noise=T.ETA,
                 initial=C.INITIAL, circle=M.circle(), contrast=4., nodes=[48, 96],
                 sha256={str(p.relative_to(B.ROOT)): digest(p) for p in paths})
+    if resume:
+        failed = out/'failed_before_pair_5.json'
+        saved = read(failed)
+        assert saved == read(out/'state.json') and saved['status'] == 'failed'
+        assert saved['current'] == ['star', 'A']
+        assert not (out/'picks/star_2_5_A.json').exists()
+        for path, expected in saved['sha256'].items():
+            if Path(path).resolve() != Path(__file__):
+                assert digest(path) == expected
+        info.update(resumed_from=failed.name, prefix_started=saved['started'])
+        info['sha256'][str(failed.relative_to(B.ROOT))] = digest(failed)
     write(out/'state.json', info)
     try:
         for shape in SHAPES:
@@ -304,7 +325,8 @@ def run(out):
                 ring = D.Ring(curve_from(read(targets[shape])), 4.)
                 # Identical initial diagonal fields even at machine precision.
                 ring.signal(S.AnglePairs(C.INITIAL))
-                acquire(out, shape, arm, ring, X.noise(M.W.SHAPES.index(shape), DRAW))
+                after = 4 if resume and (shape, arm) == ('star', 'A') else None
+                acquire(out, shape, arm, ring, X.noise(M.W.SHAPES.index(shape), DRAW), after)
         info.update(fits_finished=utc(), status='scoring')
         write(out/'state.json', info)
         for shape in SHAPES:
@@ -325,4 +347,6 @@ def run(out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
-    run(parser.parse_args().out.resolve())
+    parser.add_argument('--resume', action='store_true', help='Continue the interrupted paired star at pair five')
+    args = parser.parse_args()
+    run(args.out.resolve(), args.resume)
