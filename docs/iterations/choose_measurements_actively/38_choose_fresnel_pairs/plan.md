@@ -101,3 +101,16 @@ with its own elapsed clock added to the prefix. Charge both paths that
 shared work, including guard costs. Report the excluded failed suffix
 separately (26 accepted steps, 0.091918 s). With the same environment
 run `python -m experiments.choose_next_pair.fresnel_pairs --resume`.
+
+## Receipt failure and correction
+
+The first [continuation](../../../../results/active_sensing/2026-12-30_choose_fresnel_pairs_failed_damping/state.json)
+at `76b6020d2` restored the damping but a duplicate assignment then
+overwrote it. [Trial 44](../../../../results/active_sensing/2026-12-30_choose_fresnel_pairs_failed_damping/fits/shared_3.json)
+used 0.001. No active choice occurred. Preset reached six. Its scoring
+already opened the withheld readings. Keep this execution as failed.
+The only fit correction is removing the duplicate reset and asserting
+trial 44 uses the requested value. No tuning or split changes. Repeat
+the originally specified continuation and run
+`python -m experiments.choose_next_pair.fresnel_review` afterwards to
+check the saved prefix, damping, and outlines up to 131,072 samples.
