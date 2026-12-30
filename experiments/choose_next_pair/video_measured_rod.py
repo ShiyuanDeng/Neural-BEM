@@ -1,6 +1,6 @@
 """The standard film on measured data: preset pairs (arm P, left) against our rule (arm X, right) on the Fresnel rod of 2001.
 
-Everything drawn is read from activity 38's ``film.json``. ``prepare`` checks it first and stops at the first break: links, picks
+Everything drawn is read from one ``film.json``: activity 38's failed test by default, activity 41's with ``--source``. ``prepare`` checks it first and stops at the first break: links, picks
 that were available and scored best, stages that join, totals that add up, area errors worked out again from the outlines, and the
 error on the withheld links where the predictions were saved. Panels, timing and controls are those of activities 34 and 36.
 
@@ -234,7 +234,9 @@ def page(work, out):
         sides.append(dict(name=ARMS[a], steps=steps)|(dict(preset=True) if a == 'P' else {}))
     if facts['X']['last'] < 6:
         n = facts['X']['last']+1
-        sides[1] |= dict(over=f'Stopped: the choice of pair {n} failed. This clock has stopped.', note=f'No later pairs. The choice of pair {n} failed, so this fit ends here. That failed choice took at most {top['failures']['active']['elapsed_upper_bound_seconds']:.2f} s, which is not in the clock.')
+        lost = top['failures']['active']
+        took = f"{lost['seconds']:.2f} s" if 'seconds' in lost else f"at most {lost['elapsed_upper_bound_seconds']:.2f} s"
+        sides[1] |= dict(over=f'Stopped: the choice of pair {n} failed. This clock has stopped.', note=f'No later pairs. The choice of pair {n} failed, so this fit ends here. That failed choice took {took}, which is not in the clock.')
     data = dict(films=dict(rod=dict(at=[round(k/FPS, 4) for k in first.values()], sides=sides)), ghz=ghz, spare=0,
                 poster=round(float(STARTS[[x[:2] for x in SCENES].index(('choose', 4))]+3.6), 3))
     (out/'runtime.js').write_text('// Written by experiments/choose_next_pair/video_measured_rod.py. Steps: name, index, then so far: 1/100 s fitting, 1/100 s choosing, iterations.\n'
@@ -257,6 +259,7 @@ class Film:
         self.span = 10.**np.floor(np.log10(.9*min(ends))), 10.**np.ceil(np.log10(1.1*max(ends)))
         self.free = [s['free'] for s in both[1]['stages'][:5]]
         self.stopped, self.broken = both[1]['last'] < 6, both[0]['broken']  # our rule ended early; the shared start already crosses itself
+        self.marks = any(s['crosses'] for f in both for s in f['states'])
         self.opens = [next((j for j, free in enumerate(self.free) if free >= 6+2*k), 5) for k in range(12)]   # the frequency that frees each order
 
 
@@ -336,7 +339,7 @@ def frame(figure, film, state):
         items += [('link between two sites', 0, dot('s', ms=11, color=BLUE))]
     else:
         items += [('link already used', 176, dot('o', ms=7, color=SURFACE, mec=INK, mew=1.2))]
-        items += [('outline crosses itself', 224, dot('X', ms=11, color=V.FAIL, mec=SURFACE, mew=.6))] if film.broken else []
+        items += [('outline crosses itself', 224, dot('X', ms=11, color=V.FAIL, mec=SURFACE, mew=.6))] if film.marks else []
         items += [] if film.stopped else [
                   ('chosen pair', 140, lambda x: [key.plot([x+13], [15], 'o', ms=11, color='none', mec=c, mew=w) for c, w in ((INK, 4), ('white', 1.8))]),
                   ('no score', 118, lambda x: key.plot([x+13], [15], 's', ms=11, color=BLANK, mec=SPINE, mew=1))]
@@ -382,7 +385,7 @@ class Half(A.Half):
         import shapely.affinity
         left, say, plt, data, size = self.left, self.say, self.plt, self.data, SCALE*ZOOM
         say(left+28, 878, ARMS[self.arm], 28, fontweight='bold')
-        note = ('diagnosis only, from an outline that crosses itself' if self.diagnosis else 'all six places were fixed in advance') if self.arm == 'P' else 'stopped: its first choice failed' if self.over else 'three given links, then one choice at a time'
+        note = ('diagnosis only, from an outline that crosses itself' if self.diagnosis else 'all six places were fixed in advance') if self.arm == 'P' else ('stopped: its first choice failed' if self.facts['last'] == 3 else f"stopped: the choice of pair {self.facts['last']+1} failed") if self.over else 'three given links, then one choice at a time'
         say(left+(232 if self.arm == 'P' else 168), 878, note, 18, color=V.FAIL if self.diagnosis or self.over else MUTED)
         ax = self.place(left+20, 494, 384, 384)
         ax.axis('off'), ax.set_aspect('equal'), ax.set_xlim(-V.REACH, V.REACH), ax.set_ylim(-V.REACH, V.REACH)
