@@ -32,9 +32,24 @@ used here.
 Activity 26's layout, playback controls and panels, at its shorter timing. New in this film:
 
 - Both sides are the same fit until the first choice. The film says so.
+- **How the rival was looked for.** The user decided: "Allow multiple starts only for the rival search, keeping the main fit centred". So
+  at each choice the left panel gives the number of starts, how many ended in a shape that passes the data check, and how many of those
+  are distinct from the fit. The main fit on screen is still the single centred one.
 - **A rival is drawn only if one was saved.** With no rival, the panel says "no rival", draws no score map, and names the fallback
   the run used. A map appears only where the run saved a score grid.
 - An arm that stopped early stays on its last saved outline, with the reason on screen.
+
+## Records the left side needs
+
+Activity 29's format, with this in each `picks/` file of arm R. One file per choice, also when no rival is found.
+
+- **The search:** which baseline it follows, the number of starts or samples, how they were drawn, seed, settings and any budget reached.
+- **`pool`, one entry per start or sample, failures included:** q, misfit, fine misfit, limit, pass, valid, simple outline or not,
+  distance to the main fit, and the line for "distinct" with its unit.
+- **Counts:** run, passing, passing and distinct. `rival`: its pool index, or null. Whether the main fit itself passes.
+- **`decision`** ("rival", "fallback" or a stop) with the reason and the exact rule name.
+- **`grid_sites` and `grid_gains`:** the rule's own score on the 10° grid, transmitter by receiver, or null when nothing was scored.
+  Then the pick, its score, and whether it was refined off the grid. For a fallback, the distance it maximised.
 
 ## Success criteria
 
@@ -61,5 +76,5 @@ $film page --film active --work W --out docs/iterations/choose_measurements_acti
 
 **Chosen by the user:** two extra pages in the same format; the left rule, "the original rival-based rule from the Active EM sensing
 report"; the right side, "three crossed readings at the start, then one link per new pair". **By the coordinator:** star and C shape,
-draw 2, activity 29's fits only, new pages with every old one kept. **By investigator-placement:** how a rival is found from one
-start, and the fallback. **By me:** the names on screen, the "no rival" panel, one script for both films.
+draw 2, activity 29's fits only, new pages with every old one kept. **By the user, later:** several starts, in the rival search only.
+**By investigator-placement:** the number and kind of those starts, the line for "distinct", and the fallback. **By me:** the names on screen, the "no rival" panel, one script for both films.
