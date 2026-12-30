@@ -1,0 +1,938 @@
+{
+  "started": "2026-12-30T22:32:26+00:00",
+  "status": "complete",
+  "commit": "d831f76eb8af6ab229943422e47e1c2f6b999e95",
+  "inputs": {
+    "experiments/choose_next_pair/crossed_release.py": "60d79a1f903c2807ac925659f411dea6651b82b33171b182b2abb4a90ba9823c",
+    "docs/iterations/choose_measurements_actively/42_test_band_release_on_crossed_pairs/plan.md": "5b6819079e7835f6ae9307c08f180f9030b0613418d0ef42963455c906dbb560",
+    "experiments/choose_next_pair/test_crossed_release.py": "04058a1c58da9888bd49cbb6348a50b6e654fa412e7b1de4666fbe0b602d611e",
+    "development_results/TG-002/inputs/start.json": "ca80f7c9da06b6919cdffd5a81ec4188d8981721ceaad71c64ef0c8de2fd0265",
+    "development_results/TG-002/inputs/star/truth.json": "41f092591ea853806d028025ebb008b96bfc3908292a5762d3cd8b204e5ebba7",
+    "development_results/TG-002/inputs/c_shape/truth.json": "834d1c634f62c5e730e3100a4f333c9632d9b047c91de6a7a71ae87c49d7d9de",
+    "experiments/choose_next_pair/frozen_placement/adaptive_pairs.py": "4087329a81fa10de6b11ca3e7d23adf75619d2b86af4d829254b764d5c41da49",
+    "experiments/choose_next_pair/frozen_placement/mixed_circle.py": "f9c7edea2a01002efea1d69a71eebc6936c059c680d26674cd56c3ba8977c09d",
+    "experiments/choose_next_pair/compare_nodal_reception.py": "7b1b3a7dff30a5aea0315de5a247d9047da7017f1f760790fed03466855e52fa",
+    "experiments/choose_next_pair/compare_reception.py": "238d42ae750201309d3e0435428fde88d2b91a39e2342f6b9a5272a0918bb0cc",
+    "experiments/choose_next_pair/modal_fit.py": "4a8aba0b46cc114232ab2f9e129374f9eebd3fef20cbdb5ee6233addbb531ba0",
+    "solvers/bem_inverse/geometry_update_methods/slider.py": "6abe4916d510f23e8b8259cf9fcc3a61104b4050839f7938ed866af09d66ca94",
+    "experiments/choose_next_pair/continuous_data.py": "a2da8e5e1f11d6d2f68ab5fc707c40b43d4fd3d4e47af5b2f0a88e245e99e1b9",
+    "experiments/choose_next_pair/ladder_a.py": "145a11103efad53defd8baa47f666a3baf05511d8507ac09f5d99a93edcc5ddd",
+    "experiments/choose_next_pair/scene.py": "21ecc186adcd3cdd70b5f80c3f7cf62de02f9efabb35ef58451117107b879eda",
+    "experiments/choose_next_pair/table.py": "bd46d9f283fbffd798dcd953f79c04a18085108c25f2e2ede86d188316bf279b",
+    "experiments/choose_next_pair/fitter.py": "4a9cec223cb744483a4a4fe09389e20a0289e9d345c994078ae6885ae48a9dd1",
+    "experiments/choose_next_pair/continuous.py": "c726d4c7070fececbd7d41aa30f455e516490770eb0772743139b273ce45c8a8",
+    "experiments/choose_next_pair/cross_pair.py": "6cb4bf67c4f9dd299551e140e42360ecd30f0f79b199ae59927c20d2a29be01d",
+    "experiments/choose_next_pair/rules.py": "df6e597f5f94478dd8567e1b85a4cb03458d0e47e021cb8bac88d87c2a25d5b1",
+    "experiments/choose_next_pair/replay_wider_a.py": "1cbb5cb4591a0678fe9d757bcca0c4fd116f9c0729c701b486ab440b254d0877",
+    "experiments/choose_next_pair/noise_ladder.py": "533073ec51dbed43211560c5be4a77516d7af5310d9e02dd33c93ae7a8c614ec",
+    "experiments/choose_next_pair/checked_fit.py": "17da2d621f720ff5b07866392c5fbc1882c98eb62c29983de918134b6a87daff",
+    "experiments/quantify_shape_uncertainty/family.py": "71028bca3fca4bec75066395d347f310bf71fd0b23d0ab4f2aeb22e7ca9f8ccf",
+    "experiments/choose_next_pair/score.py": "a48150ea14956822baf723dd3a209a34dca0f8e5976b5ee4810c48b834f9e5db",
+    "solvers/bem_inverse/forward_solvers/modal_muller.py": "bd8bd8566eb895a1906539beb928bc3acee03bf71aa18dbc9e55cb6a04845130",
+    "experiments/choose_next_pair/model.py": "f157fd51e4dd568912dd604941e6b90abd9821bff875eb663a3b63d436103e23",
+    "experiments/choose_next_pair/replay_fits.py": "ebab6ff23f8f8f203b37b9bd30c93ac4af42b5386d952f5d9bbbf2efdbe34092"
+  },
+  "draw": 40,
+  "shapes": [
+    "star",
+    "c_shape"
+  ],
+  "arms": [
+    "existing",
+    "scheduled_fixed",
+    "scheduled_chosen",
+    "measured_fixed",
+    "combined"
+  ],
+  "frequencies": [
+    400000000.0,
+    600000000.0,
+    800000000.0,
+    1000000000.0,
+    1200000000.0
+  ],
+  "bands": [
+    6,
+    12,
+    16,
+    22,
+    28
+  ],
+  "update_modes": [
+    2,
+    5,
+    7,
+    10,
+    13
+  ],
+  "fixed": [
+    [
+      60.0,
+      60.0
+    ],
+    [
+      180.0,
+      180.0
+    ],
+    [
+      300.0,
+      300.0
+    ]
+  ],
+  "noise": 0.0004445,
+  "contrast": 4.0,
+  "slots": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      0
+    ]
+  ],
+  "nodes": [
+    48,
+    96
+  ],
+  "svd_cut": 1e-10,
+  "wall_limit": 300.0,
+  "threads": 1,
+  "paths": {
+    "star/existing": {
+      "arm": "existing",
+      "shape": "star",
+      "started": "2026-12-30T22:32:27+00:00",
+      "status": "checked",
+      "warmup_sha256": "e029b5cf6a774e838c7ee5f458736e564d6ba9b61f919006f2328f9a180a28b6",
+      "fit_seconds": 0.9245779259945266,
+      "iterations": 114,
+      "choice_seconds": 0.5746436729968991,
+      "atlas_seconds": 0.0,
+      "choices": [
+        {
+          "pair": [
+            270.40099988631135,
+            270.40099988631135
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": null,
+          "gain": 9.25996551105203,
+          "seconds": 0.2151807589980308
+        },
+        {
+          "pair": [
+            335.4770626898542,
+            335.4770626898542
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": null,
+          "gain": 7.103304831104111,
+          "seconds": 0.1841958790028002
+        },
+        {
+          "pair": [
+            359.2821556700706,
+            359.2821556700706
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": null,
+          "gain": 5.355836453441857,
+          "seconds": 0.1752670349960681
+        }
+      ],
+      "total_seconds": 1.4992215989914257,
+      "wall_seconds": 2.3389626079879235,
+      "stage_count": 8,
+      "ended": "2026-12-30T22:32:29+00:00",
+      "exclusive_wall": 2.0151945069956128,
+      "contrast": 3.987058709527851,
+      "area_pct": 2.9835419624425397,
+      "valid": true,
+      "full": true,
+      "settled": false,
+      "passed": true,
+      "success": false,
+      "first_crossing": null,
+      "misfit": 36.59211733785343,
+      "fine_misfit": 36.58822693061066,
+      "limit": 79.08194448784874,
+      "max_reading_error": 5.846695299025976e-17,
+      "max_gain_error": 4.884981308350689e-14,
+      "warnings": [],
+      "check_seconds": 1.1370544410019647
+    },
+    "star/scheduled_fixed": {
+      "arm": "scheduled_fixed",
+      "shape": "star",
+      "started": "2026-12-30T22:32:29+00:00",
+      "status": "checked",
+      "warmup_sha256": "e029b5cf6a774e838c7ee5f458736e564d6ba9b61f919006f2328f9a180a28b6",
+      "fit_seconds": 3.404443227991578,
+      "iterations": 302,
+      "choice_seconds": 0.0,
+      "atlas_seconds": 0.0,
+      "choices": [
+        {
+          "pair": [
+            60.0,
+            60.0
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": null,
+          "seconds": 0.0
+        },
+        {
+          "pair": [
+            180.0,
+            180.0
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": null,
+          "seconds": 0.0
+        },
+        {
+          "pair": [
+            300.0,
+            300.0
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": null,
+          "seconds": 0.0
+        }
+      ],
+      "total_seconds": 3.404443227991578,
+      "wall_seconds": 4.243102929991437,
+      "stage_count": 8,
+      "ended": "2026-12-30T22:32:33+00:00",
+      "exclusive_wall": 3.9195174370106542,
+      "contrast": 3.979483878039993,
+      "area_pct": 3.261984050156006,
+      "valid": true,
+      "full": true,
+      "settled": false,
+      "passed": true,
+      "success": false,
+      "first_crossing": null,
+      "misfit": 43.03483803702078,
+      "fine_misfit": 43.039354294219194,
+      "limit": 79.08194448784874,
+      "max_reading_error": 2.7769124835677133e-17,
+      "max_gain_error": null,
+      "warnings": [],
+      "check_seconds": 2.1459461899939924
+    },
+    "star/scheduled_chosen": {
+      "arm": "scheduled_chosen",
+      "shape": "star",
+      "started": "2026-12-30T22:32:33+00:00",
+      "status": "checked",
+      "warmup_sha256": "e029b5cf6a774e838c7ee5f458736e564d6ba9b61f919006f2328f9a180a28b6",
+      "fit_seconds": 3.1053226879885187,
+      "iterations": 265,
+      "choice_seconds": 0.5634204079979099,
+      "atlas_seconds": 0.0,
+      "choices": [
+        {
+          "pair": [
+            270.4010749983901,
+            270.4010749983901
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": 9.259923631856234,
+          "seconds": 0.19925693000550382
+        },
+        {
+          "pair": [
+            335.47688067314186,
+            335.47688067314186
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": 7.103549584084543,
+          "seconds": 0.18667709799774457
+        },
+        {
+          "pair": [
+            359.2799422102962,
+            359.2799422102962
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": 5.356747066812868,
+          "seconds": 0.17748637999466155
+        }
+      ],
+      "total_seconds": 3.6687430959864287,
+      "wall_seconds": 4.503785144988797,
+      "stage_count": 8,
+      "ended": "2026-12-30T22:32:37+00:00",
+      "exclusive_wall": 4.182729059000849,
+      "contrast": 3.9870565825049713,
+      "area_pct": 2.9835231401559295,
+      "valid": true,
+      "full": true,
+      "settled": false,
+      "passed": true,
+      "success": false,
+      "first_crossing": null,
+      "misfit": 36.58902875715824,
+      "fine_misfit": 36.5850873001484,
+      "limit": 79.08194448784874,
+      "max_reading_error": 2.6930150290767383e-17,
+      "max_gain_error": 9.237055564881302e-14,
+      "warnings": [],
+      "check_seconds": 1.9563910919969203
+    },
+    "star/measured_fixed": {
+      "arm": "measured_fixed",
+      "shape": "star",
+      "started": "2026-12-30T22:32:37+00:00",
+      "status": "checked",
+      "warmup_sha256": "e029b5cf6a774e838c7ee5f458736e564d6ba9b61f919006f2328f9a180a28b6",
+      "fit_seconds": 1.660736141988309,
+      "iterations": 129,
+      "choice_seconds": 0.0,
+      "atlas_seconds": 0.013325153035111725,
+      "choices": [
+        {
+          "pair": [
+            60.0,
+            60.0
+          ],
+          "count": 2,
+          "free": 6,
+          "update_modes": 2,
+          "gain": null,
+          "seconds": 0.0
+        },
+        {
+          "pair": [
+            180.0,
+            180.0
+          ],
+          "count": 5,
+          "free": 6,
+          "update_modes": 2,
+          "gain": null,
+          "seconds": 0.0
+        },
+        {
+          "pair": [
+            300.0,
+            300.0
+          ],
+          "count": 5,
+          "free": 12,
+          "update_modes": 5,
+          "gain": null,
+          "seconds": 0.0
+        }
+      ],
+      "total_seconds": 1.660736141988309,
+      "wall_seconds": 2.493044728980749,
+      "stage_count": 8,
+      "ended": "2026-12-30T22:32:39+00:00",
+      "exclusive_wall": 2.169515109999338,
+      "contrast": 3.7881719029725147,
+      "area_pct": 42.9859775435561,
+      "valid": true,
+      "full": false,
+      "settled": false,
+      "passed": false,
+      "success": false,
+      "first_crossing": null,
+      "misfit": 4697.165955389053,
+      "fine_misfit": 4697.387336127115,
+      "limit": 79.08194448784874,
+      "max_reading_error": 2.7769124835677133e-17,
+      "max_gain_error": null,
+      "warnings": [],
+      "check_seconds": 1.3468377149984008
+    },
+    "star/combined": {
+      "arm": "combined",
+      "shape": "star",
+      "started": "2026-12-30T22:32:39+00:00",
+      "status": "checked",
+      "warmup_sha256": "e029b5cf6a774e838c7ee5f458736e564d6ba9b61f919006f2328f9a180a28b6",
+      "fit_seconds": 4.15541567998298,
+      "iterations": 352,
+      "choice_seconds": 0.4261346819985192,
+      "atlas_seconds": 0.020578918993123807,
+      "choices": [
+        {
+          "pair": [
+            285.4769470616045,
+            285.47694062943293
+          ],
+          "count": 2,
+          "free": 6,
+          "update_modes": 2,
+          "gain": 5.139452864267923,
+          "seconds": 0.056767489993944764
+        },
+        {
+          "pair": [
+            326.891609524435,
+            326.891609524435
+          ],
+          "count": 5,
+          "free": 16,
+          "update_modes": 7,
+          "gain": 4.928896669963923,
+          "seconds": 0.17450994800310582
+        },
+        {
+          "pair": [
+            262.6017821756012,
+            262.6017821756012
+          ],
+          "count": 5,
+          "free": 16,
+          "update_modes": 7,
+          "gain": 3.587688074283515,
+          "seconds": 0.19485724400146864
+        }
+      ],
+      "total_seconds": 4.581550361981499,
+      "wall_seconds": 5.421640991989989,
+      "stage_count": 8,
+      "ended": "2026-12-30T22:32:44+00:00",
+      "exclusive_wall": 5.098038850992452,
+      "contrast": 3.7394814101949727,
+      "area_pct": 27.60652896951848,
+      "valid": true,
+      "full": false,
+      "settled": false,
+      "passed": false,
+      "success": false,
+      "first_crossing": null,
+      "misfit": 2540.4727398250084,
+      "fine_misfit": 2556.9039063188297,
+      "limit": 79.08194448784874,
+      "max_reading_error": 4.4776368373981534e-17,
+      "max_gain_error": 1.3926637620897964e-12,
+      "warnings": [],
+      "check_seconds": 2.27618016100314
+    },
+    "c_shape/existing": {
+      "arm": "existing",
+      "shape": "c_shape",
+      "started": "2026-12-30T22:32:45+00:00",
+      "status": "checked",
+      "warmup_sha256": "4d35e0fbe77a197ea0890dc87269e979d000fb8efbe70695bac109b786e342cd",
+      "fit_seconds": 1.0363127750024432,
+      "iterations": 209,
+      "choice_seconds": 0.5658859129907796,
+      "atlas_seconds": 0.0,
+      "choices": [
+        {
+          "pair": [
+            208.26664914496456,
+            208.26664914496456
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": null,
+          "gain": 9.627817182206172,
+          "seconds": 0.18043548299465328
+        },
+        {
+          "pair": [
+            187.1350415939821,
+            187.1350415939821
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": null,
+          "gain": 6.199247039400717,
+          "seconds": 0.20632458898762707
+        },
+        {
+          "pair": [
+            282.1619538603699,
+            282.16195557949857
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": null,
+          "gain": 3.88502806369353,
+          "seconds": 0.17912584100849926
+        }
+      ],
+      "total_seconds": 1.6021986879932228,
+      "wall_seconds": 2.593966797008761,
+      "stage_count": 8,
+      "ended": "2026-12-30T22:32:47+00:00",
+      "exclusive_wall": 2.1644898069935152,
+      "contrast": 3.9896594253884095,
+      "area_pct": 2.6970141823924303,
+      "valid": true,
+      "full": true,
+      "settled": true,
+      "passed": true,
+      "success": true,
+      "first_crossing": null,
+      "misfit": 41.61672768487744,
+      "fine_misfit": 41.61639751138503,
+      "limit": 79.08194448784874,
+      "max_reading_error": 1.198623627136478e-16,
+      "max_gain_error": 8.348877145181177e-13,
+      "warnings": [],
+      "check_seconds": 1.7282524530019145
+    },
+    "c_shape/scheduled_fixed": {
+      "arm": "scheduled_fixed",
+      "shape": "c_shape",
+      "started": "2026-12-30T22:32:47+00:00",
+      "status": "checked",
+      "warmup_sha256": "4d35e0fbe77a197ea0890dc87269e979d000fb8efbe70695bac109b786e342cd",
+      "fit_seconds": 2.52806869399501,
+      "iterations": 271,
+      "choice_seconds": 0.0,
+      "atlas_seconds": 0.0,
+      "choices": [
+        {
+          "pair": [
+            60.0,
+            60.0
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": null,
+          "seconds": 0.0
+        },
+        {
+          "pair": [
+            180.0,
+            180.0
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": null,
+          "seconds": 0.0
+        },
+        {
+          "pair": [
+            300.0,
+            300.0
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": null,
+          "seconds": 0.0
+        }
+      ],
+      "total_seconds": 2.52806869399501,
+      "wall_seconds": 3.497337808003067,
+      "stage_count": 8,
+      "ended": "2026-12-30T22:32:50+00:00",
+      "exclusive_wall": 3.067978523002239,
+      "contrast": 3.9947969255132163,
+      "area_pct": 3.9765828657482274,
+      "valid": true,
+      "full": true,
+      "settled": true,
+      "passed": true,
+      "success": true,
+      "first_crossing": null,
+      "misfit": 37.050941830967595,
+      "fine_misfit": 37.050909463351445,
+      "limit": 79.08194448784874,
+      "max_reading_error": 8.131140428201285e-17,
+      "max_gain_error": null,
+      "warnings": [],
+      "check_seconds": 2.310958046000451
+    },
+    "c_shape/scheduled_chosen": {
+      "arm": "scheduled_chosen",
+      "shape": "c_shape",
+      "started": "2026-12-30T22:32:50+00:00",
+      "status": "checked",
+      "warmup_sha256": "4d35e0fbe77a197ea0890dc87269e979d000fb8efbe70695bac109b786e342cd",
+      "fit_seconds": 2.1061772169923643,
+      "iterations": 222,
+      "choice_seconds": 0.528171858008136,
+      "atlas_seconds": 0.0,
+      "choices": [
+        {
+          "pair": [
+            208.2666816096446,
+            208.2666816096446
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": 9.627818567886644,
+          "seconds": 0.17758856700675096
+        },
+        {
+          "pair": [
+            187.1350282924192,
+            187.1350282924192
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": 6.19924140836567,
+          "seconds": 0.19366269699821714
+        },
+        {
+          "pair": [
+            282.16190935911885,
+            282.1619106344798
+          ],
+          "count": 5,
+          "free": 28,
+          "update_modes": 13,
+          "gain": 3.8850423463836137,
+          "seconds": 0.15692059400316793
+        }
+      ],
+      "total_seconds": 2.6343490750005003,
+      "wall_seconds": 3.6155615000170656,
+      "stage_count": 8,
+      "ended": "2026-12-30T22:32:53+00:00",
+      "exclusive_wall": 3.1881116629956523,
+      "contrast": 3.9896593652440697,
+      "area_pct": 2.6970237677986337,
+      "valid": true,
+      "full": true,
+      "settled": true,
+      "passed": true,
+      "success": true,
+      "first_crossing": null,
+      "misfit": 41.616695889480276,
+      "fine_misfit": 41.61636573174667,
+      "limit": 79.08194448784874,
+      "max_reading_error": 9.583856602997123e-17,
+      "max_gain_error": 1.2869705301454815e-12,
+      "warnings": [],
+      "check_seconds": 2.1210495340055786
+    },
+    "c_shape/measured_fixed": {
+      "arm": "measured_fixed",
+      "shape": "c_shape",
+      "started": "2026-12-30T22:32:53+00:00",
+      "status": "checked",
+      "warmup_sha256": "4d35e0fbe77a197ea0890dc87269e979d000fb8efbe70695bac109b786e342cd",
+      "fit_seconds": 0.9847214190085651,
+      "iterations": 85,
+      "choice_seconds": 0.0,
+      "atlas_seconds": 0.011246652022236958,
+      "choices": [
+        {
+          "pair": [
+            60.0,
+            60.0
+          ],
+          "count": 2,
+          "free": 6,
+          "update_modes": 2,
+          "gain": null,
+          "seconds": 0.0
+        },
+        {
+          "pair": [
+            180.0,
+            180.0
+          ],
+          "count": 5,
+          "free": 16,
+          "update_modes": 7,
+          "gain": null,
+          "seconds": 0.0
+        },
+        {
+          "pair": [
+            300.0,
+            300.0
+          ],
+          "count": 5,
+          "free": 16,
+          "update_modes": 7,
+          "gain": null,
+          "seconds": 0.0
+        }
+      ],
+      "total_seconds": 0.9847214190085651,
+      "wall_seconds": 1.9692739630118012,
+      "stage_count": 8,
+      "ended": "2026-12-30T22:32:55+00:00",
+      "exclusive_wall": 1.539742520006257,
+      "contrast": 3.9969837124815504,
+      "area_pct": 3.179225559227266,
+      "valid": true,
+      "full": false,
+      "settled": false,
+      "passed": true,
+      "success": false,
+      "first_crossing": null,
+      "misfit": 38.71114562081689,
+      "fine_misfit": 38.71511524487583,
+      "limit": 79.08194448784874,
+      "max_reading_error": 8.131140428201285e-17,
+      "max_gain_error": null,
+      "warnings": [],
+      "check_seconds": 1.5327892390050692
+    },
+    "c_shape/combined": {
+      "arm": "combined",
+      "shape": "c_shape",
+      "started": "2026-12-30T22:32:55+00:00",
+      "status": "checked",
+      "warmup_sha256": "4d35e0fbe77a197ea0890dc87269e979d000fb8efbe70695bac109b786e342cd",
+      "fit_seconds": 0.984583498982829,
+      "iterations": 82,
+      "choice_seconds": 0.5590127119794488,
+      "atlas_seconds": 0.010043133006547578,
+      "choices": [
+        {
+          "pair": [
+            102.04334087989302,
+            102.04334087989302
+          ],
+          "count": 2,
+          "free": 6,
+          "update_modes": 2,
+          "gain": 4.406750943486074,
+          "seconds": 0.05645674798870459
+        },
+        {
+          "pair": [
+            210.58001861671303,
+            210.58002573688594
+          ],
+          "count": 5,
+          "free": 16,
+          "update_modes": 7,
+          "gain": 5.403575534904557,
+          "seconds": 0.3185206969938008
+        },
+        {
+          "pair": [
+            177.04476584072836,
+            177.04476584072836
+          ],
+          "count": 5,
+          "free": 16,
+          "update_modes": 7,
+          "gain": 3.3361298872780765,
+          "seconds": 0.1840352669969434
+        }
+      ],
+      "total_seconds": 1.5435962109622778,
+      "wall_seconds": 2.530505932008964,
+      "stage_count": 8,
+      "ended": "2026-12-30T22:32:57+00:00",
+      "exclusive_wall": 2.1008769790059887,
+      "contrast": 4.017305610401083,
+      "area_pct": 3.0606791085136,
+      "valid": true,
+      "full": false,
+      "settled": false,
+      "passed": true,
+      "success": false,
+      "first_crossing": null,
+      "misfit": 39.320037571502105,
+      "fine_misfit": 39.317712335334434,
+      "limit": 79.08194448784874,
+      "max_reading_error": 1.3634970661652718e-16,
+      "max_gain_error": 1.255440196246127e-12,
+      "warnings": [
+        2
+      ],
+      "check_seconds": 1.4977042590035126
+    }
+  },
+  "failures": [],
+  "returns": "2026-12-30T22:32:57+00:00",
+  "sha256": {
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/choice_4.json": "5de505185a02630d3dfbdc7c94b9d72492ee6a72c7ef43669e7df78bde318755",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/choice_5.json": "72e1d90bdf6e05de1a4a8a1c65f3d61939bea01bf80e0192c7163038004466f7",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/choice_6.json": "1baa7a197f3882abcc9a469a16757084ecfd25a8e9940f33a50f01c2467b57ef",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/readings_4.json": "008d67f9c6f759c59b549e92c34723c4f0fb5d3d664769b1e96b7538f791ad3a",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/readings_5.json": "80a9de9219a36f54d4fcfc0419c8d8f7c9d35ca8c965798989d4713072e243db",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/readings_6.json": "8002f8679e2f327cc6f2cc4253b31ffec03590b718f869524c37ae78b04aa4f6",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/return.json": "9f7439bbcf5f3debc5a037376610d1574e340a63a3ec9ac28f8c9d6cfb6fbb83",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/score.json": "7d916bff1d2fce40631d515d1b92e6057c4dc04526811a33e9558e79e82c4ad6",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/stage_1.json": "833c10b423b432df9b6fbbd5056dd6ec70e0d14a74eb92d5cbcd5812e4052883",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/stage_2.json": "273b7e4ed80ec91fe316fa5dc6c41a7f247c137fac9cf4a598bc5991157c83b7",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/stage_3.json": "73e7443c72246b674882e9e45c6f37ad116950019ba89f412e1deaeda164bbf6",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/stage_4.json": "435c994cc207dd0e4dfadad8914301530dab12e3a1ebe02ff7a5ba72ed66e147",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/stage_5.json": "dcf829c0a2f2bc2d238c0292bf931670bb5adf9515758cb0bcd986785c49f4d1",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/stage_6.json": "71b1dfe6941bf045cd06baeed738fb891332fd8bb583da17104ac109b46993af",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/stage_7.json": "3a2c4a184194b17fa8845924abf5dd5924a624ea9b5405c541bae68456ec926c",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/combined/stage_8.json": "e46ab7c7d8b50f0fc4193df9f71dcb06bedc4e974a6cb3a7e74955b90afdafcd",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/choice_4.json": "039d9a0c5fb4ededdf5bf60e2ab671f93de7411fc6c0f027b0fdf3d9d32f130a",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/choice_5.json": "d8f8136a5a1f6340ab7e70959c1a72f82ae41d399a0bd86c36fbd4506ca19932",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/choice_6.json": "d6ef6ff14832d6f91d4ecb8a2299b733ce786837445b29c5d7a58d384595cff0",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/readings_4.json": "f22143257b37451734225ac01ff222c8f3ebc3a31dea1728bcc1109b5771ce4a",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/readings_5.json": "26059c5561b92b4fb7a88ed8fc7846e51da6b0b6803f8f53811d64fce2e67820",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/readings_6.json": "66af394d1eba63494cbb4e9f42555e04a89ff4e5bf197dbf45328512e67611df",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/return.json": "57eaf5e9cce400234701f56d953539199881b775de115953501c7511aece43f4",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/score.json": "8f4d38ff94087507b6afc88cb3e895d7b56b1af677cc98724ba5e0a590f04656",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/stage_1.json": "e7ec794638aced1e476af67e6753daffa6ae1c1dab40c8dffec09e8ca3ee8392",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/stage_2.json": "bd8221cb85d3458bb8c7e72645543df5c9bdaeceb83d727962b4da576ffaaa04",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/stage_3.json": "f3fd0d754b983887495b66b4a91adda2d7b95b257618a24cc2baaac536a64484",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/stage_4.json": "1213a4524057b7f1fe140e0838ec98197089d0b16ca36b9725f4078f5ccbf103",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/stage_5.json": "648a5df3030e64e904d46b6b6c05fcda860ecdd35169b75ecb796bbb2d87c955",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/stage_6.json": "5ed25ddfb103f4065d941c2863ef52dfd590a0543cf294eff434993ec6d2f215",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/stage_7.json": "af461b9c2dd59dcd107f3b495d11b386555b0392c8cc78a0cd6ee2c18a39a883",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/existing/stage_8.json": "5be93b9ffdca48ca302fee748de21cc5aa1c03299e8724d5c0e58a701cbd97c8",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/choice_4.json": "49452e61db90caa7dc114ad8c6a0b9628d232f5e4479b21d6dd41f223fb29986",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/choice_5.json": "dea026e8bd46a8e858ae3a801b2c5edfa07b09253022190f52e208879a9eb9fc",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/choice_6.json": "46198178f00daa9e0467c74a14e6f77f4119b10315be99d2ca2c8d130f834cb1",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/readings_4.json": "b0f0611c2d888e31ddef5a7aff5a8d367434e0801789958831e7b1a2cb99f867",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/readings_5.json": "30e0edcb21615cd2c61991f21e0e4124987e7b8abdebf6e334f71d131c8877e2",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/readings_6.json": "bb4ea82dd0d62897994865f66dfa552abd9f4c1602db175af89d98b7d4fe9b07",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/return.json": "0f227e2c95cacc9383221d8d463ebaf786239d148f6552ceff71f3bde7244352",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/score.json": "5ee4f919c0c96064ff9a90af13a990cac148d69dc0f28902335a7266be36140d",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/stage_1.json": "845a844c64fabfaec30311ef51c94f67f1c7c1a0bac0a812f8714e4b9c991d6a",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/stage_2.json": "07956b3e6b9ccf79173682173a3b79fc02436198af8d161f3d5e3e745792a0e0",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/stage_3.json": "381e3ef8b95253515cc58d1b439014b00afd0d700e8c7ca62366952658013d47",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/stage_4.json": "cd73769ebdb0ad1fd2caf1d00413855c00c2a327c233bbce826a7e31d8d2c250",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/stage_5.json": "6c60add3764c7ecaf00c7f96bcb0fb64c72cdacaf718c18bf26b66b8ce599ae8",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/stage_6.json": "61f60ddf294a04c3b2e27912e01fa9666fad87137466fe7877cf70f0b9a87c24",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/stage_7.json": "52ad8492d4cf97705c1b2e3a4423e3cbf9ae4f6b034ea03bf39e47f9d8018035",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/measured_fixed/stage_8.json": "d5d16f4aed69775c63d7166cdf58fdeea25a994a6c67d83d77ff05d45e7dda59",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/choice_4.json": "b55f789528c9242fa983f1c901ae0d4dd1ec43a2707523b1160a911ffd619216",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/choice_5.json": "5500eb161f0dfff4e7c3c99014dc2ccc8fbdc04dfc0e8d73619a8c73bb20d4a2",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/choice_6.json": "34023f88bfc2a5cc16ecbf180057991c97ab9cb2bd7eb96aa33fec6b19ecce13",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/readings_4.json": "d6a3ace2b770b58a88947afc04d34c8bf34052c571249df251bb929b65a2ff1f",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/readings_5.json": "aa638deb81d18c246e74b351f8b7a50860ffc40a63071b74441314739df5a0b9",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/readings_6.json": "da1fd16cfad7fd8a6c33a4bdd3387ea75e13c2a5c48c57183f753ef187771a62",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/return.json": "f1a9c357dfcf1b3b0309dad9c965bf20e476fa45296a97bf54c061e4927fdb28",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/score.json": "f3bed69f5b3415458dc9a9139a94ccaac5e010202f15fa73d4f2d5ed25dc2d6b",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/stage_1.json": "3560dcd5316538edc6341a4835c873c833de5fadceae98b685f71d5ded47227d",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/stage_2.json": "8080575d2fb16cd60b09966dc07cde2f008e13ba1f50513e09ba96c3bc2d6e87",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/stage_3.json": "842c6bef0ac5c90838371d685b8c18783c326fdf0c78beeedac2f058112e8e36",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/stage_4.json": "402c894537a27e54733b9c84561e65099052684a2339fd231938a59a36bae6f2",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/stage_5.json": "48fd09f6888c98ab36254acd19420c40435d162c1c9682203b3eefd8e40dc4ac",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/stage_6.json": "90ef300742840e66887e97c2503b120ca8d44a0e30481e513d9b0df69ef8dbff",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/stage_7.json": "a4fb96f66249d673841cd3a6547ccc6f9b8a1b3f6d54bae0da5d569de58111d1",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_chosen/stage_8.json": "9ad5b53aed6bf85e1d37014a94cc696da04c151eb36c30b64daacff2a6b8ae08",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/choice_4.json": "21f887cb805f636646ac918ae797198a478fcc589d9d352cee804f70272018a9",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/choice_5.json": "fcfdb2fe04a69eb0a7b171c9e97385c983a3bb56c746501e836e9e8a66d5dd21",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/choice_6.json": "03501d31ed85643751f4fe3b873eebbb0b1ac14c19c3475b316843ae21b3f1ce",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/readings_4.json": "3bea39d4a5463c7be1de6f2ad29100311f28d5574b94277ec59d31ab6f76734b",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/readings_5.json": "eb75a3d9e713c8c7648a615f7f187f875bdfc643581ee9019a0011a8608e4bee",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/readings_6.json": "9b399b0882ed8058940930587d6f871cc6f18ded5c0030164d01d03fc0620434",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/return.json": "bf72d57fa60e74389917d9f38a85f52694fe4175cbd9001fdf60995c3244f868",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/score.json": "b256edc16bdc51ff9988d62e4877a05b7555c7bead5f1f1410b8f63bbfefd7bc",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/stage_1.json": "5f90cbadc27ed51dc7654d13ae9252a3866f98b03e44881c917f010fbecdf61e",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/stage_2.json": "a63cafbc3f76653991bb0cbbd75ae3356188dd83311795fef34219835aee3ea1",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/stage_3.json": "ea23c6f97f70163dacc1f8226e7233259c6794a14cab91b906feb849bad3e8ec",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/stage_4.json": "105f7eee3579d0caa9971b9ed710477b710fb97f2f1850f2cfd223ada83839a9",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/stage_5.json": "42ac4aeaebebb08b349e10821ce6a578eda3f92b1e7e03cb93937cda8f0b1116",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/stage_6.json": "ef57c90251306ccdaf06ec973d175cdc142ff6c5a93e16b050b9e139a6390f6c",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/stage_7.json": "af61024259f028449b6fe5015e2ee11d04cf7326f5dd5efdfe86c119e1af1d12",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/scheduled_fixed/stage_8.json": "b3e7e38b540a6c78d38bc0a82b6ecb593cdeaac19e668f21d89aa802e891da4f",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/start.json": "e86a772e14cb0c4de3c5b463c12cc160e7029295ce6ad0465da613057975453b",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/c_shape/warmup.json": "4d35e0fbe77a197ea0890dc87269e979d000fb8efbe70695bac109b786e342cd",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/choice_4.json": "a374a9832970ac63e951d3280dde6b92c0b5705c2c71c0a552379010c1b81c61",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/choice_5.json": "8ad05c0b9a59162886f2c0e9f1c9a2023357346ba207506c8e6670ff68d991ef",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/choice_6.json": "a023ea261837f0817faaaea6d9f60b6b6a594e913acff5e6c4493d4cf11e19bc",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/readings_4.json": "2ab66f34cc898148e051c875c3676160ce6ea5a6c80a60f74a39f34167cda65d",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/readings_5.json": "76bf17eca8ce9d7fa955233832dea37c2850baf0c2a508b76540c4cfe0b0487b",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/readings_6.json": "faf84ae6cbab3143ac668ea1e0a28981260db8e6f77b0bd430ce059b78b7cf78",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/return.json": "339013065257692dca3e9df91102a3c1541c0398013c9557db155ff518efe496",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/score.json": "054c2948e4e4c609f5f11a080ef24f54a7e7b498d42142a8d276fb36b8c8c7ef",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/stage_1.json": "e771d34a3d4e3de75a1821a1123285b092dcfed0cbf313e0412e9fe077bba7fa",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/stage_2.json": "4543cb9ea77ebf5ae3874ee0f591f6635a8cf0a3afbd1177c925441fe9e18339",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/stage_3.json": "315f6f502429a19251a5073aa00cd01f5949f343bb9ec43449347da794bc3016",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/stage_4.json": "5d91ec344060fcb3aa71d23f038807f1d3f7b87021b861e0ede179bf7728f4c6",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/stage_5.json": "8f8c18e53d0850e5c15276f96b4e1c0ddc4a2864d031633018aacd4081635943",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/stage_6.json": "641a26b927a016a83ec0de6ca72a0aa9106a24c9d8f967b43cde5e24088dcf3e",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/stage_7.json": "c3daadc927b15973d1920dfcfdb394cb1b63cca676430b733822eec359ea9137",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/combined/stage_8.json": "a91c40f4165d9ba8466b3f1b432fccac94ed5b9b03b726d98c61b0d8909f755a",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/choice_4.json": "0d3c91e68a99c4f3126fe37c941681531185550c43cb062b14d463c61c46582b",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/choice_5.json": "78bb712b9fe470eb20ab6737ef5a3dbda2fa4947bf4536fb4d77f552c584be10",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/choice_6.json": "d93f04298255246c9e13779202e38069bb0a4baea18813ecf645c17c883e5594",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/readings_4.json": "02dd2917db7f194b29b13610c52d8820bbfb2a8718d0f5f297ab308c703a2664",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/readings_5.json": "15ef65a69ae3a7cde747bbe79c66ab0c976b718a9b050885159266b9e8153c03",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/readings_6.json": "1105591fcd73c479c781c68c025ec7ad8ba80c81e467a0cea6ddedcd351e21db",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/return.json": "1487645244ea0ac633a97d2527f637adbbe6998004f57474a74bb7bfacc439c7",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/score.json": "c33700ca108a825930a51f8dcb4de09b8fb755a8b329a4f41e578f4166f1aec9",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/stage_1.json": "ff4e64ffd9c966adeaaceb6cb2d3c9fb75966c1b7965804215a55f09e7c44cda",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/stage_2.json": "e1ede9cb107f73a00f672f3d5786fced6ed8bda85e55159dc9619dee6fdcdc92",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/stage_3.json": "cd2d234ef07ea0509836ee9103a3c14c3b192df03577fc0f059354a5e33d5472",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/stage_4.json": "81be263f25400dee1a63dc0351ed4a4a77c1ef76b0b77d0e7f1132b6f6332d5d",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/stage_5.json": "48ea200f95e13c5913648c35cf093e289544287f97405164e53d3fb89b8b42c1",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/stage_6.json": "ac26460166846767ae4f9c8b668834e2a277177575bb23a7af4e5f79b41412cc",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/stage_7.json": "d8c3bc6522dd7e786b3ce8af98651d993e1aaa6b98f4530a40930161ce964506",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/existing/stage_8.json": "f6945ab4b69115fefb3471fb35bfedf756e2fcb82de39bcfb414d3f63aff2772",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/choice_4.json": "fd72665ea392fa16b245b3be5603973132cde83b767263d90a5f04c487aaa3b8",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/choice_5.json": "88c2ef3fa38c2bf9a0684d172e04a206cbbc90d9a7019e8186e2a50e4ec56187",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/choice_6.json": "245217e37c1244d292a2c179e1194164637c3c6861a9c8066f82571e28cd78a5",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/readings_4.json": "85871e85f67eb37763ec338f81bb2447659e60d2872526fede6cbbd99f24ccfc",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/readings_5.json": "32811da8bec9d01ea2068b18e77f265d67ecd3138e2fdd4b2fa0d22aec79b389",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/readings_6.json": "934f6b714edccf4b814928873a9b5470dc03220bb66f33bf74d37fb7d3284ca2",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/return.json": "dea843433df0465d531655054cf0b3ef37c97bcb90bde88b61862a699038430d",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/score.json": "828db653bf8af94dcd08ddc0bdd47cbb7f7c87c29136b96073544b77a9e72f3d",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/stage_1.json": "46324a2c5cb1179ebe705a169f94c45ed3db4bee6cd6e173489e2630a25c15b3",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/stage_2.json": "5f7fce8e9cda1ce26f332acaf35c6b2531af7187b865aa29dfea25b42c90bbea",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/stage_3.json": "58b039e4e6354346d06d29de445fb76df0cac0db5293ac55857d6acbad0ccf55",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/stage_4.json": "6d1ec01736b0e03d7293d657c32743337ef1ae1541287d2eea461d6d25208f10",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/stage_5.json": "aae224a4c95c17d62b256151433fdd3733059f6297db214757f711f2a65fead9",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/stage_6.json": "43674004485ff7414d2d08de9d7739003051b2228e7b847f7d999351a326ac9f",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/stage_7.json": "4de26baaa88504c94636bdf1bf5867070687018d377b531c372edfcab846a497",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/measured_fixed/stage_8.json": "dcd9ef1d2f542cd79302716ac5440274a24c9e10a2bb5d29b19c562e39b96002",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/choice_4.json": "03855b6df411ea25310692f153459e0ea7c67738d5a130623d81d8cf5671784c",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/choice_5.json": "51bc7e771b1b65a89fc9e1b671548c4a4a462b14b694763e874d6289cceba6b6",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/choice_6.json": "36b73282e6220573ca0a04c72b326f9f45ecb55921ef44ce1f5fa070869efefe",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/readings_4.json": "190b01182443a152d294f4ed860ca6348c1f82a4eba404a17aa90f32e5130339",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/readings_5.json": "2680f5eab97909aba25bcee3e091f485f49e698eedd49a24d691a989ad67ec7f",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/readings_6.json": "2d936d1436c7e3e6eee55c51b7def93995cea0e37fb9cdce8dd803c895a0ea71",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/return.json": "a957305a9ea63f05a0ddc8d03b319199985fbd0ef4aa86fee8e2e0091cfad98e",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/score.json": "bd76fd45e339b946a5238c56f579655866e281b9bef42bac5a893b3786558218",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/stage_1.json": "4e196849b7b9c624e76f789c6f892acfed4675f28c008ded7665d9e698adb0e0",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/stage_2.json": "4f7e83226a8955e69853e97625e7669372f04d56a1bcdbbfa29882d2f6da24c3",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/stage_3.json": "7fc7ee923c5938bc507ca9dc02d6d08f153f231bfc9e2dfde2185a12a25069ff",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/stage_4.json": "670f99ce7165c35ce78ab308f9135edfc0849230f00ed8a1bfc33a6766850fe6",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/stage_5.json": "797a4e270a50aa503c5bbfc3733c384eb2ed4ad419e1ac4ce3b77e0c000004c5",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/stage_6.json": "1b9e6fe270cbfbb0817f92fc40146a121d533b557fe32033ad7e8c670aa12ec0",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/stage_7.json": "586941aef456065dd50797a12e25168643929cfc25cc1a98d5352758d8e7319f",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_chosen/stage_8.json": "c7aee3aa621998ab8e4c6fa4cdc697835a18add32af1897aa353aee819ec3860",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/choice_4.json": "eb7be34fa407ff21b92bb52bc7b63ed0b42683ca58cab28f8ac85116c4e519e6",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/choice_5.json": "3d2bab839a8073e141537cfe249de30fe2a1383c784be928cb35dfff186e66fd",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/choice_6.json": "26bb75e2fafedb5cbf5debbc2f6880bd0e2e855e2f1ba56d55e27c931c53538c",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/readings_4.json": "ddc2e22e2f8b9d987eabc22261d9ae5ce5ce35fc3a6dc761fa85b73af14d4556",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/readings_5.json": "22b83c71ccdd6debecac0ee1afe90e67d4e1ae08f73e6deb8fcb9c07403fdb40",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/readings_6.json": "6ec52de00223488d61559219ffaf3e0d87af84a598a26bd6f4ed465cd38ff7e3",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/return.json": "50135e67e0a517bbba57f7e07ffa4e397f1c4e187500cf3b8d1c3427b4bf782e",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/score.json": "e86a88426bacf7ae74e02b79de7d6f6cae968a6854caf9352cb7526017828549",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/stage_1.json": "1243775f690dd4df52268c2d3afc0bccaa12ef3df18fb01f63eab03190d1297e",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/stage_2.json": "b31ddc8f9ad2daa89ae84c640b056e88dad955c25890df266a706d0b16b31bac",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/stage_3.json": "b0e7d286537c7269c16a17eece675593d1343226fc36ed97d86fe6f9bfcd53d6",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/stage_4.json": "2b087c53c17d760438e44a9cabe572cf5af143d803f9e4c2240e957dc8f8a2c3",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/stage_5.json": "5864e353815dacfddef834d48d65f994c0727dd27510749494d72a0846f0149e",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/stage_6.json": "a24636c1017b8dfe6492809f72a68752642478ede7f6aa628f9f1abc9d697549",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/stage_7.json": "8fc37beb8084ef9f49f6bf5c6d011e5a1b5e0e9c2670a137130573fc409ded84",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/scheduled_fixed/stage_8.json": "e8d0b0ecb82ad9b58a4587b95c0499c64bccd23e47d864b5035f25d2f7c0365c",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/start.json": "254c6572725f148e83605e1fb5bdd3bc9d1862386ad4551d38fcf3edb49ed6e9",
+    "results/active_sensing/2026-12-30_test_band_release_on_crossed_pairs/star/warmup.json": "e029b5cf6a774e838c7ee5f458736e564d6ba9b61f919006f2328f9a180a28b6"
+  },
+  "ended": "2026-12-30T22:33:15+00:00"
+}
