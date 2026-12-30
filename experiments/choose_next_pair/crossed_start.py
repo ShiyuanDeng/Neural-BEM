@@ -1,4 +1,4 @@
-"""Activity 26. Activity 24's fit and placement rule after three crossed links, 1 to 2, 2 to 3 and 3 to 1, at the same three sites.
+"""Modal slider fit using activity 26’s layout after three crossed links, 1 to 2, 2 to 3 and 3 to 1, at the same three sites.
 
 Only the first three links differ from arm A of activity 24. The noise belongs to the ordered link, as there, so the three crossed
 readings are three of the nine that arm C had. Records keep activity 24's format, arm X. A station is one link: (Tx, Rx) degrees.
@@ -14,6 +14,7 @@ import torch
 from bem_inverse.io import curve_from, digest, read, write
 from experiments.benchmark import campaign as B
 from . import adaptive_pairs as P, continuous as C, continuous_data as D, cross_pair as X, mixed_circle as M, scene as S, score, table as T
+from .frozen_placement import recorded_path
 from .replay_fits import readings, utc
 
 ARM = 'X'
@@ -77,10 +78,14 @@ def run(out):
     saved = read(SAVED/'state.json')
     assert saved['status'] == 'complete' and saved['noise'] == T.ETA and saved['initial'] == np.asarray(C.INITIAL).tolist()
     code = {p: h for p, h in saved['sha256'].items() if p.endswith('.py') or p.endswith('truth.json') or not p.startswith('results/')}
-    assert all(digest(Path(p)) == h for p, h in code.items())            # the same code and inputs as activity 24
+    assert all(digest(recorded_path(p)) == h for p, h in code.items())
+    # Record the old sources checked above and the current drivers used for this fit.
+    code = {str(recorded_path(p).resolve().relative_to(B.ROOT)): h for p, h in code.items()}
+    code.update({str(p.relative_to(B.ROOT)): digest(p)
+                 for p in [Path(P.__file__), Path(M.__file__), *M.fit_sources()]})
     paths = [Path(__file__).resolve().relative_to(B.ROOT), *(SAVED/'observations'/M.filename((s, P.DRAW, 3, 'C')) for s in P.SHAPES)]
     info = dict(started=utc(), status='running', failures=[], shapes=P.SHAPES, draw=P.DRAW, arms=ARM, frequencies=S.FREQUENCIES_HZ, bands=M.BANDS,
-                noise=T.ETA, sites=SITES, crossed=CROSSED, initial=START, circle=M.circle(), contrast=4., nodes=[48, 96],
+                noise=T.ETA, sites=SITES, crossed=CROSSED, initial=START, circle=M.circle(), contrast=4., **P.MF.METHOD,
                 sha256=code | {str(p): digest(p) for p in paths})
     write(out/'state.json', info)
     try:

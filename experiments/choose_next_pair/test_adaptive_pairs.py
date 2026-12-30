@@ -3,6 +3,7 @@ import numpy as np
 import unittest
 
 from . import adaptive_pairs as A
+from .frozen_placement import adaptive_pairs as historical
 
 
 class AdaptivePairsTests(unittest.TestCase):
@@ -21,12 +22,16 @@ class AdaptivePairsTests(unittest.TestCase):
     def test_mixed_gain(self):
         self.check_gain('C', 7)
 
-    def check_gain(self, arm, added):
-        design = A.layout(list(A.C.INITIAL), arm)
+    def test_historical_gains(self):
+        for arm, added in (('A', 1), ('C', 7)):
+            self.check_gain(arm, added, historical)
+
+    def check_gain(self, arm, added, driver=A):
+        design = driver.layout(list(A.C.INITIAL), arm)
         model = A.L.stage_model(5)
         q = A.M.circle()
         q[9], q[-2] = .0003, -.0007
-        gain = A.Gain(design, arm, dict(q=q, valid=True, N=10*len(design.links), M=20.))
+        gain = driver.Gain(design, arm, dict(q=q, valid=True, N=10*len(design.links), M=20.))
         proposals = [(51., 87.), (87., 51.), (45., 45.)]
         assert len(gain.additions(proposals[0])) == added
         assert gain.states.shape == (3, 28)
@@ -35,11 +40,13 @@ class AdaptivePairsTests(unittest.TestCase):
         assert 0 <= gain.halved <= 12
         np.testing.assert_allclose(gain(proposals), [gain.direct(p) for p in proposals], atol=1.e-7)
         pairs = A.S.AnglePairs(design.links, repeated=True)
-        _, jac = model.fields(q, pairs, jacobian=True)
+        # The modal Jacobian uses an independent, doubled nodal check.
+        # Keep the original 48-node comparison for historical replay.
+        _, jac = model.fields(q, pairs, fine=driver is A, jacobian=True)
         expected = np.concatenate([jac.real, jac.imag], axis=0).transpose(1, 0, 2)
         np.testing.assert_allclose(gain.past[0]*A.T.ETA, expected.reshape(-1, 28), atol=1.e-10)
         with self.assertRaises(ValueError):
-            A.Gain(design, arm, dict(q=q[:10], valid=True, N=10*len(design.links), M=20.))
+            driver.Gain(design, arm, dict(q=q[:10], valid=True, N=10*len(design.links), M=20.))
 
 
     def test_ordered_link_blocks_preserve_prefix(self):

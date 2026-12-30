@@ -48,3 +48,18 @@ export PATH="$HOME/miniconda3/envs/gf5/bin:$PATH"
 python -m unittest experiments.choose_next_pair.test_modal_fit experiments.choose_next_pair.test_adaptive_pairs
 python -m experiments.choose_next_pair.check_modal_fit --out results/active_sensing/2026-12-30_modal_slider_placement
 ```
+
+## Implementation choices before the check
+
+Use the paired modal service for the measured and proposed links, retaining
+each ordered exposure. Keep the same prior, information rule and joint
+halvings. If either neighbour still fails the scene check after twelve
+halvings, record the reason and stop before a modal solve on that boundary.
+Keep the existing nodal replay of old choices, including failed endpoints.
+
+Save the three replaced drivers from 051c45445 in
+[frozen_placement](../../../../experiments/choose_next_pair/frozen_placement/).
+Check their bytes against the original hashes alongside all other files
+in the activity 24 and 26 manifests. Use that code for historical replay.
+No change to old records. Check one saved fourth location in the new fit,
+without optimising it. Time the continuing fit and checks on one CPU thread.

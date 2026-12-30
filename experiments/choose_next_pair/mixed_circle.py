@@ -1,4 +1,4 @@
-"""Activity 21. Start at three pairs, widen with frequency and continue through pair six."""
+"""Modal slider continuation using activity 21’s schedule. Start at three pairs, widen with frequency and continue through pair six."""
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from functools import partial
@@ -10,7 +10,7 @@ import numpy as np
 
 from bem_inverse.io import curve_from, digest, read, write
 from experiments.benchmark import campaign as B
-from . import continuous_data as D, cross_pair as X, ladder_a as L, noise_ladder as N
+from . import continuous_data as D, cross_pair as X, ladder_a as L, modal_fit as MF, noise_ladder as N
 from . import replay_wider_a as W, scene as S, score, table as T
 from .replay_fits import readings, utc
 
@@ -86,7 +86,7 @@ def circle():
 
 
 def check(meta):
-    model, q = L.stage_model(5), circle()
+    model, q = MF, circle()
     checks = {}
     for arm in 'BCR':
         pairs, _ = observation(meta, (*TIMING[:2], 6, arm))
@@ -134,31 +134,13 @@ def held_indices(free):
 
 
 def frequency_stage(q, pairs, data):
-    """Hold unused complex orders, keeping the original stage checks and noise stop."""
-    count = len(data)
-    model, free = L.stage_model(count), BANDS[count-1]
-    held = held_indices(free)
-    original = model.step
+    """Hold unreleased orders in the slider solve throughout the frequency prefix."""
+    return MF.stage(q, pairs, data, held_indices(BANDS[len(data)-1]))
 
-    def restricted(x, values, damping):
-        m, cost, g, h = values
-        g, h = g.copy(), h.copy()
-        g[held] = h[held, :] = h[:, held] = 0.
-        h[held, held] = 1.e40
-        move, drop = original(x, (m, cost, g, h), damping)
-        if move is not None:
-            move[held] = 0.
-        return move, drop
 
-    if held.size:
-        model.step = restricted
-    try:
-        result = N.stage(q, pairs, data)
-    finally:
-        model.step = original
-    np.testing.assert_array_equal(q[held], np.asarray(result['q'])[held])
-    result.update(free=free, held=held)
-    return result
+def fit_sources():
+    return [Path(m.__file__) for m in (MF, MF.slider, MF.modal_muller, MF.modal_muller.b7_data_jacobian,
+                                      D, S, T, L, W, N, X.fitter, W.checked_fit, W.checked_fit.M)]
 
 
 def search(out, meta, case):
@@ -172,7 +154,7 @@ def search(out, meta, case):
     for n in range(4 if arm == 'C' else 3, 7):
         key = shape, draw, n, arm
         pairs, data = observation(meta, key)
-        record = dict(case=key, start=q, stages=[])
+        record = dict(case=key, start=q, stages=[], **MF.METHOD)
         tic = perf_counter()
         try:
             if n == 3:
@@ -212,16 +194,21 @@ def diagnose(out, meta, key):
     assert digest(truth_path) == meta['sha256'][str(truth_path.relative_to(B.ROOT))]
     truth = S.State(curve_from(read(truth_path)).coefficients*S.LENGTH, 4.*S.BACKGROUND_PERMITTIVITY)
     pairs, data = observation(meta, key)
-    model = L.stage_model(5)
+    model = MF
     q = np.array(end['q'])
-    if arm == 'A':
-        ref = read(N.REFERENCE/'diagnostic'/name)
-        assert ref['N'] == data.size*2
-        np.testing.assert_allclose(model.evaluate(np.array(ref['q']), pairs, data, T.ETA)[0], ref['M'], rtol=1.e-8)
-    else:
-        ref = N.stage(W.nearest(truth), pairs, data)
-        write(out/'diagnostic'/name, ref)
-    ref_q = np.array(ref['q'])
+    # Evaluate the existing drawing reference under the same modal physics.
+    # Never start another fit from truth or compare a nodal cost to a modal one.
+    folder = N.REFERENCE if arm == 'A' else Path('results/active_sensing/2026-12-30_continue_one_fit_to_six_pairs')
+    path = folder/'diagnostic'/name
+    old = read(path)
+    ref_q = np.array(old['q'])
+    assert old['N'] == data.size*2
+    historical_m = L.stage_model(5).evaluate(ref_q, pairs, data, T.ETA)[0]
+    np.testing.assert_allclose(historical_m, old['M'], rtol=1.e-8)
+    m, fine = (MF.misfit(ref_q, pairs, data, fine=f) for f in (False, True))
+    ref = dict(source=path, sha256=digest(path), q=ref_q, M=m, M_fine=fine, penalty=old['penalty'],
+               passes=max(m, fine) <= X.fitter.LINES['p95'](old['N']))
+    write(out/'diagnostic'/name, ref)
     result = L.reference_gap(model, pairs, q, ref_q, cost(end), cost(ref))
     saved = read(source(meta, key))
     err = score.errors(model.state(q), truth)
@@ -233,7 +220,7 @@ def diagnose(out, meta, key):
                   values=end['N'], misfit=end['M'], fine_misfit=end['M_fine'], penalty=end['penalty'],
                   limit=X.fitter.LINES['p95'](end['N']), **cost(end), reference=cost(ref),
                   reference_area_pct=100*min(2., score.errors(model.state(ref_q), truth)['area_error']),
-                  reference_passed=ref['passes'], reference_iterations=ref['steps'], reference_seconds=ref['seconds'],
+                  reference_passed=ref['passes'], reference_iterations=old['steps'], reference_seconds=old['seconds'],
                   ten_area_pct=100*saved['capped_area'], ten_passed=saved['fit']['passes'])
     if arm == 'A':
         old = read(PRIOR/'scores'/name)
@@ -247,7 +234,7 @@ def run(out, timing):
     tic = perf_counter()
     meta = W.verify_source()
     hashes = verify(meta)
-    for p in [Path(__file__), Path(N.__file__), Path(L.__file__), Path(W.__file__), Path(D.__file__),
+    for p in [Path(__file__), *fit_sources(),
               B.start_path(), B.ROOT/W.SOURCE]:
         hashes[str(p.relative_to(B.ROOT))] = digest(p)
     assert len(KEYS) == len(set(KEYS)) == 180
@@ -262,7 +249,7 @@ def run(out, timing):
     state = out/('timing.json' if timing else 'state.json')
     info = dict(started=utc(), status='running', workers=1 if timing else 8, threads=1, sha256=hashes,
                 source=W.SOURCE, noise=T.ETA, frequencies=S.FREQUENCIES_HZ, contrast_start=2.,
-                radius_m=.065, bands=BANDS, nodes=[48,96], orders=W.EXTRA, search=[] if timing else prior['search'],
+                radius_m=.065, bands=BANDS, **MF.METHOD, orders=W.EXTRA, search=[] if timing else prior['search'],
                 diagnose=[], failures=[])
 
     def save():

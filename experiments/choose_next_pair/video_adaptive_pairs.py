@@ -71,7 +71,8 @@ def prepare_arm(job):
     from scipy.spatial import cKDTree
     from bem_inverse.io import curve_from, digest, read
     from experiments.benchmark import campaign as B
-    from . import adaptive_pairs as P, continuous as C, cross_pair as X, fitter, ladder_a as L, mixed_circle as M, scene as S, score, table as T
+    from .frozen_placement import adaptive_pairs as P, mixed_circle as M
+    from . import continuous as C, cross_pair as X, fitter, ladder_a as L, scene as S, score, table as T
     from .replay_fits import readings
 
     def same(a, b, what, rtol=1e-8):
@@ -182,11 +183,12 @@ def prepare_arm(job):
 
 def prepare(work, workers):
     from bem_inverse.io import digest, read
+    from .frozen_placement import recorded_path
     for folder in (RUN, CROSSED):
         run = read(folder/'state.json')
         if run['status'] != 'complete' or run['failures']:
             raise ValueError(f"{folder} is {run['status']}, with failures {run['failures']}.")
-        changed = [path for path, value in run['sha256'].items() if digest(Path(path)) != value]
+        changed = [path for path, value in run['sha256'].items() if digest(recorded_path(path)) != value]
         if changed:
             raise ValueError(f'Changed since the run: {changed}')
         recorded = {Path(p) for p in run['sha256']}

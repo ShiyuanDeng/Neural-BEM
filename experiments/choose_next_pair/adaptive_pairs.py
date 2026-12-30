@@ -1,4 +1,4 @@
-"""Activity 24. Use one ordered, continuous placement rule inside each 28-number fit."""
+"""Modal slider placement with activity 24’s ordered search. Use one ordered, continuous placement rule inside each 28-number fit."""
 import argparse
 from pathlib import Path
 from time import perf_counter
@@ -14,12 +14,12 @@ from bem_inverse.io import curve_from, digest, read, write
 from experiments.benchmark import campaign as B
 from experiments.quantify_shape_uncertainty import family as F
 from . import continuous as C, continuous_data as D, cross_pair as X
-from . import ladder_a as L, mixed_circle as M, rules as R, scene as S, score, table as T
+from . import ladder_a as L, mixed_circle as M, modal_fit as MF, rules as R, scene as S, score, table as T
 from .replay_fits import readings, utc
 
 SHAPES = ('star', 'c_shape')
 DRAW = 2
-SIZE = 28
+SIZE = MF.SIZE
 
 
 def layout(stations, arm):
@@ -45,15 +45,27 @@ def map_change(model, q):
     return metric
 
 
+def physical_move(q, step):
+    """Add the full x/y displacement at matching labels. No normal projection or refit.
+
+    Each complex coefficient carries both Cartesian components in metres.
+    Evaluating the sum at any label gives the sum of the two physical points
+    there, even with nonuniform spacing. Material changes separately.
+    """
+    basis = MF.basis()
+    moved = basis @ q[:-1] + basis @ step[:-1]
+    return np.r_[(basis.conj().T @ moved).real, q[-1]+step[-1]]
+
+
 def neighbours(model, q, precision, misfit, count):
     """Original valley reach and joint halving with scene validity on the wide outline."""
     direction = eigh(map_change(model, q), precision)[1][:, -1]
     reach = np.sqrt(max(X.fitter.LINES['p95'](count)-misfit, 1.))
     for halves in range(13):
-        ends = [q-reach*direction, q+reach*direction]
+        ends = [physical_move(q, sign*reach*direction) for sign in (-1, 1)]
         problems = [S.state_problem(model.state(x)) if x[2] > 0 else 'radius not positive'
                     for x in ends]
-        # continuous.Gain records any remaining problems and still uses both ends.
+        # Preserve both endpoints and their checks even at the halving limit.
         if not any(problems) or halves == 12:
             return ends, halves, problems
         reach *= .5
@@ -64,18 +76,20 @@ class Gain:
 
     def __init__(self, current, arm, end):
         model = L.stage_model(5)
-        self.model = model.model(SIZE)
+        self.physics = D.context(MF.CUTOFFS[0])
         self.arm, self.current = arm, current
         self.prior = model.prior(SIZE)
         q = np.asarray(end['q'])
         if q.shape != (SIZE,) or not end['valid'] or end['N'] != 10*len(current.links):
             raise ValueError('Expected a valid full fit to the current readings')
-        first = C.jacobian_rows(self.model, q, current.links, T.ETA).reshape(-1, SIZE)
+        first = MF.jacobian_rows(self.physics, q, current.links).reshape(-1, SIZE)
         penalty = np.diag(1/self.prior**2)
         ends, self.halved, self.end_problems = neighbours(
             model, q, first.T@first+penalty, end['M'], len(first))
         self.states = np.stack([q, *ends])
-        other = C.jacobian_rows(self.model, ends, current.links, T.ETA).reshape(2, -1, SIZE)
+        if any(self.end_problems):
+            raise ValueError(f'Cannot score invalid neighbours after {self.halved} halvings: {self.end_problems}')
+        other = MF.jacobian_rows(self.physics, ends, current.links).reshape(2, -1, SIZE)
         self.past = np.stack([first, *other])
         self.before = self.past.transpose(0, 2, 1) @ self.past + penalty
         self.base = X.log_volume(self.before)
@@ -89,14 +103,14 @@ class Gain:
         blocks = [self.additions(p) for p in candidates]
         flat = np.asarray(blocks).reshape(-1, 2)
         links, index = np.unique(S.canonical_degrees(flat), axis=0, return_inverse=True)
-        jac = C.jacobian_rows(self.model, self.states, links, T.ETA)
+        jac = MF.jacobian_rows(self.physics, self.states, links)
         grams = jac.swapaxes(-2, -1) @ jac
         added = grams[:, index.reshape(len(blocks), -1)].sum(axis=2)
         return (X.log_volume(self.before[:, None]+added)-self.base[:, None]).mean(0)
 
     def direct(self, pair):
         """Independent determinant in reading space, with no reciprocal compression."""
-        rows = C.jacobian_rows(self.model, self.states, self.additions(pair), T.ETA)
+        rows = MF.jacobian_rows(self.physics, self.states, self.additions(pair))
         return np.mean([R.information(a, j.reshape(1, -1, SIZE), prior=self.prior)[0]
                         for a, j in zip(self.past, rows)])
 
@@ -146,12 +160,14 @@ def choose(current, arm, end):
 
 
 def continue_fit(pairs, data, previous, record):
-    """Use 21's warm-up and stages unchanged. There is no saved-state input at three."""
+    """Warm up once. Each added pair continues directly from the last modal stage."""
     tic = perf_counter()
+    if previous is not None and (previous.get('solver'), previous.get('geometry_update')) != ('modal_muller', 'slider'):
+        raise ValueError('Expected a previous modal slider fit.')
     q = M.circle() if previous is None else np.array(previous['stages'][-1]['q'])
     steps = 0 if previous is None else previous['iterations']
     elapsed = 0. if previous is None else previous['seconds']
-    record.update(start=q, stages=[])
+    record.update(start=q, stages=[], **MF.METHOD)
     if previous is None:
         warm = M.warmup(M.initial(), pairs, data)
         warm['seconds'] = perf_counter()-tic
@@ -269,16 +285,15 @@ def check_path(out, shape, arm, curve):
         counts = range(1, 6) if n == 3 else (5,)
         assert len(fit['stages']) == len(counts)
         for j, end in zip(counts, fit['stages']):
-            stage = L.stage_model(j)
             held = M.held_indices(M.BANDS[j-1])
             assert end['N'] == 2*j*len(links) and end['free'] == M.BANDS[j-1]
             assert end['held'] == held.tolist()
             assert end['valid'] and end['steps'] <= 120 and end['trials'] <= 300
-            start_m = stage.evaluate(q, pairs, data[:j], T.ETA)[0]
+            start_m = MF.misfit(q, pairs, data[:j])
             after = np.array(end['q'])
             np.testing.assert_array_equal(q[held], after[held])
             q = after
-            m, fine = [stage.evaluate(q, pairs, data[:j], T.ETA, fine=f)[0] for f in (False, True)]
+            m, fine = [MF.misfit(q, pairs, data[:j], fine=f) for f in (False, True)]
             np.testing.assert_allclose([start_m, m, fine], [end['start_M'], end['M'], end['M_fine']],
                                        rtol=1.e-8, atol=1.e-9)
             limit = X.fitter.LINES['p95'](end['N'])
@@ -298,17 +313,18 @@ def run(out, resume):
     torch.set_num_interop_threads(1)
     out.mkdir(parents=True, exist_ok=resume)
     targets = {s: B.INPUTS/'inputs'/s/'truth.json' for s in SHAPES}
-    modules = [C, D, X, M, M.W, M.W.checked_fit, M.N, L, R, S, T, X.fitter, score, F,
-               M.W.checked_fit.M]
-    paths = [Path(__file__), B.start_path(), *targets.values(), *(Path(m.__file__) for m in modules)]
+    modules = [C, X, M, R, score, F]
+    paths = [Path(__file__), *M.fit_sources(), B.start_path(), *targets.values(), *(Path(m.__file__) for m in modules)]
     info = dict(started=utc(), status='running', failures=[], shapes=SHAPES, draw=DRAW,
                 arms='AC', frequencies=S.FREQUENCIES_HZ, bands=M.BANDS, noise=T.ETA,
-                initial=C.INITIAL, circle=M.circle(), contrast=4., nodes=[48, 96],
+                initial=C.INITIAL, circle=M.circle(), contrast=4., **MF.METHOD,
                 sha256={str(p.relative_to(B.ROOT)): digest(p) for p in paths})
     if resume:
         failed = out/'failed_before_pair_5.json'
         saved = read(failed)
         assert saved == read(out/'state.json') and saved['status'] == 'failed'
+        if saved.get('solver') != 'modal_muller' or saved.get('geometry_update') != 'slider':
+            raise ValueError('The nodal activity 24 prefix belongs to frozen_placement.')
         assert saved['current'] == ['star', 'A']
         assert not (out/'picks/star_2_5_A.json').exists()
         for path, expected in saved['sha256'].items():
