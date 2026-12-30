@@ -361,7 +361,9 @@ class Half(A.Half):
             text = self.facts['picks'][str(self.choice[0])]['found']
         elif self.shown:
             text = f"contrast {self.facts['states'][self.done]['contrast']:.2f}, true 4.00"
-            if self.choice and all(self.facts['picks'][str(self.choice[0])]['crossing']):
+            if self.facts['states'][self.done]['crosses']:
+                text, colour = text.split(',')[0]+', the outline touches itself', V.FAIL
+            elif self.choice and all(self.facts['picks'][str(self.choice[0])]['crossing']):
                 text, colour = 'its two trial shapes cross themselves', V.FAIL
         else:
             text = f'object drawn {V.ZOOM} times larger than the ring'
