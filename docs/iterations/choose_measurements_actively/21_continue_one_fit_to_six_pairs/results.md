@@ -8,11 +8,12 @@ cost reached from the right outline. The [planned failure test](../18_stop_at_th
 would reject the comparison if any setup with extra readings had more
 failures than ordinary reception on these rows. None did.
 
-**Only star had flagged states.** Four of 48 completed fits failed
-at six pairs. The same four were already failing at three pairs and
-remained flagged throughout. Star is reported separately without a
-ranking. With two draws per shape these results describe the recorded
-paths only.
+**Only star had flagged states.** Both draws in A (ordinary) and R
+(repeated) first failed the data check at three pairs, in the third
+frequency stage with 16 numbers free. All four remained flagged through
+six pairs. Of their 12 [stages adding pairs four through six](../../../../results/active_sensing/2026-12-30_continue_one_fit_to_six_pairs/fits/),
+9 accepted no update. We leave star unranked. With two draws per shape,
+these results describe the recorded paths only.
 
 Each fit began once from the centred circle at three pairs. We checked
 all 144 transitions into pairs four, five and six. Every one started
@@ -21,10 +22,11 @@ frequencies and all 28 numbers. Only pair six ends a fit.
 
 ## Area error by shape and pair count
 
-A is ordinary reception. B mixes at A’s positions. C mixes at positions
-previously chosen for mixing. R repeats ordinary readings at A’s positions
-to match the mixed count. C shares B’s three-pair state. No sensor moved
-during this replay of [15](../15_keep_every_ordered_reading/results.md).
+A is ordinary reception. B mixes at A’s positions. C shares B’s
+three-pair state, then mixes at the positions from [activity 15](../15_keep_every_ordered_reading/results.md).
+There, the ten-number fit guided joint placement of the transmitter
+and receiver for each new pair. R repeats ordinary readings at A’s positions
+to match the mixed count. The 28-number fit replayed the saved positions.
 
 Each cell gives **saved ten / continued 28 / passing 28 only**, in
 percent of true area missing or added. Both draws enter each full mean.
@@ -111,6 +113,11 @@ and C shape. The last two groups break those four down. All draws have
 equal weight. Area errors are capped at 200%, also charged for invalid
 states. All states were valid.
 
+**The “Other four” passing-only means are not comparable across setups.**
+At each count, A and R exclude both star draws (6 of 8 pass), while B
+and C include them (8 of 8 pass). Use “Three without star” to compare
+the same six draws across setups.
+
 | Group | Pairs | A ordinary | B mixed at A | C joint | R repeated |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Circle and kite | 3 | 3.49 / 6.51 / 6.51 (4/4) | 1.77 / 5.13 / 5.13 (4/4) | 1.77 / 5.13 / 5.13 (4/4) | 1.77 / 7.45 / 7.45 (4/4) |
@@ -147,20 +154,34 @@ states are shared. Star is excluded.
 | Peanut, asymmetric, C shape | B minus R | 24 | 3.15 | 3.34 | -0.19 | -0.19 |
 | Peanut, asymmetric, C shape | C minus B | 18 | 3.21 | 2.70 | +0.51 | +0.51 |
 
-On peanut, asymmetric and C shape, mixing at ordinary positions cut
-mean area error by 1.36 points versus ordinary reception. The difference
-from repeated readings was only 0.19 points. Joint placement showed no
-additional improvement here. On circle and kite the saved ten-number
+The 24 rows for peanut, asymmetric and C shape follow **six paths**
+per setup, two draws per shape at four pair counts. The 18 rows for
+C minus B follow those same paths from four pairs onward. Circle and
+kite contribute four paths per setup.
+
+### Area error at six pairs
+
+Each path contributes one final state per setup. Differences are in
+percentage points, calculated before rounding. Negative values mean
+lower mean area error for the first setup.
+
+| Shapes | Paths | B minus A | B minus R | C minus B |
+| --- | ---: | ---: | ---: | ---: |
+| Peanut, asymmetric, C shape | 6 | -1.33 | -0.15 | +0.77 |
+| Circle and kite | 4 | -2.13 | -0.11 | -0.05 |
+
+On peanut, asymmetric and C shape, **joint placement (C) had higher
+area error than mixing at ordinary positions (B) on all six paths**,
+by 0.77 points on average. B had lower error than A on all six paths
+and lower error than R on two. On circle and kite the saved ten-number
 answers had lower mean error in every setup than the new wider fit.
 
 ## Ordinary readings compared with activity 18
 
-The [earlier path](../18_stop_at_the_noise_level/results.md) started
-from each saved ten-number answer. We compare its raw wider answers
-with the continued states at the same four counts and two draws.
-Area cells give **all / passing only** in percent. The start, release
-of shape orders and continuation across pairs all changed together.
-The comparison cannot isolate one of them.
+All comparisons with [activity 18](../18_stop_at_the_noise_level/results.md)
+use only the same ordinary readings (A), matched by shape, draw and
+pair count. The table shows 18’s raw wider answers starting from each
+saved ten-number answer. Area cells give **all / passing only** in percent.
 
 | Shape | 18 area | 18 pass | 18 match | Continued area | Pass | Match |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -172,10 +193,20 @@ The comparison cannot isolate one of them.
 | C shape | 10.25 / 3.47 | 7 | 7 | 3.85 / 3.85 | 8 | 8 |
 | All | 7.11 / 4.87 | 42 | 40 | 8.41 / 5.13 | 40 | 37 |
 
-The continued ordinary path gained one C shape pass and lost three
-star passes. Mean error on C shape fell from 10.25% to 3.85%.
-On star it rose from 11.11% to 24.81%. The earlier results did not
-enter the new search or determine which answer to report.
+On C shape, the saved-answer arm passed 7 of 8 checks and the continued
+fit passed 8 of 8. Mean area errors were 10.25% and 3.85%, respectively.
+
+**On the same ordinary star readings**, activity 18 passed 3 of 8
+checks from the saved answers and [8 of 8 from their circles](../../../../results/active_sensing/2026-12-29_stop_at_the_noise_level/from_circle/measurements.csv).
+Activity 21 passed 0 of 8. These are two draws at four pair counts.
+
+Activity 18’s circle arm started afresh at each count with the saved
+ten-number fit’s centre, radius and material. It freed all 28 numbers
+at the second frequency. Activity 21 started once per draw from the
+centred 65 mm circle at three pairs, released the numbers gradually
+and continued through six pairs. These differences prevent attributing
+the outcomes to any one change. The earlier answers did not enter the
+new search or determine which answer to report.
 
 ## Outlines at three and six pairs
 
