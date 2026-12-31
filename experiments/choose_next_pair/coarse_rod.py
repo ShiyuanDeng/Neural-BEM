@@ -39,7 +39,7 @@ def check_radial(x, q):
                       for k, (a, b) in enumerate(x[4:].reshape(-1, 2), 2))
     z = x[0]+1j*x[1]+radius*np.exp(1j*t)
     np.testing.assert_allclose(z*F.SCALE, F.outline(q, len(t)), atol=1.e-14)
-    assert min(radius) > 0
+    assert np.min(radius) > 0
 
 
 def real_blocks(a):
@@ -348,12 +348,59 @@ def measure(q, estimate, n):
     return measures
 
 
+def complete():
+    """Finish only the missing circle suffixes without reopening the first freeze."""
+    folder = OUT/'circle_completion'
+    folder.mkdir(exist_ok=False)
+    original = read(OUT/'closed.json')
+    assert all(digest(OUT/k) == h for k, h in original['sha256'].items())
+    state = read(OUT/'state.json')
+    assert not (OUT/'scoring.json').exists()
+    model, table, start = Coarse(1), F.Table(), read(OUT/'start.json')
+    path = OUT/'circle_diagnostic_online/fit_3.json'
+    prefix = read(path)
+    data = F.unpack(R.prior_read(R.START)['values'])
+    x0 = model.initial(np.array(start['q']))
+    np.testing.assert_array_equal(x0, prefix['start'])
+    last = prefix['start_cost']
+    for row in prefix['trials']:
+        if row['rejected']:
+            continue
+        x = np.array(row['x'])
+        q = model.lift@x
+        check_radial(x, q)
+        assert not model.allowed(x) and all(W.grids(q))
+        np.testing.assert_allclose(np.linalg.norm(model.rows(x, F.START, data)[0])**2, row['cost'])
+        assert row['cost'] < last
+        last = row['cost']
+    assert last == prefix['cost'] and prefix['x'] == x.tolist()
+    for failed in state['failures']:
+        assert read(OUT/failed/'fit_3.json')['trials'] == prefix['trials']
+    cache = {(model.name, x0.tobytes(), F.START, data.tobytes()): path}
+    inputs = state['inputs']
+    inputs.update({str(k): digest(k) for k in (SOURCE, PLAN, OUT/'closed.json')})
+    for design in ('online', 'fixed', 'replay45'):
+        dest = folder/(model.name+'_'+design)
+        run(dest, model, design, table, start, cache)
+        write(folder/'reveals.json', table.parsed)
+        q = np.array(read(dest/'return.json')['q'])
+        write(dest/'predictions.json', dict(keys=F.HELD, predicted=F.pack(F.fields(q, F.HELD, fine=True)[0]),
+                                            coarse=F.pack(F.fields(q, F.HELD)[0])))
+        state['paths'].append(str(dest.relative_to(OUT)))
+    assert len(cache) == 10 and len(table.parsed) == 3
+    state.update(distinct_stages=20, duplicate_stages=2, resumed=path, completed=F.utc())
+    write(folder/'state.json', state)
+    files = {str(p.relative_to(OUT)): digest(p) for p in sorted(OUT.rglob('*.json'))}
+    write(folder/'closed.json', dict(closed=F.utc(), sha256=files))
+
+
 def score(out):
-    seal = out/'closed.json'
+    sealed = out/'circle_completion' if (out/'circle_completion').is_dir() else out
+    seal = sealed/'closed.json'
     frozen = read(seal)
     assert not (out/'scoring.json').exists()
     assert all(digest(out/key) == h for key, h in frozen['sha256'].items())
-    state = read(out/'state.json')
+    state = read(sealed/'state.json')
     assert all(digest(p) == h for p, h in state['inputs'].items())
     ref = Path('results/bem/baseline_data/csi_adapter/2026-11-18/cylinder_info/cylinder_info.json')
     end = read(ref)['least_squares']['from_nominal']['end']
@@ -389,7 +436,9 @@ def score(out):
 if __name__ == '__main__':
     if sys.argv[1:] == ['freeze']:
         batch(OUT, PLAN, [Coarse(5), Coarse(1)], old=True)
+    elif sys.argv[1:] == ['complete']:
+        complete()
     elif sys.argv[1:] == ['score']:
         score(OUT)
     else:
-        raise SystemExit('freeze or score')
+        raise SystemExit('freeze, complete or score')
