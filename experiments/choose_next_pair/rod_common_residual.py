@@ -1,6 +1,7 @@
 """Activity 55. Count a coherent residual once and check nonlinear link influence."""
 from importlib.util import module_from_spec
 from pathlib import Path
+import shutil
 import sys
 import traceback
 
@@ -52,6 +53,7 @@ class Once(M.Matched):
         for label in ('singular', 'leverage_by_link', 'effective_parameters', 'deleted_lengths',
                       'local_deleted_relative', 'deletion_shifts_mm'):
             raw['unweighted_'+label] = raw.pop(label)
+        raw['deletion_shifts_mm'] = local_shifts(self, x, keys, data)
         return raw
 
 
@@ -72,6 +74,14 @@ def reduced(keys, data, h):
     return keys[:h]+keys[h+1:], np.delete(data, h, axis=1)
 
 
+def local_shifts(model, x, keys, data):
+    shifts = []
+    for h in range(6):
+        a, b = model.rows(x, *reduced(keys, data, h), fine=True)
+        shifts.append(400*np.linalg.lstsq(b, -a, rcond=1.e-10)[0][:2])
+    return np.array(shifts)
+
+
 def linear(root, names):
     records = {}
     for name in names:
@@ -85,10 +95,7 @@ def linear(root, names):
         r, j = model.rows(x, keys, data, True)
         if root == OUT:
             np.testing.assert_allclose(r[:-len(x)]@r[:-len(x)], original*(1-share+share/6))
-        shifts = []
-        for h in range(6):
-            a, b = model.rows(x, *reduced(keys, data, h), fine=True)
-            shifts.append(400*np.linalg.lstsq(b, -a, rcond=1.e-10)[0][:2])
+        shifts = local_shifts(model, x, keys, data)
         records[name] = dict(coherent_fraction=share, shifts_mm=shifts,
                              worst_shift_mm=np.linalg.norm(shifts, axis=1).max())
     comparisons = read(root/'repeatability.json')
@@ -179,28 +186,98 @@ def freeze():
             write(OUT/'state.json', state)
         state.update(returns=F.utc(), new_stages=len(cache))
         assert len(cache) <= 13
-        names = [n for n in state['paths'] if n.endswith('/online')]
-        write(OUT/'repeatability.json', repeatability(names))
-        for name in state['paths']:
-            model, x, keys, data = load_path(OUT, name)
-            pred = {}
-            for fine, label in [(False, 'coarse'), (True, 'predicted')]:
-                value = F.fields(model.lift@x, F.HELD, fine=fine)[0]
-                pred[label] = F.pack(value*model.multiplier(x, F.HELD))
-                pred['physical_'+label] = F.pack(value)
-            write(OUT/name/'predictions.json', dict(keys=F.HELD, **pred))
-        if len(names) == 3:
-            old, new = linear(M.OUT, names), linear(OUT, names)
-            preferred = OUT if all(new[k] < old[k] for k in ('max_shift_mm', 'mean_disagreement')) else M.OUT
-            write(OUT/'decision.json', dict(original=old, once=new, preferred=preferred, at=F.utc()))
-            print('Preferred', preferred, flush=True)
-            nonlinear(preferred, names)
+        finish(state)
     except Exception:
         state['failures']['batch'] = traceback.format_exc()
         raise
     finally:
         write(OUT/'state.json', state)
     files = {str(p.relative_to(OUT)): digest(p) for p in sorted(OUT.rglob('*.json'))}
+    write(OUT/'closed.json', dict(closed=F.utc(), sha256=files))
+
+
+def finish(state):
+    names = [n for n in state['paths'] if n.endswith('/online')]
+    write(OUT/'repeatability.json', repeatability(names))
+    for name in state['paths']:
+        model, x, keys, data = load_path(OUT, name)
+        pred = {}
+        for fine, label in [(False, 'coarse'), (True, 'predicted')]:
+            value = F.fields(model.lift@x, F.HELD, fine=fine)[0]
+            pred[label] = F.pack(value*model.multiplier(x, F.HELD))
+            pred['physical_'+label] = F.pack(value)
+        write(OUT/name/'predictions.json', dict(keys=F.HELD, **pred))
+    if len(names) == 3:
+        old, new = linear(M.OUT, names), linear(OUT, names)
+        preferred = OUT if all(new[k] < old[k] for k in ('max_shift_mm', 'mean_disagreement')) else M.OUT
+        write(OUT/'decision.json', dict(original=old, once=new, preferred=preferred, at=F.utc()))
+        print('Preferred', preferred, flush=True)
+        nonlinear(preferred, names)
+
+
+def complete():
+    """Resume only a failed terminal print after all four valid returns were written."""
+    failed = OUT/'failed_report'
+    first = read(OUT/'closed.json')
+    assert all(digest(OUT/p) == h for p, h in first['sha256'].items())
+    assert not (OUT/'scoring.json').exists()
+    state = read(OUT/'state.json')
+    assert not state['paths'] and len(state['failures']) == 4
+    assert all(msg.endswith("KeyError: 'deletion_shifts_mm'\n") for msg in state['failures'].values())
+    failed.mkdir(exist_ok=False)
+    for file in ('state.json', 'closed.json', 'repeatability.json'):
+        shutil.copyfile(OUT/file, failed/file)
+    for name in state['failures']:
+        folder = OUT/name
+        row = read(folder/'return.json')
+        records = read(folder.parent/'reveals.json')
+        assert len(records) == (3 if name.endswith('/online') else 0)
+        start = read(folder.parent/'start.json')
+        x = Once().initial(np.array(start['q']))
+        secs = start['warmup_seconds']+start['transfer_seconds']
+        moves, trials, choice = start['warmup_steps'], 0, 0.
+        for n, entry in enumerate(row['stages'], 3):
+            rec = read(entry['file'])
+            obs = read(folder/f'obs_{n}.json')
+            keys = tuple(map(tuple, obs['keys']))
+            data = F.unpack(obs['values'])
+            assert obs['keys'] == rec['keys'] == row['keys'][:n]
+            assert set(keys) <= set(F.POOL) and len(keys) == len(set(keys)) == n
+            np.testing.assert_array_equal(x, rec['start'])
+            if records and n > 3:
+                path = folder/f'choice_{n}.json'
+                pick = read(path)
+                assert records[n-4]['authorization'] == digest(path)
+                assert pick['chosen'] < records[n-4]['at']
+                assert pick['reveal'] == records[n-4]['keys'] == [obs['keys'][-1]]
+                assert pick['candidates'][np.argmax(pick['gains'])] == obs['keys'][-1]
+                np.testing.assert_array_equal(x, pick['x'])
+                choice += pick['seconds']
+            elif n > 3:
+                assert keys == F.START+F.PRESET[:n-3]
+            x = np.array(rec['x'])
+            model = Once()
+            model.set_width(entry['width'])
+            np.testing.assert_allclose(np.linalg.norm(model.rows(x, keys, data)[0])**2, rec['cost'])
+            assert rec['valid'] and rec['settled']
+            moves += rec['steps']
+            trials += len(rec['trials'])
+            secs += rec['seconds']
+            assert moves == entry['steps'] and trials == entry['trials']
+            np.testing.assert_allclose([secs, choice], [entry['fit_s'], entry['choice_s']])
+        assert n == 6
+        np.testing.assert_array_equal(x, row['x'])
+        state['paths'].append(name)
+    state.update(recovered_print_errors=state.pop('failures'), failures={}, verified=F.utc())
+    state['inputs'].update({str(p): digest(p) for p in (SOURCE, PLAN, failed/'closed.json')})
+    try:
+        finish(state)
+    except Exception:
+        state['failures']['completion'] = traceback.format_exc()
+        raise
+    finally:
+        write(OUT/'state.json', state)
+    files = {str(p.relative_to(OUT)): digest(p) for p in sorted(OUT.rglob('*.json')) if p != OUT/'closed.json'}
     write(OUT/'closed.json', dict(closed=F.utc(), sha256=files))
 
 
@@ -214,6 +291,8 @@ def repeatability(names):
 if __name__ == '__main__':
     if sys.argv[1:] == ['freeze']:
         freeze()
+    elif sys.argv[1:] == ['complete']:
+        complete()
     elif sys.argv[1:] == ['score']:
         G.OUT = OUT
         G.score()

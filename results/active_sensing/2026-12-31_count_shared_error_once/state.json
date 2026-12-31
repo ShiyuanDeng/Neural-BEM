@@ -1,8 +1,8 @@
 {
   "started": "2026-12-31T03:35:57.785275+00:00",
   "inputs": {
-    "experiments/choose_next_pair/rod_common_residual.py": "70c27d3589397405fba7c5ac8b822888aa3bf81cf3149a60db200ce44c3aa273",
-    "docs/iterations/choose_measurements_actively/55_count_shared_error_once/plan.md": "cad721cf64bee52448451f84ae8922153bcf1ebcae93aedc23ec6666313dafbb",
+    "experiments/choose_next_pair/rod_common_residual.py": "f3172a6059145371e9f2e63ae00728b9d00e098bc3b1179c872c2696822451f3",
+    "docs/iterations/choose_measurements_actively/55_count_shared_error_once/plan.md": "e90aa1c230f3c54f9ee857b1558b3c11a13a02ed903689dfb14c2ff26a234cac",
     "results/active_sensing/2026-12-31_test_matched_phase_choices/closed.json": "f5c32f4e84b7018b9fd812758031964da991684b2fbaea9dd75cbd373811bc9f",
     "experiments/choose_next_pair/matched_rod.py": "2f1b022edcb98c652c087192a45f825d36b4db3a55fbad0df3197d37ed3c58ac",
     "experiments/choose_next_pair/rod_phase_position.py": "8b67286773f22160b20aabd5edb752387df7e96d4707f2b4766279365be3797e",
@@ -12,16 +12,16 @@
     "results/active_sensing/2026-12-30_recover_fresnel_rod/closed.json": "469a302dc8b3c96bc6c3a9df3af7cfd7152e31a8a9b304a83892dafac1e4d5a8",
     "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/fresnel_pairs.py": "37be2dddfe2745736043e5d2d86129f0c4d7323a493080d590d3b54e87a2ee81",
     "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_slider_release.py": "9cda2b8b7551a1dac0850f24d7a598e46f9afed0d94f7ea7c2a618c2118ada18",
-    "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/recover_fresnel_rod.py": "fc15a634e3c51292276df0322d74135865d2966b4826fb1e3980295322ca40c7"
+    "/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/recover_fresnel_rod.py": "fc15a634e3c51292276df0322d74135865d2966b4826fb1e3980295322ca40c7",
+    "results/active_sensing/2026-12-31_count_shared_error_once/failed_report/closed.json": "96ee2798b8f63b3e2984a5cfbd42401ad9542923a5b35d3ddb3abe75c411a6a4"
   },
   "threads": 1,
-  "paths": [],
-  "failures": {
-    "full/online": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_common_residual.py\", line 172, in freeze\n    driver.run(design, table, start, cache)\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_phase_position.py\", line 202, in run\n    np.linalg.norm(info['deletion_shifts_mm'], axis=1).max(), flush=True)\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'deletion_shifts_mm'\n",
-    "even_tx/online": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_common_residual.py\", line 172, in freeze\n    driver.run(design, table, start, cache)\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_phase_position.py\", line 202, in run\n    np.linalg.norm(info['deletion_shifts_mm'], axis=1).max(), flush=True)\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'deletion_shifts_mm'\n",
-    "odd_tx/online": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_common_residual.py\", line 172, in freeze\n    driver.run(design, table, start, cache)\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_phase_position.py\", line 202, in run\n    np.linalg.norm(info['deletion_shifts_mm'], axis=1).max(), flush=True)\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'deletion_shifts_mm'\n",
-    "control/fixed": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_common_residual.py\", line 172, in freeze\n    driver.run(design, table, start, cache)\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_phase_position.py\", line 202, in run\n    np.linalg.norm(info['deletion_shifts_mm'], axis=1).max(), flush=True)\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'deletion_shifts_mm'\n"
-  },
+  "paths": [
+    "full/online",
+    "even_tx/online",
+    "odd_tx/online",
+    "control/fixed"
+  ],
   "derivative_error": [
     4.711871948840128e-10,
     7.749037976089315e-10,
@@ -88,5 +88,13 @@
     0.0
   ],
   "returns": "2026-12-31T03:35:59.714900+00:00",
-  "new_stages": 12
+  "new_stages": 12,
+  "recovered_print_errors": {
+    "full/online": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_common_residual.py\", line 172, in freeze\n    driver.run(design, table, start, cache)\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_phase_position.py\", line 202, in run\n    np.linalg.norm(info['deletion_shifts_mm'], axis=1).max(), flush=True)\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'deletion_shifts_mm'\n",
+    "even_tx/online": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_common_residual.py\", line 172, in freeze\n    driver.run(design, table, start, cache)\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_phase_position.py\", line 202, in run\n    np.linalg.norm(info['deletion_shifts_mm'], axis=1).max(), flush=True)\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'deletion_shifts_mm'\n",
+    "odd_tx/online": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_common_residual.py\", line 172, in freeze\n    driver.run(design, table, start, cache)\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_phase_position.py\", line 202, in run\n    np.linalg.norm(info['deletion_shifts_mm'], axis=1).max(), flush=True)\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'deletion_shifts_mm'\n",
+    "control/fixed": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_common_residual.py\", line 172, in freeze\n    driver.run(design, table, start, cache)\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/rod_phase_position.py\", line 202, in run\n    np.linalg.norm(info['deletion_shifts_mm'], axis=1).max(), flush=True)\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'deletion_shifts_mm'\n"
+  },
+  "failures": {},
+  "verified": "2026-12-31T03:36:51.038385+00:00"
 }
