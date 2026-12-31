@@ -69,3 +69,10 @@ python -m experiments.choose_next_pair.rod_phase_position score
 [fresh]: ../../../../results/active_sensing/2026-12-31_stabilize_rod_outline/inferred_online/return.json
 [fixed]: ../../../../results/active_sensing/2026-12-31_stabilize_rod_outline/inferred_fixed/return.json
 [out]: ../../../../results/active_sensing/2026-12-31_check_rod_phase_and_position/
+
+## Follow-up requested before the run
+
+The coordinator asks to pursue supported fixes for residual shape and
+position instability even if 50 confirms the positioning limit. Keep all
+measures separate. Judge repeatability on fresh choices. No tuning on
+either alternative score, favourable trial selection or translation.
