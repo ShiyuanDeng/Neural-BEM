@@ -64,3 +64,21 @@ records or reopen withheld scoring.
 
 [41]: ../41_recover_fresnel_rod/results.md
 [45]: ../45_test_slider_release_on_measured_rod/results.md
+
+## 03:13 UTC · Additional published position before geometry scoring
+
+[Marklein et al.](https://doi.org/10.1088/0266-5611/17/6/304) §2.1
+and Fig. 1(a) give a second description for the named file. The coordinator
+confirmed “Keep the fixed nominal 30 and label both” and requested “28 mm
+as an independent scoring-only check in 47 on saved, frozen fresh general-shape
+45/46 endpoints if available, no refits.”
+
+Add the 15 mm disk at (0,+28) mm alongside the three prespecified
+comparisons. Include [46's fresh general outline](../46_recover_coarse_rod/plan.md)
+if frozen, without opening any fields from 46. Distinguish published
+positions for this file from independent measurement of the actual mount.
+No data to the fitting agent. Do all calculations within 47, after freeze.
+
+Check the two existing angle conventions using only blank-scene phase
+differences near opposition. Compare file bodies with the IOP supplements
+after removing ten headers. Use the gf5 Python environment from 45.
