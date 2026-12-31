@@ -65,3 +65,13 @@ python -m experiments.choose_next_pair.rod_common_residual score
 [54data]: ../../../../results/active_sensing/2026-12-31_protect_position_and_size/full/online/return.json
 [comparison]: ../../../../results/active_sensing/2026-12-31_protect_position_and_size/comparison.json
 [out]: ../../../../results/active_sensing/2026-12-31_count_shared_error_once/
+
+## 03:36 UTC · Reporting failure after the four returns
+
+[The failed batch](../../../../results/active_sensing/2026-12-31_count_shared_error_once/state.json)
+saved all four six-link returns, then the inherited terminal print tried
+to read a renamed deletion field. No deletion fits, predictions or
+withheld read occurred. Keep these exact fits, receipt errors and first
+manifest. Verify the carried states, counts, costs, chosen keys and
+reveal receipts. Resume only the reporting, comparison and deletion
+checks with `complete`, then freeze before `score`. No method changes.
