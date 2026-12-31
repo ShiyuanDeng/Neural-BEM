@@ -2,14 +2,14 @@
    It follows the frame on screen and nothing else, so playing, pausing and seeking either way give the same numbers. */
 const Runtime=(()=>{
 const $=i=>document.getElementById(i),film=$('film'),box=$('box'),full=$('full');
-const GHZ=RUNTIME.ghz||['0.4','0.6','0.8','1.0','1.2'],num=v=>(v/100).toFixed(2),sec=v=>num(v)+'\u00a0s',its=n=>`${n} iteration${n===1?'':'s'}`;
-const NAME={warm:()=>`Warm-up, ${GHZ[0]}\u00a0GHz`,stage:i=>`Frequency ${i}, ${GHZ[i-1]}\u00a0GHz`,choose:i=>`Choose pair ${i}`,pair:i=>`Fit with pair ${i}`};
+const GHZ=RUNTIME.ghz||['0.4','0.6','0.8','1.0','1.2'],PER=RUNTIME.per||100,num=v=>(v/PER).toFixed(PER>100?3:2),sec=v=>num(v)+'\u00a0s',its=n=>`${n} iteration${n===1?'':'s'}`;
+const NAME={warm:()=>`Warm-up, ${GHZ[0]}\u00a0GHz`,stage:i=>`Frequency ${i}, ${GHZ[i-1]}\u00a0GHz`,three:()=>'Fit with 3 links',choose:i=>`Choose pair ${i}`,pair:i=>`Fit with pair ${i}`};
 const total=s=>s[2]+s[3];
 let now=-1,poster=true,shown=null,most=1;
 
 function strip({name,steps,preset,over}){
  const k=Math.min(now,steps.length-1),s=steps[k],was=steps[Math.max(0,k-1)],[what,i]=s,plus=sec(total(s)-total(was)),more=`+${its(s[4]-was[4])}`;
- const after=now>=steps.length?over||`Finished after ${GHZ.at(-1)} GHz. This clock has stopped.`:what==='start'?'Before the first iteration':what==='choose'?preset?`Pair ${i} is preset, nothing to choose`:`Pair ${i} chosen: +${plus}`:`${what==='pair'?`After the fit with pair ${i}`:what==='warm'?'After the warm-up':`After frequency ${i}, ${GHZ[i-1]} GHz`}: +${plus}, ${more}`;
+ const after=now>=steps.length?over||`Finished after ${GHZ.at(-1)} GHz. This clock has stopped.`:what==='start'?'Before the first iteration':what==='choose'?preset?`Pair ${i} is preset, nothing to choose`:`Pair ${i} chosen: +${plus}`:`${what==='pair'?`After the fit with pair ${i}`:what==='warm'?'After the warm-up':what==='three'?'After the fit with 3 links':`After frequency ${i}, ${GHZ[i-1]} GHz`}: +${plus}, ${more}`;
  const bar=steps.slice(1,k+1).map((v,j)=>{const a=total(steps[j]),b=total(v);return`<i class="${v[0]==='choose'?'choosing':'fitting'}" title="${NAME[v[0]](v[1])}: ${sec(b-a)}" style="left:${100*a/most}%;width:max(1px,calc(${100*(b-a)/most}% - 2px))"></i>`}).join('');
  return`<p class="sum"><b>${name}</b><span>Accumulated runtime</span><strong>${sec(total(s))}</strong><em>${its(s[4])}</em></p><div class="track">${bar}</div><p class="parts"><span><i class="fitting"></i>Fit ${sec(s[2])}</span><span><i class="choosing"></i>Choosing ${sec(s[3])}</span><span class="after">${after}</span></p>`}
 function draw(){
