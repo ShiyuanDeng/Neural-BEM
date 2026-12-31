@@ -83,3 +83,19 @@ Save [the batch][out] and write results.md here. Preserve failures by path.
 [old]: ../../../../results/active_sensing/2026-12-31_test_slider_release_on_measured_rod/online/late_scheduled/return.json
 [43]: ../43_update_measured_rod_film/results.md
 [out]: ../../../../results/active_sensing/2026-12-31_recover_coarse_rod/
+
+## 03:11 UTC · Circle check stopped before any circle choice
+
+The radial paths [froze successfully](../../../../results/active_sensing/2026-12-31_recover_coarse_rod/closed.json).
+The [failure record](../../../../results/active_sensing/2026-12-31_recover_coarse_rod/state.json)
+shows that the independent radius check called Python min on a scalar.
+The same three-link circle stage ran three times because the check prevented
+caching. This added two duplicate stages (about 0.096 s), no distinct fits.
+The three saved 13-step endpoints agree. No holdout access.
+
+Use a scalar-safe minimum and verify every accepted circle state, then
+resume from the first saved stage. Keep the original freeze, add nine
+circle continuations under circle_completion/ and seal all paths together.
+There will still be at most 20 distinct stages, with the two accidental
+repeats recorded separately. Use the same module with the command
+`complete` before `score`. No change to the method, data or comparisons.
