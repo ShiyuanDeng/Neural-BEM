@@ -14,3 +14,4 @@ errors and 8,722 versus estimated 3,500 factors as historical claims only.
 
 | Batch | Parent | Split and comparison | Gain in shape loss | Time ratio | Added failures | Decision and next |
 | --- | --- | --- | --- | --- | --- | --- |
+| [R00 local](02_check_local_solver/results.md) | 01 | First three smoke cases, one circle fit | — | — | One crossing | Revise the checkpoint assertion in 03 |
