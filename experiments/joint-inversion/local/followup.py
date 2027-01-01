@@ -14,7 +14,11 @@ from timing import HARD, HERE, evaluate, summarize
 
 BATCHES = {
     8: ('check_late_on_fresh_noise', [2,3,4,5],
-        ['fixed','fixed_hold','adaptive','late_hold','late'], 'late')
+        ['fixed','fixed_hold','adaptive','late_hold','late'], 'late'),
+    10: ('compare_at_four_links', [6,7],
+         ['fixed','fixed_hold','adaptive','late_hold','late'], 'late'),
+    11: ('compare_at_six_links', [6,7],
+         ['fixed','fixed_hold','adaptive','late_hold','late'], 'late')
 }
 
 
@@ -37,14 +41,14 @@ def score(paths, sim):
         r['tx_rx_travel_m'] = S.RING_RADIUS*np.deg2rad(np.minimum(diff,360-diff).sum(axis=0))
 
 
-def run(root, cases, methods, draws, candidate, batch, resume):
+def run(root, cases, methods, draws, candidate, batch, resume, cap, limit):
     state = root/'state.json'
     sources = [HERE/(n+'.py') for n in ('followup','release','ring','timing','paired')]
     inputs = [root/f'draw_{d}'/name for d in draws for name in ('cases.csv','methods.json')]
     hashes = {str(p):digest(p) for p in sources+[DOC/'smoke.json']+inputs}
     if state.exists() and (not resume or read(state)['sha256']!=hashes or read(state)['status']=='complete'):
         raise FileExistsError(state)
-    info = dict(status='running',started=N.utc(),sha256=hashes,limit=LIMIT,failures=[],
+    info = dict(status='running',started=N.utc(),sha256=hashes,limit=limit,failures=[],
                 revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                 seed=2027010100+batch,completed=[])
     hold = N.private(M)
@@ -57,7 +61,7 @@ def run(root, cases, methods, draws, candidate, batch, resume):
     for draw in draws:
         folder = root/f'draw_{draw}'
         assert methods == read(folder/'methods.json')
-        progress = dict(status='running',started=N.utc(),draw=draw,limit=LIMIT,failures=[],completed=[])
+        progress = dict(status='running',started=N.utc(),draw=draw,limit=limit,failures=[],completed=[])
         rows = []
         tic = perf_counter()
         for case in rng.sample(cases,len(cases)):
@@ -73,7 +77,7 @@ def run(root, cases, methods, draws, candidate, batch, resume):
                 paths = {}
                 for method in order:
                     paths[method] = r = {}
-                    path(method,sim.reveal,hold if method.endswith('hold') else M,r)
+                    path(method,sim.reveal,hold if method.endswith('hold') else M,r,cap=cap,limit=limit)
                 stamp = perf_counter()
                 score(paths,sim)
                 write(dest,dict(case_id=ident,paths=paths,order=order,acquisitions=list(sim.cache.values()),
@@ -89,7 +93,7 @@ def run(root, cases, methods, draws, candidate, batch, resume):
             info['completed'].append([draw,ident])
             print(draw,ident,round(perf_counter()-START,2),'errors',len(info['failures']))
             write(state,info)
-        summarize(folder,5,LIMIT,rows,[(m,candidate) for m in methods if m!=candidate])
+        summarize(folder,cap,limit,rows,[(m,candidate) for m in methods if m!=candidate])
         progress.update(status='failed' if progress['failures'] else 'complete',ended=N.utc(),
                         wall_seconds=perf_counter()-tic,peak_rss_kib=rss())
         write(folder/'state.json',progress)
@@ -98,9 +102,9 @@ def run(root, cases, methods, draws, candidate, batch, resume):
     write(state,info)
 
 
-def report(root, draws, candidate):
+def report(root, draws, candidate, cap, limit):
     folders = [root/f'draw_{d}' for d in draws]
-    paths,methods = collect(folders,5,LIMIT,draws,hard_only=True)
+    paths,methods = collect(folders,cap,limit,draws,hard_only=True)
     state = read(root/'state.json')
     assert state['status']=='complete' and not state['failures']
     table(paths,methods,methods[0],[(m,candidate) for m in methods if m!=candidate])
@@ -133,9 +137,15 @@ if __name__=='__main__':
     name,draws,methods,candidate = BATCHES[args.batch]
     root = ROOT/('2027-01-01_'+name)
     cases = [o for o in setup() if o['shape'] in HARD]
+    cap = {10:4,11:6}.get(args.batch,5)
+    limit = LIMIT
+    if cap!=5:
+        clocks = read(ROOT/'2027-01-01_calibrate_four_and_six_links'/'state.json')
+        assert clocks['status']=='complete' and not clocks[f'fixed_{cap}']['provisional']
+        limit = clocks[f'fixed_{cap}']['reference_seconds']
     if args.register:
         register(root,cases,methods,draws)
     elif args.report:
-        report(root,draws,candidate)
+        report(root,draws,candidate,cap,limit)
     else:
-        run(root,cases,methods,draws,candidate,args.batch,args.resume)
+        run(root,cases,methods,draws,candidate,args.batch,args.resume,cap,limit)

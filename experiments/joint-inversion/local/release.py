@@ -52,22 +52,22 @@ def guard(model, check, retained):
         model.evaluate, model.step, physics.solve = evaluate, step, original
 
 
-def path(method, reveal, driver, out):
+def path(method, reveal, driver, out, *, cap=5, limit=LIMIT):
     start = perf_counter()
     acquisition = 0.
     links, data, cp, actions = [], [], [], []
     work = Work()
-    budget = Budget(5,25)
+    budget = Budget(cap,5*cap)
     all_fixed = method.startswith('fixed')
     adaptive = method=='adaptive'
-    sites = FIRST if adaptive else uniform(5)
+    sites = FIRST if adaptive else uniform(cap)
     out.update(checkpoints=cp, actions=actions, deadline_stop=False, links=links, fit_seconds=0., selection_seconds=0.)
 
     def clock():
         return perf_counter()-start-acquisition
 
     def check():
-        if clock()>=LIMIT-RESERVE:
+        if clock()>=limit-RESERVE:
             raise Deadline
 
     def outside(pair):
@@ -83,7 +83,7 @@ def path(method, reveal, driver, out):
         links.append(tuple(np.array(key(pair))/1.e6))
         assert len(links)==len(budget.exposed)
         actions.append(dict(action='reveal',pair=links[-1],gap=A.C.gap(pair),at=clock(),
-                            frequencies=FREQ,reads=len(data)*5,remaining=5-len(data)))
+                            frequencies=FREQ,reads=len(data)*5,remaining=cap-len(data)))
 
     def checkpoint(q,j,loss,**extra):
         valid = polygon(L.stage_model(5).state(q)).is_valid
@@ -91,7 +91,7 @@ def path(method, reveal, driver, out):
                        work=work.totals(),returned=clock(),**extra))
 
     try:
-        for pair in sites[:5 if all_fixed else 3]:
+        for pair in sites[:cap if all_fixed else 3]:
             acquire(pair)
         tic = perf_counter()
         work.phase = 'warmup'
@@ -120,7 +120,7 @@ def path(method, reveal, driver, out):
             if j<5:
                 j += 1
                 continue
-            if len(links)==5:
+            if len(links)==cap:
                 break
             if adaptive:
                 work.phase = f'choose_{len(links)+1}'
@@ -141,12 +141,12 @@ def path(method, reveal, driver, out):
     except Exception:
         out.update(error=traceback.format_exc())
     finally:
-        answer = timely(cp,LIMIT)
+        answer = timely(cp,limit)
         elapsed = clock()
         out.update(answer=answer,seconds=elapsed,fit_seconds=elapsed-out['selection_seconds'],
                    pairs=len(links),reads=len(links)*5,acquisition_seconds=acquisition,
                    peak_rss_kib=rss(),work=work.breakdown(),**work.totals())
-        if elapsed>LIMIT:
+        if elapsed>limit:
             out.update(error=f'Online overrun {elapsed}')
 
 
