@@ -2,7 +2,7 @@
 from time import perf_counter
 START = perf_counter()
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import random
 import subprocess
 import traceback
@@ -61,6 +61,16 @@ def path(method, reveal, driver, out, *, cap=5, limit=LIMIT):
     all_fixed = method.startswith('fixed')
     adaptive = method=='adaptive'
     sites = FIRST if adaptive else uniform(cap)
+    if method=='fixed_quarter':
+        sites = [(a,a) for a in (0.,90.,180.,270.,45.)]
+    joint = method=='frozen' or (len(method)==3 and method.isdigit() and method!='000')
+    if joint:
+        import decisions as policy
+    pos, order, freq = (x=='1' for x in ('111' if method=='frozen' else method if joint else '000'))
+    selected = tuple(FREQ[:1] if freq else FREQ)
+    bands = list(driver.BANDS)
+    if order:
+        driver.BANDS = bands
     out.update(checkpoints=cp, actions=actions, deadline_stop=False, links=links, fit_seconds=0., selection_seconds=0.)
 
     def clock():
@@ -70,10 +80,24 @@ def path(method, reveal, driver, out, *, cap=5, limit=LIMIT):
         if clock()>=limit-RESERVE:
             raise Deadline
 
-    def outside(pair):
+    def decide(label, fn, *args):
+        check()
+        work.phase = label
+        action = dict(action=label,checkpoint=len(cp)-1,at=clock())
+        actions.append(action)
+        tick = perf_counter()
+        try:
+            with work.instrument():
+                action.update(fn(*args))
+        finally:
+            action.update(seconds=perf_counter()-tick,work=work.totals())
+            out['selection_seconds'] += action['seconds']
+        return action
+
+    def outside(pair, subset=None):
         nonlocal acquisition
         tic = perf_counter()
-        y = reveal(pair)
+        y = reveal(pair,subset or selected) if freq else reveal(pair)
         acquisition += perf_counter()-tic
         return y
 
@@ -83,7 +107,7 @@ def path(method, reveal, driver, out, *, cap=5, limit=LIMIT):
         links.append(tuple(np.array(key(pair))/1.e6))
         assert len(links)==len(budget.exposed)
         actions.append(dict(action='reveal',pair=links[-1],gap=A.C.gap(pair),at=clock(),
-                            frequencies=FREQ,reads=len(data)*5,remaining=cap-len(data)))
+                            frequencies=selected,reads=sum(map(len,data)),remaining=cap-len(data)))
 
     def checkpoint(q,j,loss,**extra):
         valid = polygon(L.stage_model(5).state(q)).is_valid
@@ -104,11 +128,26 @@ def path(method, reveal, driver, out, *, cap=5, limit=LIMIT):
             check()
             if j==2 and method.startswith('early') and len(links)==3:
                 acquire(sites[3])
+            if j==2 and freq:
+                selected = decide('frequency',policy.select_frequencies,q,links)['frequencies']
+                for i,pair in enumerate(links):
+                    check()
+                    rest = outside(pair,selected[1:])
+                    data[i] = np.r_[data[i],rest]
+                    actions.append(dict(action='reveal',pair=pair,at=clock(),frequencies=selected[1:],
+                                        reads=sum(map(len,data)),remaining=cap-len(data)))
+            if j>=3 and order:
+                if len(links)==3:
+                    bands[j-1] = decide(f'order_{j}',policy.select_order,selected[:j],q,links,
+                                        bands[j-2],M.BANDS[j-1])['free']
+                else:
+                    bands[j-1] = M.BANDS[j-1]
             retained = {}
             work.phase = f'fit_{len(links)}_{j}'
             tic = perf_counter()
             try:
-                with work.instrument(), guard(L.stage_model(j),check,retained):
+                scope = policy.stage_context(selected[:j]) if freq else nullcontext()
+                with scope, work.instrument(), guard(L.stage_model(j),check,retained):
                     end = N.stage(driver,q,S.AnglePairs(links),np.column_stack(data)[:j])
             except Deadline:
                 if retained:
@@ -122,7 +161,12 @@ def path(method, reveal, driver, out, *, cap=5, limit=LIMIT):
                 continue
             if len(links)==cap:
                 break
-            if adaptive:
+            if pos:
+                state = cp[0]['q'] if method=='frozen' else q
+                action = decide(f'position_{len(links)+1}',policy.select_position,selected,
+                                state,links,sites[len(links)])
+                acquire(action['pair'])
+            elif adaptive:
                 work.phase = f'choose_{len(links)+1}'
                 tic = perf_counter()
                 action = dict(action='choose',checkpoint=len(cp)-1,at=clock())
@@ -144,7 +188,7 @@ def path(method, reveal, driver, out, *, cap=5, limit=LIMIT):
         answer = timely(cp,limit)
         elapsed = clock()
         out.update(answer=answer,seconds=elapsed,fit_seconds=elapsed-out['selection_seconds'],
-                   pairs=len(links),reads=len(links)*5,acquisition_seconds=acquisition,
+                   pairs=len(links),reads=sum(map(len,data)),frequencies=selected,acquisition_seconds=acquisition,
                    peak_rss_kib=rss(),work=work.breakdown(),**work.totals())
         if elapsed>limit:
             out.update(error=f'Online overrun {elapsed}')

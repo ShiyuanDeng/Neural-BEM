@@ -26,22 +26,34 @@ def collect(folders, cap, limit, draws, hard_only=False):
             ident = obj['case_id']
             block = read(folder/ident/'block.json')
             assert block['case_id'] == ident and sorted(block['paths']) == sorted(methods)
-            acquisitions = set()
+            acquisitions = {}
             for a in block['acquisitions']:
                 k = key(a['pair'])
                 assert k not in acquisitions
-                acquisitions.add(k)
-                for j, f in enumerate(FREQ):
+                acquisitions[k] = a.get("frequencies",FREQ)
+                for j, f in enumerate(acquisitions[k]):
                     expected = noise(ident+(f':{draw}' if draw else ''),a['pair'],f)
                     def value(field):
                         x = a[field][j]
                         return complex(x['real'], x['imag'])
                     assert expected == value('noise') and value('data') == value('clean')+expected
-                    assert abs(clean.setdefault((ident,k,j),value('clean'))-value('clean')) < 1e-13
+                    assert abs(clean.setdefault((ident,k,f),value('clean'))-value('clean')) < 1e-13
             for r in block['paths'].values():
                 links = set(map(key,r['links']))
-                assert links <= acquisitions and len(links) == r['pairs'] <= cap
-                assert r['reads'] == 5*r['pairs'] and r['seconds'] <= limit
+                assert links <= acquisitions.keys() and len(links) == r['pairs'] <= cap
+                seen = set()
+                for action in r['actions']:
+                    if action['action']!='reveal':
+                        continue
+                    k = key(action['pair'])
+                    for f in action['frequencies']:
+                        assert f in acquisitions[k] and (k,f) not in seen
+                        seen.add((k,f))
+                    assert len(seen)==action['reads']
+                assert len(seen)==r['reads'] <= 5*r['pairs'] and r['seconds'] <= limit
+                if 'frequencies' in r and r['answer']:
+                    assert all((key(p),f) in seen for p in r['links'][:r['answer']['links']]
+                               for f in r['frequencies'][:r['answer']['count']])
                 assert timely(r['checkpoints'],limit) == r['answer']
                 if r['answer']:
                     assert r['answer']['returned'] <= r['seconds']

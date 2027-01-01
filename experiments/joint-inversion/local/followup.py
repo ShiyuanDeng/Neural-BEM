@@ -13,6 +13,8 @@ from ring import DOC, FIRST, L, M, N, ROOT, S, Simulator, digest, key, read, rss
 from timing import HARD, HERE, evaluate, summarize
 
 BATCHES = {
+    13: ('cross_position_order_and_frequency', [8,9],
+         [f'{i:03b}' for i in range(8)]+['fixed','fixed_hold','adaptive','fixed_quarter','frozen'], '111'),
     8: ('check_late_on_fresh_noise', [2,3,4,5],
         ['fixed','fixed_hold','adaptive','late_hold','late'], 'late'),
     10: ('compare_at_four_links', [6,7],
@@ -34,8 +36,16 @@ def register(root, cases, methods, draws):
 def score(paths, sim):
     for r in paths.values():
         r['scores'] = evaluate(r,sim.truth)
-        clean = np.column_stack([sim.cache[key(p)]['clean'] for p in r['links']])
-        noise = np.column_stack([sim.cache[key(p)]['noise'] for p in r['links']])
+        def observed(field):
+            pieces = []
+            for action in r['actions']:
+                if action['action']=='reveal':
+                    entry = sim.cache[key(action['pair'])]
+                    menu = list(entry.get('frequencies',action['frequencies']))
+                    pieces.extend(entry[field][menu.index(f)] for f in action['frequencies'])
+            assert len(pieces)==r['reads']
+            return np.asarray(pieces)
+        clean, noise = observed('clean'), observed('noise')
         r['snr_db'] = 20*np.log10(np.linalg.norm(clean)/np.linalg.norm(noise))
         diff = np.abs(np.diff(r['links'],axis=0))
         r['tx_rx_travel_m'] = S.RING_RADIUS*np.deg2rad(np.minimum(diff,360-diff).sum(axis=0))
@@ -44,6 +54,11 @@ def score(paths, sim):
 def run(root, cases, methods, draws, candidate, batch, resume, cap, limit):
     state = root/'state.json'
     sources = [HERE/(n+'.py') for n in ('followup','release','ring','timing','paired')]
+    simulator = Simulator
+    if batch>=13:
+        from decisions import MenuSimulator
+        simulator = MenuSimulator
+        sources += [HERE/(n+'.py') for n in ('menu','decisions')]
     inputs = [root/f'draw_{d}'/name for d in draws for name in ('cases.csv','methods.json')]
     hashes = {str(p):digest(p) for p in sources+[DOC/'smoke.json']+inputs}
     if state.exists() and (not resume or read(state)['sha256']!=hashes or read(state)['status']=='complete'):
@@ -53,6 +68,7 @@ def run(root, cases, methods, draws, candidate, batch, resume, cap, limit):
                 seed=2027010100+batch,completed=[])
     hold = N.private(M)
     hold.BANDS = N.HOLD
+    responsive = N.private(M)
     for j in range(1,6):
         for fine in (False,True):
             L.stage_model(j).fields(M.circle(),S.AnglePairs(FIRST),fine=fine,jacobian=True)
@@ -71,13 +87,17 @@ def run(root, cases, methods, draws, candidate, batch, resume, cap, limit):
             order = rng.sample(methods,len(methods))
             dest = folder/ident/'block.json'
             if not dest.exists():
-                sim = Simulator(case)
+                sim = simulator(case)
                 if draw:
                     sim.case += f':{draw}'
                 paths = {}
                 for method in order:
                     paths[method] = r = {}
-                    path(method,sim.reveal,hold if method.endswith('hold') else M,r,cap=cap,limit=limit)
+                    driver = hold if method.endswith('hold') else M
+                    if method=='frozen' or (method.isdigit() and method[1]=='1'):
+                        responsive.BANDS = M.BANDS
+                        driver = responsive
+                    path(method,sim.reveal,driver,r,cap=cap,limit=limit)
                 stamp = perf_counter()
                 score(paths,sim)
                 write(dest,dict(case_id=ident,paths=paths,order=order,acquisitions=list(sim.cache.values()),
@@ -107,7 +127,10 @@ def report(root, draws, candidate, cap, limit):
     paths,methods = collect(folders,cap,limit,draws,hard_only=True)
     state = read(root/'state.json')
     assert state['status']=='complete' and not state['failures']
-    table(paths,methods,methods[0],[(m,candidate) for m in methods if m!=candidate])
+    interactions = []
+    if candidate=='111':
+        interactions = [(f'Position × order, F={f}', '10'+f, '00'+f, '11'+f, '01'+f) for f in '01']
+    table(paths,methods,methods[0],[(m,candidate) for m in methods if m!=candidate],interactions)
     print('\nDraws in order', *draws)
     print(f"\nWall {state['wall_seconds']:.2f} s. Peak RSS {state['peak_rss_kib']/1024:.1f} MiB.\n")
     for s,ds in paths.items():
