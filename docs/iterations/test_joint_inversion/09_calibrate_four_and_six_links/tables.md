@@ -29,4 +29,3 @@ Loss mean 0.04716, median 0.04932, p90 0.05891. Median 0.6631 s, p90 0.950200023
 | [cross](../../../../results/joint_inversion/2027-01-01_calibrate_four_and_six_links/c8479e6f4a0/block.json) | 0.03809 | 0.03889 | 0.00262 | 1.59 / 0.0375 | 0 | 6 / 30 | 0.2442 | 177 / 4098 | 31.57 |
 
 Loss mean 0.06108, median 0.04592, p90 0.09987. Median 0.6796 s, p90 1.0071000597410602 s. First timing repeat minus original -0.0091 s. Mean factors / RHS 668.1 / 15830.2.
-

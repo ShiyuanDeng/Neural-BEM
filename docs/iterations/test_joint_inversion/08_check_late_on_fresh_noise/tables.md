@@ -131,4 +131,3 @@ Wall 93.96 s. Peak RSS 1162.5 MiB.
 | [5](../../../../results/joint_inversion/2027-01-01_check_late_on_fresh_noise/draw_5/c8479e6f4a0/block.json) | adaptive | 0.08898 | 0.09284 | 0.00998 | 4.16 | 0 | 0.8792 | 0.0840 | 4 / 4 | 5 | 40.831 | 1129 / 14088 |
 | [5](../../../../results/joint_inversion/2027-01-01_check_late_on_fresh_noise/draw_5/c8479e6f4a0/block.json) | late_hold | 0.05230 | 0.05354 | 0.00283 | 2.08 | 0 | 0.7427 | 0.0000 | 5 / 5 | 5 | 38.780 | 844 / 12693 |
 | [5](../../../../results/joint_inversion/2027-01-01_check_late_on_fresh_noise/draw_5/c8479e6f4a0/block.json) | late | 0.05230 | 0.05354 | 0.00283 | 2.08 | 0 | 0.7359 | 0.0000 | 5 / 5 | 5 | 38.780 | 847 / 12729 |
-
