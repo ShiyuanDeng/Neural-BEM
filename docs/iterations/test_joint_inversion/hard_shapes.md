@@ -4,6 +4,46 @@
 produced any fit. The user asked for “clear improvements on either harder
 shapes we simulated or publicly available datasets”.
 
+[Meeting slides](../present_joint_inversion/02_explain_the_tradeoffs/Recovering_a_star.pptx) ·
+[One-minute pitch and fitted outlines](../present_joint_inversion/02_explain_the_tradeoffs/results.md)
+
+## A simpler five-pair layout improved the hook and the star
+
+**Put one pair at each quarter turn and a fifth at 45°.** This fixed
+layout emerged from [screening on draws 8–9](13_cross_position_order_and_frequency/results.md).
+We froze it and checked it on [four fresh draws, 10–13](14_recheck_nonuniform_layout/results.md).
+It gave lower mean loss than adaptive positions on each of the four
+shapes. All methods had the same limits of five pairs, 25 readings
+and 0.927 seconds online.
+
+| Mean shape loss | Uniform fixed | Uniform in stages | Adaptive positions | Four quadrants plus 45° |
+|---|---:|---:|---:|---:|
+| Hook | 5.51% | 6.42% | 10.09% | **4.40%** |
+| Star | 17.00% | 6.95% | 8.51% | **5.34%** |
+| Cross | 6.05% | 6.18% | 8.78% | **6.01%** |
+| C shape | **2.74%** | 2.95% | 4.11% | 3.46% |
+| **Four shapes** | 7.82% | 5.63% | 7.87% | **4.80%** |
+| Mean seconds | 0.522 | 0.832 | 0.879 | 0.494 |
+| Mean readings | 25 | 22.19 | 21.88 | 25 |
+
+The new layout reduced mean loss by **39.0%** against adaptive positions,
+using 44% less online time and about three more readings. Its paired
+95% interval for the gain was 1.28 to 4.96 percentage points. Each of
+the four methods above had zero failures in 16 runs.
+
+The comparison with uniform staging is closer. The new layout won on
+hook in every repeat, but made C shape worse on average. On star draw
+10 loss rose from 4.02% to 13.36%. Its 14.6% average improvement over
+staging missed the planned test because the interval includes zero.
+These are still four known shapes.
+
+Adding frequency selection to the uneven layout gave 4.77% mean loss
+at twice the number of sweeps. The small gain missed the 5% target.
+Adapting position, outline detail and frequency jointly gave 16.90%
+loss and five failures. [All eight methods](14_recheck_nonuniform_layout/tables.md)
+include the failed fits. The meeting slides use an earlier set of draws
+to isolate the effect of staging. Compare methods within each study.
+
 ## Which schedule worked best at each budget?
 
 **The five-link improvement on star did not carry over consistently
