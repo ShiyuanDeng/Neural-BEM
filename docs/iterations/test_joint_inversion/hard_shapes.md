@@ -4,7 +4,53 @@
 produced any fit. The user asked for “clear improvements on either harder
 shapes we simulated or publicly available datasets”.
 
-## Four new noise draws after selecting the schedule
+## Which schedule worked best at each budget?
+
+**The five-link improvement on star did not carry over consistently
+to six links.** At six, adding fixed links later cut star loss from
+15.85% to 2.57% on one draw but raised it from 14.92% to 19.69% on
+the other. Delaying the extra outline detail as well improved star
+on both draws, to 7.36% and 3.51%. That same combination failed three
+times on hook at five links.
+
+Mean shape loss on C shape, hook, cross and star is shown below.
+Lower is better. Each column uses a separate [time limit](09_calibrate_four_and_six_links/results.md)
+based on the 90th percentile of fixed runs. Four and six links used
+draws 6–7. Five used draws 2–5. Compare methods **within** a column.
+The change between columns cannot isolate the effect of one more link.
+
+| How readings entered the fit | [4 links / 20 readings](10_compare_at_four_links/results.md) | [5 links / 25 readings](08_check_late_on_fresh_noise/results.md) | [6 links / 30 readings](11_compare_at_six_links/results.md) |
+|---|---:|---:|---:|
+| Online time limit | 0.950 s | 0.927 s | 1.007 s |
+| Fixed from start | 5.34% | 9.71% | 6.96% |
+| Fixed from start, delayed detail | 25.12% | 7.78% | 6.96% |
+| Adaptive positions | 6.40% | 6.37% | 5.50% |
+| Later links, usual detail | **4.91%** | **5.08%** | 5.89% |
+| Later links, delayed detail | 11.90% | 11.62% | **4.64%** |
+
+The later schedules start with three fixed links and add one at a time
+after the initial fit. Delaying detail keeps the outline simpler through
+0.6 GHz. Adaptive placement chooses new locations from the current fit.
+
+- **Four links.** The 8.1% relative gain came from one C shape draw,
+  where loss fell from 5.71% to 2.23%. Star barely changed. Delaying
+  detail caused three failures with all readings available at the start
+  and one with later links, out of eight attempts per method.
+- **Five links.** Later links with the usual detail gave the lowest
+  mean loss and no failures. The four-draw check below shows why the
+  result depends heavily on star.
+- **Six links.** Later links with delayed detail had the lowest mean
+  loss and no failures. Mean time rose from 0.531 to 0.942 s versus
+  fixed from the start. Hook worsened from 4.24% to 5.76% on one draw.
+  Adaptive positions gave the lowest mean star loss, 4.06%, but lost
+  to fixed on the other three shapes on both draws.
+
+Use these lowest-loss schedules as controls for further tests. The
+paired intervals for the later schedule with usual detail against
+fixed from the start include zero at all three budgets. Four objects
+cannot establish a general advantage or a reliable failure rate.
+
+## Five links on four new noise draws after selecting the schedule
 
 **Star improved on all four new draws.** With fixed links added later,
 its mean shape loss fell from **25.29% to 6.79%**. Choosing locations
