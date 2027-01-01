@@ -7,8 +7,10 @@ from ring import DOC, FREQ, key, noise, read, timely
 from timing import HARD
 
 
-def collect(folders, cap, limit, draws):
+def collect(folders, cap, limit, draws, hard_only=False):
     objects = read(DOC/'smoke.json')
+    if hard_only:
+        objects = [o for o in objects if o['shape'] in HARD]
     methods = read(folders[0]/'methods.json')
     paths = {o['shape']: [] for o in objects}
     clean = {}
@@ -56,7 +58,10 @@ def table(paths, methods, base, contrasts, interactions=()):
           'Means weight objects equally. Percentiles pool individual runs. '
           'Intervals use 5,000 paired object resamples after averaging draws. '
           'Distances and material errors use valid estimates. All times in seconds.\n')
-    for title, names in [('All eight', list(paths)), ('Hard four', HARD)]:
+    groups = [('Hard four', HARD)]
+    if len(paths)>len(HARD):
+        groups.insert(0, ('All eight', list(paths)))
+    for title, names in groups:
         print('## '+title+'\n')
         index = rng.integers(len(names),size=(5000,len(names)))
         def ci(x):
