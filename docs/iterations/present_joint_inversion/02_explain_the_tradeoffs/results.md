@@ -73,9 +73,11 @@ estimates. Three original fits failed the accuracy test on star.
 Fixed staging and adaptive positions had zero failures. A separate
 staged control that also delayed fine detail failed three times on hook.
 
-**Can we credit the choice of positions?** The adaptive method also
-started with a different layout. The fixed comparison isolates the
-value of staging on the example. In a [separate test](../../test_joint_inversion/13_cross_position_order_and_frequency/results.md),
+**Can we credit the choice of positions?** Before making its first
+choice, the adaptive method had already reached 6.58% mean star loss
+with three preset pairs. Its final mean was 4.52%. Extra measurements
+and fitting both followed that first choice. The fixed comparison
+isolates the value of staging on the example. In a [separate test](../../test_joint_inversion/13_cross_position_order_and_frequency/results.md),
 adapting position, outline detail and frequency together failed twice
 on star. Keep a strong fixed layout in any future comparison.
 

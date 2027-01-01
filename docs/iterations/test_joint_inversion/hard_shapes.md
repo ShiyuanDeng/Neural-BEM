@@ -153,6 +153,14 @@ on average. It used 23.44 readings on average. The mean improvement of
 4.62 percentage points had a paired 95% interval from −0.08 to +13.88
 points. The interval against adaptive positions also spans zero.
 
+**How much was already visible before choosing a location?** On star,
+the adaptive runs started with three preset pairs, each receiver 120°
+from its transmitter. At the last saved fit before the first choice,
+loss was 4.58%, 7.12%, 5.94% and 8.70% on draws 2–5. The mean was
+6.58%. All four improved with more readings and fitting, reaching 4.52%
+on average. The difference from 25.29% with five uniform pairs includes
+the effect of changing the starting layout and the fitting schedule.
+
 **The benefit is specific to star.** Its mean area error fell from
 29.99% to 7.06% with the later fixed schedule and to 4.62% with
 adaptive positions. Adaptive positions also reduced its mean boundary
