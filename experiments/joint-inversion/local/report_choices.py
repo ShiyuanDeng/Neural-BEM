@@ -1,0 +1,136 @@
+"""Whole-contour comparisons and per-stage checks on completed joint experiments."""
+import json
+import sys
+from pathlib import Path
+import numpy as np
+
+
+def read(f):
+    return json.loads(f.read_text())
+
+
+def table(header):
+    print('\n| '+header+' |')
+    print('|---|'+'---:|'*(header.count('|')))
+
+
+def line(*items):
+    print('| '+' | '.join(map(str,items))+' |')
+
+
+def report(root, candidate):
+    state = read(root/'state.json')
+    assert state['status'] in ('errors','complete')
+    methods, draws = state['methods'], state['draws']
+    cases = read(root/'cases.json')
+    n = len(cases)
+    blocks, labels = [], []
+    for case in cases:
+        for d in range(draws):
+            path = root/f'draw_{d}'/case['case_id']/'block.json'
+            block = read(path)
+            assert set(block['paths']) == set(methods)
+            blocks.append(block)
+            labels.append(f'[{case["family"]} {case["index"]}/{d}](../../../../{path})')
+    ix = np.random.default_rng(20261231).integers(n,size=(5000,n))
+
+    def ci(x):
+        a = np.asarray(x).reshape(n,draws).mean(1)
+        lo, hi = np.quantile(a[ix].mean(1), [.025,.975])
+        return f'{a.mean():.5f} [{lo:.5f}, {hi:.5f}]'
+
+    def quant(x):
+        return ' / '.join(f'{q:.4f}' for q in np.quantile(x,[.5,.9]))
+
+    print(f'# {n} shapes × {draws} draws · [State](../../../../{root}/state.json)')
+    print(f'\nWall {state["wall_seconds"]:.2f} s including setup {state["setup_seconds"]:.2f} s. Peak worker {state["peak_worker_kib"]/1024:.0f} MiB. '
+          'Means unless marked. Loss is one minus IoU, lower is better. Invalid or late returns get one. '
+          'Intervals resample paired shapes 5,000 times after averaging draws. Exploratory, no multiplicity correction. '
+          'A zero observed difference in failures cannot establish a rare event bound.')
+    table('Method | Loss | Median / p90 | Failed / invalid | Material | Boundary p95 mm | Pairs / reads / calls | Mean s | Median / p90 s | Fit / choose s | Factors / RHS | Deadline stops / late')
+    loss, fail, times, paths = {}, {}, {}, {}
+    for m in methods:
+        runs = paths[m] = [b['paths'][m] for b in blocks]
+        scores = [r['scores'] for r in runs]
+        loss[m] = np.array([s['E'] for s in scores])
+        fail[m] = np.array([s['failure'] for s in scores],int)
+        times[m] = np.array([r['seconds'] for r in runs])
+        good = [s for s in scores if s['status']=='ok']
+        def avg(k):
+            return np.mean([r[k] for r in runs])
+        reveals = np.mean([sum(a['action']=='reveal' for a in r['actions']) for r in runs])
+        line(m,f'{loss[m].mean():.5f}',quant(loss[m]),f'{fail[m].sum()} / {len(runs)-len(good)}',
+             f'{np.mean([s["rel_q"] for s in good]):.4f}',f'{np.mean([s["boundary95_mm"] for s in good]):.2f}',
+             f'{avg("pairs"):.2f} / {avg("reads"):.2f} / {reveals:.2f}',f'{times[m].mean():.4f}',quant(times[m]),
+             f'{avg("fit_seconds"):.4f} / {avg("selection_seconds"):.4f}',f'{avg("factors"):.1f} / {avg("rhs"):.1f}',
+             f'{sum(r["deadline_stop"] for r in runs)} / {sum(times[m]>state["limit"])}')
+    print('\nCalls count separately requested sweeps. Simulation time is excluded. '
+          'Gain and seconds saved are reference minus method. Failure change is method minus reference.')
+    table('Reference | Method | Loss gain [95%] | Relative | Added failures [95%] | Saved s [95%] | Relative time saved')
+    for m,ref in [(m,'five') for m in methods if m!='five']+[(candidate,m) for m in methods if m not in ('five',candidate)]:
+        line(ref,m,ci(loss[ref]-loss[m]),f'{1-loss[m].mean()/loss[ref].mean():.1%}',ci(fail[m]-fail[ref]),
+             ci(times[ref]-times[m]),f'{1-times[m].mean()/times[ref].mean():.1%}')
+    if all(format(i,'03b') in loss for i in range(8)):
+        for f in ('0','1'):
+            print('\nPosition × order gain at frequency switch '+f+' is '+ci(loss['10'+f]+loss['01'+f]-loss['00'+f]-loss['11'+f])+'.')
+    print('\n## Work within stages\n\nCounts are totals across paths. Small accepts reduce penalised cost by less than 0.1%. '
+          'Rejected proposals include infeasible moves. Duplicate entry time is per case. '
+          'Last gain compares the penultimate accepted shape to the return for final stages with at least two accepts. '
+          'This is a retrospective comparison only. Decisions are timed separately from the fit.')
+    table('Method | Warm ms | Accepted / tried | Small | Duplicate / reused | Duplicate ms | Fine check ms | Last gain / n | First choice ms | Median final residual per real value')
+    for m,runs in paths.items():
+        stages = [s for r in runs for s in r['stages']]
+        trials = [t for s in stages for t in s.get('trace',[])]
+        accepted = [t for t in trials if 'q' in t]
+        change = [r['stages'][-1]['penultimate_E']-r['scores']['E'] for r in runs if r['stages'] and 'penultimate_E' in r['stages'][-1] and r['answer'] and r['answer']['count']==5 and 'error' not in r]
+        first = [next((a['at']+a['seconds'] for a in r['actions'] if a['action']!='reveal'),0.) for r in runs]
+        residual = [r['answer']['loss']/(2*r['answer']['count']*r['answer']['links']) for r in runs if r['answer']]
+        line(m,round(np.mean([r['warmup_seconds'] for r in runs])*1000,1),f'{len(accepted)} / {len(trials)}',
+             sum(t['cost']>.999*t['before'] for t in accepted),f'{sum(bool(s.get("duplicate")) for s in stages)} / {sum(bool(s.get("reused")) for s in stages)}',
+             *[round(sum(s.get(k,0) for s in stages)*1000/len(runs),2) for k in ('duplicate_seconds','fine_seconds')],
+             f'{np.mean(change):+.5f} / {len(change)}' if change else '—',round(np.mean(first)*1000,1) if any(first) else '—',round(np.median(residual),3))
+    table('Method | Stage | Accept / tried | Small | No accept with trials | Mean ms | Last accept tiny | Rejected tail trials')
+    for m in dict.fromkeys(['five',candidate]):
+        for j in range(1,6):
+            stages = [s for r in paths[m] for s in r['stages'] if s['count']==j and 'trace' in s]
+            if not stages:
+                continue
+            trials = [t for s in stages for t in s['trace']]
+            accepted = [t for t in trials if 'q' in t]
+            last = [next((i for i,t in enumerate(s['trace'][::-1]) if 'q' in t),len(s['trace'])) for s in stages]
+            tail = [s['trace'][-1-i] for i,s in zip(last,stages) if i<len(s['trace'])]
+            line(m,j,f'{len(accepted)} / {len(trials)}',sum(t['cost']>.999*t['before'] for t in accepted),
+                 sum(i==len(s['trace']) and i>0 for i,s in zip(last,stages)),round(np.mean([s['seconds'] for s in stages])*1000,2),
+                 sum(t['cost']>.999*t['before'] for t in tail),sum(last))
+    print('\n## Actual choices\n\nCounts include only executed stages. Changes are relative to the five-pair nominal schedule. '
+          'First choice above means elapsed time through the first adaptive decision, excluding acquisition.')
+    table('Method | Changed fifth pair | Changed frequencies | Earlier release | Full stage five | SNR dB | Min gap °')
+    for m,runs in paths.items():
+        line(m,sum(len(r['links'])==5 and r['links'][4]!=[288.,48.] for r in runs),
+             sum(r['frequencies']!=list(range(400000000,1200000001,200000000)) and len(r['links'])==5 for r in runs),
+             sum(any(s.get('free',0)>[6,12,16,22,28][s['count']-1] and 'trace' in s for s in r['stages']) for r in runs),
+             sum(bool(r['answer'] and r['answer']['count']==5 and not r['answer']['partial']) for r in runs),
+             round(np.mean([r['snr_db'] for r in runs]),2),round(min(a['gap'] for r in runs for a in r['actions'] if a['action']=='reveal'),2))
+    print('\n## Failures and paired examples\n\nEach row shows the available stage losses, final residual per real value and relative material error. '
+          'High residual with all stages complete suggests that the fit stalled or the model missed detail. It cannot identify a unique cause.')
+    table('Case | Method | Reason to inspect | Stage losses | Residual | Material | Steps / trials | Online s | Interrupted')
+    delta = loss['five']-loss[candidate]
+    picks = {delta.argmin():'worst',np.abs(delta-np.median(delta)).argmin():'typical',delta.argmax():'win'}
+    for i,label in enumerate(labels):
+        for m in methods:
+            if not fail[m][i] and not (i in picks and m in ('five',candidate)):
+                continue
+            r = paths[m][i]
+            a = r['answer']
+            tr = [t for s in r['stages'] for t in s.get('trace',[])]
+            line(label,m,('failed ' if fail[m][i] else '')+picks.get(i,''),' → '.join(f'{c["E"]:.3f}' for c in r['checkpoints']),
+                 f'{a["loss"]/(2*a["count"]*a["links"]):.2f}' if a else '—',round(r['scores'].get('rel_q',-1),4),
+                 f'{sum("q" in t for t in tr)} / {len(tr)}',round(r['seconds'],4),r.get('interrupted_phase','—'))
+    print('\n## Paired shape loss\n\nAn asterisk marks a failure. Links include all trial traces and measured times.')
+    table('Shape / draw | '+' | '.join(methods))
+    for i,label in enumerate(labels):
+        line(label,*[f'{loss[m][i]:.4f}'+(' ∗' if fail[m][i] else '') for m in methods])
+
+
+if __name__ == '__main__':
+    report(Path(sys.argv[1]),sys.argv[2])
