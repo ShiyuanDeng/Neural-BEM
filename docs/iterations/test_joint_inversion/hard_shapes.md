@@ -44,6 +44,36 @@ loss and five failures. [All eight methods](14_recheck_nonuniform_layout/tables.
 include the failed fits. The meeting slides use an earlier set of draws
 to isolate the effect of staging. Compare methods within each study.
 
+## What changes when the deadline moves?
+
+**Staging caught up when it had time to use all five pairs.** The
+[three deadlines](16_test_double_time/clocks.md) share draws 10 and
+11 only. Each mean below covers the same eight cases. Compare this
+subset separately from the four-draw result above.
+
+![Three fixed layouts and the loss at each deadline](../present_joint_inversion/03_compare_time_limits/figures/time_limits.png)
+
+| Mean shape loss | [0.463 s](15_test_half_time/results.md) | 0.927 s | [1.853 s](16_test_double_time/results.md) |
+|---|---:|---:|---:|
+| Uniform fixed | 8.78% | 7.62% | 7.62% |
+| Four quadrants plus 45° | 6.77% | 5.42% | 5.42% |
+| Same layout with frequency choice | **6.66%** | **5.19%** | 5.19% |
+| Uniform in stages | 24.86% | 5.66% | **4.57%** |
+| Adaptive positions | 15.12% | 8.39% | 8.12% |
+| Joint adaptation | 29.99% | 19.08% | 16.47% |
+
+At the shortest deadline, the uneven fixed layout used all five pairs
+and passed all eight accuracy checks. Staging averaged 3.125 pairs
+and failed four times. Adaptive positions reached only three pairs
+and failed twice. Those differences in available data matter.
+
+At double time, staging used all five pairs in every fit. It took
+0.924 s on average against 0.490 s for the uneven fixed layout.
+Its 0.84 percentage point gain had a paired 95% interval from −1.03
+to +3.05 points. Joint adaptation still failed three times even
+though no fit ran out of time. The small benefit of adding frequency
+choice to the uneven layout at the shorter deadlines remains uncertain.
+
 ## Which schedule worked best at each budget?
 
 **The five-link improvement on star did not carry over consistently

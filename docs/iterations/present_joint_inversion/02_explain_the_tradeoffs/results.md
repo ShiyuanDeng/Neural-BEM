@@ -43,6 +43,18 @@ improved the hook four times but worsened C shape on average. The
 mean gain over staging remains uncertain. Keep draws 10–13 separate
 from the example on slides 3–5.
 
+## If someone asks about speed
+
+[Show the three time limits](../03_compare_time_limits/figures/time_limits.png).
+On draws 10 and 11, staging missed the fifth pair in every fit at
+0.463 s. It reached all five in every fit at 1.853 s. Mean loss fell
+from 24.86% to 4.57%. The uneven layout already had all five pairs
+at the start and went from 6.77% to 5.42%.
+
+The longer deadline changed which schedule led on these eight cases.
+The margin at double time remains uncertain. [Chart notes](../03_compare_time_limits/results.md)
+and [all eight methods](../../test_joint_inversion/16_test_double_time/clocks.md).
+
 ## Questions to expect
 
 **Is the example typical?** Draw 4 had the highest loss for the original
