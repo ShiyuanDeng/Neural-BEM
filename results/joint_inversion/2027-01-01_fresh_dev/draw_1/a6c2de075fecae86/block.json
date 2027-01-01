@@ -1,0 +1,3620 @@
+{
+  "case_id": "a6c2de075fecae86",
+  "cpu": 14,
+  "draw": 1,
+  "paths": {
+    "frozen": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 3.484397893771529e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 1,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            144.0,
+            144.0
+          ],
+          "gap": 0.0,
+          "at": 4.4735963456332684e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 2,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            288.0,
+            288.0
+          ],
+          "gap": 0.0,
+          "at": 5.276099545881152e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 3,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          144.0,
+          144.0
+        ],
+        [
+          288.0,
+          288.0
+        ]
+      ],
+      "fit_seconds": 0.889235247974284,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.888921037025284,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.889235247974284,
+      "pairs": 3,
+      "reads": 3,
+      "frequencies": [
+        400000000.0
+      ],
+      "acquisition_seconds": 0.0008939169929362833,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 55
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 165
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 33
+        }
+      ],
+      "factors": 55,
+      "rhs": 198,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      },
+      "snr_db": 28.16690336634391
+    },
+    "011": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 3.445800393819809e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 1,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            144.0,
+            144.0
+          ],
+          "gap": 0.0,
+          "at": 4.356395220384002e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 2,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            288.0,
+            288.0
+          ],
+          "gap": 0.0,
+          "at": 4.9495953135192394e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 3,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          144.0,
+          144.0
+        ],
+        [
+          288.0,
+          288.0
+        ]
+      ],
+      "fit_seconds": 0.8791351499967277,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8787904039490968,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.8791351499967277,
+      "pairs": 3,
+      "reads": 3,
+      "frequencies": [
+        400000000.0
+      ],
+      "acquisition_seconds": 1.8539023585617542e-05,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 52
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 156
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 30
+        }
+      ],
+      "factors": 52,
+      "rhs": 186,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      },
+      "snr_db": 28.16690336634391
+    },
+    "fixed_quarter_freq": {
+      "checkpoints": [
+        {
+          "q": [
+            0.06893142658685085,
+            0.06640482111353486,
+            0.049040646903614676,
+            0.002527860305040516,
+            0.017209519697505057,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.8210177387893953
+          ],
+          "count": 1,
+          "links": 5,
+          "loss": 4421.6785491498,
+          "valid": true,
+          "free": 6,
+          "work": {
+            "factors": 63,
+            "rhs": 520
+          },
+          "returned": 0.8804284650250338,
+          "partial": true
+        }
+      ],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 4.077795892953873e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 1,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            90.0,
+            90.0
+          ],
+          "gap": 0.0,
+          "at": 5.569198401644826e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 2,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            180.0,
+            180.0
+          ],
+          "gap": 0.0,
+          "at": 6.786396261304617e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 3,
+          "remaining": 2
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            270.0,
+            270.0
+          ],
+          "gap": 0.0,
+          "at": 7.788301445543766e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 4,
+          "remaining": 1
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            45.0,
+            45.0
+          ],
+          "gap": 0.0,
+          "at": 8.742301724851131e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 5,
+          "remaining": 0
+        }
+      ],
+      "deadline_stop": true,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          90.0,
+          90.0
+        ],
+        [
+          180.0,
+          180.0
+        ],
+        [
+          270.0,
+          270.0
+        ],
+        [
+          45.0,
+          45.0
+        ]
+      ],
+      "fit_seconds": 0.8804741809726693,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8614737130119465,
+      "warmup": {
+        "q": [
+          0.06065143360174679,
+          0.061904172153028764,
+          0.05531083697481829,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.6057432737077675
+        ],
+        "iterations": 28,
+        "stop": "no_decreasing_step",
+        "contrast": 3.385321611344315,
+        "outcome": "COMPLETED_SCHEDULE"
+      },
+      "interrupted_phase": "fit_5_1",
+      "answer": {
+        "q": [
+          0.06893142658685085,
+          0.06640482111353486,
+          0.049040646903614676,
+          0.002527860305040516,
+          0.017209519697505057,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.8210177387893953
+        ],
+        "count": 1,
+        "links": 5,
+        "loss": 4421.6785491498,
+        "valid": true,
+        "free": 6,
+        "work": {
+          "factors": 63,
+          "rhs": 520
+        },
+        "returned": 0.8804284650250338,
+        "partial": true
+      },
+      "seconds": 0.8804741809726693,
+      "pairs": 5,
+      "reads": 5,
+      "frequencies": [
+        400000000.0
+      ],
+      "acquisition_seconds": 0.0012819879921153188,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "fit_5_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 40
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 4
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 40
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 59
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 295
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 145
+        }
+      ],
+      "factors": 63,
+      "rhs": 520,
+      "scores": {
+        "status": "ok",
+        "iou": 0.04314981586589941,
+        "E": 0.9568501841341006,
+        "rel_q": 0.04962086346544048,
+        "failure": 1,
+        "boundary95": 1.797296701395101,
+        "boundary95_mm": 125.71725513624108,
+        "historical_area": 1.3114259005138933
+      },
+      "snr_db": 32.53318666932157
+    },
+    "100": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 3.33710340783e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            144.0,
+            144.0
+          ],
+          "gap": 0.0,
+          "at": 4.3180014472454786e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            288.0,
+            288.0
+          ],
+          "gap": 0.0,
+          "at": 5.012803012505174e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          144.0,
+          144.0
+        ],
+        [
+          288.0,
+          288.0
+        ]
+      ],
+      "fit_seconds": 0.8878086030017585,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8874968589516357,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.8878086030017585,
+      "pairs": 3,
+      "reads": 15,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 2.448295708745718e-05,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 50
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 150
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 27
+        }
+      ],
+      "factors": 50,
+      "rhs": 177,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      },
+      "snr_db": 32.25571333501074
+    },
+    "001": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 3.368995385244489e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 1,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            144.0,
+            144.0
+          ],
+          "gap": 0.0,
+          "at": 4.2312953155487776e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 2,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            288.0,
+            288.0
+          ],
+          "gap": 0.0,
+          "at": 4.7866953536868095e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 3,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          144.0,
+          144.0
+        ],
+        [
+          288.0,
+          288.0
+        ]
+      ],
+      "fit_seconds": 0.8955412589712068,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8952507120557129,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.8955412589712068,
+      "pairs": 3,
+      "reads": 3,
+      "frequencies": [
+        400000000.0
+      ],
+      "acquisition_seconds": 1.889001578092575e-05,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 52
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 156
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 30
+        }
+      ],
+      "factors": 52,
+      "rhs": 186,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      },
+      "snr_db": 28.16690336634391
+    },
+    "000": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 3.617303445935249e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            144.0,
+            144.0
+          ],
+          "gap": 0.0,
+          "at": 4.466506652534008e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            288.0,
+            288.0
+          ],
+          "gap": 0.0,
+          "at": 5.072104977443814e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          144.0,
+          144.0
+        ],
+        [
+          288.0,
+          288.0
+        ]
+      ],
+      "fit_seconds": 0.8830493010464124,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8826827449956909,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.8830493010464124,
+      "pairs": 3,
+      "reads": 15,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 2.2550986614078283e-05,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 52
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 156
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 30
+        }
+      ],
+      "factors": 52,
+      "rhs": 186,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      },
+      "snr_db": 32.25571333501074
+    },
+    "010": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 4.662497667595744e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            144.0,
+            144.0
+          ],
+          "gap": 0.0,
+          "at": 5.5905955377966166e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            288.0,
+            288.0
+          ],
+          "gap": 0.0,
+          "at": 6.162200588732958e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          144.0,
+          144.0
+        ],
+        [
+          288.0,
+          288.0
+        ]
+      ],
+      "fit_seconds": 0.8876146799884737,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8872957379790023,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.8876146799884737,
+      "pairs": 3,
+      "reads": 15,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 2.76489881798625e-05,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 52
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 156
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 30
+        }
+      ],
+      "factors": 52,
+      "rhs": 186,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      },
+      "snr_db": 32.25571333501074
+    },
+    "fixed_quarter": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 3.406498581171036e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            90.0,
+            90.0
+          ],
+          "gap": 0.0,
+          "at": 4.2692001443356276e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            180.0,
+            180.0
+          ],
+          "gap": 0.0,
+          "at": 4.8357993364334106e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            270.0,
+            270.0
+          ],
+          "gap": 0.0,
+          "at": 5.358399357646704e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 20,
+          "remaining": 1
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            45.0,
+            45.0
+          ],
+          "gap": 0.0,
+          "at": 5.865504499524832e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 25,
+          "remaining": 0
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          90.0,
+          90.0
+        ],
+        [
+          180.0,
+          180.0
+        ],
+        [
+          270.0,
+          270.0
+        ],
+        [
+          45.0,
+          45.0
+        ]
+      ],
+      "fit_seconds": 0.8845970440306701,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8842542449710891,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.8845970440306701,
+      "pairs": 5,
+      "reads": 25,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 3.019894938915968e-05,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 57
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 285
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 140
+        }
+      ],
+      "factors": 57,
+      "rhs": 425,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      },
+      "snr_db": 31.623615980801453
+    },
+    "fixed": {
+      "checkpoints": [
+        {
+          "q": [
+            0.0844902388413553,
+            0.053199570128666,
+            0.03809489527307535,
+            -0.008221467884593114,
+            -0.032821939621763795,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            4.387523616357655
+          ],
+          "count": 1,
+          "links": 5,
+          "loss": 3042.65816710493,
+          "valid": true,
+          "free": 6,
+          "work": {
+            "factors": 88,
+            "rhs": 1320
+          },
+          "returned": 0.8397693361039273,
+          "partial": false,
+          "seconds": 0.2800312860053964,
+          "stop": "no decreasing step",
+          "passes": false,
+          "fine": 3048.1759702804093,
+          "steps": 23,
+          "trials": 51
+        },
+        {
+          "q": [
+            0.08132502588325477,
+            0.04964017291489049,
+            0.039701438495801676,
+            -0.006746662535614336,
+            -0.03333641201826485,
+            -0.0015437820056277167,
+            0.00283364839820837,
+            0.003250575575498179,
+            -0.002265926101722079,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.00022685875462105743,
+            0.0006636847525882465,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            3.9566595158774085
+          ],
+          "count": 2,
+          "links": 5,
+          "loss": 9947.674176605973,
+          "valid": true,
+          "free": 12,
+          "work": {
+            "factors": 100,
+            "rhs": 1560
+          },
+          "returned": 0.88146858708933,
+          "partial": true
+        }
+      ],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 3.342999843880534e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            144.0,
+            144.0
+          ],
+          "gap": 0.0,
+          "at": 4.175299545750022e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            288.0,
+            288.0
+          ],
+          "gap": 0.0,
+          "at": 4.753901157528162e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            72.0,
+            72.0
+          ],
+          "gap": 0.0,
+          "at": 6.137305172160268e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 20,
+          "remaining": 1
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            216.0,
+            216.0
+          ],
+          "gap": 0.0,
+          "at": 7.525907130911946e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 25,
+          "remaining": 0
+        }
+      ],
+      "deadline_stop": true,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          144.0,
+          144.0
+        ],
+        [
+          288.0,
+          288.0
+        ],
+        [
+          72.0,
+          72.0
+        ],
+        [
+          216.0,
+          216.0
+        ]
+      ],
+      "fit_seconds": 0.8815141750965267,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.5579107869998552,
+      "warmup": {
+        "q": [
+          0.08842874412161081,
+          0.054129555400220714,
+          0.05464863119711753,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.666915853763131
+        ],
+        "iterations": 16,
+        "stop": "no_decreasing_step",
+        "contrast": 3.598875705449659,
+        "outcome": "COMPLETED_SCHEDULE"
+      },
+      "interrupted_phase": "fit_5_2",
+      "answer": {
+        "q": [
+          0.08132502588325477,
+          0.04964017291489049,
+          0.039701438495801676,
+          -0.006746662535614336,
+          -0.03333641201826485,
+          -0.0015437820056277167,
+          0.00283364839820837,
+          0.003250575575498179,
+          -0.002265926101722079,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.00022685875462105743,
+          0.0006636847525882465,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          3.9566595158774085
+        ],
+        "count": 2,
+        "links": 5,
+        "loss": 9947.674176605973,
+        "valid": true,
+        "free": 12,
+        "work": {
+          "factors": 100,
+          "rhs": 1560
+        },
+        "returned": 0.88146858708933,
+        "partial": true
+      },
+      "seconds": 0.8815141750965267,
+      "pairs": 5,
+      "reads": 25,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 0.000776215922087431,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "fit_5_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 520
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 52
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 520
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 60
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 60
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 6
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 6
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 60
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 60
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 35
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 175
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 85
+        }
+      ],
+      "factors": 100,
+      "rhs": 1560,
+      "scores": {
+        "status": "ok",
+        "iou": 0.0,
+        "E": 1.0,
+        "rel_q": 2.2676490900203814,
+        "failure": 1,
+        "boundary95": 2.690745548499734,
+        "boundary95_mm": 188.21218798480572,
+        "historical_area": 1.0875730068630678
+      },
+      "snr_db": 32.102632974065315
+    },
+    "110": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 3.716396167874336e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            144.0,
+            144.0
+          ],
+          "gap": 0.0,
+          "at": 4.529493162408471e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            288.0,
+            288.0
+          ],
+          "gap": 0.0,
+          "at": 5.0975941121578217e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          144.0,
+          144.0
+        ],
+        [
+          288.0,
+          288.0
+        ]
+      ],
+      "fit_seconds": 0.8980426429770887,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8975813489523716,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.8980426429770887,
+      "pairs": 3,
+      "reads": 15,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 2.205302007496357e-05,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 44
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 132
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 18
+        }
+      ],
+      "factors": 44,
+      "rhs": 150,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      },
+      "snr_db": 32.25571333501074
+    },
+    "101": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 6.098998710513115e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 1,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            144.0,
+            144.0
+          ],
+          "gap": 0.0,
+          "at": 7.191294571384788e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 2,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            288.0,
+            288.0
+          ],
+          "gap": 0.0,
+          "at": 7.818691665306687e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 3,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          144.0,
+          144.0
+        ],
+        [
+          288.0,
+          288.0
+        ]
+      ],
+      "fit_seconds": 0.8870005038916133,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8865485780406743,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.8870005038916133,
+      "pairs": 3,
+      "reads": 3,
+      "frequencies": [
+        400000000.0
+      ],
+      "acquisition_seconds": 2.8516107704490423e-05,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 41
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 123
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 15
+        }
+      ],
+      "factors": 41,
+      "rhs": 138,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      },
+      "snr_db": 28.16690336634391
+    },
+    "adaptive": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            120.0
+          ],
+          "gap": 120.0,
+          "at": 4.732701927423477e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            120.0,
+            240.0
+          ],
+          "gap": 120.0,
+          "at": 7.8359036706388e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            240.0,
+            0.0
+          ],
+          "gap": 120.0,
+          "at": 9.34349955059588e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          120.0
+        ],
+        [
+          120.0,
+          240.0
+        ],
+        [
+          240.0,
+          0.0
+        ]
+      ],
+      "fit_seconds": 0.8918560729944147,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8913506660028361,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.8918560729944147,
+      "pairs": 3,
+      "reads": 15,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 0.0012725520064122975,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 45
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 135
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 48
+        }
+      ],
+      "factors": 45,
+      "rhs": 183,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      },
+      "snr_db": 35.29781753468874
+    },
+    "111": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            0.0
+          ],
+          "gap": 0.0,
+          "at": 5.008600419387221e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 1,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            144.0,
+            144.0
+          ],
+          "gap": 0.0,
+          "at": 5.985400639474392e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 2,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            288.0,
+            288.0
+          ],
+          "gap": 0.0,
+          "at": 6.574101280421019e-05,
+          "frequencies": [
+            400000000.0
+          ],
+          "reads": 3,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          144.0,
+          144.0
+        ],
+        [
+          288.0,
+          288.0
+        ]
+      ],
+      "fit_seconds": 0.8883913949830458,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8879369220230728,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.8883913949830458,
+      "pairs": 3,
+      "reads": 3,
+      "frequencies": [
+        400000000.0
+      ],
+      "acquisition_seconds": 2.834299812093377e-05,
+      "peak_rss_kib": 794196,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 39
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 117
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 15
+        }
+      ],
+      "factors": 39,
+      "rhs": 132,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      },
+      "snr_db": 28.16690336634391
+    }
+  },
+  "order": [
+    "frozen",
+    "011",
+    "fixed_quarter_freq",
+    "100",
+    "001",
+    "000",
+    "010",
+    "fixed_quarter",
+    "fixed",
+    "110",
+    "101",
+    "adaptive",
+    "111"
+  ],
+  "acquisitions": [
+    {
+      "pair": [
+        0.0,
+        0.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.01184624932897647,
+          "imag": -0.01493704061303441
+        },
+        {
+          "real": 0.0025181130549956528,
+          "imag": 0.032340797108508325
+        },
+        {
+          "real": 0.01822132721374593,
+          "imag": -0.008513292840193877
+        },
+        {
+          "real": -0.0071334890443762065,
+          "imag": -0.02369143663490794
+        },
+        {
+          "real": -0.013589849029999209,
+          "imag": 0.03682465429329627
+        },
+        {
+          "real": 0.016832547289333803,
+          "imag": 0.002976467437886421
+        },
+        {
+          "real": -0.006659393423630667,
+          "imag": -0.03341164767025113
+        },
+        {
+          "real": -0.013403872041781974,
+          "imag": 0.019727845122094145
+        },
+        {
+          "real": 0.015829425035381744,
+          "imag": 0.008415814800563932
+        }
+      ],
+      "noise": [
+        {
+          "real": -0.0005539379471801298,
+          "imag": -0.0008011452359223899
+        },
+        {
+          "real": -0.00012601903003598704,
+          "imag": -0.000380940548242086
+        },
+        {
+          "real": 7.275745893679804e-05,
+          "imag": 0.0005637149792332334
+        },
+        {
+          "real": 0.0002086271041507622,
+          "imag": 0.00016037510623390504
+        },
+        {
+          "real": 7.115699039799832e-05,
+          "imag": -0.0010076878597266275
+        },
+        {
+          "real": -0.0007227525483717402,
+          "imag": -0.0003011493806654926
+        },
+        {
+          "real": 0.0006103202338749362,
+          "imag": -7.31649871942081e-05
+        },
+        {
+          "real": -0.0005560549549229783,
+          "imag": -0.0004160430403275264
+        },
+        {
+          "real": -8.427514092152662e-05,
+          "imag": 3.0389991743648054e-05
+        }
+      ],
+      "data": [
+        {
+          "real": -0.012400187276156601,
+          "imag": -0.0157381858489568
+        },
+        {
+          "real": 0.002392094024959666,
+          "imag": 0.03195985656026624
+        },
+        {
+          "real": 0.018294084672682728,
+          "imag": -0.007949577860960642
+        },
+        {
+          "real": -0.006924861940225444,
+          "imag": -0.023531061528674034
+        },
+        {
+          "real": -0.01351869203960121,
+          "imag": 0.03581696643356964
+        },
+        {
+          "real": 0.016109794740962063,
+          "imag": 0.0026753180572209284
+        },
+        {
+          "real": -0.0060490731897557305,
+          "imag": -0.03348481265744534
+        },
+        {
+          "real": -0.013959926996704952,
+          "imag": 0.019311802081766617
+        },
+        {
+          "real": 0.015745149894460218,
+          "imag": 0.00844620479230758
+        }
+      ]
+    },
+    {
+      "pair": [
+        144.0,
+        144.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.018016719120498948,
+          "imag": -0.004116990675242779
+        },
+        {
+          "real": 0.015670001797751274,
+          "imag": 0.03247224000236756
+        },
+        {
+          "real": 0.0022543221340779324,
+          "imag": -0.0293999195605731
+        },
+        {
+          "real": -0.02126963479054891,
+          "imag": -0.005395596074038851
+        },
+        {
+          "real": 0.013469005853043703,
+          "imag": 0.04094681408083447
+        },
+        {
+          "real": 0.00636214211062387,
+          "imag": -0.019960822327643256
+        },
+        {
+          "real": -0.02615544381851047,
+          "imag": -0.023662650744272744
+        },
+        {
+          "real": 0.0004779031450421547,
+          "imag": 0.025822323149979783
+        },
+        {
+          "real": 0.014881630865699567,
+          "imag": -0.009952091114235477
+        }
+      ],
+      "noise": [
+        {
+          "real": 9.326297010517496e-05,
+          "imag": 5.439505276345956e-06
+        },
+        {
+          "real": 0.0005348894655744385,
+          "imag": -0.00017092820085613336
+        },
+        {
+          "real": -0.0004310457358330945,
+          "imag": 0.0008355893329902318
+        },
+        {
+          "real": 0.000582230974732128,
+          "imag": -7.164108297516657e-05
+        },
+        {
+          "real": 0.00019260041343255674,
+          "imag": 0.0011752710412571536
+        },
+        {
+          "real": -1.5861718283612692e-05,
+          "imag": 1.1753220106988585e-06
+        },
+        {
+          "real": -8.201400364725756e-06,
+          "imag": 0.0001892181190676452
+        },
+        {
+          "real": 0.0002931236174075841,
+          "imag": -0.00024945798319266223
+        },
+        {
+          "real": 0.0006443751271256001,
+          "imag": 8.824806622650726e-05
+        }
+      ],
+      "data": [
+        {
+          "real": -0.017923456150393775,
+          "imag": -0.004111551169966433
+        },
+        {
+          "real": 0.01620489126332571,
+          "imag": 0.032301311801511426
+        },
+        {
+          "real": 0.001823276398244838,
+          "imag": -0.028564330227582868
+        },
+        {
+          "real": -0.020687403815816782,
+          "imag": -0.005467237157014018
+        },
+        {
+          "real": 0.01366160626647626,
+          "imag": 0.042122085122091625
+        },
+        {
+          "real": 0.006346280392340257,
+          "imag": -0.019959647005632557
+        },
+        {
+          "real": -0.0261636452188752,
+          "imag": -0.0234734326252051
+        },
+        {
+          "real": 0.0007710267624497387,
+          "imag": 0.025572865166787122
+        },
+        {
+          "real": 0.015526005992825168,
+          "imag": -0.009863843048008969
+        }
+      ]
+    },
+    {
+      "pair": [
+        288.0,
+        288.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.020026144618115787,
+          "imag": 0.0040971389752591
+        },
+        {
+          "real": 0.031780549133693124,
+          "imag": 0.006930745289211393
+        },
+        {
+          "real": -0.0090772818954356,
+          "imag": -0.012673802199519897
+        },
+        {
+          "real": -0.016541040818571856,
+          "imag": 0.00748942048871731
+        },
+        {
+          "real": 0.02844765038023204,
+          "imag": 0.002163099296885141
+        },
+        {
+          "real": -0.002636579750411616,
+          "imag": -0.007220492362464567
+        },
+        {
+          "real": -0.02052016769022075,
+          "imag": 0.02809287192003314
+        },
+        {
+          "real": 0.01591814041147031,
+          "imag": -0.006234520817505799
+        },
+        {
+          "real": -0.01854035476261319,
+          "imag": -0.009622982310030441
+        }
+      ],
+      "noise": [
+        {
+          "real": -0.0004327977836838542,
+          "imag": 0.0007534957329185343
+        },
+        {
+          "real": 0.0009278078880954622,
+          "imag": -0.0001595289199892771
+        },
+        {
+          "real": -0.0001685108296350511,
+          "imag": -0.0005068054832950754
+        },
+        {
+          "real": 0.00042555973806558597,
+          "imag": -0.00031974939970002956
+        },
+        {
+          "real": 9.179635329240552e-05,
+          "imag": 0.00029620760599713143
+        },
+        {
+          "real": 0.00038719060800462726,
+          "imag": 4.368582423157767e-05
+        },
+        {
+          "real": -0.00041543252349144223,
+          "imag": -4.41197263442611e-05
+        },
+        {
+          "real": 0.00042033452406573364,
+          "imag": -0.0005862671767903392
+        },
+        {
+          "real": 8.173839174779175e-05,
+          "imag": 0.00032024705477600704
+        }
+      ],
+      "data": [
+        {
+          "real": -0.02045894240179964,
+          "imag": 0.004850634708177634
+        },
+        {
+          "real": 0.032708357021788585,
+          "imag": 0.006771216369222116
+        },
+        {
+          "real": -0.009245792725070652,
+          "imag": -0.013180607682814972
+        },
+        {
+          "real": -0.01611548108050627,
+          "imag": 0.00716967108901728
+        },
+        {
+          "real": 0.028539446733524446,
+          "imag": 0.0024593069028822725
+        },
+        {
+          "real": -0.002249389142406989,
+          "imag": -0.007176806538232989
+        },
+        {
+          "real": -0.020935600213712192,
+          "imag": 0.028048752193688877
+        },
+        {
+          "real": 0.016338474935536043,
+          "imag": -0.006820787994296138
+        },
+        {
+          "real": -0.018458616370865398,
+          "imag": -0.009302735255254433
+        }
+      ]
+    },
+    {
+      "pair": [
+        90.0,
+        90.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.00521721756235384,
+          "imag": -0.02558792806740239
+        },
+        {
+          "real": -0.01156917924839963,
+          "imag": 0.027624790941463823
+        },
+        {
+          "real": 0.015705814287516877,
+          "imag": 0.010479418866134188
+        },
+        {
+          "real": 0.007562406371934996,
+          "imag": -0.021495967616881172
+        },
+        {
+          "real": -0.02249481176703033,
+          "imag": 0.012698362101213782
+        },
+        {
+          "real": -0.004408201674139432,
+          "imag": 0.014087587498817042
+        },
+        {
+          "real": 0.015939786307873273,
+          "imag": -0.015811261502272078
+        },
+        {
+          "real": -0.00859935836532273,
+          "imag": -0.0060979939860466795
+        },
+        {
+          "real": -0.015268127877216533,
+          "imag": 0.012880522750597923
+        }
+      ],
+      "noise": [
+        {
+          "real": 6.717880209976042e-05,
+          "imag": -5.1682732079529155e-06
+        },
+        {
+          "real": -0.0011020352215383035,
+          "imag": -3.9447176795200025e-05
+        },
+        {
+          "real": 0.00015806622256025823,
+          "imag": 0.0012933100923391832
+        },
+        {
+          "real": 0.00016659835093876425,
+          "imag": 5.1139353672119185e-05
+        },
+        {
+          "real": 0.00019417316835607245,
+          "imag": 0.0004255641907496
+        },
+        {
+          "real": 0.0007497431986925365,
+          "imag": -0.0007351903268231217
+        },
+        {
+          "real": -0.0012581428761548562,
+          "imag": -0.00015374149611971206
+        },
+        {
+          "real": 9.671766032693911e-05,
+          "imag": -0.00014777707347815073
+        },
+        {
+          "real": -0.0002075554944421856,
+          "imag": 0.00039885052864922657
+        }
+      ],
+      "data": [
+        {
+          "real": -0.00515003876025408,
+          "imag": -0.02559309634061034
+        },
+        {
+          "real": -0.012671214469937932,
+          "imag": 0.027585343764668622
+        },
+        {
+          "real": 0.015863880510077134,
+          "imag": 0.011772728958473372
+        },
+        {
+          "real": 0.00772900472287376,
+          "imag": -0.021444828263209054
+        },
+        {
+          "real": -0.02230063859867426,
+          "imag": 0.013123926291963382
+        },
+        {
+          "real": -0.0036584584754468957,
+          "imag": 0.013352397171993921
+        },
+        {
+          "real": 0.014681643431718417,
+          "imag": -0.015965002998391792
+        },
+        {
+          "real": -0.008502640704995791,
+          "imag": -0.00624577105952483
+        },
+        {
+          "real": -0.015475683371658718,
+          "imag": 0.013279373279247149
+        }
+      ]
+    },
+    {
+      "pair": [
+        180.0,
+        180.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.021011662173082195,
+          "imag": 0.0025892014745882755
+        },
+        {
+          "real": 0.03013253628775493,
+          "imag": 0.01719705858982199
+        },
+        {
+          "real": -0.006639448781295054,
+          "imag": -0.02278356588695221
+        },
+        {
+          "real": -0.016571047567921722,
+          "imag": 0.009031857767886795
+        },
+        {
+          "real": 0.03320660322517532,
+          "imag": 0.006000679466157137
+        },
+        {
+          "real": -0.006582087155739118,
+          "imag": -0.011593916741381887
+        },
+        {
+          "real": -0.01120439042340122,
+          "imag": 0.02022538819141874
+        },
+        {
+          "real": 0.022685608518599815,
+          "imag": -0.00653767161056993
+        },
+        {
+          "real": -0.013162568893319933,
+          "imag": -0.013419296216742201
+        }
+      ],
+      "noise": [
+        {
+          "real": 0.00033648721530412046,
+          "imag": -5.495215729323254e-06
+        },
+        {
+          "real": 8.874302068408105e-05,
+          "imag": -0.00011072242254327717
+        },
+        {
+          "real": 0.00021324557668744547,
+          "imag": 0.0005412976391783547
+        },
+        {
+          "real": 0.00016165386738649566,
+          "imag": 0.00039751966686161306
+        },
+        {
+          "real": -0.0008074981816672469,
+          "imag": 6.630960970852684e-05
+        },
+        {
+          "real": -7.477360657650595e-05,
+          "imag": 0.00036581917063345634
+        },
+        {
+          "real": 0.00015730517376746694,
+          "imag": -1.1360137269125232e-05
+        },
+        {
+          "real": -0.0004463736466301619,
+          "imag": -0.0006774522114820603
+        },
+        {
+          "real": 0.0006956514131647504,
+          "imag": -0.0001607448043927477
+        }
+      ],
+      "data": [
+        {
+          "real": -0.020675174957778073,
+          "imag": 0.0025837062588589524
+        },
+        {
+          "real": 0.03022127930843901,
+          "imag": 0.017086336167278712
+        },
+        {
+          "real": -0.006426203204607609,
+          "imag": -0.022242268247773853
+        },
+        {
+          "real": -0.016409393700535225,
+          "imag": 0.009429377434748408
+        },
+        {
+          "real": 0.03239910504350807,
+          "imag": 0.0060669890758656645
+        },
+        {
+          "real": -0.006656860762315624,
+          "imag": -0.01122809757074843
+        },
+        {
+          "real": -0.011047085249633753,
+          "imag": 0.020214028054149614
+        },
+        {
+          "real": 0.022239234871969653,
+          "imag": -0.00721512382205199
+        },
+        {
+          "real": -0.012466917480155182,
+          "imag": -0.013580041021134949
+        }
+      ]
+    },
+    {
+      "pair": [
+        270.0,
+        270.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.026310856439499423,
+          "imag": -0.0026095591905199948
+        },
+        {
+          "real": 0.031306307677241796,
+          "imag": 0.010062104952009604
+        },
+        {
+          "real": 0.00479794354386072,
+          "imag": -0.01915931783759627
+        },
+        {
+          "real": -0.02672331491055427,
+          "imag": 0.009020828196013797
+        },
+        {
+          "real": 0.033557734302776594,
+          "imag": 0.0022033600448023364
+        },
+        {
+          "real": 0.004806485070972997,
+          "imag": -0.014015880384966541
+        },
+        {
+          "real": -0.015861070952348295,
+          "imag": 0.0209724010217719
+        },
+        {
+          "real": 0.010450772957861157,
+          "imag": -0.000871724390299376
+        },
+        {
+          "real": 0.0003022393260026541,
+          "imag": -0.01932990375091321
+        }
+      ],
+      "noise": [
+        {
+          "real": -0.00046136044288326745,
+          "imag": 0.0004368834831483846
+        },
+        {
+          "real": -0.0009860315081863453,
+          "imag": -4.562175584902773e-05
+        },
+        {
+          "real": 0.00041706744905268677,
+          "imag": -2.78085123373034e-05
+        },
+        {
+          "real": 0.0001646650981084143,
+          "imag": -0.0003817370445602033
+        },
+        {
+          "real": -0.0002596607726294276,
+          "imag": 0.0003847774029997165
+        },
+        {
+          "real": -0.0002810825413705685,
+          "imag": -0.0007609259272767998
+        },
+        {
+          "real": -0.00015633000055515145,
+          "imag": -0.00017220643888448328
+        },
+        {
+          "real": 2.154057530777656e-05,
+          "imag": -0.0003604280450382356
+        },
+        {
+          "real": 0.00016341077033233965,
+          "imag": -0.0005569744978536867
+        }
+      ],
+      "data": [
+        {
+          "real": -0.02677221688238269,
+          "imag": -0.0021726757073716103
+        },
+        {
+          "real": 0.03032027616905545,
+          "imag": 0.010016483196160575
+        },
+        {
+          "real": 0.005215010992913407,
+          "imag": -0.01918712634993357
+        },
+        {
+          "real": -0.026558649812445854,
+          "imag": 0.008639091151453594
+        },
+        {
+          "real": 0.03329807353014717,
+          "imag": 0.002588137447802053
+        },
+        {
+          "real": 0.004525402529602428,
+          "imag": -0.01477680631224334
+        },
+        {
+          "real": -0.016017400952903448,
+          "imag": 0.020800194582887416
+        },
+        {
+          "real": 0.010472313533168933,
+          "imag": -0.0012321524353376117
+        },
+        {
+          "real": 0.00046565009633499376,
+          "imag": -0.019886878248766896
+        }
+      ]
+    },
+    {
+      "pair": [
+        45.0,
+        45.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.001615283438970759,
+          "imag": -0.031104421946765992
+        },
+        {
+          "real": -0.013070370541890357,
+          "imag": 0.02731049782355049
+        },
+        {
+          "real": 0.014399930567758344,
+          "imag": 0.011658509479851328
+        },
+        {
+          "real": 0.012129004307398739,
+          "imag": -0.021280440931255678
+        },
+        {
+          "real": -0.02159182673073917,
+          "imag": -0.0004865127671709703
+        },
+        {
+          "real": -0.009229878249921698,
+          "imag": 0.012575731116032562
+        },
+        {
+          "real": 0.019430286370427676,
+          "imag": -0.00893199447778815
+        },
+        {
+          "real": 0.0019913926251666826,
+          "imag": -0.007721607062134662
+        },
+        {
+          "real": -0.017072896433743535,
+          "imag": 0.005186568146160392
+        }
+      ],
+      "noise": [
+        {
+          "real": -0.00038214586324349125,
+          "imag": -0.0003857281959624289
+        },
+        {
+          "real": -0.0009146199512526298,
+          "imag": -0.0004554862383731132
+        },
+        {
+          "real": -0.0006982223268272376,
+          "imag": -0.0001797824358569587
+        },
+        {
+          "real": -5.215349190589261e-05,
+          "imag": 0.000184360162476464
+        },
+        {
+          "real": 0.0004714204484384979,
+          "imag": -0.00017370551693743138
+        },
+        {
+          "real": 4.376077270981832e-05,
+          "imag": -0.0002404305826729422
+        },
+        {
+          "real": -0.00037197849898358505,
+          "imag": 4.386579457624389e-05
+        },
+        {
+          "real": 0.00041179120134607805,
+          "imag": -0.00042804355770005185
+        },
+        {
+          "real": -0.00017933019794391967,
+          "imag": -0.0001939982508214533
+        }
+      ],
+      "data": [
+        {
+          "real": -0.0019974293022142504,
+          "imag": -0.03149015014272842
+        },
+        {
+          "real": -0.013984990493142987,
+          "imag": 0.026855011585177377
+        },
+        {
+          "real": 0.013701708240931107,
+          "imag": 0.01147872704399437
+        },
+        {
+          "real": 0.012076850815492847,
+          "imag": -0.021096080768779214
+        },
+        {
+          "real": -0.02112040628230067,
+          "imag": -0.0006602182841084017
+        },
+        {
+          "real": -0.00918611747721188,
+          "imag": 0.012335300533359619
+        },
+        {
+          "real": 0.01905830787144409,
+          "imag": -0.008888128683211906
+        },
+        {
+          "real": 0.0024031838265127607,
+          "imag": -0.008149650619834714
+        },
+        {
+          "real": -0.017252226631687455,
+          "imag": 0.004992569895338939
+        }
+      ]
+    },
+    {
+      "pair": [
+        72.0,
+        72.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.002166668156574735,
+          "imag": -0.02996184421297194
+        },
+        {
+          "real": -0.013224505866251944,
+          "imag": 0.025647456728239548
+        },
+        {
+          "real": 0.01023055617977395,
+          "imag": 0.015380651906626864
+        },
+        {
+          "real": 0.013837987333936812,
+          "imag": -0.020428354207366318
+        },
+        {
+          "real": -0.020370718944188997,
+          "imag": 0.0038167113787200006
+        },
+        {
+          "real": -0.010737962701755954,
+          "imag": 0.011628871148772965
+        },
+        {
+          "real": 0.024680524865198193,
+          "imag": -0.004787792594308783
+        },
+        {
+          "real": 0.002236111702042622,
+          "imag": -0.00644866336218506
+        },
+        {
+          "real": -0.015713453312508976,
+          "imag": 0.00206201770125108
+        }
+      ],
+      "noise": [
+        {
+          "real": 0.0003245063576486827,
+          "imag": 0.000463910019796079
+        },
+        {
+          "real": -0.00011667361816119892,
+          "imag": -0.00016773639771977393
+        },
+        {
+          "real": -0.0003329608632106207,
+          "imag": 0.00026909794155909826
+        },
+        {
+          "real": 4.6678381766610033e-05,
+          "imag": 0.00031300832609556525
+        },
+        {
+          "real": -0.0006036010649621598,
+          "imag": -0.0008053810589148002
+        },
+        {
+          "real": 5.994026981059756e-05,
+          "imag": 7.232666951869134e-05
+        },
+        {
+          "real": 0.00026678956881353867,
+          "imag": -0.0006317965866209078
+        },
+        {
+          "real": -0.0001413704476173919,
+          "imag": 8.781976711595514e-05
+        },
+        {
+          "real": -0.00015458148036379525,
+          "imag": 0.0002847898852859625
+        }
+      ],
+      "data": [
+        {
+          "real": -0.0018421617989260522,
+          "imag": -0.02949793419317586
+        },
+        {
+          "real": -0.013341179484413143,
+          "imag": 0.025479720330519772
+        },
+        {
+          "real": 0.009897595316563328,
+          "imag": 0.015649749848185963
+        },
+        {
+          "real": 0.013884665715703421,
+          "imag": -0.020115345881270754
+        },
+        {
+          "real": -0.020974320009151157,
+          "imag": 0.0030113303198052005
+        },
+        {
+          "real": -0.010678022431945357,
+          "imag": 0.011701197818291657
+        },
+        {
+          "real": 0.02494731443401173,
+          "imag": -0.00541958918092969
+        },
+        {
+          "real": 0.0020947412544252302,
+          "imag": -0.006360843595069105
+        },
+        {
+          "real": -0.01586803479287277,
+          "imag": 0.0023468075865370423
+        }
+      ]
+    },
+    {
+      "pair": [
+        216.0,
+        216.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.0312347281365082,
+          "imag": -0.005300894896339888
+        },
+        {
+          "real": 0.03142565831591631,
+          "imag": 0.009774423923407886
+        },
+        {
+          "real": 0.005382379381322762,
+          "imag": -0.017244683118394458
+        },
+        {
+          "real": -0.0290378542614023,
+          "imag": 0.005160123672890495
+        },
+        {
+          "real": 0.024852216980145607,
+          "imag": 0.0041182488757589624
+        },
+        {
+          "real": 0.009815947000771538,
+          "imag": -0.011932436339739862
+        },
+        {
+          "real": -0.027700831719880335,
+          "imag": 0.014262331658966494
+        },
+        {
+          "real": 0.004297530542475146,
+          "imag": 0.0024238704480480768
+        },
+        {
+          "real": 0.005352681869351844,
+          "imag": -0.013540942429370642
+        }
+      ],
+      "noise": [
+        {
+          "real": 2.79801896145051e-05,
+          "imag": 8.818263798324858e-05
+        },
+        {
+          "real": 0.0001697173336416451,
+          "imag": 4.688385538007552e-05
+        },
+        {
+          "real": -0.0001921432039109891,
+          "imag": -0.0003263830881828481
+        },
+        {
+          "real": 0.0003775914139884086,
+          "imag": 2.1735003245681547e-05
+        },
+        {
+          "real": -0.0009257424995882288,
+          "imag": -6.918863802792181e-05
+        },
+        {
+          "real": -3.807923247711888e-05,
+          "imag": 0.00019313011785878227
+        },
+        {
+          "real": 0.0005687418103510475,
+          "imag": -0.00038947703599288185
+        },
+        {
+          "real": 0.0004144019135466575,
+          "imag": -2.47306410140768e-05
+        },
+        {
+          "real": 3.6906686880890174e-05,
+          "imag": -0.00042283418783989026
+        }
+      ],
+      "data": [
+        {
+          "real": -0.031206747946893695,
+          "imag": -0.0052127122583566395
+        },
+        {
+          "real": 0.03159537564955795,
+          "imag": 0.00982130777878796
+        },
+        {
+          "real": 0.005190236177411773,
+          "imag": -0.017571066206577307
+        },
+        {
+          "real": -0.02866026284741389,
+          "imag": 0.005181858676136177
+        },
+        {
+          "real": 0.02392647448055738,
+          "imag": 0.004049060237731041
+        },
+        {
+          "real": 0.009777867768294419,
+          "imag": -0.011739306221881081
+        },
+        {
+          "real": -0.027132089909529287,
+          "imag": 0.013872854622973612
+        },
+        {
+          "real": 0.004711932456021804,
+          "imag": 0.002399139807034
+        },
+        {
+          "real": 0.005389588556232734,
+          "imag": -0.013963776617210532
+        }
+      ]
+    },
+    {
+      "pair": [
+        0.0,
+        120.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": 0.03829551134995502,
+          "imag": 0.017644567625823712
+        },
+        {
+          "real": -0.02700187450827916,
+          "imag": -0.015226884078807647
+        },
+        {
+          "real": -0.003007953033187475,
+          "imag": -0.009458449771983849
+        },
+        {
+          "real": -0.0036424332699743676,
+          "imag": 0.009302947164750882
+        },
+        {
+          "real": -0.025348082793811167,
+          "imag": 0.016104682084964725
+        },
+        {
+          "real": 0.02824875666575264,
+          "imag": -0.0034854409176724027
+        },
+        {
+          "real": -0.009631421156582906,
+          "imag": 0.02131382146112127
+        },
+        {
+          "real": 0.01343552236522862,
+          "imag": -0.022571761374105215
+        },
+        {
+          "real": -0.010570541664793116,
+          "imag": -0.0027514286769504868
+        }
+      ],
+      "noise": [
+        {
+          "real": 0.000336082099427704,
+          "imag": -0.00021217599022738291
+        },
+        {
+          "real": -0.00011596853716184627,
+          "imag": 0.0008344397233612744
+        },
+        {
+          "real": 0.0008112675419337284,
+          "imag": -0.00040343553873798657
+        },
+        {
+          "real": 0.00032044166015796364,
+          "imag": 0.00048487451540749885
+        },
+        {
+          "real": -0.00039832339348673757,
+          "imag": 7.843329210207286e-05
+        },
+        {
+          "real": -0.0003016006356603075,
+          "imag": -0.000862727134775673
+        },
+        {
+          "real": 0.00022266159928674816,
+          "imag": 0.000562488564823664
+        },
+        {
+          "real": -1.277496475352018e-06,
+          "imag": -0.00017528592156952624
+        },
+        {
+          "real": 0.0009212413977454408,
+          "imag": 0.0004514632142723278
+        }
+      ],
+      "data": [
+        {
+          "real": 0.038631593449382724,
+          "imag": 0.01743239163559633
+        },
+        {
+          "real": -0.027117843045441008,
+          "imag": -0.014392444355446373
+        },
+        {
+          "real": -0.0021966854912537468,
+          "imag": -0.009861885310721836
+        },
+        {
+          "real": -0.003321991609816404,
+          "imag": 0.009787821680158381
+        },
+        {
+          "real": -0.025746406187297906,
+          "imag": 0.0161831153770668
+        },
+        {
+          "real": 0.027947156030092332,
+          "imag": -0.004348168052448076
+        },
+        {
+          "real": -0.009408759557296158,
+          "imag": 0.021876310025944933
+        },
+        {
+          "real": 0.013434244868753269,
+          "imag": -0.02274704729567474
+        },
+        {
+          "real": -0.009649300267047675,
+          "imag": -0.002299965462678159
+        }
+      ]
+    },
+    {
+      "pair": [
+        120.0,
+        240.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": 0.05899009244464477,
+          "imag": 0.01820913315134259
+        },
+        {
+          "real": -0.045939643041066326,
+          "imag": 0.0023067608367590424
+        },
+        {
+          "real": 0.02546637827326381,
+          "imag": -0.008181619335210756
+        },
+        {
+          "real": -0.010196814335018343,
+          "imag": 0.006791433527473086
+        },
+        {
+          "real": -0.007741260654538808,
+          "imag": 0.021223060108221753
+        },
+        {
+          "real": 0.0023931648869856665,
+          "imag": -0.016620458327593603
+        },
+        {
+          "real": 0.01617472033678612,
+          "imag": 0.028504304755595594
+        },
+        {
+          "real": -0.017361602557959228,
+          "imag": -0.01805190402058001
+        },
+        {
+          "real": 0.01297734592642862,
+          "imag": 0.006866742856417309
+        }
+      ],
+      "noise": [
+        {
+          "real": 0.00024950728869236726,
+          "imag": 0.00036193572190931414
+        },
+        {
+          "real": -0.0004966189455596341,
+          "imag": 0.0012928767839303303
+        },
+        {
+          "real": -0.0004885520362523766,
+          "imag": 0.0003620474740936114
+        },
+        {
+          "real": 5.1984570603510346e-05,
+          "imag": -0.00021803455645122094
+        },
+        {
+          "real": 0.0002993319253867335,
+          "imag": 6.0371153581708225e-05
+        },
+        {
+          "real": -0.0003926225555065645,
+          "imag": -0.00022959211328987613
+        },
+        {
+          "real": -0.000616688442374818,
+          "imag": 0.00023138191025340934
+        },
+        {
+          "real": -0.00030381176360356126,
+          "imag": -0.0005436849837076896
+        },
+        {
+          "real": 0.00026126996386551156,
+          "imag": 9.880752283202288e-05
+        }
+      ],
+      "data": [
+        {
+          "real": 0.05923959973333714,
+          "imag": 0.018571068873251904
+        },
+        {
+          "real": -0.04643626198662596,
+          "imag": 0.0035996376206893724
+        },
+        {
+          "real": 0.024977826237011433,
+          "imag": -0.007819571861117145
+        },
+        {
+          "real": -0.010144829764414833,
+          "imag": 0.006573398971021866
+        },
+        {
+          "real": -0.007441928729152075,
+          "imag": 0.021283431261803463
+        },
+        {
+          "real": 0.002000542331479102,
+          "imag": -0.016850050440883477
+        },
+        {
+          "real": 0.015558031894411302,
+          "imag": 0.028735686665849004
+        },
+        {
+          "real": -0.017665414321562788,
+          "imag": -0.0185955890042877
+        },
+        {
+          "real": 0.013238615890294132,
+          "imag": 0.006965550379249332
+        }
+      ]
+    },
+    {
+      "pair": [
+        240.0,
+        0.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": 0.06330134820453348,
+          "imag": 0.015955712953975854
+        },
+        {
+          "real": -0.048144490340193226,
+          "imag": 0.00626636987593436
+        },
+        {
+          "real": 0.026765582078886806,
+          "imag": -0.014804174953896541
+        },
+        {
+          "real": -0.010680511616747346,
+          "imag": 0.010173539687325804
+        },
+        {
+          "real": -0.0039747117556459995,
+          "imag": 0.019392806976399706
+        },
+        {
+          "real": -0.0009495909226709915,
+          "imag": -0.01706882779712783
+        },
+        {
+          "real": 0.019019643572771444,
+          "imag": 0.02889981027035976
+        },
+        {
+          "real": -0.021698412974508707,
+          "imag": -0.01792057365038313
+        },
+        {
+          "real": 0.024287570688859197,
+          "imag": 0.010512612005176671
+        }
+      ],
+      "noise": [
+        {
+          "real": -0.0003844689432605678,
+          "imag": -0.0005059460703889646
+        },
+        {
+          "real": 0.0008273830194731833,
+          "imag": -0.0007172790309721829
+        },
+        {
+          "real": 3.517884613006027e-05,
+          "imag": -0.00026994630681125904
+        },
+        {
+          "real": 0.00024411478008213246,
+          "imag": 7.213574867114393e-05
+        },
+        {
+          "real": 2.476682956545692e-05,
+          "imag": -0.0003375966226475291
+        },
+        {
+          "real": -0.000274077055992533,
+          "imag": -0.0006860126555916861
+        },
+        {
+          "real": -0.0004149998658763861,
+          "imag": -0.000743517583724527
+        },
+        {
+          "real": 0.0004942848901884659,
+          "imag": -0.0004788844549679455
+        },
+        {
+          "real": 8.837552141214478e-05,
+          "imag": 0.00020025334598329918
+        }
+      ],
+      "data": [
+        {
+          "real": 0.06291687926127291,
+          "imag": 0.01544976688358689
+        },
+        {
+          "real": -0.047317107320720045,
+          "imag": 0.005549090844962177
+        },
+        {
+          "real": 0.026800760925016865,
+          "imag": -0.0150741212607078
+        },
+        {
+          "real": -0.010436396836665213,
+          "imag": 0.010245675435996948
+        },
+        {
+          "real": -0.0039499449260805425,
+          "imag": 0.019055210353752176
+        },
+        {
+          "real": -0.0012236679786635245,
+          "imag": -0.017754840452719516
+        },
+        {
+          "real": 0.018604643706895057,
+          "imag": 0.028156292686635234
+        },
+        {
+          "real": -0.02120412808432024,
+          "imag": -0.018399458105351076
+        },
+        {
+          "real": 0.02437594621027134,
+          "imag": 0.01071286535115997
+        }
+      ]
+    }
+  ],
+  "simulation_seconds": 0.0043388091726228595,
+  "scoring_seconds": 0.1380578909884207
+}
