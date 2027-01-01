@@ -53,13 +53,20 @@ A new task may get a new investigator: the coordinator can open one itself.
 
 1. Read the note. Check it against the pane, the process list and
    `git status`: every running process, open pane and open question is in it.
-2. Start the new session in the same pane (`/clear` in Claude, `/new` in
-   Codex). Check the model and effort match the old session.
+2. Save the old session id. Start the new session in the same pane
+   (`/clear` in Claude, `/new` in Codex). If Codex offers a worktree
+   choice, select **Use current Git worktree**. Check the fresh prompt,
+   model and effort in the visible pane.
 3. Prompt the new session with its name, this file and the note's path.
+   Check that the session id changed and the new session acknowledged
+   the task. A prompt receipt only confirms that Herdr sent keystrokes.
 4. Record the new session id and note path in the coordinator note.
 
-The coordinator hands itself off the same way: it finishes its note, then a
-detached command clears its pane and prompts the new session with the note.
+The coordinator hands itself off the same way. Its detached command
+must check the visible pane and verify pickup too. If a wait expires
+with the old id, inspect the pane for a pending choice or a prompt
+already in progress before retrying. Never send the assignment based
+on the old session being idle alone.
 
 ## Steps for the new session
 
