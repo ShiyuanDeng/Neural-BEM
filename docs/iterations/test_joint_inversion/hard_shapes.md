@@ -4,7 +4,51 @@
 produced any fit. The user asked for “clear improvements on either harder
 shapes we simulated or publicly available datasets”.
 
-## Matched limits on two noise draws
+## Four new noise draws after selecting the schedule
+
+**Star improved on all four new draws.** With fixed links added later,
+its mean shape loss fell from **25.29% to 6.79%**. Choosing locations
+adaptively went further on star, to **4.52%**, but gave higher mean
+loss on the other three shapes. Lower loss means better overlap.
+
+We chose the later schedule on the first two draws below and then
+[froze the comparison](08_check_late_on_fresh_noise/plan.md). Each of
+the 80 new runs had the same limits of 0.927 seconds, five placements
+and 25 complex readings. All stayed within those limits. We averaged
+the four new draws for each object, then weighted the objects equally.
+
+| Shape loss | Fixed from start | Fixed from start, delayed detail | Adaptive positions | Later links, delayed detail | Later links, usual detail |
+|---|---:|---:|---:|---:|---:|
+| Star | 25.29% | 17.60% | 4.52% | 4.09% | 6.79% |
+| Hook | 5.05% | 5.05% | 8.20% | 32.85% | 4.92% |
+| Cross | 5.09% | 5.09% | 7.72% | 5.09% | 5.09% |
+| C shape | 3.39% | 3.39% | 5.04% | 4.47% | 3.54% |
+| **Mean** | **9.71%** | **7.78%** | **6.37%** | **11.62%** | **5.08%** |
+| Failures in 16 runs | 3 | 0 | 0 | 3 | 0 |
+| Area error | 10.97% | 8.40% | 6.56% | 16.18% | 5.24% |
+| Material error | 1.77% | 1.04% | 1.08% | 2.59% | 0.86% |
+| Mean boundary p95, mm | 4.88 | 3.66 | 2.53 | 17.43 | 3.38 |
+| Mean online seconds | 0.516 | 0.577 | 0.879 | 0.808 | 0.774 |
+
+**Use the later fixed schedule with usual detail as the next control.**
+It had the lowest mean loss with no failures. Relative to all five fixed
+links from the start, it cut mean loss by 47.6% and took 50% more time
+on average. It used 23.44 readings on average. The mean improvement of
+4.62 percentage points had a paired 95% interval from −0.08 to +13.88
+points. The interval against adaptive positions also spans zero.
+
+**The benefit is specific to star.** Its mean area error fell from
+29.99% to 7.06% with the later fixed schedule and to 4.62% with
+adaptive positions. Adaptive positions also reduced its mean boundary
+p95 from 14.30 to 2.10 mm. Delaying both the links and the extra shape
+detail gave the lowest star loss, but failed on hook three times.
+Cross stayed level with the original fixed layout. There is no basis
+for choosing a different method after seeing which object was measured.
+
+[Per-draw results, timing and intervals](08_check_late_on_fresh_noise/tables.md) ·
+[Recorded runs](../../../results/joint_inversion/2027-01-01_check_late_on_fresh_noise/state.json)
+
+## First two draws used to select the schedule
 
 **Star improved on both draws when we added fixed links later.** We
 started with links at 0°, 144° and 288° on the fixed ring and
