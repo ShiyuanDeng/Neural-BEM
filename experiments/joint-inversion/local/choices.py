@@ -312,6 +312,7 @@ def run(batch, split, methods):
     try:
         M.W.one_thread()
         for j in range(1,6):
+            assert model(DEFAULT[:j]) is L.stage_model(j)
             for fine in (False,True):
                 L.stage_model(j).fields(M.circle(),S.AnglePairs(FIRST),fine=fine,jacobian=True)
         random.Random(20270123).shuffle(rows)
