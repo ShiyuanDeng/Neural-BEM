@@ -56,10 +56,13 @@ A new task may get a new investigator: the coordinator can open one itself.
 2. Save the old session id. Start the new session in the same pane
    (`/clear` in Claude, `/new` in Codex). If Codex offers a worktree
    choice, select **Use current Git worktree**. Check the fresh prompt,
-   model and effort in the visible pane.
+   model and effort in the visible pane. If the effort reset, use
+   `/model` and apply the previous effort to this session only.
 3. Prompt the new session with its name, this file and the note's path.
-   Check that the session id changed and the new session acknowledged
+   Codex can keep the old id until the first message. After sending,
+   check that the session id changed and the new session acknowledged
    the task. A prompt receipt only confirms that Herdr sent keystrokes.
+   If a user draft is visible, leave it untouched and wait.
 4. Record the new session id and note path in the coordinator note.
 
 The coordinator hands itself off the same way. Its detached command
