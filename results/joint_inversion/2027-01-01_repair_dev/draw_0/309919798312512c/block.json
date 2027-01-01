@@ -1,0 +1,6942 @@
+{
+  "case_id": "309919798312512c",
+  "draw": 0,
+  "cpu": 2,
+  "paths": {
+    "adaptive": {
+      "checkpoints": [],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            120.0
+          ],
+          "gap": 120.0,
+          "at": 0.00017054594354704022,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            120.0,
+            240.0
+          ],
+          "gap": 120.0,
+          "at": 0.00018653599545359612,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            240.0,
+            0.0
+          ],
+          "gap": 120.0,
+          "at": 0.0001977349165827036,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          120.0
+        ],
+        [
+          120.0,
+          240.0
+        ],
+        [
+          240.0,
+          0.0
+        ]
+      ],
+      "fit_seconds": 0.8929120629327372,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.8924059249693528,
+      "error": "Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 134, in path\n    warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/choose_next_pair/frozen_placement/mixed_circle.py\", line 117, in warmup\n    raise RuntimeError(f\"Warm-up failed: {warm['outcome']} {warm['detail']}\")\nRuntimeError: Warm-up failed: EXCEPTION Traceback (most recent call last):\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/runner.py\", line 200, in fit\n    result = fit_stage(curve, op.stage, contrast_now, update, op.optimizer, ledger,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/ordered_boundary/validation_cache.py\", line 168, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 396, in fit_stage\n    evaluation = evaluate(c_trial, \"candidate\",\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/fit_stage.py\", line 120, in evaluate\n    batch = solve_frequencies(curve, stage.observations,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/continuation/geometry_runtime.py\", line 59, in wrapped\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 44, in solve_frequencies\n    value = call()\n            ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 51, in <lambda>\n    yield [lambda call=call: consume(call) for call in calls]\n                             ^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/work.py\", line 47, in consume\n    return call()\n           ^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_batch.py\", line 25, in predict\n    state = forward_solve(curve, observation, contrast, nodes)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 125, in forward_solve\n    prediction = _solve(curve, observation, contrast, trace_cutoff(int(resolution)), context=context)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/forward_solvers/modal_muller.py\", line 158, in _solve\n    factors = a4_fields.factorize(A_f)\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/solvers/bem_inverse/a4_fields.py\", line 23, in factorize\n    return lu_factor(A_f, check_finite=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 129, in timed_factor\n    check()\n  File \"/home/drdeng/Neural_SDF_BEM_AD_organised/experiments/joint-inversion/local/release.py\", line 81, in check\n    raise Deadline\nrelease.Deadline\n\n",
+      "answer": null,
+      "seconds": 0.8929120629327372,
+      "pairs": 3,
+      "reads": 15,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 0.0011923990678042173,
+      "peak_rss_kib": 782588,
+      "work": [
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 71
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 213
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 51
+        }
+      ],
+      "factors": 71,
+      "rhs": 264,
+      "scores": {
+        "status": "error",
+        "E": 1.0,
+        "failure": 1
+      }
+    },
+    "five": {
+      "checkpoints": [
+        {
+          "q": [
+            0.017234101773089715,
+            -0.022230273371815365,
+            0.07096827974200433,
+            0.0016614219627426664,
+            0.002747589871031096,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.7108042346411674
+          ],
+          "count": 1,
+          "links": 5,
+          "loss": 9.420932109859775,
+          "valid": true,
+          "free": 6,
+          "work": {
+            "factors": 21,
+            "rhs": 245
+          },
+          "returned": 0.1737219609785825,
+          "partial": false,
+          "seconds": 0.025221362011507154,
+          "stop": "misfit at most 1.21 per value",
+          "passes": true,
+          "fine": 9.420932109859095,
+          "steps": 4,
+          "trials": 4
+        },
+        {
+          "q": [
+            0.018169058636669934,
+            -0.02643578025063013,
+            0.07374261550223059,
+            0.00210044824059759,
+            0.0027548646276136426,
+            0.002228520777439581,
+            -0.000277943885477407,
+            -0.000806235449163112,
+            -0.004708046228114417,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0007045904571187459,
+            0.0006343613123396573,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.6592520274161733
+          ],
+          "count": 2,
+          "links": 5,
+          "loss": 95.62942136768348,
+          "valid": true,
+          "free": 12,
+          "work": {
+            "factors": 47,
+            "rhs": 765
+          },
+          "returned": 0.22581686900230125,
+          "partial": false,
+          "seconds": 0.05101226200349629,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 95.6294213676822,
+          "steps": 6,
+          "trials": 10
+        },
+        {
+          "q": [
+            0.015550182487183905,
+            -0.022521304720421954,
+            0.07435236179865597,
+            0.001220092947104136,
+            -0.00022124258944617315,
+            0.0014031657057957418,
+            -0.00019768511125429355,
+            0.0005997051423389213,
+            -0.0002608247889058914,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.010226030853293402,
+            -0.010535811874113073,
+            -6.728701381456589e-05,
+            0.0016194108132773291,
+            0.001085375302809717,
+            -0.0017484009840500817,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.7711514210222106
+          ],
+          "count": 3,
+          "links": 5,
+          "loss": 169.82071546581133,
+          "valid": true,
+          "free": 16,
+          "work": {
+            "factors": 77,
+            "rhs": 1365
+          },
+          "returned": 0.2824991389643401,
+          "partial": false,
+          "seconds": 0.055493119987659156,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 169.63574755574757,
+          "steps": 6,
+          "trials": 9
+        },
+        {
+          "q": [
+            0.014128045297128685,
+            -0.022527432835463487,
+            0.07529618153871553,
+            -0.0002782522293024572,
+            -0.0010557175089234965,
+            -3.689536493220306e-05,
+            -0.0005123935860903484,
+            0.0031330883280263353,
+            -0.001802514404067799,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0015940138508789262,
+            0.002017601279578099,
+            0.015980640983922312,
+            0.0014567553379498375,
+            -0.0010966375553149415,
+            -0.00016111405462292946,
+            0.0011841539416823862,
+            -0.003334578256645971,
+            0.0002600130508329958,
+            -0.0017820256481173254,
+            -0.0012337020015702788,
+            -0.0006701294564264458,
+            0.0,
+            0.0,
+            2.749347816619082
+          ],
+          "count": 4,
+          "links": 5,
+          "loss": 720.4460927643689,
+          "valid": true,
+          "free": 22,
+          "work": {
+            "factors": 125,
+            "rhs": 2325
+          },
+          "returned": 0.3631085379747674,
+          "partial": false,
+          "seconds": 0.07932049798546359,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 720.035251981551,
+          "steps": 6,
+          "trials": 9
+        },
+        {
+          "q": [
+            0.017630941140824183,
+            -0.021830116227337593,
+            0.06776489027078669,
+            0.0006100842013306914,
+            0.001335754671043609,
+            8.385950089021116e-05,
+            -7.10581652459758e-05,
+            -0.001097571224949567,
+            7.694881817354048e-05,
+            7.771472462225948e-05,
+            0.0005509923117474897,
+            0.00010376997892999433,
+            -0.00028046884337060526,
+            -0.0005694662416979402,
+            -6.882300603569897e-05,
+            0.009151473355689447,
+            0.0007521579530306707,
+            0.0004138089990231665,
+            -0.00017814702395962682,
+            0.001133130501274742,
+            -0.0014547697822922291,
+            -5.582225032345006e-05,
+            -0.00023461780114351227,
+            0.0006191804152279574,
+            -5.3754753241620106e-05,
+            0.008157473072919169,
+            -0.0011283937845856786,
+            2.7734903718307113
+          ],
+          "count": 5,
+          "links": 5,
+          "loss": 20.115707975583284,
+          "valid": true,
+          "free": 28,
+          "work": {
+            "factors": 175,
+            "rhs": 3325
+          },
+          "returned": 0.4394508510013111,
+          "partial": false,
+          "seconds": 0.07517210196238011,
+          "stop": "step limit",
+          "passes": true,
+          "fine": 20.100886441308262,
+          "steps": 6,
+          "trials": 7
+        }
+      ],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            120.0
+          ],
+          "gap": 120.0,
+          "at": 4.872801946476102e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            72.0,
+            192.0
+          ],
+          "gap": 120.0,
+          "at": 6.0379039496183395e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            144.0,
+            264.0
+          ],
+          "gap": 120.0,
+          "at": 6.865797331556678e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            216.0,
+            336.0
+          ],
+          "gap": 120.0,
+          "at": 7.546099368482828e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 20,
+          "remaining": 1
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            288.0,
+            48.0
+          ],
+          "gap": 120.0,
+          "at": 8.256896398961544e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 25,
+          "remaining": 0
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          120.0
+        ],
+        [
+          72.0,
+          192.0
+        ],
+        [
+          144.0,
+          264.0
+        ],
+        [
+          216.0,
+          336.0
+        ],
+        [
+          288.0,
+          48.0
+        ]
+      ],
+      "fit_seconds": 0.43946757400408387,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.14690569299273193,
+      "warmup": {
+        "q": [
+          0.01688931181227186,
+          -0.021816869847556028,
+          0.06247961611344867,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.8824683300055436
+        ],
+        "iterations": 6,
+        "stop": "maximum_iterations",
+        "contrast": 4.464574749349771,
+        "outcome": "COMPLETED_SCHEDULE"
+      },
+      "answer": {
+        "q": [
+          0.017630941140824183,
+          -0.021830116227337593,
+          0.06776489027078669,
+          0.0006100842013306914,
+          0.001335754671043609,
+          8.385950089021116e-05,
+          -7.10581652459758e-05,
+          -0.001097571224949567,
+          7.694881817354048e-05,
+          7.771472462225948e-05,
+          0.0005509923117474897,
+          0.00010376997892999433,
+          -0.00028046884337060526,
+          -0.0005694662416979402,
+          -6.882300603569897e-05,
+          0.009151473355689447,
+          0.0007521579530306707,
+          0.0004138089990231665,
+          -0.00017814702395962682,
+          0.001133130501274742,
+          -0.0014547697822922291,
+          -5.582225032345006e-05,
+          -0.00023461780114351227,
+          0.0006191804152279574,
+          -5.3754753241620106e-05,
+          0.008157473072919169,
+          -0.0011283937845856786,
+          2.7734903718307113
+        ],
+        "count": 5,
+        "links": 5,
+        "loss": 20.115707975583284,
+        "valid": true,
+        "free": 28,
+        "work": {
+          "factors": 175,
+          "rhs": 3325
+        },
+        "returned": 0.4394508510013111,
+        "partial": false,
+        "seconds": 0.07517210196238011,
+        "stop": "step limit",
+        "passes": true,
+        "fine": 20.100886441308262,
+        "steps": 6,
+        "trials": 7
+      },
+      "seconds": 0.43946757400408387,
+      "pairs": 5,
+      "reads": 25,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 0.0009145780350081623,
+      "peak_rss_kib": 782588,
+      "work": [
+        {
+          "phase": "fit_5_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 60
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 6
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 60
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 120
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 120
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 120
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 120
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 9
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 9
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 9
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 110
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 110
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 110
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 110
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 110
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 110
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 110
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 110
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 9
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 9
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 9
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 9
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 9
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 90
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 14
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 70
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 35
+        }
+      ],
+      "factors": 175,
+      "rhs": 3325,
+      "scores": {
+        "status": "ok",
+        "iou": 0.979946745791877,
+        "E": 0.020053254208122984,
+        "rel_q": 0.0009020561991193166,
+        "failure": 0,
+        "boundary95": 0.023416364902071572,
+        "boundary95_mm": 1.6011677121986823,
+        "historical_area": 0.02024291824304672
+      }
+    },
+    "mixed": {
+      "checkpoints": [
+        {
+          "q": [
+            0.017293212297876004,
+            -0.021755875002505216,
+            0.06945316590726422,
+            0.0012338296419266042,
+            0.002258378758960628,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.7341882019816017
+          ],
+          "count": 1,
+          "links": 5,
+          "loss": 19.083515997498456,
+          "valid": true,
+          "free": 6,
+          "work": {
+            "factors": 22,
+            "rhs": 223
+          },
+          "returned": 0.1749399349791929,
+          "partial": false,
+          "seconds": 0.025153825990855694,
+          "stop": "predicted drop below 1e-8",
+          "passes": false,
+          "fine": 19.083515997497127,
+          "steps": 5,
+          "trials": 5
+        },
+        {
+          "q": [
+            0.02330905802524028,
+            -0.027914916643918097,
+            0.06893689950873357,
+            0.000769688930797222,
+            0.001017080672845967,
+            0.0006576685485093451,
+            0.0007701890196745937,
+            -0.00436946050509121,
+            -0.006494651831930368,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0010560421219551314,
+            0.001154506368861623,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.751838262736694
+          ],
+          "count": 2,
+          "links": 5,
+          "loss": 850.8494763557904,
+          "valid": true,
+          "free": 12,
+          "work": {
+            "factors": 48,
+            "rhs": 743
+          },
+          "returned": 0.22967582195997238,
+          "partial": false,
+          "seconds": 0.05368439498124644,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 850.8494763558207,
+          "steps": 6,
+          "trials": 10
+        },
+        {
+          "q": [
+            0.022014848420575307,
+            -0.021046950275816056,
+            0.07730492476799432,
+            -0.0001851274587047081,
+            -0.0010806986086415583,
+            0.0033089424402543977,
+            -0.008730202720009551,
+            -0.0001477665077736219,
+            -0.0005536173534752865,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.01577621474326644,
+            0.0038099880564308715,
+            0.0018313125955707948,
+            -0.0007844520633664557,
+            0.0013449233830928726,
+            -0.007114411566281734,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.7464357232318495
+          ],
+          "count": 3,
+          "links": 5,
+          "loss": 1299.0581240469244,
+          "valid": true,
+          "free": 16,
+          "work": {
+            "factors": 81,
+            "rhs": 1403
+          },
+          "returned": 0.29156533698551357,
+          "partial": false,
+          "seconds": 0.06065279804170132,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 1297.0303294895405,
+          "steps": 6,
+          "trials": 9
+        },
+        {
+          "q": [
+            0.023426617109126403,
+            -0.02550151197712563,
+            0.07441945973852758,
+            -0.003279592904340996,
+            0.0013451678786991351,
+            0.0036413608144195407,
+            -0.004044027127338911,
+            -0.005263564890574932,
+            -0.0018502878157187139,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.00469195627875913,
+            -0.0003616540267642502,
+            0.01580160149821734,
+            0.0017294123016046799,
+            0.0005733669918227434,
+            0.001968201315713618,
+            0.004705335491663705,
+            -0.0028585814606115686,
+            -0.0034220392601375963,
+            0.0011677171889528906,
+            0.003832712907071789,
+            -0.001533891259132672,
+            0.0,
+            0.0,
+            2.793188535492133
+          ],
+          "count": 4,
+          "links": 5,
+          "loss": 919.6958747034175,
+          "valid": true,
+          "free": 22,
+          "work": {
+            "factors": 125,
+            "rhs": 2283
+          },
+          "returned": 0.37215493398252875,
+          "partial": false,
+          "seconds": 0.07946195401018485,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 918.9887371363229,
+          "steps": 6,
+          "trials": 10
+        },
+        {
+          "q": [
+            0.01759246214092323,
+            -0.02154835003878946,
+            0.06778063044072836,
+            0.001287790230503866,
+            0.0017947243683318253,
+            0.0007441360015235586,
+            -0.0005426174123992117,
+            -0.00030527174120793945,
+            0.001285068627631842,
+            -0.0006119480830724196,
+            0.0002371206697189342,
+            -9.499292531899489e-05,
+            -0.00042252616576921563,
+            -0.0003003224422609156,
+            -0.0007261925193360199,
+            0.008909309965223676,
+            0.0007818861085018808,
+            0.000325949672821209,
+            -0.000565862712580362,
+            0.0010072417100892047,
+            -0.0008376199875007329,
+            -0.0007467250495739177,
+            0.00024779217840881343,
+            0.00016416742760995103,
+            0.0007666512043411382,
+            0.008236442113130507,
+            -0.0009353071797941671,
+            2.7706053019768726
+          ],
+          "count": 5,
+          "links": 5,
+          "loss": 44.25082411604996,
+          "valid": true,
+          "free": 28,
+          "work": {
+            "factors": 180,
+            "rhs": 3383
+          },
+          "returned": 0.46613911498570815,
+          "partial": false,
+          "seconds": 0.09284619498066604,
+          "stop": "step limit",
+          "passes": true,
+          "fine": 44.21986201323362,
+          "steps": 6,
+          "trials": 8
+        }
+      ],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            120.0
+          ],
+          "gap": 120.0,
+          "at": 4.4339976739138365e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            120.0,
+            240.0
+          ],
+          "gap": 120.0,
+          "at": 5.1217968575656414e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            240.0,
+            0.0
+          ],
+          "gap": 120.0,
+          "at": 5.551794311031699e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            72.0,
+            72.0
+          ],
+          "gap": 0.0,
+          "at": 6.523093907162547e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 20,
+          "remaining": 1
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            216.0,
+            216.0
+          ],
+          "gap": 0.0,
+          "at": 7.270695641636848e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 25,
+          "remaining": 0
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          120.0
+        ],
+        [
+          120.0,
+          240.0
+        ],
+        [
+          240.0,
+          0.0
+        ],
+        [
+          72.0,
+          72.0
+        ],
+        [
+          216.0,
+          216.0
+        ]
+      ],
+      "fit_seconds": 0.4661497239721939,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.148670588969253,
+      "warmup": {
+        "q": [
+          0.015581255564540535,
+          -0.019405136109936317,
+          0.06613513769563173,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.7993171138766026
+        ],
+        "iterations": 6,
+        "stop": "maximum_iterations",
+        "contrast": 4.108355195871183,
+        "outcome": "COMPLETED_SCHEDULE"
+      },
+      "answer": {
+        "q": [
+          0.01759246214092323,
+          -0.02154835003878946,
+          0.06778063044072836,
+          0.001287790230503866,
+          0.0017947243683318253,
+          0.0007441360015235586,
+          -0.0005426174123992117,
+          -0.00030527174120793945,
+          0.001285068627631842,
+          -0.0006119480830724196,
+          0.0002371206697189342,
+          -9.499292531899489e-05,
+          -0.00042252616576921563,
+          -0.0003003224422609156,
+          -0.0007261925193360199,
+          0.008909309965223676,
+          0.0007818861085018808,
+          0.000325949672821209,
+          -0.000565862712580362,
+          0.0010072417100892047,
+          -0.0008376199875007329,
+          -0.0007467250495739177,
+          0.00024779217840881343,
+          0.00016416742760995103,
+          0.0007666512043411382,
+          0.008236442113130507,
+          -0.0009353071797941671,
+          2.7706053019768726
+        ],
+        "count": 5,
+        "links": 5,
+        "loss": 44.25082411604996,
+        "valid": true,
+        "free": 28,
+        "work": {
+          "factors": 180,
+          "rhs": 3383
+        },
+        "returned": 0.46613911498570815,
+        "partial": false,
+        "seconds": 0.09284619498066604,
+        "stop": "step limit",
+        "passes": true,
+        "fine": 44.21986201323362,
+        "steps": 6,
+        "trials": 8
+      },
+      "seconds": 0.4661497239721939,
+      "pairs": 5,
+      "reads": 25,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 0.0005998870474286377,
+      "peak_rss_kib": 782588,
+      "work": [
+        {
+          "phase": "fit_5_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 70
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 7
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 70
+        },
+        {
+          "phase": "fit_5_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 120
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 120
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 120
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 120
+        },
+        {
+          "phase": "fit_5_2",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_3",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_4",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 100
+        },
+        {
+          "phase": "fit_5_5",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 10
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 14
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 42
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 21
+        }
+      ],
+      "factors": 180,
+      "rhs": 3383,
+      "scores": {
+        "status": "ok",
+        "iou": 0.978744988057151,
+        "E": 0.021255011942848956,
+        "rel_q": 0.0019814545847424148,
+        "failure": 0,
+        "boundary95": 0.021227467697367358,
+        "boundary95_mm": 1.4514949707568936,
+        "historical_area": 0.021506472384929438
+      }
+    },
+    "three": {
+      "checkpoints": [
+        {
+          "q": [
+            0.016699438922478008,
+            -0.021803663874874757,
+            0.06374001975849111,
+            0.0010688349672397374,
+            0.0022595043038938097,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.848108960517947
+          ],
+          "count": 1,
+          "links": 3,
+          "loss": 2.6392552564804417,
+          "valid": true,
+          "free": 6,
+          "work": {
+            "factors": 18,
+            "rhs": 111
+          },
+          "returned": 0.16124001302523538,
+          "partial": false,
+          "seconds": 0.012073061952833086,
+          "stop": "misfit at most 1.21 per value",
+          "passes": true,
+          "fine": 2.639255256480932,
+          "steps": 1,
+          "trials": 1
+        },
+        {
+          "q": [
+            0.016965669395240506,
+            -0.02171331186068163,
+            0.06387003325524435,
+            0.0010775482326582408,
+            0.0023383682950376583,
+            -9.02790372861646e-05,
+            -0.0007069251915978047,
+            0.00027621159551395217,
+            -0.00010476070805707356,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.0002205179040061104,
+            0.0001429893370416438,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.849748078588242
+          ],
+          "count": 2,
+          "links": 3,
+          "loss": 1464.1262010672444,
+          "valid": true,
+          "free": 12,
+          "work": {
+            "factors": 44,
+            "rhs": 423
+          },
+          "returned": 0.22033829503925517,
+          "partial": false,
+          "seconds": 0.05791759997373447,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 1464.1262010672563,
+          "steps": 5,
+          "trials": 12
+        },
+        {
+          "q": [
+            0.018173427244268864,
+            -0.022216570002294444,
+            0.0661551324629091,
+            0.00030490886266584165,
+            0.002015408989607073,
+            -1.073870026266062e-05,
+            -0.0014628999759647378,
+            -0.00044354075486207186,
+            -0.0006364769624575032,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.00600637046402145,
+            -0.0014611244180471289,
+            -0.0015144692067220787,
+            0.0010875216832220867,
+            -0.00016609690157008784,
+            -0.00027341736075004445,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.8483761332194186
+          ],
+          "count": 3,
+          "links": 3,
+          "loss": 1266.847385088567,
+          "valid": true,
+          "free": 16,
+          "work": {
+            "factors": 83,
+            "rhs": 891
+          },
+          "returned": 0.29362490703351796,
+          "partial": false,
+          "seconds": 0.07218070101225749,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 1266.847403744759,
+          "steps": 6,
+          "trials": 11
+        },
+        {
+          "q": [
+            0.014166853471103361,
+            -0.02981857478002508,
+            0.07089322638237432,
+            0.001617320364702708,
+            1.8370060174674788e-05,
+            -0.0010171224754798756,
+            0.00035539323045977395,
+            0.005333442727653214,
+            -0.012223422754250488,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0017920572214053863,
+            0.006885933330229696,
+            0.012244515144290088,
+            0.002705096800603225,
+            -0.0025875215285462686,
+            0.0007078525574588511,
+            0.00020945279836353072,
+            -0.0015647557935856455,
+            -0.0011431361312622134,
+            0.005002781650437022,
+            -0.0008796444597212766,
+            -0.004914691337526748,
+            0.0,
+            0.0,
+            2.7642917827058313
+          ],
+          "count": 4,
+          "links": 3,
+          "loss": 156.11353770904657,
+          "valid": true,
+          "free": 22,
+          "work": {
+            "factors": 131,
+            "rhs": 1467
+          },
+          "returned": 0.3729594530304894,
+          "partial": false,
+          "seconds": 0.07824073999654502,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 158.55257059729945,
+          "steps": 6,
+          "trials": 10
+        },
+        {
+          "q": [
+            0.016476636304245413,
+            -0.023124479856681264,
+            0.06942766596661071,
+            0.00023764867013083196,
+            0.0005026914727823265,
+            -0.00029506901328033697,
+            0.0010787799227655452,
+            5.264737991882726e-05,
+            -0.003613260293240937,
+            -0.00039462692746203927,
+            -3.1423369872694254e-05,
+            -0.0007288526440415006,
+            -0.00012779886841085366,
+            0.000154707979255574,
+            0.00305900481768835,
+            0.009463420762954368,
+            -0.000484680742194886,
+            -0.0012759618093172217,
+            0.001443933049489221,
+            0.0008652676286254221,
+            -0.0014415598512991297,
+            -0.0006111684295339548,
+            -0.0010116843956979361,
+            0.00012229796390459725,
+            -0.0019074530583828766,
+            0.006375940620858757,
+            4.415314038655329e-05,
+            2.7651409452045597
+          ],
+          "count": 5,
+          "links": 3,
+          "loss": 29.562321648441706,
+          "valid": true,
+          "free": 28,
+          "work": {
+            "factors": 191,
+            "rhs": 2187
+          },
+          "returned": 0.45916565402876586,
+          "partial": false,
+          "seconds": 0.08510016597574577,
+          "stop": "step limit",
+          "passes": true,
+          "fine": 29.436551659237736,
+          "steps": 6,
+          "trials": 9
+        }
+      ],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            120.0
+          ],
+          "gap": 120.0,
+          "at": 3.514002310112119e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 2
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            120.0,
+            240.0
+          ],
+          "gap": 120.0,
+          "at": 4.14240057580173e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 1
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            240.0,
+            0.0
+          ],
+          "gap": 120.0,
+          "at": 4.552502650767565e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 0
+        }
+      ],
+      "deadline_stop": false,
+      "links": [
+        [
+          0.0,
+          120.0
+        ],
+        [
+          120.0,
+          240.0
+        ],
+        [
+          240.0,
+          0.0
+        ]
+      ],
+      "fit_seconds": 0.4591762170311995,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.14802055002655834,
+      "warmup": {
+        "q": [
+          0.015581255564540535,
+          -0.019405136109936317,
+          0.06613513769563173,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.7993171138766026
+        ],
+        "iterations": 6,
+        "stop": "maximum_iterations",
+        "contrast": 4.108355195871183,
+        "outcome": "COMPLETED_SCHEDULE"
+      },
+      "answer": {
+        "q": [
+          0.016476636304245413,
+          -0.023124479856681264,
+          0.06942766596661071,
+          0.00023764867013083196,
+          0.0005026914727823265,
+          -0.00029506901328033697,
+          0.0010787799227655452,
+          5.264737991882726e-05,
+          -0.003613260293240937,
+          -0.00039462692746203927,
+          -3.1423369872694254e-05,
+          -0.0007288526440415006,
+          -0.00012779886841085366,
+          0.000154707979255574,
+          0.00305900481768835,
+          0.009463420762954368,
+          -0.000484680742194886,
+          -0.0012759618093172217,
+          0.001443933049489221,
+          0.0008652676286254221,
+          -0.0014415598512991297,
+          -0.0006111684295339548,
+          -0.0010116843956979361,
+          0.00012229796390459725,
+          -0.0019074530583828766,
+          0.006375940620858757,
+          4.415314038655329e-05,
+          2.7651409452045597
+        ],
+        "count": 5,
+        "links": 3,
+        "loss": 29.562321648441706,
+        "valid": true,
+        "free": 28,
+        "work": {
+          "factors": 191,
+          "rhs": 2187
+        },
+        "returned": 0.45916565402876586,
+        "partial": false,
+        "seconds": 0.08510016597574577,
+        "stop": "step limit",
+        "passes": true,
+        "fine": 29.436551659237736,
+        "steps": 6,
+        "trials": 9
+      },
+      "seconds": 0.4591762170311995,
+      "pairs": 3,
+      "reads": 15,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 2.0155974198132753e-05,
+      "peak_rss_kib": 782588,
+      "work": [
+        {
+          "phase": "fit_3_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 18
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 3
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 18
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 14
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 42
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 21
+        }
+      ],
+      "factors": 191,
+      "rhs": 2187,
+      "scores": {
+        "status": "ok",
+        "iou": 0.9277412887740429,
+        "E": 0.07225871122595706,
+        "rel_q": 0.007420111069759483,
+        "failure": 0,
+        "boundary95": 0.07012895859793045,
+        "boundary95_mm": 4.795288451760958,
+        "historical_area": 0.07514842306718947
+      }
+    },
+    "short": {
+      "checkpoints": [
+        {
+          "q": [
+            0.016699438922478008,
+            -0.021803663874874757,
+            0.06374001975849111,
+            0.0010688349672397374,
+            0.0022595043038938097,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.848108960517947
+          ],
+          "count": 1,
+          "links": 3,
+          "loss": 2.6392552564804417,
+          "valid": true,
+          "free": 6,
+          "work": {
+            "factors": 18,
+            "rhs": 111
+          },
+          "returned": 0.16523293894715607,
+          "partial": false,
+          "seconds": 0.012612533988431096,
+          "stop": "misfit at most 1.21 per value",
+          "passes": true,
+          "fine": 2.639255256480932,
+          "steps": 1,
+          "trials": 1
+        },
+        {
+          "q": [
+            0.04316293527116571,
+            -0.04071046260838572,
+            0.062152041166218024,
+            0.0025431201755366116,
+            -0.007773548786080769,
+            -0.00236694746784626,
+            0.00443477205295016,
+            -0.026181858098430478,
+            -0.020797510760713914,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.009422957715998402,
+            0.009204312932153885,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.6670186408647765
+          ],
+          "count": 2,
+          "links": 3,
+          "loss": 63.786778898897516,
+          "valid": true,
+          "free": 12,
+          "work": {
+            "factors": 222,
+            "rhs": 2559
+          },
+          "returned": 0.5642105329316109,
+          "partial": false,
+          "seconds": 0.39785703498637304,
+          "stop": "no decreasing step",
+          "passes": false,
+          "fine": 63.87836170647895,
+          "steps": 57,
+          "trials": 102
+        },
+        {
+          "q": [
+            0.021413546277590116,
+            -0.05775036697132649,
+            0.06041244044036907,
+            -0.0029400339108283566,
+            0.0005601352451007319,
+            -0.005478191922594635,
+            0.004643322035651915,
+            0.005540012550402172,
+            -0.025338056411999123,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0017021150603764462,
+            0.0024988069326229954,
+            0.011703059083341093,
+            0.005903645577378096,
+            -0.014771216647471568,
+            0.004733415064575809,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.7124742998116833
+          ],
+          "count": 3,
+          "links": 3,
+          "loss": 496.22946589128134,
+          "valid": true,
+          "free": 16,
+          "work": {
+            "factors": 432,
+            "rhs": 5079
+          },
+          "returned": 0.8797120729577728,
+          "partial": true
+        }
+      ],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            120.0
+          ],
+          "gap": 120.0,
+          "at": 3.917096182703972e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            120.0,
+            240.0
+          ],
+          "gap": 120.0,
+          "at": 4.55619883723557e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            240.0,
+            0.0
+          ],
+          "gap": 120.0,
+          "at": 5.016196519136429e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        }
+      ],
+      "deadline_stop": true,
+      "links": [
+        [
+          0.0,
+          120.0
+        ],
+        [
+          120.0,
+          240.0
+        ],
+        [
+          240.0,
+          0.0
+        ]
+      ],
+      "fit_seconds": 0.8798271479317918,
+      "selection_seconds": 0.0,
+      "warmup_seconds": 0.15151135803898796,
+      "warmup": {
+        "q": [
+          0.015581255564540535,
+          -0.019405136109936317,
+          0.06613513769563173,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.7993171138766026
+        ],
+        "iterations": 6,
+        "stop": "maximum_iterations",
+        "contrast": 4.108355195871183,
+        "outcome": "COMPLETED_SCHEDULE"
+      },
+      "interrupted_phase": "fit_3_3",
+      "answer": {
+        "q": [
+          0.021413546277590116,
+          -0.05775036697132649,
+          0.06041244044036907,
+          -0.0029400339108283566,
+          0.0005601352451007319,
+          -0.005478191922594635,
+          0.004643322035651915,
+          0.005540012550402172,
+          -0.025338056411999123,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0017021150603764462,
+          0.0024988069326229954,
+          0.011703059083341093,
+          0.005903645577378096,
+          -0.014771216647471568,
+          0.004733415064575809,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.7124742998116833
+        ],
+        "count": 3,
+        "links": 3,
+        "loss": 496.22946589128134,
+        "valid": true,
+        "free": 16,
+        "work": {
+          "factors": 432,
+          "rhs": 5079
+        },
+        "returned": 0.8797120729577728,
+        "partial": true
+      },
+      "seconds": 0.8798271479317918,
+      "pairs": 3,
+      "reads": 15,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 2.6717025320976973e-05,
+      "peak_rss_kib": 782588,
+      "work": [
+        {
+          "phase": "fit_3_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 18
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 3
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 18
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 606
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 606
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 101
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 101
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 606
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 606
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 420
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 420
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 420
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 70
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 70
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 70
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 420
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 420
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 420
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 14
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 42
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 21
+        }
+      ],
+      "factors": 432,
+      "rhs": 5079,
+      "scores": {
+        "status": "ok",
+        "iou": 0.7279464782137757,
+        "E": 0.27205352178622433,
+        "rel_q": 0.05834321923559327,
+        "failure": 1,
+        "boundary95": 0.3689083116173413,
+        "boundary95_mm": 25.225267875423352,
+        "historical_area": 0.3275874889444596
+      }
+    },
+    "bounded": {
+      "checkpoints": [
+        {
+          "q": [
+            0.016699438922478008,
+            -0.021803663874874757,
+            0.06374001975849111,
+            0.0010688349672397374,
+            0.0022595043038938097,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.848108960517947
+          ],
+          "count": 1,
+          "links": 3,
+          "loss": 2.6392552564804417,
+          "valid": true,
+          "free": 6,
+          "work": {
+            "factors": 18,
+            "rhs": 111
+          },
+          "returned": 0.16335611301474273,
+          "partial": false,
+          "seconds": 0.013005021028220654,
+          "stop": "misfit at most 1.21 per value",
+          "passes": true,
+          "fine": 2.639255256480932,
+          "steps": 1,
+          "trials": 1
+        },
+        {
+          "q": [
+            0.016965669395240506,
+            -0.02171331186068163,
+            0.06387003325524435,
+            0.0010775482326582408,
+            0.0023383682950376583,
+            -9.02790372861646e-05,
+            -0.0007069251915978047,
+            0.00027621159551395217,
+            -0.00010476070805707356,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.0002205179040061104,
+            0.0001429893370416438,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.849748078588242
+          ],
+          "count": 2,
+          "links": 3,
+          "loss": 1464.1262010672444,
+          "valid": true,
+          "free": 12,
+          "work": {
+            "factors": 44,
+            "rhs": 423
+          },
+          "returned": 0.21893118997104466,
+          "partial": false,
+          "seconds": 0.05451012699631974,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 1464.1262010672563,
+          "steps": 5,
+          "trials": 12
+        },
+        {
+          "q": [
+            0.018173427244268864,
+            -0.022216570002294444,
+            0.0661551324629091,
+            0.00030490886266584165,
+            0.002015408989607073,
+            -1.073870026266062e-05,
+            -0.0014628999759647378,
+            -0.00044354075486207186,
+            -0.0006364769624575032,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.00600637046402145,
+            -0.0014611244180471289,
+            -0.0015144692067220787,
+            0.0010875216832220867,
+            -0.00016609690157008784,
+            -0.00027341736075004445,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.8483761332194186
+          ],
+          "count": 3,
+          "links": 3,
+          "loss": 1266.847385088567,
+          "valid": true,
+          "free": 16,
+          "work": {
+            "factors": 83,
+            "rhs": 891
+          },
+          "returned": 0.28502002300228924,
+          "partial": false,
+          "seconds": 0.06489806005265564,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 1266.847403744759,
+          "steps": 6,
+          "trials": 11
+        },
+        {
+          "q": [
+            0.014166853471103361,
+            -0.02981857478002508,
+            0.07089322638237432,
+            0.001617320364702708,
+            1.8370060174674788e-05,
+            -0.0010171224754798756,
+            0.00035539323045977395,
+            0.005333442727653214,
+            -0.012223422754250488,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0017920572214053863,
+            0.006885933330229696,
+            0.012244515144290088,
+            0.002705096800603225,
+            -0.0025875215285462686,
+            0.0007078525574588511,
+            0.00020945279836353072,
+            -0.0015647557935856455,
+            -0.0011431361312622134,
+            0.005002781650437022,
+            -0.0008796444597212766,
+            -0.004914691337526748,
+            0.0,
+            0.0,
+            2.7642917827058313
+          ],
+          "count": 4,
+          "links": 3,
+          "loss": 156.11353770904657,
+          "valid": true,
+          "free": 22,
+          "work": {
+            "factors": 131,
+            "rhs": 1467
+          },
+          "returned": 0.3594330070191063,
+          "partial": false,
+          "seconds": 0.07322662998922169,
+          "stop": "step limit",
+          "passes": false,
+          "fine": 158.55257059729945,
+          "steps": 6,
+          "trials": 10
+        },
+        {
+          "q": [
+            0.016476636304245413,
+            -0.023124479856681264,
+            0.06942766596661071,
+            0.00023764867013083196,
+            0.0005026914727823265,
+            -0.00029506901328033697,
+            0.0010787799227655452,
+            5.264737991882726e-05,
+            -0.003613260293240937,
+            -0.00039462692746203927,
+            -3.1423369872694254e-05,
+            -0.0007288526440415006,
+            -0.00012779886841085366,
+            0.000154707979255574,
+            0.00305900481768835,
+            0.009463420762954368,
+            -0.000484680742194886,
+            -0.0012759618093172217,
+            0.001443933049489221,
+            0.0008652676286254221,
+            -0.0014415598512991297,
+            -0.0006111684295339548,
+            -0.0010116843956979361,
+            0.00012229796390459725,
+            -0.0019074530583828766,
+            0.006375940620858757,
+            4.415314038655329e-05,
+            2.7651409452045597
+          ],
+          "count": 5,
+          "links": 3,
+          "loss": 29.562321648441706,
+          "valid": true,
+          "free": 28,
+          "work": {
+            "factors": 191,
+            "rhs": 2187
+          },
+          "returned": 0.44667636399390176,
+          "partial": false,
+          "seconds": 0.0858848369680345,
+          "stop": "step limit",
+          "passes": true,
+          "fine": 29.436551659237736,
+          "steps": 6,
+          "trials": 9
+        },
+        {
+          "q": [
+            0.016947432991885555,
+            -0.02232804419272678,
+            0.06781595236225692,
+            0.0015500770040031504,
+            0.0010357339016405479,
+            0.0010034377681561897,
+            0.0004566052438362974,
+            -0.0002722187596118518,
+            -0.0006864423556813488,
+            -0.0006866493995291015,
+            -8.839216626447538e-05,
+            -0.0011764549006063846,
+            0.00023083254498096876,
+            -8.785884399490402e-05,
+            0.0006014172731965508,
+            0.008444565834203163,
+            0.0006174584154512664,
+            -0.0005354054121851982,
+            0.00048251635995353605,
+            -0.00025520632513251066,
+            -0.0014264743899563544,
+            -4.777611059391337e-05,
+            -9.485841095279151e-05,
+            0.00037444021075406576,
+            -0.0004161353605141895,
+            0.008285558263488937,
+            -0.0006111370947652528,
+            2.7668629673123917
+          ],
+          "count": 5,
+          "links": 4,
+          "loss": 27.87922812994852,
+          "valid": true,
+          "free": 28,
+          "work": {
+            "factors": 461,
+            "rhs": 5517
+          },
+          "returned": 0.7302318719448522,
+          "partial": false,
+          "seconds": 0.0710345950210467,
+          "stop": "step limit",
+          "passes": true,
+          "fine": 28.00845032682065,
+          "steps": 6,
+          "trials": 6
+        }
+      ],
+      "actions": [
+        {
+          "action": "reveal",
+          "pair": [
+            0.0,
+            120.0
+          ],
+          "gap": 120.0,
+          "at": 3.9154954720288515e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 5,
+          "remaining": 4
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            120.0,
+            240.0
+          ],
+          "gap": 120.0,
+          "at": 4.583899863064289e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 10,
+          "remaining": 3
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            240.0,
+            0.0
+          ],
+          "gap": 120.0,
+          "at": 4.985398845747113e-05,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 15,
+          "remaining": 2
+        },
+        {
+          "action": "choose",
+          "checkpoint": 4,
+          "at": 0.44668543100124225,
+          "pair": [
+            92.93769906951108,
+            92.93769975294806
+          ],
+          "gain": 8.689297900033145,
+          "seed": [
+            60.0,
+            85.0
+          ],
+          "status": 0,
+          "iterations": 9,
+          "evaluations": 14,
+          "gap_deg": 6.834369798980333e-07,
+          "neighbours": [
+            null,
+            null
+          ],
+          "seconds": 0.21122221002588049,
+          "work": {
+            "factors": 416,
+            "rhs": 4797
+          }
+        },
+        {
+          "action": "reveal",
+          "pair": [
+            92.937699,
+            92.9377
+          ],
+          "gap": 6.834369798980333e-07,
+          "at": 0.6579968189471401,
+          "frequencies": [
+            400000000.0,
+            600000000.0,
+            800000000.0,
+            1000000000.0,
+            1200000000.0
+          ],
+          "reads": 20,
+          "remaining": 1
+        },
+        {
+          "action": "choose",
+          "checkpoint": 5,
+          "at": 0.7302400329499505,
+          "seconds": 0.15404563798801973,
+          "work": {
+            "factors": 626,
+            "rhs": 7467
+          }
+        }
+      ],
+      "deadline_stop": true,
+      "links": [
+        [
+          0.0,
+          120.0
+        ],
+        [
+          120.0,
+          240.0
+        ],
+        [
+          240.0,
+          0.0
+        ],
+        [
+          92.937699,
+          92.9377
+        ]
+      ],
+      "fit_seconds": 0.5191054159658961,
+      "selection_seconds": 0.3652678480139002,
+      "warmup_seconds": 0.1492481569875963,
+      "warmup": {
+        "q": [
+          0.015581255564540535,
+          -0.019405136109936317,
+          0.06613513769563173,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.7993171138766026
+        ],
+        "iterations": 6,
+        "stop": "maximum_iterations",
+        "contrast": 4.108355195871183,
+        "outcome": "COMPLETED_SCHEDULE"
+      },
+      "interrupted_phase": "choose_5",
+      "answer": {
+        "q": [
+          0.016947432991885555,
+          -0.02232804419272678,
+          0.06781595236225692,
+          0.0015500770040031504,
+          0.0010357339016405479,
+          0.0010034377681561897,
+          0.0004566052438362974,
+          -0.0002722187596118518,
+          -0.0006864423556813488,
+          -0.0006866493995291015,
+          -8.839216626447538e-05,
+          -0.0011764549006063846,
+          0.00023083254498096876,
+          -8.785884399490402e-05,
+          0.0006014172731965508,
+          0.008444565834203163,
+          0.0006174584154512664,
+          -0.0005354054121851982,
+          0.00048251635995353605,
+          -0.00025520632513251066,
+          -0.0014264743899563544,
+          -4.777611059391337e-05,
+          -9.485841095279151e-05,
+          0.00037444021075406576,
+          -0.0004161353605141895,
+          0.008285558263488937,
+          -0.0006111370947652528,
+          2.7668629673123917
+        ],
+        "count": 5,
+        "links": 4,
+        "loss": 27.87922812994852,
+        "valid": true,
+        "free": 28,
+        "work": {
+          "factors": 461,
+          "rhs": 5517
+        },
+        "returned": 0.7302318719448522,
+        "partial": false,
+        "seconds": 0.0710345950210467,
+        "stop": "step limit",
+        "passes": true,
+        "fine": 28.00845032682065,
+        "steps": 6,
+        "trials": 6
+      },
+      "seconds": 0.8843732639797963,
+      "pairs": 4,
+      "reads": 20,
+      "frequencies": [
+        400000000.0,
+        600000000.0,
+        800000000.0,
+        1000000000.0,
+        1200000000.0
+      ],
+      "acquisition_seconds": 1.5777140210266225,
+      "peak_rss_kib": 782588,
+      "work": [
+        {
+          "phase": "choose_4",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 261
+        },
+        {
+          "phase": "choose_4",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 261
+        },
+        {
+          "phase": "choose_4",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 261
+        },
+        {
+          "phase": "choose_4",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 261
+        },
+        {
+          "phase": "choose_4",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 261
+        },
+        {
+          "phase": "choose_4",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 45
+        },
+        {
+          "phase": "choose_4",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 45
+        },
+        {
+          "phase": "choose_4",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 45
+        },
+        {
+          "phase": "choose_4",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 45
+        },
+        {
+          "phase": "choose_4",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 45
+        },
+        {
+          "phase": "choose_4",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 261
+        },
+        {
+          "phase": "choose_4",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 261
+        },
+        {
+          "phase": "choose_4",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 261
+        },
+        {
+          "phase": "choose_4",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 261
+        },
+        {
+          "phase": "choose_4",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 261
+        },
+        {
+          "phase": "choose_5",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 195
+        },
+        {
+          "phase": "choose_5",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 195
+        },
+        {
+          "phase": "choose_5",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 195
+        },
+        {
+          "phase": "choose_5",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 195
+        },
+        {
+          "phase": "choose_5",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 195
+        },
+        {
+          "phase": "choose_5",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 33
+        },
+        {
+          "phase": "choose_5",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 33
+        },
+        {
+          "phase": "choose_5",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 33
+        },
+        {
+          "phase": "choose_5",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 33
+        },
+        {
+          "phase": "choose_5",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 33
+        },
+        {
+          "phase": "choose_5",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 195
+        },
+        {
+          "phase": "choose_5",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 195
+        },
+        {
+          "phase": "choose_5",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 195
+        },
+        {
+          "phase": "choose_5",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 195
+        },
+        {
+          "phase": "choose_5",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 195
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 18
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 3
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 18
+        },
+        {
+          "phase": "fit_3_1",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_2",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 12
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 72
+        },
+        {
+          "phase": "fit_3_3",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_4",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 11
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 66
+        },
+        {
+          "phase": "fit_3_5",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 6
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 64
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "material_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 64
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "material_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 64
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "material_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 64
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "material_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 64
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "material_rhs",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 96,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_factor",
+          "hz": 400000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 96,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_factor",
+          "hz": 600000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 96,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_factor",
+          "hz": 800000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_factor",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_factor",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 1
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 96,
+          "count": 64
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_rhs",
+          "hz": 400000000,
+          "size": 192,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 96,
+          "count": 64
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_rhs",
+          "hz": 600000000,
+          "size": 192,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 96,
+          "count": 64
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_rhs",
+          "hz": 800000000,
+          "size": 192,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 96,
+          "count": 64
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_rhs",
+          "hz": 1000000000,
+          "size": 192,
+          "count": 8
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 96,
+          "count": 64
+        },
+        {
+          "phase": "fit_4_5",
+          "kind": "nodal_rhs",
+          "hz": 1200000000,
+          "size": 192,
+          "count": 8
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_factor",
+          "hz": 400000000,
+          "size": 98,
+          "count": 14
+        },
+        {
+          "phase": "warmup",
+          "kind": "modal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 42
+        },
+        {
+          "phase": "warmup",
+          "kind": "reciprocal_rhs",
+          "hz": 400000000,
+          "size": 98,
+          "count": 21
+        }
+      ],
+      "factors": 626,
+      "rhs": 7467,
+      "scores": {
+        "status": "ok",
+        "iou": 0.9705307781574938,
+        "E": 0.02946922184250622,
+        "rel_q": 0.00570939403369497,
+        "failure": 0,
+        "boundary95": 0.027283210295432448,
+        "boundary95_mm": 1.8655754466103505,
+        "historical_area": 0.030033121121701287
+      }
+    }
+  },
+  "order": [
+    "adaptive",
+    "five",
+    "mixed",
+    "three",
+    "short",
+    "bounded"
+  ],
+  "acquisitions": [
+    {
+      "pair": [
+        0.0,
+        120.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": 0.04552679393903119,
+          "imag": 0.01923975195958456
+        },
+        {
+          "real": -0.036552149435540325,
+          "imag": -0.008475671694241798
+        },
+        {
+          "real": 0.012448875066093386,
+          "imag": -0.008718938456207777
+        },
+        {
+          "real": -0.007117630559464385,
+          "imag": 0.014169317289971296
+        },
+        {
+          "real": 0.003466838487609171,
+          "imag": -0.0013829106129321857
+        },
+        {
+          "real": 0.011734675539051942,
+          "imag": -0.0219805326475428
+        },
+        {
+          "real": -0.009501684023190522,
+          "imag": 0.014845306001074171
+        },
+        {
+          "real": -0.0028398496723207735,
+          "imag": -0.00802571724996462
+        },
+        {
+          "real": 0.007627664066439497,
+          "imag": 0.007694555393798889
+        }
+      ],
+      "noise": [
+        {
+          "real": 0.00012558172657476326,
+          "imag": 1.2197443993938437e-05
+        },
+        {
+          "real": -0.0002519209138249783,
+          "imag": 0.0005656789814489868
+        },
+        {
+          "real": 0.0005872404414483188,
+          "imag": -0.0006523453940949197
+        },
+        {
+          "real": -4.520213355483565e-05,
+          "imag": -0.00044357133880278436
+        },
+        {
+          "real": 0.00023846081035713542,
+          "imag": -0.00039084660449144744
+        },
+        {
+          "real": 8.951940790095186e-05,
+          "imag": -9.460867669436227e-05
+        },
+        {
+          "real": 5.2202731796459204e-05,
+          "imag": -0.000755957382383721
+        },
+        {
+          "real": -0.00048204519626109636,
+          "imag": -0.0004725742587978048
+        },
+        {
+          "real": -3.8837069906580756e-05,
+          "imag": -9.79350075237803e-05
+        }
+      ],
+      "data": [
+        {
+          "real": 0.045652375665605954,
+          "imag": 0.019251949403578498
+        },
+        {
+          "real": -0.0368040703493653,
+          "imag": -0.007909992712792812
+        },
+        {
+          "real": 0.013036115507541704,
+          "imag": -0.009371283850302697
+        },
+        {
+          "real": -0.007162832693019221,
+          "imag": 0.013725745951168511
+        },
+        {
+          "real": 0.003705299297966306,
+          "imag": -0.001773757217423633
+        },
+        {
+          "real": 0.011824194946952894,
+          "imag": -0.022075141324237164
+        },
+        {
+          "real": -0.009449481291394063,
+          "imag": 0.01408934861869045
+        },
+        {
+          "real": -0.0033218948685818698,
+          "imag": -0.008498291508762424
+        },
+        {
+          "real": 0.007588826996532917,
+          "imag": 0.007596620386275108
+        }
+      ]
+    },
+    {
+      "pair": [
+        120.0,
+        240.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": 0.04147564876297487,
+          "imag": 0.02357379418894052
+        },
+        {
+          "real": -0.033735677562781036,
+          "imag": -0.01595888852004593
+        },
+        {
+          "real": 0.0077883747782718,
+          "imag": 0.004784776352105702
+        },
+        {
+          "real": -0.0008331785034378059,
+          "imag": 0.0009336401839805733
+        },
+        {
+          "real": -0.00347708757849849,
+          "imag": 0.018666289504347972
+        },
+        {
+          "real": 0.027182815305084474,
+          "imag": -0.0404698083597099
+        },
+        {
+          "real": -0.020402044285395795,
+          "imag": 0.037425625582131535
+        },
+        {
+          "real": 0.017877782601326612,
+          "imag": -0.04233476422603793
+        },
+        {
+          "real": -0.021213507326256778,
+          "imag": 0.01907789868438171
+        }
+      ],
+      "noise": [
+        {
+          "real": 3.768543294334927e-05,
+          "imag": 0.00023263013338711968
+        },
+        {
+          "real": -7.434264342675232e-05,
+          "imag": -0.0006128393741884228
+        },
+        {
+          "real": 0.00028382782009837897,
+          "imag": 0.00019928880342245624
+        },
+        {
+          "real": 0.0009442839781992543,
+          "imag": -0.00012787095349495677
+        },
+        {
+          "real": -0.0006433300118709307,
+          "imag": 0.0004298907604951421
+        },
+        {
+          "real": -0.0003208551479679851,
+          "imag": 0.0005395444531422619
+        },
+        {
+          "real": 0.00024377435865358574,
+          "imag": -9.7656883506429e-05
+        },
+        {
+          "real": 0.0005277206519490536,
+          "imag": 0.0005946952244335774
+        },
+        {
+          "real": 0.00033019394644511976,
+          "imag": -0.0004473336415564184
+        }
+      ],
+      "data": [
+        {
+          "real": 0.04151333419591822,
+          "imag": 0.02380642432232764
+        },
+        {
+          "real": -0.03381002020620779,
+          "imag": -0.016571727894234355
+        },
+        {
+          "real": 0.008072202598370179,
+          "imag": 0.004984065155528158
+        },
+        {
+          "real": 0.00011110547476144838,
+          "imag": 0.0008057692304856165
+        },
+        {
+          "real": -0.00412041759036942,
+          "imag": 0.019096180264843114
+        },
+        {
+          "real": 0.02686196015711649,
+          "imag": -0.039930263906567634
+        },
+        {
+          "real": -0.02015826992674221,
+          "imag": 0.037327968698625105
+        },
+        {
+          "real": 0.018405503253275664,
+          "imag": -0.04174006900160435
+        },
+        {
+          "real": -0.02088331337981166,
+          "imag": 0.018630565042825294
+        }
+      ]
+    },
+    {
+      "pair": [
+        240.0,
+        0.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": 0.06922622900107692,
+          "imag": -0.00861486580362653
+        },
+        {
+          "real": -0.04868300048177287,
+          "imag": 0.027924074767780298
+        },
+        {
+          "real": 0.021962237991003324,
+          "imag": -0.03628260711974463
+        },
+        {
+          "real": 0.00041339846364157195,
+          "imag": 0.03027895196799717
+        },
+        {
+          "real": -0.0013050612696198882,
+          "imag": -0.017075417520823394
+        },
+        {
+          "real": -0.011724414038303776,
+          "imag": -0.012135447957814122
+        },
+        {
+          "real": 0.01407723250426638,
+          "imag": 0.010905532994899783
+        },
+        {
+          "real": -0.019510965284621203,
+          "imag": -0.0005788833706951123
+        },
+        {
+          "real": 0.014396365749888751,
+          "imag": -0.015641656550838313
+        }
+      ],
+      "noise": [
+        {
+          "real": -0.001160082992003936,
+          "imag": -8.972853821142289e-05
+        },
+        {
+          "real": 2.0893534030995272e-05,
+          "imag": 0.0006683670807817282
+        },
+        {
+          "real": 0.0002253162943723519,
+          "imag": -0.00010825305292539137
+        },
+        {
+          "real": 0.0010973715017521797,
+          "imag": 0.0005907378924439496
+        },
+        {
+          "real": -0.0008903045704462511,
+          "imag": -0.0006481612331384425
+        },
+        {
+          "real": 0.0003348148183179721,
+          "imag": 0.00022084526353214462
+        },
+        {
+          "real": 4.4734326699335454e-05,
+          "imag": 0.0004135421037602676
+        },
+        {
+          "real": 0.00038618872176535596,
+          "imag": 0.0003023634397787731
+        },
+        {
+          "real": 0.000655358047816936,
+          "imag": 0.0006250834974260275
+        }
+      ],
+      "data": [
+        {
+          "real": 0.06806614600907299,
+          "imag": -0.008704594341837952
+        },
+        {
+          "real": -0.048662106947741875,
+          "imag": 0.028592441848562026
+        },
+        {
+          "real": 0.022187554285375676,
+          "imag": -0.03639086017267002
+        },
+        {
+          "real": 0.0015107699653937516,
+          "imag": 0.03086968986044112
+        },
+        {
+          "real": -0.0021953658400661394,
+          "imag": -0.017723578753961838
+        },
+        {
+          "real": -0.011389599219985804,
+          "imag": -0.011914602694281977
+        },
+        {
+          "real": 0.014121966830965716,
+          "imag": 0.01131907509866005
+        },
+        {
+          "real": -0.01912477656285585,
+          "imag": -0.00027651993091633916
+        },
+        {
+          "real": 0.015051723797705687,
+          "imag": -0.015016573053412285
+        }
+      ]
+    },
+    {
+      "pair": [
+        72.0,
+        192.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": 0.03169225617261589,
+          "imag": 0.0357413741784137
+        },
+        {
+          "real": -0.024517317123055563,
+          "imag": -0.022103588857707298
+        },
+        {
+          "real": 0.005735596685460473,
+          "imag": 0.002663744344902837
+        },
+        {
+          "real": -0.004798881651946345,
+          "imag": 0.006715548422134862
+        },
+        {
+          "real": -0.004666945111905477,
+          "imag": 0.004136432456072861
+        },
+        {
+          "real": 0.024764607441418836,
+          "imag": -0.008220456997139363
+        },
+        {
+          "real": -0.021072521789166705,
+          "imag": 0.007367477672128544
+        },
+        {
+          "real": 0.0164931247836781,
+          "imag": -0.0002977661311040448
+        },
+        {
+          "real": -0.00022086560465949188,
+          "imag": 0.0005875956574912442
+        }
+      ],
+      "noise": [
+        {
+          "real": -0.00039503967170711844,
+          "imag": -0.0002839001015794312
+        },
+        {
+          "real": 0.000415403544239417,
+          "imag": -0.00028431236141873115
+        },
+        {
+          "real": 0.0003078854355677673,
+          "imag": 0.00029869676684203794
+        },
+        {
+          "real": 0.00020921084624401463,
+          "imag": -0.00020005523037215544
+        },
+        {
+          "real": 0.00025409112033630653,
+          "imag": 0.0002503444825088429
+        },
+        {
+          "real": -0.00014293994931761692,
+          "imag": -4.4956867691513286e-05
+        },
+        {
+          "real": -0.0004908093911022553,
+          "imag": -9.730452001897295e-05
+        },
+        {
+          "real": 0.00015694907832089342,
+          "imag": 0.0003305643599345144
+        },
+        {
+          "real": 0.0003823726361578213,
+          "imag": -0.00040950855889101647
+        }
+      ],
+      "data": [
+        {
+          "real": 0.03129721650090877,
+          "imag": 0.03545747407683427
+        },
+        {
+          "real": -0.024101913578816147,
+          "imag": -0.022387901219126028
+        },
+        {
+          "real": 0.006043482121028241,
+          "imag": 0.002962441111744875
+        },
+        {
+          "real": -0.00458967080570233,
+          "imag": 0.006515493191762706
+        },
+        {
+          "real": -0.00441285399156917,
+          "imag": 0.004386776938581704
+        },
+        {
+          "real": 0.02462166749210122,
+          "imag": -0.008265413864830876
+        },
+        {
+          "real": -0.02156333118026896,
+          "imag": 0.007270173152109571
+        },
+        {
+          "real": 0.016650073861998994,
+          "imag": 3.279822883046961e-05
+        },
+        {
+          "real": 0.00016150703149832944,
+          "imag": 0.0001780870986002277
+        }
+      ]
+    },
+    {
+      "pair": [
+        144.0,
+        264.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": 0.0475430284528941,
+          "imag": 0.01390749694316144
+        },
+        {
+          "real": -0.03856928090389056,
+          "imag": -0.005234964429504255
+        },
+        {
+          "real": 0.011196904282179255,
+          "imag": -0.00884967155481652
+        },
+        {
+          "real": -0.006194756451502822,
+          "imag": 0.014527293063271175
+        },
+        {
+          "real": 0.0058225995502404985,
+          "imag": -5.8876953923602595e-05
+        },
+        {
+          "real": 0.005908128344532413,
+          "imag": -0.028485370356298906
+        },
+        {
+          "real": -0.00545246337798775,
+          "imag": 0.020262328183679894
+        },
+        {
+          "real": -0.009019703208486269,
+          "imag": -0.008651191565918984
+        },
+        {
+          "real": 0.009747068518174805,
+          "imag": 0.009784665282424483
+        }
+      ],
+      "noise": [
+        {
+          "real": 0.000565178868754691,
+          "imag": 6.808023951903393e-05
+        },
+        {
+          "real": 0.0008490697427235308,
+          "imag": 0.00025905896031278236
+        },
+        {
+          "real": 0.00025476041143846927,
+          "imag": -0.0010484464227813184
+        },
+        {
+          "real": 7.165638368673453e-05,
+          "imag": -0.000417933287989397
+        },
+        {
+          "real": -0.0002758905862968275,
+          "imag": -0.0004734378085633358
+        },
+        {
+          "real": 0.0004272421873954015,
+          "imag": -0.001003166403530074
+        },
+        {
+          "real": -0.00029648826715908253,
+          "imag": 0.0001680065402061041
+        },
+        {
+          "real": 5.3157102444202426e-05,
+          "imag": -0.0005603248380693398
+        },
+        {
+          "real": 0.00020441041923654072,
+          "imag": 0.00042561347736826507
+        }
+      ],
+      "data": [
+        {
+          "real": 0.04810820732164879,
+          "imag": 0.013975577182680474
+        },
+        {
+          "real": -0.03772021116116703,
+          "imag": -0.004975905469191473
+        },
+        {
+          "real": 0.011451664693617724,
+          "imag": -0.00989811797759784
+        },
+        {
+          "real": -0.006123100067816087,
+          "imag": 0.014109359775281778
+        },
+        {
+          "real": 0.0055467089639436706,
+          "imag": -0.0005323147624869384
+        },
+        {
+          "real": 0.006335370531927815,
+          "imag": -0.02948853675982898
+        },
+        {
+          "real": -0.005748951645146832,
+          "imag": 0.020430334723885998
+        },
+        {
+          "real": -0.008966546106042066,
+          "imag": -0.009211516403988325
+        },
+        {
+          "real": 0.009951478937411344,
+          "imag": 0.010210278759792748
+        }
+      ]
+    },
+    {
+      "pair": [
+        216.0,
+        336.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": 0.06686298718364472,
+          "imag": -0.005893901403121244
+        },
+        {
+          "real": -0.048805568897022554,
+          "imag": 0.02375269853562621
+        },
+        {
+          "real": 0.022639586986364934,
+          "imag": -0.03196309506466282
+        },
+        {
+          "real": -0.0027766447031847344,
+          "imag": 0.026890861412614504
+        },
+        {
+          "real": 0.003504508473739601,
+          "imag": -0.013555409672762541
+        },
+        {
+          "real": -0.01625717359844683,
+          "imag": -0.01717823292305602
+        },
+        {
+          "real": 0.018398410525744768,
+          "imag": 0.014666439240491956
+        },
+        {
+          "real": -0.027619780355880332,
+          "imag": -0.003647618366295567
+        },
+        {
+          "real": 0.02018702904474369,
+          "imag": -0.009991720722601077
+        }
+      ],
+      "noise": [
+        {
+          "real": 8.635486977505608e-05,
+          "imag": 0.0008998162274498055
+        },
+        {
+          "real": -0.0003761792171897128,
+          "imag": -0.0005256127359602106
+        },
+        {
+          "real": -3.828386648421234e-05,
+          "imag": -0.00021404835811473998
+        },
+        {
+          "real": -0.0002660423459200461,
+          "imag": 9.946169485134935e-05
+        },
+        {
+          "real": -0.0006532871373249206,
+          "imag": 0.00019421572377272212
+        },
+        {
+          "real": 0.0009514542924071686,
+          "imag": 0.0003879727472081701
+        },
+        {
+          "real": 0.00022888681303988618,
+          "imag": 0.0005732600255564725
+        },
+        {
+          "real": -0.00041611375452139406,
+          "imag": -5.8176819203325516e-05
+        },
+        {
+          "real": -0.00013229729578807385,
+          "imag": -0.00017941761285730342
+        }
+      ],
+      "data": [
+        {
+          "real": 0.06694934205341978,
+          "imag": -0.004994085175671438
+        },
+        {
+          "real": -0.04918174811421227,
+          "imag": 0.023227085799665998
+        },
+        {
+          "real": 0.022601303119880723,
+          "imag": -0.03217714342277756
+        },
+        {
+          "real": -0.0030426870491047807,
+          "imag": 0.026990323107465852
+        },
+        {
+          "real": 0.00285122133641468,
+          "imag": -0.01336119394898982
+        },
+        {
+          "real": -0.015305719306039661,
+          "imag": -0.016790260175847848
+        },
+        {
+          "real": 0.018627297338784654,
+          "imag": 0.015239699266048429
+        },
+        {
+          "real": -0.028035894110401725,
+          "imag": -0.0037057951854988923
+        },
+        {
+          "real": 0.020054731748955616,
+          "imag": -0.010171138335458381
+        }
+      ]
+    },
+    {
+      "pair": [
+        288.0,
+        48.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": 0.062478417295640444,
+          "imag": -0.006047505128280772
+        },
+        {
+          "real": -0.046247751127339226,
+          "imag": 0.02085821548330376
+        },
+        {
+          "real": 0.015107315459036205,
+          "imag": -0.030287438655874164
+        },
+        {
+          "real": 0.00032757896923586336,
+          "imag": 0.028972343894829267
+        },
+        {
+          "real": -0.0003319549513276333,
+          "imag": -0.015059649541177665
+        },
+        {
+          "real": -0.01043619651035691,
+          "imag": -0.012225916894030141
+        },
+        {
+          "real": 0.009329210371261963,
+          "imag": 0.010951234977172715
+        },
+        {
+          "real": -0.01275827462918745,
+          "imag": 0.006513608394703024
+        },
+        {
+          "real": 0.014652462523448572,
+          "imag": -0.015281312977514318
+        }
+      ],
+      "noise": [
+        {
+          "real": 0.00010318454470556933,
+          "imag": -0.00024066494153129688
+        },
+        {
+          "real": 0.0005462560204159966,
+          "imag": 3.501909120006575e-05
+        },
+        {
+          "real": 6.802753568804262e-05,
+          "imag": 0.0003820472151450293
+        },
+        {
+          "real": 0.00031580892292985304,
+          "imag": 0.00023099444811613788
+        },
+        {
+          "real": 7.711140867263328e-05,
+          "imag": -3.167186445170881e-05
+        },
+        {
+          "real": 0.00022028370733475594,
+          "imag": -0.0009405515510288227
+        },
+        {
+          "real": 0.00027378234286746047,
+          "imag": -0.0006201984766092253
+        },
+        {
+          "real": 0.0007248325008666221,
+          "imag": 0.0001557741324924166
+        },
+        {
+          "real": -4.1356988417205696e-05,
+          "imag": 0.0004936251923306627
+        }
+      ],
+      "data": [
+        {
+          "real": 0.06258160184034602,
+          "imag": -0.006288170069812069
+        },
+        {
+          "real": -0.04570149510692323,
+          "imag": 0.020893234574503827
+        },
+        {
+          "real": 0.015175342994724247,
+          "imag": -0.029905391440729134
+        },
+        {
+          "real": 0.0006433878921657163,
+          "imag": 0.029203338342945404
+        },
+        {
+          "real": -0.000254843542655,
+          "imag": -0.015091321405629373
+        },
+        {
+          "real": -0.010215912803022153,
+          "imag": -0.013166468445058964
+        },
+        {
+          "real": 0.009602992714129423,
+          "imag": 0.01033103650056349
+        },
+        {
+          "real": -0.012033442128320828,
+          "imag": 0.006669382527195441
+        },
+        {
+          "real": 0.014611105535031367,
+          "imag": -0.014787687785183655
+        }
+      ]
+    },
+    {
+      "pair": [
+        72.0,
+        72.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.013258254263222536,
+          "imag": -0.01490742030628907
+        },
+        {
+          "real": -0.0025952114356476708,
+          "imag": 0.03170014117431274
+        },
+        {
+          "real": 0.027018880871567542,
+          "imag": -0.015706939194137456
+        },
+        {
+          "real": -0.012869914087560358,
+          "imag": -0.011254414162460237
+        },
+        {
+          "real": 0.007754582802596101,
+          "imag": 0.01300380894101122
+        },
+        {
+          "real": 0.008989357133353892,
+          "imag": -0.009778753668233277
+        },
+        {
+          "real": -0.00811468584538764,
+          "imag": 0.0029534008423315224
+        },
+        {
+          "real": 0.015497141183207469,
+          "imag": -0.003292535401058361
+        },
+        {
+          "real": -0.0020326662034044684,
+          "imag": -0.00502250508024859
+        }
+      ],
+      "noise": [
+        {
+          "real": -0.0009781547180303639,
+          "imag": 9.84551339717704e-05
+        },
+        {
+          "real": -0.0002762532580660727,
+          "imag": -0.00012812238245820895
+        },
+        {
+          "real": 0.0008123197099728524,
+          "imag": 0.00043113916667016447
+        },
+        {
+          "real": -7.364942259959995e-05,
+          "imag": 0.00037333230711338863
+        },
+        {
+          "real": 0.0003161450637790174,
+          "imag": -0.0002573112664956575
+        },
+        {
+          "real": 0.00024481739650120474,
+          "imag": -0.0006532408233370896
+        },
+        {
+          "real": -0.0005848170455026991,
+          "imag": -0.0004076251049760882
+        },
+        {
+          "real": -0.0003518527035912763,
+          "imag": -0.0009635212441976316
+        },
+        {
+          "real": -0.00036067866423861714,
+          "imag": 0.0004388594000132297
+        }
+      ],
+      "data": [
+        {
+          "real": -0.0142364089812529,
+          "imag": -0.0148089651723173
+        },
+        {
+          "real": -0.0028714646937137434,
+          "imag": 0.03157201879185453
+        },
+        {
+          "real": 0.027831200581540396,
+          "imag": -0.015275800027467291
+        },
+        {
+          "real": -0.012943563510159958,
+          "imag": -0.010881081855346848
+        },
+        {
+          "real": 0.008070727866375119,
+          "imag": 0.012746497674515564
+        },
+        {
+          "real": 0.009234174529855097,
+          "imag": -0.010431994491570366
+        },
+        {
+          "real": -0.008699502890890339,
+          "imag": 0.002545775737355434
+        },
+        {
+          "real": 0.015145288479616192,
+          "imag": -0.004256056645255993
+        },
+        {
+          "real": -0.0023933448676430854,
+          "imag": -0.00458364568023536
+        }
+      ]
+    },
+    {
+      "pair": [
+        216.0,
+        216.0
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.021393144683639537,
+          "imag": -0.011990150708956452
+        },
+        {
+          "real": 0.013653663641571194,
+          "imag": 0.029174181715187795
+        },
+        {
+          "real": 0.017300211932462405,
+          "imag": -0.022088466336639797
+        },
+        {
+          "real": -0.017180860987955637,
+          "imag": -0.003470675864907206
+        },
+        {
+          "real": 0.011483864652653109,
+          "imag": 0.0032464165494706693
+        },
+        {
+          "real": -0.00064591759193442,
+          "imag": -0.006121063374902672
+        },
+        {
+          "real": -0.0016081946292452651,
+          "imag": 0.004612193686604031
+        },
+        {
+          "real": 0.00029549497045629544,
+          "imag": -0.011271157415389492
+        },
+        {
+          "real": -0.00037045381804828837,
+          "imag": 3.5754899055904326e-05
+        }
+      ],
+      "noise": [
+        {
+          "real": 0.0007476405142838638,
+          "imag": 0.00022846185131743694
+        },
+        {
+          "real": -0.0005113854385407581,
+          "imag": 0.00021159249037436696
+        },
+        {
+          "real": -0.00020645375331682523,
+          "imag": 0.0003285073112223376
+        },
+        {
+          "real": -0.0003569916797496825,
+          "imag": -0.0006619737145763064
+        },
+        {
+          "real": -0.00015402334019052667,
+          "imag": 7.559970878762529e-05
+        },
+        {
+          "real": 0.0004401198647026175,
+          "imag": 0.00028983943649996
+        },
+        {
+          "real": 0.0007097972089377582,
+          "imag": 0.0004823778614013063
+        },
+        {
+          "real": -0.000274754707154723,
+          "imag": 6.180586661909057e-05
+        },
+        {
+          "real": -0.00015039690614311032,
+          "imag": -0.0003151699281691743
+        }
+      ],
+      "data": [
+        {
+          "real": -0.020645504169355674,
+          "imag": -0.011761688857639015
+        },
+        {
+          "real": 0.013142278203030435,
+          "imag": 0.02938577420556216
+        },
+        {
+          "real": 0.01709375817914558,
+          "imag": -0.02175995902541746
+        },
+        {
+          "real": -0.017537852667705318,
+          "imag": -0.004132649579483513
+        },
+        {
+          "real": 0.011329841312462582,
+          "imag": 0.0033220162582582946
+        },
+        {
+          "real": -0.00020579772723180247,
+          "imag": -0.005831223938402711
+        },
+        {
+          "real": -0.0008983974203075069,
+          "imag": 0.005094571548005337
+        },
+        {
+          "real": 2.0740263301572434e-05,
+          "imag": -0.011209351548770402
+        },
+        {
+          "real": -0.0005208507241913987,
+          "imag": -0.00027941502911327
+        }
+      ]
+    },
+    {
+      "pair": [
+        92.937699,
+        92.9377
+      ],
+      "frequencies": [
+        400000000,
+        500000000,
+        600000000,
+        700000000,
+        800000000,
+        900000000,
+        1000000000,
+        1100000000,
+        1200000000
+      ],
+      "clean": [
+        {
+          "real": -0.012713501687736361,
+          "imag": -0.014293027006920657
+        },
+        {
+          "real": -0.006268749684370908,
+          "imag": 0.02665118505714161
+        },
+        {
+          "real": 0.017408743207658832,
+          "imag": 0.0012515304616137976
+        },
+        {
+          "real": 0.006433748909009388,
+          "imag": -0.021377084902849883
+        },
+        {
+          "real": -0.011441988938364412,
+          "imag": 0.02056491547557538
+        },
+        {
+          "real": 0.0054675236704803355,
+          "imag": 0.005857496926431547
+        },
+        {
+          "real": 0.014854927062757862,
+          "imag": -0.0026961038340373843
+        },
+        {
+          "real": -0.007891608707405403,
+          "imag": -0.00033382918592472
+        },
+        {
+          "real": -0.004214482529573841,
+          "imag": -0.0023951148881541065
+        }
+      ],
+      "noise": [
+        {
+          "real": 0.00012819991310977422,
+          "imag": -0.0012818447154405903
+        },
+        {
+          "real": -6.115437706527189e-05,
+          "imag": -8.812838520427627e-05
+        },
+        {
+          "real": -0.0009457263831503477,
+          "imag": 0.0003697356280103622
+        },
+        {
+          "real": 0.00016591547613029265,
+          "imag": 0.00023379884282953675
+        },
+        {
+          "real": -0.0001664113752566665,
+          "imag": -0.00013130949393111403
+        },
+        {
+          "real": 0.0010064214086180317,
+          "imag": -0.00020759409338741745
+        },
+        {
+          "real": 8.695271644686128e-06,
+          "imag": -0.00042929407485892054
+        },
+        {
+          "real": 0.0006309058551334244,
+          "imag": 0.000789939299095574
+        },
+        {
+          "real": -0.00033577138194942967,
+          "imag": 0.00016704324381316756
+        }
+      ],
+      "data": [
+        {
+          "real": -0.012585301774626587,
+          "imag": -0.015574871722361248
+        },
+        {
+          "real": -0.00632990406143618,
+          "imag": 0.026563056671937337
+        },
+        {
+          "real": 0.016463016824508483,
+          "imag": 0.0016212660896241598
+        },
+        {
+          "real": 0.0065996643851396804,
+          "imag": -0.021143286060020347
+        },
+        {
+          "real": -0.011608400313621078,
+          "imag": 0.020433605981644266
+        },
+        {
+          "real": 0.006473945079098367,
+          "imag": 0.005649902833044129
+        },
+        {
+          "real": 0.014863622334402547,
+          "imag": -0.003125397908896305
+        },
+        {
+          "real": -0.007260702852271979,
+          "imag": 0.00045611011317085395
+        },
+        {
+          "real": -0.004550253911523271,
+          "imag": -0.002228071644340939
+        }
+      ]
+    }
+  ],
+  "simulation_seconds": 1.5803966700914316,
+  "scoring_seconds": 0.275509906001389
+}
