@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where three methods fail</title>
+<meta name="claude:search" content="Comparison of three ways to fit 320 simulated shapes under one time limit: tuned fixed links, a repaired joint choice of link and frequencies, and a choice of frequencies only. Charts of runtime against shape loss, all 13 cases where a method failed with the step where it went wrong, and a side-by-side player of every case with sensors, scores, loss, runtime and accepted iterations.">
+<style>
+/*FONTS*/
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111417);--ink:light-dark(#0b0b0b,#f1f2f3);--soft:light-dark(#52514e,#b3b7bc);--line:light-dark(#d9d8d3,#33383e);--spine:light-dark(#b9b8b2,#525a63);--amber:light-dark(#e29a00,#f2b430);--violet:light-dark(#7a46c9,#b08cf0);--tx:#eb6834;--rx:#1baf7a;--wrong:light-dark(#f3b3c4,#8a3350);--dot:light-dark(#3d5170,#a9c4e6);--pale:light-dark(#e6effa,#18222e);--good:light-dark(#0f7a54,#4cc79a);--bad:light-dark(#b3261e,#ff8a80);--track:light-dark(#e3e6ea,#2a3036);--mark:light-dark(#fdf0cf,#3a2f14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.4vw,52px) max(16px,calc((100vw - 1240px)/2),4vw)}.pale{background:var(--pale)}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(31px,4.2vw,50px);max-width:22ch}h2{font-size:clamp(25px,3vw,36px);max-width:30ch}h3{font-size:20px;line-height:1.25}
+p{margin:0;max-width:72ch}.soft{color:var(--soft)}.small{font-size:14px}.bad{color:var(--bad)}.good{color:var(--good)}
+.intro{display:grid;gap:14px 40px;align-items:end}@media(min-width:1000px){.intro{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+button,select{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+select{font-size:16px;padding:0 8px;max-width:100%}button:disabled{opacity:.4;cursor:default}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+svg{display:block;width:100%}svg text{font:400 13px Inter,system-ui,sans-serif;fill:var(--ink)}svg .s{fill:var(--soft)}svg .b{font-weight:600}.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* overview */
+.over{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px clamp(18px,3vw,44px);margin-top:26px}
+.over h3{border-top:2px solid var(--ink);padding-top:10px;font-size:22px}.over .what{font-size:14px;line-height:1.4;color:var(--soft);min-height:2.8em;margin-top:3px}
+.nums{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 8px;font-variant-numeric:tabular-nums}.nums div{flex:none}.nums b{display:block;font:700 clamp(23px,2.2vw,30px)/1.1 "Inter Tight",Inter,sans-serif;white-space:nowrap}.nums span{display:block;font-size:13px;line-height:1.3;color:var(--soft);white-space:nowrap}
+.over svg{height:290px;cursor:pointer}#tip{min-height:1.6em;margin-top:8px}
+@media(max-width:760px){.over{grid-template-columns:minmax(0,1fr)}.over svg{height:230px}.over .what{min-height:0}}
+
+/* failures */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:28px clamp(20px,3vw,44px);margin-top:20px}
+.card{border-top:2px solid var(--ink);padding-top:8px}.card h3{font-size:18px}.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.mini{min-height:0;padding:4px 2px;border:0;background:none;color:inherit;text-align:center;border-radius:8px;font-weight:400}.mini svg{overflow:visible}.mini:hover{background:var(--track)}.mini b{display:block;font:700 22px/1.15 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}.mini span{display:block;font-size:13px;line-height:1.3}
+.card p{font-size:14px;line-height:1.4;margin-top:3px}
+
+/* player */
+.player{--w:min(100vw - 32px,1500px);width:var(--w);margin:18px 0 0 calc((100% - var(--w))/2);background:var(--bg)}
+.top{border-top:2px solid var(--ink);padding:8px 0;gap:6px 12px}.top b{font:700 20px/1.2 "Inter Tight",Inter,sans-serif;margin-right:auto}.top label{font-size:14px;display:inline-flex;gap:7px;align-items:center}.top #case{max-width:270px}
+.sides{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);--g:clamp(12px,2.2vw,32px);column-gap:var(--g)}
+.side{container-type:inline-size;position:relative}.side+.side::before{content:"";position:absolute;inset:0 auto 0 calc(var(--g)/-2);border-left:1px solid var(--line)}
+.cells{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4px 16px;grid-template-areas:"head head" "ring ring" "score loss"}
+.head{grid-area:head;display:grid;grid-template-columns:minmax(0,1fr) 152px;gap:3px 12px}.ring{grid-area:ring}.score{grid-area:score}.loss{grid-area:loss}
+.head h3{font-size:clamp(17px,1.7vw,23px)}.head .note,.now{font-size:13px;line-height:1.35;color:var(--soft)}.head .note{min-height:2.7em}.now{grid-column:1/-1;min-height:2.7em}.now b{color:var(--ink)}
+.pin{text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}.pin span{display:block;font-size:13px;font-weight:600}.pin b{display:block;font:700 17px/1.2 "Inter Tight",Inter,sans-serif;white-space:nowrap;min-height:1.2em}.pin i{display:block;font-style:normal;font-size:13px;color:var(--soft);min-height:1.2em}
+.stat{grid-column:1/-1;display:flex;gap:0 20px;font-variant-numeric:tabular-nums}.stat span{display:block;font-size:13px;line-height:1.3;color:var(--soft)}.stat b{display:block;font:700 23px/1.1 "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.ring svg{height:clamp(230px,36vh,330px)}
+.result{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 9px;line-height:1.25}.result b{font:700 31px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}.result span{font-size:14px}.result small{flex-basis:100%;font-size:13px;color:var(--soft);min-height:2.6em}
+.score{font-size:13px;line-height:1.35;height:247px;overflow:hidden}.score h4{font:600 13px/1.35 Inter,sans-serif;margin:0 0 3px}.score h4+*~h4{margin-top:7px}
+.try{position:relative;display:flex;justify-content:space-between;gap:4px;padding:1px 5px;margin-bottom:2px;background:var(--track);font-variant-numeric:tabular-nums;white-space:nowrap}.try i{position:absolute;inset:0 auto 0 0;background:var(--spine);opacity:.45}.try.on{font-weight:600}.try.on i{background:var(--violet);opacity:.42}.try span{position:relative}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}.score svg{height:170px}
+.loss{font-size:13px;line-height:1.35}.loss svg{height:196px}.loss p{min-height:2.7em;color:var(--soft)}.loss p b{color:var(--ink)}
+.controls{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:8px 0}.slide{display:flex;align-items:center;gap:10px;flex:1 1 240px}.slide input{flex:1;height:44px;margin:0;accent-color:var(--ink)}
+#clock{font-variant-numeric:tabular-nums;font-size:14px;min-width:96px}#play{min-width:78px}.key{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:14px;max-width:none;margin-top:8px}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:2px}
+label.tick{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;margin-left:auto}label.tick input{width:20px;height:20px;accent-color:var(--ink)}
+@container (min-width:520px){.cells{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"head head" "ring score" "ring loss"}.ring svg{height:auto;aspect-ratio:1.1}.now,.head .note{min-height:1.35em}}
+@container (max-width:320px){.cells{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "ring" "score" "loss";gap:8px}.head{grid-template-columns:minmax(0,1fr)}.pin{text-align:left}.ring svg{height:auto;aspect-ratio:1}.stat{display:grid;grid-template-columns:1fr auto;gap:0 6px}.stat div:nth-child(2){order:3}.stat b{font-size:19px}.head .note{min-height:4.05em}.now{min-height:6.75em}.pin b{font-size:16px}.result span{flex-basis:100%}.result small{min-height:6.75em}.score{height:296px}.loss p{min-height:4.05em}}
+@media(max-width:700px){.sides.many{overflow-x:auto;grid-auto-columns:max(150px,46%)}.controls button{flex:1 1 auto;padding:0 8px}.slide{order:2;flex-basis:100%}.top b,.top label{flex-basis:100%}.top select,.top #case{flex:1;max-width:none}.top .row{flex:1}.top .row button{flex:1}}
+.player.full{position:fixed;inset:0;z-index:9;margin:0;width:100vw;height:100dvh;padding:4px 16px;overflow:auto;display:flex;flex-direction:column}.full .sides{flex:1 0 auto}.full :is(.key,.chips,.top b){display:none}.full .controls{padding:4px 0}
+@media(min-width:1000px) and (min-height:501px){.full .sides{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}.full .side,.full .cells{height:100%}.full .cells{grid-template-rows:auto minmax(0,1fr) auto}.full .ring{display:flex;flex-direction:column;min-height:0}.full .ring svg{flex:1;height:0;min-height:0;aspect-ratio:auto}.full .top{padding:3px 0;flex-wrap:nowrap}.full .note{display:none}.full .stat{margin-top:-20px}.full .now{min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.full .result small{min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.full .score{height:230px}.full .score svg{height:150px}.full .loss svg{height:192px}@container (min-width:520px){.full .cells{grid-template-rows:auto auto minmax(0,1fr)}}}
+@media(max-height:500px) and (orientation:landscape){.player.full{padding:2px 8px}.full :is(.top,.chips,.score,.note,.now,.loss p,.result small){display:none}.full .controls{flex-wrap:nowrap;padding:2px 0}.full .sides{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}.full .side,.full .cells{height:100%}.full .cells{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "ring" "loss";grid-template-rows:auto minmax(0,1fr) 92px;gap:2px}.full .head{grid-template-columns:minmax(0,1fr) auto}.full .head h3{font-size:15px}.full .pin{text-align:right}.full .pin b{font-size:13px}.full .pin i{display:none}.full .stat{justify-content:flex-start;gap:0 12px}.full .stat b{font-size:15px}.full .stat span{font-size:13px;display:inline}.full .stat div:nth-child(2){order:0}.full .stat div:nth-child(3){display:none}.full .stat{display:flex}.full .stat div{display:flex;gap:4px;align-items:baseline}.full .ring{display:flex;gap:6px;min-height:0}.full .ring svg{flex:1;height:100%;aspect-ratio:auto}.full .result{flex:0 0 74px;display:block}.full .result b{font-size:20px;display:block}.full .result span{font-size:13px}.full .loss svg{height:92px}}
+
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 0 7px 12px;border-top:1px solid var(--line);vertical-align:top;white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0;font-weight:600}thead th{border:0;font-weight:600;vertical-align:bottom;white-space:normal;line-height:1.3}tr.hit td{background:var(--mark)}tr.all td{border-top:2px solid var(--ink)}td .bad{font-weight:700}
+.scroll{overflow-x:auto}#ledgers{display:grid;gap:26px;margin-top:16px}#ledgers table{font-size:14px;min-width:680px}#families{min-width:760px;margin-top:16px}
+@media(max-width:600px){table,#ledgers table{font-size:13px}.scroll :is(th,td):first-child{position:sticky;left:0;background:var(--bg);white-space:normal;width:34vw;min-width:34vw}.pale .scroll :is(th,td):first-child{background:var(--pale)}.scroll tr.hit td:first-child{background:var(--mark)}}
+.two{display:grid;gap:22px 56px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:20px}.two>div{display:grid;gap:10px;align-content:start}ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:72ch}
+</style></head><body>
+<section class="band">
+<div class="intro"><h1>Tuned fixed is fastest. Frequency only fails least.</h1>
+<p>Three ways to fit the same 320 simulated cases, 160 new shapes with two noise draws each. Every run may use 0.927 s, five links and 25 readings. <b>At least one method failed on 13 cases, and 10 of those are concave stars.</b> The gaps in failures are small and could be chance. The gaps in runtime held on this computer.</p></div>
+<div class="over" id="over"></div>
+<p class="small soft" id="tip" aria-live="polite">One dot is one case. Red failed. Select a dot to open that case in the player.</p>
+</section>
+
+<section class="band pale" id="failures">
+<h2>Every case where a method failed</h2>
+<p style="margin-top:10px">A run fails with a shape loss of 25% or more, or a permittivity more than 20% off. Shape loss is the part of the combined area that only one of the two outlines covers. Lower is better. Select an outline to play that case.</p>
+<div class="row" id="only" role="group" aria-label="Show failures of" style="margin-top:16px"></div>
+<div class="cards" id="cards"></div>
+</section>
+
+<section class="band" id="watch">
+<h2>Play any of the 320 cases</h2>
+<div class="player" id="player">
+<div class="row top"><b id="what"></b><label>List <select id="filter"></select></label><label>Case <select id="case"></select></label><span class="row"><button id="less" aria-label="Previous case in the list">Previous case</button><button id="more" aria-label="Next case in the list">Next case</button></span><label>Show <select id="views"></select></label></div>
+<div class="sides" id="sides"></div>
+<div class="row controls"><button id="play">Play</button><button id="prev" aria-label="Previous update">Back</button><button id="next" aria-label="Next update">Next</button><span class="slide"><input type="range" id="scrub" min="0" step="0.01" value="0" aria-label="Position on the clock"><span id="clock"></span></span><button id="full">Full screen</button></div>
+<div class="row chips"><span class="row" id="chips" role="group" aria-label="Jump to"></span><label class="tick"><input type="checkbox" id="hold"> Stop at every update</label></div>
+<p class="key" id="key"></p>
+</div>
+<h3 style="margin-top:34px">Every saved update of this case</h3>
+<p class="small soft" style="margin-top:6px">Seconds. “Fit” is all online time that was not spent choosing. Accepted steps include the six of the warm-up. The marked row is the one on screen.</p>
+<div id="ledgers"></div>
+</section>
+
+<section class="band pale">
+<h2>Why they fail</h2>
+<div class="two">
+<div><h3>It starts with a poor first outline</h3><p><span data-v="early"></span> of the <span data-v="fails"></span> failed runs were at 25% shape loss or worse after the first fit, at 0.4 GHz. That is a warning, not a verdict: <span data-v="rescued"></span> of the <span data-v="passes"></span> runs that passed started as badly, and later frequencies repaired them.</p></div>
+<div><h3>The third frequency usually makes it worse</h3><p>Shape loss rose in that fit in <span data-v="third"></span> of the <span data-v="fails"></span>. This is where it shows, not proof of the cause. <span data-v="crossed"></span> ended with outlines that cross themselves, so the last good outline was returned.</p></div>
+<div><h3>Time was not the reason</h3><p>No failed run hit the time limit. The slowest took <span data-v="slow"></span>. <span data-v="cuts"></span> other runs did hit it, and all of them passed.</p></div>
+<div><h3>The loss warns of most failures, not all</h3><p><span data-v="warned"></span> of the <span data-v="fails"></span> returned a fit with a loss above 20, where noise alone gives about 1. So did <span data-v="alarm"></span> of the <span data-v="passes"></span> that passed. But two failures of the joint method returned fits with a loss of <span data-v="quiet"></span>. <span data-v="material"></span> failures also have the wrong material.</p></div>
+</div>
+<h3 style="margin-top:36px">By kind of shape</h3>
+<div class="scroll"><table id="families"></table></div>
+</section>
+
+<section class="band">
+<h2>What this supports</h2>
+<div class="two">
+<div><h3>You can say</h3><ul>
+<li>Tuned fixed is the fastest on this computer. Choosing frequencies costs 12 ms more per case, and the joint method 29 ms more.</li>
+<li>Frequency only had the fewest failures and the lowest mean shape loss in these 320 cases. It added no failure that tuned fixed did not have.</li>
+<li>The repaired joint method recovered six of the nine cases that tuned fixed failed, and failed four others.</li></ul></div>
+<div><h3>You cannot say yet</h3><ul>
+<li>That frequency only is better. Its mean shape loss is 0.50 points lower than fixed, with a 95% interval from −0.002 to 1.16, so it includes zero.</li>
+<li>That the joint method beats fixed. Its mean shape loss is 0.10 points higher, with a 97.5% interval for the change from −0.83 to 1.04.</li>
+<li>Which is faster on hardware. Taking readings is not in the runtime. Fixed asks each link once, 5 requests. The other two ask twice, 10 requests.</li>
+<li>Anything about measured data. All readings are simulated.</li></ul></div>
+</div>
+</section>
+
+<section class="band pale">
+<h2>How the runs were made</h2>
+<div class="two">
+<div><h3>The three methods</h3><ul>
+<li><b>Tuned fixed:</b> transmitters at 0°, 72°, 144°, 216° and 288°, each receiver 120° ahead. 0.4, 0.6, 0.8, 1.0 and 1.2 GHz. Nothing is chosen.</li>
+<li><b>Frequency only:</b> the same links. After the fit at 0.6 GHz it picks the last three frequencies, one from each of 0.7 or 0.8, 0.9 or 1.0, and 1.1 or 1.2 GHz.</li>
+<li><b>Repaired joint:</b> four fixed links are read first. Their readings move link 5 before the warm-up. It also picks the last three frequencies, and when to add outline detail.</li>
+<li>All start from one circle of 65 mm radius in the centre, with contrast 2. The true contrast is 4. The warm-up at 0.4 GHz uses the modal Müller solver with the slider. Later fits use the nodal boundary solver.</li></ul></div>
+<div><h3>How to read the panels</h3><ul>
+<li><b>Loss</b> is how far the predictions are from the readings, per value. Lower is better, and noise alone gives about 1. It can rise when a new frequency adds readings. The loss after the warm-up is the one that the next fit saved when it began.</li>
+<li><b>Score of the new link</b> runs from 0 to 1: the share of the uncertainty that matters for the first readings which the new link should remove. Higher is better. The run scored two places, the fixed one and one moved by at most 12° at each end.</li>
+<li><b>Score of a frequency</b> is the information it should add. Higher is better.</li>
+<li><b>Times</b> are the clock times that the runs saved. Accepted steps inside a fit have no saved clock time, so only their number is shown.</li></ul></div>
+</div>
+</section>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const M={fixed:['Tuned fixed','Five links and five frequencies set in advance.','Nothing is chosen.'],joint:['Repaired joint','Chooses link 5, the last three frequencies and when to add detail.','Chooses link 5, three frequencies, detail.'],freq:['Frequency only','Fixed links. Chooses the last three frequencies.','Chooses three frequencies.']},KEYS=Object.keys(M);
+const KIND={concave_star:'Concave star',fine_lobes:'Fine lobes',narrow_notch:'Narrow notch',smooth:'Smooth'};
+const pct=(v,n=1)=>(100*v).toFixed(n)+'%',sec=v=>v.toFixed(3)+' s',deg=a=>Math.round(a)%360+'°',ghz=v=>(v/10).toFixed(1),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,num=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2),to=l=>deg(l[0])+' → '+deg(l[1]);
+const INTRO=6,RUN=24,LENGTH=INTRO+RUN,LIMIT=D.limit,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---- cases ---- */
+const ALL=D.cases.flatMap(c=>c.draws.map((d,i)=>({n:c.n,draw:i,family:c.family,truth:c.truth,runs:d,name:`${KIND[c.family]} ${c.n}, draw ${i}`,failed:KEYS.filter(k=>d[k].fail)})));
+const fits=r=>r.steps.filter(s=>s.w==='fit'),poor=s=>s.E===null||s.E>=.25;
+for(const c of ALL)for(const k of KEYS){const r=c.runs[k],f=fits(r);r.back_to=f[(r.back||f.length)-1];r.steps.push({w:'end',t:r.sec,its:f.at(-1).its,links:5,c:r.back_to.c,E:r.back_to.E,k:r.back_to.k})}
+const FILTER={all:['All 320 cases',()=>true],any:['Any method failed',c=>c.failed.length],...Object.fromEntries(KEYS.map(k=>[k,[M[k][0]+' failed',c=>c.failed.includes(k)]])),three:['All three failed',c=>c.failed.length===3]};
+const pick=f=>ALL.filter(FILTER[f][1]);
+/* the saved fit at which a failed run went wrong, in the order of its clock */
+function culprit(r){const f=fits(r);let i=f.length-1;while(i>0&&poor(f[i-1]))i--;return f[i]}
+function why(r){const f=fits(r),s=culprit(r),a=[];a.push(s===f[0]?`25% or worse from the first fit, at ${ghz(r.ghz[0])} GHz`:`rose past 25% in the fit up to ${ghz(r.ghz[s.j-1])} GHz`);if(r.back)a.push(`later outlines cross themselves, so the one up to ${ghz(r.ghz[r.back-1])} GHz was returned`);if(r.mat>.2)a.push(`contrast ${r.back_to.k.toFixed(1)} instead of 4`);a.push(`final loss ${num(r.back_to.loss)}${r.back_to.loss<5?', close to noise':''}`);return a.join('; ')+'.'}
+
+/* ---- outlines, in mm ---- */
+const memo=new Map();
+function points(c){let z=memo.get(c);if(z)return z;const n=c.length/2,K=(n-1)/2,N=360;z=[];for(let i=0;i<N;i++){const s=2*Math.PI*i/N;let x=0,y=0;for(let k=0;k<n;k++){const a=c[2*k],b=c[2*k+1],u=Math.cos((k-K)*s),v=Math.sin((k-K)*s);x+=a*u-b*v;y+=a*v+b*u}z.push([x/100,y/100])}memo.set(c,z);return z}
+const truth=c=>{let z=memo.get(c.truth);if(!z){z=[];for(let i=0;i<c.truth.length;i+=2)z.push([c.truth[i]/10,c.truth[i+1]/10]);memo.set(c.truth,z)}return z};
+const path=(z,f)=>'M'+z.map(p=>{const [x,y]=f(p);return x.toFixed(1)+' '+y.toFixed(1)}).join('L')+'Z';
+function overlay(t,c,f,w=2.5){const a=path(t,f),q=c&&path(points(c),f);return(q?`<path d="${a}${q}" fill="var(--wrong)" fill-rule="evenodd"/><path class="fit" d="${q}" fill="none" stroke="var(--amber)" stroke-width="${w}" stroke-linejoin="round"/>`:'')+`<path class="true" d="${a}" fill="none" stroke="var(--ink)" stroke-width="${w*.68}" stroke-dasharray="5 4"/>`}
+
+/* ---- overview ---- */
+$('over').innerHTML=KEYS.map(k=>{const r=ALL.map(c=>c.runs[k]);return`<div><h3>${M[k][0]}</h3><p class="what">${M[k][1]}</p><div class="nums"><div><b class="bad">${r.filter(x=>x.fail).length} of 320</b><span>failed</span></div><div><b>${sec(mean(r.map(x=>x.sec)))}</b><span>mean runtime</span></div><div><b>${pct(mean(r.map(x=>x.E)))}</b><span>mean shape loss</span></div></div><svg data-k="${k}" role="img" aria-label="Runtime against shape loss of the 320 cases, ${M[k][0]}"></svg></div>`}).join('');
+const spots={};
+function scatter(svg){const k=svg.dataset.k,W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const l=46,b=H-36,f=t=>l+(W-l-10)*t/.95,lo=Math.log10(.003),g=v=>8+(b-8)*Math.log10(Math.max(v,.003))/lo,at=spots[k]=ALL.map(c=>({c,x:f(c.runs[k].sec),y:g(c.runs[k].E),fail:c.runs[k].fail}));const m=mean(ALL.map(c=>c.runs[k].sec));
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=`<rect x="${l}" y="8" width="${f(LIMIT)-l}" height="${g(.25)-8}" fill="var(--wrong)" opacity=".28"/>`+[.01,.1,1].map(v=>`<path d="M${l} ${g(v)}H${f(LIMIT)}" stroke="var(--line)"/><text class="s" x="${l-5}" y="${g(v)+4}" text-anchor="end">${100*v}%</text>`).join('')+`<path d="M${l} ${g(.25)}H${f(LIMIT)}" stroke="var(--bad)" stroke-dasharray="4 4"/><text class="s" x="${l-5}" y="${g(.25)+4}" text-anchor="end">25%</text>`+[0,.2,.4,.6,.8].map(t=>`<text class="s" x="${f(t)}" y="${b+17}" text-anchor="middle">${t||0}</text>`).join('')+`<path d="M${l} ${b}H${f(LIMIT)}" stroke="var(--spine)"/><path d="M${f(LIMIT)} 8V${b}" stroke="var(--bad)" stroke-width="1.5"/><text x="${f(LIMIT)-4}" y="${b-6}" text-anchor="end" class="halo" style="fill:var(--bad)">limit</text><text class="s" x="${l}" y="${H-3}">runtime, s</text><text x="${W-10}" y="${H-3}" text-anchor="end" class="s">vertical: shape loss</text>`
+ +at.filter(d=>!d.fail).map(d=>`<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="3" fill="var(--dot)" opacity=".5"/>`).join('')+`<path d="M${f(m)} ${g(.25)+2}V${b}" stroke="var(--ink)" stroke-width="1.5"/><text class="b halo" x="${f(m)+5}" y="${b-6}">mean ${m.toFixed(3)}</text>`+at.filter(d=>d.fail).map(d=>`<circle class="failed" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="6" fill="var(--bad)" stroke="var(--bg)" stroke-width="1.5"/>`).join('')}
+const near=(svg,e)=>{const q=svg.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top,d=s=>Math.hypot(s.x-x,s.y-y)-(s.fail?6:0),s=spots[svg.dataset.k].reduce((a,b)=>d(b)<d(a)?b:a);return d(s)<22?s:null};
+for(const svg of document.querySelectorAll('#over svg')){svg.onpointermove=e=>{const s=near(svg,e),k=svg.dataset.k;if(s)$('tip').textContent=`${s.c.name}: ${M[k][0]}, shape loss ${pct(s.c.runs[k].E)}, runtime ${sec(s.c.runs[k].sec)}${s.fail?', failed':''}. Select to play.`};svg.onclick=e=>{const s=near(svg,e);if(s)show(s.c)}}
+
+/* ---- failures ---- */
+const size=z=>{const x=z.map(p=>p[0]),y=z.map(p=>p[1]),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y);return[(a+b)/2,(c+d)/2,Math.max(b-a,d-c)/2]};
+function mini(c,k){const r=c.runs[k],[x,y,s]=size(truth(c)),R=1.3*s;return`<button class="mini" data-i="${ALL.indexOf(c)}" data-k="${k}" aria-label="${c.name}, ${M[k][0]}, open in the player"><svg viewBox="${x-R} ${-y-R} ${2*R} ${2*R}" aria-hidden="true">${overlay(truth(c),r.back_to.c,([x,y])=>[x,-y],3)}</svg><b class="${r.fail?'bad':'good'}">${pct(r.E)}</b><span>${M[k][0]}</span><span class="${r.fail?'bad':'soft'}">${r.fail?'failed':'passed'}, ${sec(r.sec)}</span></button>`}
+function cards(f){$('only').innerHTML=['any',...KEYS,'three'].map(k=>`<button data-f="${k}" aria-pressed="${k===f}">${FILTER[k][0]} (${pick(k).length})</button>`).join('');
+ $('cards').innerHTML=pick(f).sort((a,b)=>a.family.localeCompare(b.family)||a.n-b.n||a.draw-b.draw).map(c=>`<div class="card"><h3>${c.name}</h3><div class="minis">${KEYS.map(k=>mini(c,k)).join('')}</div>${c.failed.map(k=>`<p><b>${M[k][0]}:</b> ${why(c.runs[k])}</p>`).join('')}</div>`).join('')}
+$('only').onclick=e=>{if(e.target.dataset.f)cards(e.target.dataset.f)};
+$('cards').onclick=e=>{const b=e.target.closest('.mini');if(b){if($('filter').value==='all'||!pick($('filter').value).includes(ALL[b.dataset.i]))$('filter').value='any';show(ALL[b.dataset.i],b.dataset.k)}};
+
+/* ---- player ---- */
+const VIEWS=[['fixed','joint','freq'],['fixed','joint'],['fixed','freq'],['joint','freq']];
+let now=ALL[0],view=innerWidth<700?VIEWS[1]:VIEWS[0],p=0,playing=false,runs=[],events=[],idx=[],box=[],T=1;
+const at=t=>INTRO+RUN*t/T;
+const words=(q,r)=>({start:'Start: a circle',place:'Choose link 5',warm:`Warm-up at ${ghz(r.ghz[0])} GHz`,freq:'Choose frequencies 3 to 5',fit:q.j>1?`Fit at ${ghz(r.ghz[0])} to ${ghz(r.ghz[q.j-1])} GHz`:`Fit at ${ghz(r.ghz[0])} GHz`,end:'Returned'})[q.w];
+function build(){$('sides').className='sides'+(view.length>2?' many':'');$('sides').innerHTML=view.map(k=>`<section class="side" aria-label="${M[k][0]}"><div class="cells"><div class="head"><div><h3>${M[k][0]}</h3><p class="note">${M[k][2]}</p></div><div class="pin"><span>Score of the new link</span><b data-e="pair"></b><i data-e="value"></i></div><div class="stat"><div><span>Runtime</span><b data-e="time"></b></div><div><span>Accepted steps</span><b data-e="its"></b></div><div><span>Links</span><b data-e="links"></b></div></div><p class="now" data-e="now"></p></div>
+<div class="ring"><svg data-e="ring" role="img" aria-label="Sensor ring with the true outline, dashed, and the fitted outline"></svg><p class="result"><b data-e="E"></b><span data-e="what"></span><small data-e="more"></small></p></div>
+<div class="score" data-e="score"></div><div class="loss"><p><b>Loss</b>: gap to the readings. Lower is better, noise gives 1.</p><svg data-e="loss" role="img" aria-label="Loss at each saved update against runtime"></svg></div></div></section>`).join('');
+ box=[...$('sides').children].map(e=>Object.fromEntries([...e.querySelectorAll('[data-e]')].map(x=>[x.dataset.e,x])));
+ $('views').value=VIEWS.indexOf(view)}
+function open(c,to){now=c;runs=view.map(k=>c.runs[k]);T=Math.max(...KEYS.map(k=>c.runs[k].sec));
+ events=[0,...new Set(runs.flatMap(r=>r.steps.map(s=>s.t)).sort((a,b)=>a-b).map(at))];if(events.at(-1)<LENGTH-1e-6)events.push(LENGTH);
+ $('what').textContent=c.name;list();
+ const marks=[['Who hears whom',0],['Start',INTRO]];view.forEach((k,i)=>{const s=runs[i].steps.find(s=>s.w==='place');if(s)marks.push(['Link 5 chosen',at(s.t)])});view.forEach((k,i)=>{if(runs[i].fail)marks.push([`${M[k][0]} goes wrong`,at(culprit(runs[i]).t)])});marks.push(['Result',LENGTH]);
+ $('chips').innerHTML=marks.map(([n,t])=>`<button data-p="${t}">${n}</button>`).join('');
+ let R=65;for(const [x,y] of truth(c))R=Math.max(R,Math.hypot(x,y));for(const k of KEYS)for(const s of c.runs[k].steps)if(s.c)for(const [x,y] of points(s.c))R=Math.max(R,Math.hypot(x,y));reach=Math.min(R,170);
+ ledgers();idx=runs.map(()=>-2);go(to??0)}
+let reach=65;
+function list(){const a=pick($('filter').value);$('case').innerHTML=a.map(c=>`<option value="${ALL.indexOf(c)}">${c.name}${c.failed.length?' · failed: '+c.failed.map(k=>M[k][0]).join(', '):''}</option>`).join('');$('case').value=ALL.indexOf(now);const j=a.indexOf(now);$('less').disabled=j<=0;$('more').disabled=j<0||j>=a.length-1}
+function show(c,k){play(false);if(k&&!view.includes(k)){view=VIEWS[0];build()}if(!pick($('filter').value).includes(c))$('filter').value='all';open(c,LENGTH);$('player').scrollIntoView({behavior:CALM?'auto':'smooth'})}
+
+const polar=(a,r,o)=>[o+r*Math.cos(a*Math.PI/180),o-r*Math.sin(a*Math.PI/180)],look=(r,k)=>{while(k>=0&&!r.steps[k].c)k--;return k<0?null:r.steps[k]};
+function ring(r,i,lit){const svg=box[i].ring,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const S=Math.min(W,H),m=Math.max(8,Math.min(13,S/28)),R=S/2-2.15*m-1,o=S/2,k=(R-1.1*m)/reach,f=([x,y])=>[o+k*x,o-k*y],q=look(r,idx[i]),t=truth(now),mid=f([mean(t.map(v=>v[0])),mean(t.map(v=>v[1]))]),n=idx[i]<0?r.steps[0].links:r.steps[idx[i]].links;
+ let s=`<circle cx="${o}" cy="${o}" r="${R}" fill="none" stroke="var(--spine)" stroke-width="1.5"/>`;const shown=r.links.slice(0,n),hot=idx[i]>=0&&r.steps[idx[i]].w==='place'?4:lit;
+ shown.map((v,j)=>[v,j]).sort((u,v)=>(u[1]===hot)-(v[1]===hot)).forEach(([[a,b],j])=>{const on=j===hot;s+=`<path d="M${polar(a,R-m,o)}L${mid}L${polar(b,R-m,o)}" fill="none" stroke="${on?'var(--violet)':'var(--line)'}" stroke-width="${on?3:1.5}" stroke-linejoin="round"/>`});
+ s+=`<path d="${path(t,f)}" fill="var(--bg)"/>`+overlay(t,q&&q.c,f,S>240?3:2.2);
+ shown.forEach(([t,x],j)=>{const w=j===hot?'var(--ink)':'var(--bg)',a=polar(t,R+m*.95,o),b=polar(x,R-m*.95,o),z=m*.88,d=m<10?11:13,T=(x,y)=>`<text x="${x}" y="${y+d*.36}" text-anchor="middle" style="font-size:${d}px;fill:#0b0b0b;font-weight:600">${j+1}</text>`;s+=`<g stroke="${w}" stroke-width="1.6"><circle cx="${a[0]}" cy="${a[1]}" r="${m}" fill="var(--tx)"/><rect x="${b[0]-z}" y="${b[1]-z}" width="${2*z}" height="${2*z}" rx="2" fill="var(--rx)"/></g>${T(...a)}${T(...b)}`});
+ const L=50*k,x=W-(W-S)/2-4;svg.setAttribute('viewBox',`${(S-W)/2} ${(S-H)/2} ${W} ${H}`);const e=S+(W-S)/2-3,y=S+(H-S)/2-5;svg.innerHTML=s+`<path class="bar" d="M${e} ${y}h${-L}M${e} ${y-4}v8M${e-L} ${y-4}v8" stroke="var(--ink)" stroke-width="1.5"/><text class="halo" x="${e}" y="${y-8}" text-anchor="end">50 mm</text>`;box[i].zoom=k/(R/D.ring)}
+
+const bar=(t,v,w,on)=>`<div class="try${on?' on':''}"><i style="width:${100*w}%"></i><span>${t}</span><span>${v}</span></div>`;
+function score(r,i){const k=idx[i],done=r.steps.slice(0,k+1),pl=done.find(s=>s.w==='place'),will=r.steps.some(s=>s.w==='place'),fr=done.find(s=>s.w==='freq'),wf=r.steps.some(s=>s.w==='freq');
+ box[i].pair.textContent=pl?`Link 5: ${to(r.links[4])}`:will?'Link 5: not yet':'No new link';box[i].value.textContent=pl?`score ${pl.scores[pl.pick].toFixed(3)}`:will?'no score yet':'no score, places fixed';
+ if(k<0){const n=r.steps[0].links,tx=r.links.map(l=>l[0]),rx=[48,120,192,264,336],c=27,l=50,A=[0,72,144,216,288];let s='';A.forEach((a,x)=>{rx.forEach((b,y)=>{const j=r.links.slice(0,n).findIndex(v=>v[0]===a&&v[1]===b);s+=`<rect x="${l+x*c}" y="${(4-y)*c}" width="${c-3}" height="${c-3}" fill="${j<0?'var(--track)':'var(--dot)'}"/>${j<0?'':`<text x="${l+x*c+c/2-1.5}" y="${(4-y)*c+17}" text-anchor="middle" style="fill:var(--bg);font-weight:600">${j+1}</text>`}`});s+=`<text class="s" x="${l+x*c+c/2-1.5}" y="${5*c+12}" text-anchor="middle" style="font-size:11px">${a}°</text>`});rx.forEach((b,y)=>{s+=`<text class="s" x="${l-5}" y="${(4-y)*c+17}" text-anchor="end" style="font-size:12px">${b}°</text>`});
+  box[i].score.innerHTML=`<h4>Who hears whom</h4><svg viewBox="0 0 188 165" role="img" aria-label="Sensor grid. Columns are transmitters, rows are receivers.">${s}<text class="s" transform="translate(11 67) rotate(-90)" text-anchor="middle">receiver</text><text class="s" x="${l+2.5*c}" y="162" text-anchor="middle">transmitter</text></svg><p>Each receiver is 120° ahead of its transmitter.${will?' Link 5 is not placed yet.':''}</p>`;return}
+ let h='<h4>Places for the new link</h4>';
+ if(pl)h+=[1,0].map(j=>bar(to(pl.places[j]),pl.scores[j].toFixed(3),pl.scores[j],j===pl.pick)).join('')+'<p class="soft">Lower bar: fixed place. Links 1–4: taken, not available. Other places: not scored.</p>';
+ else h+=will?'<p class="soft">No score yet. Links 1–4: taken, not available.</p>':'<p class="soft">No score: places fixed in advance. Links 1–5: taken, not available.</p>';
+ h+='<h4>New frequencies, GHz</h4>';
+ if(fr){const top=Math.max(...fr.gains.flat());h+=fr.gains.map((g,j)=>`<div class="pairs">${g.map((v,q)=>bar(ghz(7+2*j+q),v.toFixed(1),v/top,7+2*j+q===fr.got[j])).join('')}</div>`).join('')}
+ else h+=`<p class="soft">${wf?'No score yet. Chosen after the fit at 0.6.':'No score: 0.8, 1.0 and 1.2 were fixed in advance.'}</p>`;
+ box[i].score.innerHTML=h}
+
+function loss(r,i){const svg=box[i].loss,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const l=48,b=H-32,t0=9,f=t=>l+(W-l-8)*t/LIMIT,lo=-1,hi=3.6,g=v=>t0+(b-t0)*(hi-Math.log10(Math.max(v,.1)))/(hi-lo),k=idx[i],done=r.steps.slice(0,k+1),pts=done.filter(s=>s.loss!==undefined),clock=done.length?done.at(-1).t:0;
+ let s=(H>130?[.1,1,10,100,1000]:[1,100]).map(v=>`<path d="M${l} ${g(v)}H${W-8}" stroke="${v===1?'var(--ink)':'var(--line)'}" ${v===1?'stroke-dasharray="4 4"':''}/><text class="s" x="${l-5}" y="${g(v)+4}" text-anchor="end">${v}</text>`).join('')+`<text class="b" transform="translate(15 ${(t0+b)/2}) rotate(-90)" text-anchor="middle">Loss</text>`+[0,.4,.8].map(t=>`<text class="s" x="${f(t)}" y="${H-3}" text-anchor="middle">${t||0}${t?' s':''}</text>`).join('')+`<path d="M${f(LIMIT)} ${t0}V${b+11}" stroke="var(--bad)" stroke-width="1.5"/><rect x="${l}" y="${b+4}" width="${f(LIMIT)-l}" height="8" fill="var(--track)"/><rect x="${l}" y="${b+4}" width="${f(clock)-l}" height="8" fill="var(--amber)"/>`+r.busy.filter(v=>v[0]<clock).map(([a,d])=>`<rect class="busy" x="${f(a)}" y="${b+4}" width="${Math.max(1.5,f(a+d)-f(a))}" height="8" fill="var(--violet)"/>`).join('');
+ const ended=done.at(-1)?.w==='end',e=ended?r.back_to:pts.at(-1);/* at the end, mark the fit that was returned */
+ s+=`<path d="M${pts.map(q=>f(q.t)+' '+g(q.loss)).join('L')||'0 0'}" fill="none" stroke="var(--dot)" stroke-opacity=".45" stroke-width="2"/>`+pts.map((q,j)=>{const x=f(q.t),y=g(q.loss),z=q===e?5.5:3.5;return q.loss<.1?`<path class="dot" d="M${x-z} ${y-z-2}h${2*z}l${-z} ${z+4}z" fill="var(--dot)"/>`:`<circle class="dot" cx="${x}" cy="${y}" r="${z}" fill="var(--dot)"/>`}).join('');
+ if(e){const right=f(e.t)<l+(ended&&r.back?110:52);s+=`<text class="b halo last" x="${right?Math.min(f(e.t)+9,ended&&r.back?W-94:W):f(e.t)-8}" y="${Math.max(14,g(e.loss)-9)}" ${right?'':'text-anchor="end"'}>${ended&&r.back?'returned ':''}${num(e.loss)}</text>`}
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s+`<path class="hand" d="M0 ${t0}V${b+12}" stroke="var(--ink)" stroke-width="1.5"/>`;box[i].hand=svg.querySelector('.hand');box[i].f=f}
+
+function text(r,i){const k=idx[i],e=box[i],q=k<0?null:r.steps[k],s=look(r,k),end=q&&q.w==='end',next=q&&r.steps[k+1],n=q?q.links:r.steps[0].links;
+ e.time.textContent=sec(q?q.t:0);e.its.textContent=q?q.its:0;e.links.textContent=n;
+ e.now.innerHTML=!q?`Before the fit. ${n} links are read at ${r===now.runs.fixed?'5':'2'} frequencies.`:end?`<b>${r.cut?'Stopped by the time limit':'Finished'}.</b> ${r.back?`Returned the fit up to ${ghz(r.ghz[r.back-1])} GHz: later outlines cross.`:''}`:`<b>${words(q,r)}${q.cut?', cut off by the limit':q.flat?', ended early':''}.</b> Next: ${next.w==='end'?'return the result':words(next,r).replace(/^[A-Z]/,c=>c.toLowerCase())}.`;
+ e.E.textContent=!s?'–':s.E===null?'crossed':pct(s.E);e.E.className=end?r.fail?'bad':'good':'';e.what.textContent=!s?'no outline yet':s.E===null?'no shape loss':end?r.fail?'shape loss, failed':'shape loss, passed':'shape loss';
+ e.more.textContent=!s?'Dashed: the true outline. The fit never sees it.':s.E===null?'This outline crosses itself, so it cannot be returned.':`Contrast ${s.k.toFixed(2)}, true 4.00${end?`, ${pct(r.mat)} off`:''}.`+(end&&r.fail?` Failed on ${[r.E>=.25?'shape':'',r.mat>.2?'material':''].filter(Boolean).join(' and ')}.`:'')}
+
+function side(i,force){const r=runs[i],t=(p-INTRO)/RUN*T,k=p<INTRO-1e-6?-1:p>=LENGTH-1e-6?r.steps.length-1:r.steps.findLastIndex(q=>q.t<=t+1e-7),lit=k<0&&!CALM?Math.floor(p/INTRO*r.steps[0].links):-1;
+ if(force||k!==idx[i]||lit!==box[i].lit){const moved=force||k!==idx[i];idx[i]=k;box[i].lit=lit;ring(r,i,lit);if(moved){score(r,i);loss(r,i);text(r,i);[...$('ledgers').children][i]?.querySelectorAll('tr[data-k]').forEach(e=>e.classList.toggle('hit',+e.dataset.k===k))}}
+ box[i].hand?.setAttribute('transform',`translate(${box[i].f(Math.min(r.sec,Math.max(0,t)))} 0)`)}
+function go(x,force){p=Math.max(0,Math.min(LENGTH,x));runs.forEach((_,i)=>side(i,force));$('scrub').value=p;$('clock').textContent=p<INTRO?'before the fit':`clock ${Math.max(0,(p-INTRO)/RUN*T).toFixed(3)} s`;const j=events.findLastIndex(v=>v<=p+1e-6);$('prev').disabled=p<=0;$('next').disabled=j>=events.length-1;const chips=[...$('chips').children],on=chips.filter(c=>+c.dataset.p<=p+1e-6).reduce((a,c)=>!a||+c.dataset.p>=+a.dataset.p?c:a,null);chips.forEach(c=>c.setAttribute('aria-pressed',c===on))}
+function play(on){playing=on;$('play').textContent=on?'Pause':'Play';if(on){if(p>=LENGTH)go(0);let was=performance.now();const tick=t=>{if(!playing)return;let x=p+Math.max(0,Math.min(.1,(t-was)/1000));was=t;if($('hold').checked){const stop=events.find(v=>v>p+1e-6);if(stop!==undefined&&x>=stop){go(stop);play(false);return}}go(x);if(p>=LENGTH)play(false);else requestAnimationFrame(tick)};requestAnimationFrame(tick)}}
+const step=d=>{play(false);const j=events.findLastIndex(v=>v<=p+1e-6);go(d>0?events[Math.min(events.length-1,j+1)]:p>events[j]+1e-6?events[j]:events[Math.max(0,j-1)])};
+
+function ledgers(){$('ledgers').innerHTML=runs.map((r,i)=>`<div><h3>${M[view[i]][0]}</h3><div class="scroll"><table><thead><tr><th>Update</th><th>Fit</th><th>Choose</th><th>Runtime so far</th><th>Accepted / tried</th><th>Accepted so far</th><th>Outline numbers</th><th>Loss before → after</th><th>Shape loss</th></tr></thead><tbody>${r.steps.map((s,k)=>{if(s.w==='start')return`<tr data-k="0"><td>${words(s,r)}</td><td></td><td></td><td>0.000</td><td></td><td>0</td><td></td><td></td><td>${pct(s.E)}</td></tr>`;if(s.w==='end')return`<tr data-k="${k}"><td>Returned</td><td>${(r.sec-r.ch).toFixed(3)}</td><td>${r.ch.toFixed(3)}</td><td>${r.sec.toFixed(3)}</td><td></td><td>${s.its}</td><td></td><td>${num(r.back_to.loss)}</td><td>${r.fail?`<span class="bad">${pct(r.E)}, failed</span>`:pct(r.E)}</td></tr>`;const d=s.t-r.steps[k-1].t,c=s.ch||0;return`<tr data-k="${k}"><td>${words(s,r)}${s.cut?', cut off':''}</td><td>${d-c<5e-4?'':(d-c).toFixed(3)}</td><td>${c?c.toFixed(3):''}</td><td>${s.t.toFixed(3)}</td><td>${s.w==='fit'?s.acc+' / '+s.tried:s.w==='warm'?s.acc:''}</td><td>${s.its}</td><td>${s.free??''}</td><td>${s.w==='fit'?num(s.before)+' → '+num(s.loss):s.w==='warm'?num(s.loss):''}</td><td>${s.c?s.E===null?'crosses itself':pct(s.E):''}</td></tr>`}).join('')}</tbody></table></div></div>`).join('')}
+
+/* ---- numbers in the text ---- */
+const RUNS=ALL.flatMap(c=>KEYS.map(k=>c.runs[k])),F=RUNS.filter(r=>r.fail),P=RUNS.filter(r=>!r.fail),first=r=>poor(fits(r)[0]);
+const V={fails:F.length,passes:P.length,early:F.filter(first).length,rescued:P.filter(first).length,third:F.filter(r=>{const f=fits(r);return(f[2].E??1)>(f[1].E??1)}).length,crossed:F.filter(r=>r.back).length,slow:sec(Math.max(...F.map(r=>r.sec))),cuts:P.filter(r=>r.cut).length,warned:F.filter(r=>r.back_to.loss>20).length,alarm:P.filter(r=>r.back_to.loss>20).length,quiet:F.filter(r=>r.back_to.loss<=20).map(r=>num(r.back_to.loss)).join(' and '),material:F.filter(r=>r.mat>.2).length};
+document.querySelectorAll('[data-v]').forEach(e=>{if(e.dataset.v in V)e.textContent=V[e.dataset.v]});
+const cell=a=>a.map(k=>k).join('');
+$('families').innerHTML=`<thead><tr><th></th>${KEYS.map(k=>`<th>${M[k][0]}: failed</th><th>Shape loss</th><th>Runtime</th>`).join('')}</tr></thead><tbody>${[...Object.keys(KIND),null].map(f=>{const a=ALL.filter(c=>!f||c.family===f);return`<tr class="${f?'':'all'}"><td>${f?KIND[f]:'All'}</td>${KEYS.map(k=>{const r=a.map(c=>c.runs[k]),n=r.filter(x=>x.fail).length;return`<td><span class="${n?'bad':''}">${n}</span> of ${r.length}</td><td>${pct(mean(r.map(x=>x.E)))}</td><td>${sec(mean(r.map(x=>x.sec)))}</td>`}).join('')}</tr>`}).join('')}</tbody>`;
+
+/* ---- controls ---- */
+$('key').innerHTML=[['border-top:4px solid var(--amber);height:5px;vertical-align:3px','fitted outline'],['border-top:3px dashed var(--ink);height:4px;vertical-align:3px','true outline'],['background:var(--wrong)','covered by only one of them'],['background:var(--tx);border-radius:50%','transmitter'],['background:var(--rx)','receiver, same number: one link'],['background:var(--amber)','time spent fitting'],['background:var(--violet)','time spent choosing']].map(([s,t])=>`<span><i style="${s}"></i>${t}</span>`).join('')+'<span class="soft">Outlines change only at saved times. The object is drawn larger than the ring, the same on all sides. All sides share one slowed clock.</span>';
+$('filter').innerHTML=Object.entries(FILTER).map(([k,[n]])=>`<option value="${k}">${n}${k==='all'?'':` (${pick(k).length})`}</option>`).join('');$('scrub').max=LENGTH;$('views').innerHTML=['All three','Fixed and joint','Fixed and frequency','Joint and frequency'].map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('play').onclick=()=>play(!playing);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('scrub').oninput=e=>{play(false);go(+e.target.value)};
+$('chips').onclick=e=>{if(e.target.dataset.p){play(false);go(+e.target.dataset.p)}};
+$('views').onchange=e=>{play(false);const x=p;view=VIEWS[e.target.value];build();open(now,x)};
+$('filter').onchange=()=>{play(false);const a=pick($('filter').value);open(a.includes(now)?now:a[0],LENGTH)};$('case').onchange=e=>{play(false);open(ALL[e.target.value],LENGTH)};
+const hop=d=>{play(false);const a=pick($('filter').value),c=a[a.indexOf(now)+d];if(c)open(c,LENGTH)};$('less').onclick=()=>hop(-1);$('more').onclick=()=>hop(1);
+const player=$('player'),fill=on=>{player.classList.toggle('full',on);$('full').textContent=on?'Exit full screen':'Full screen';document.documentElement.style.overflow=on?'hidden':''};
+$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(player.classList.contains('full'))fill(false);else if(player.requestFullscreen)player.requestFullscreen().catch(()=>fill(true));else fill(true)};
+document.addEventListener('fullscreenchange',()=>fill(document.fullscreenElement===player));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement)fill(false);if(/SELECT|INPUT|BUTTON/.test(e.target.tagName)&&e.key===' ')return;if(/SELECT|INPUT/.test(e.target.tagName))return;const k={ArrowRight:()=>step(1),ArrowLeft:()=>step(-1),' ':()=>play(!playing)}[e.key];if(k&&(player.classList.contains('full')||player.contains(document.activeElement))){e.preventDefault();k()}});
+cards('any');$('filter').value='any';build();open(ALL.find(c=>c.n===106&&c.draw===1),LENGTH);
+new ResizeObserver(()=>go(p,true)).observe($('sides'));new ResizeObserver(()=>document.querySelectorAll('#over svg').forEach(scatter)).observe($('over'));
+window.Player={go,open:(n,d,to)=>open(ALL.find(c=>c.n===n&&c.draw===d),to),view:i=>{view=VIEWS[i];build()},events:()=>events,state:()=>({p,idx:[...idx],name:now.name}),T:()=>T,INTRO,RUN,LENGTH};
+}
+</script>
+</body></html>
