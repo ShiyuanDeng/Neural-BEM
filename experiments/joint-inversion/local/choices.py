@@ -37,7 +37,7 @@ def frequencies(q, links):
     return dict(frequencies=tuple(selected), gains=scores)
 
 
-def release_order(active, q, pairs, data, base, higher):
+def release_order(active, q, pairs, data, base, higher, threshold):
     y, jac = active.fields(q, pairs, jacobian=True)
     rows = np.concatenate((jac.real, jac.imag), axis=1)/T.ETA
     h = policy.precision(rows)
@@ -45,8 +45,8 @@ def release_order(active, q, pairs, data, base, higher):
     prior = active.prior(28)
     reduction = 1 - np.diag(np.linalg.inv(h))[cols]/prior[cols]**2
     residual = np.linalg.norm(y-data)**2/(2*data.size*T.ETA**2)
-    early = residual > 1.21 and reduction.mean() >= .2
-    return dict(free=higher if early else base, reduction=reduction, residual=residual)
+    early = residual > 1.21 and reduction.mean() >= threshold
+    return dict(free=higher if early else base, reduction=reduction, residual=residual, threshold=threshold)
 
 
 @contextmanager
@@ -126,7 +126,9 @@ def fit(method, reveal):
     out = dict(actions=actions, stages=stages, checkpoints=checkpoints, links=links,
                selection_seconds=0., deadline_stop=False)
     variant, _, method = method.rpartition('_')
-    reuse = variant in ('cache', 'short')
+    reuse = variant in ('cache', 'short', 'light', 'detail', 'early')
+    cutoff = 12 if variant in ('light','early') else T.TRACE_CUTOFF
+    out['cutoff'] = cutoff
     warm_steps = 3 if variant == 'short' else 6
     fixed = method == 'five'
     pos, order, freq = [x == '1' for x in ('000' if fixed else '111' if method == 'frozen' else method)]
@@ -196,7 +198,7 @@ def fit(method, reveal):
         try:
             with work.instrument(), patch.object(D._Warmup, 'operations', limited):
                 factor = a4_fields.lu_factor
-                with patch.object(a4_fields, 'lu_factor', timed):
+                with patch.object(a4_fields, 'lu_factor', timed), patch.object(T, 'TRACE_CUTOFF', cutoff):
                     warm = M.warmup(M.initial(), S.AnglePairs(links), np.array([[s[DEFAULT[0]] for s in data]]))
         finally:
             out['warmup_seconds'] = clock()-tic
@@ -222,7 +224,8 @@ def fit(method, reveal):
             with policy.stage_context(prefix) as active, reuse_probe(active, q, pairs, stage, reuse and order and 2 <= j <= 4):
                 if order and 2 <= j <= 4:
                     bands[j-1] = choose('order_'+str(j), release_order, active, q, pairs, y,
-                                        M.BANDS[j-1], M.BANDS[j])['free']
+                                        M.BANDS[j-1], M.BANDS[j],
+                                        .05 if j==3 and variant in ('detail','early') else .2)['free']
                 stage.update(free=bands[j-1])
                 work.phase = 'stage_'+str(j)
                 try:

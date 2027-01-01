@@ -179,6 +179,19 @@ def report(root, candidate):
                 assert all((tuple(l),f) in seen for l in r['links'] for f in r['frequencies'])
             assert len(seen)==r['reads']<=25 and r['pairs']<=5
         line(m,decided,used,dup,invalid,probes)
+    print('\n## Matched variants\n\nWarm state drift is the maximum absolute difference in each coordinate group over all cases. '
+          'Gains are paired means. Positive is better. New failures count previously passing cases.')
+    table('Reference | Method | Loss gain [95%] | New fails | Saved s [95%] | Warm centre or radius mm | Warm log material | Changed links / ladder')
+    for ref,m in [('cache_five','light_five'),('cache_111','light_111'),('detail_111','early_111'),
+                  ('cache_111','detail_111'),('light_111','early_111'),('light_five',candidate),('cache_111',candidate)]:
+        if ref not in methods or m not in methods or ref==m:
+            continue
+        pairs = list(zip(paths[ref],paths[m]))
+        diff = np.abs([np.subtract(a['warmup']['q'],b['warmup']['q']) for a,b in pairs if 'warmup' in a and 'warmup' in b])
+        if len(diff):
+            line(ref,m,ci(loss[ref]-loss[m]),sum(fail[m]>fail[ref]),ci(times[ref]-times[m]),
+                 f'{diff[:,:3].max()*1000:.5g}',f'{diff[:,-1].max():.5g}',
+                 f'{sum(a["links"]!=b["links"] for a,b in pairs)} / {sum(a["frequencies"]!=b["frequencies"] for a,b in pairs)}')
     print('\n## Paired shape loss\n\nAn asterisk marks a failure. Links include all trial traces and measured times.')
     table('Shape / draw | '+' | '.join(methods))
     for i,label in enumerate(labels):
