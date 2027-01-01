@@ -35,3 +35,14 @@ with --resume after checking hashes and processes. Output under
 results/joint_inversion/2027-01-01_fresh_smoke. Run from repo root.
 
 `bash experiments/joint-inversion/local/cpu.sh fresh.py smoke`
+
+## 12:30 UTC · Repair the warm-up clock before screening
+
+Initial smoke finished with six warm-up overruns and two starts
+outside the permitted ring. Keep the complete first pass, including
+its errors. Check the same clock before each warm-up factorization
+using the same 50 ms return allowance. Timeouts without a checkpoint
+and invalid starts get loss one. Keep original solver decisions.
+Repeat all 48 paths in 2027-01-01_fresh_smoke_checked with
+`bash experiments/joint-inversion/local/cpu.sh fresh.py smoke`
+after the driver update. Allow another 30 s. Use that driver for 18–19.
