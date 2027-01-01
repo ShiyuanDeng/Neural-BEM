@@ -1,7 +1,7 @@
 # Full joint had the lowest development loss
 
 1 January 2027 · [Plan](plan.md) · [832 trajectories](tables.md).
-Wall 64.86 s. **Keep for a fresh comparison.** Freeze stop_111, best
+Wall 64.89 s. **Keep for a fresh comparison.** Freeze stop_111, best
 fixed directstop_five, independent_110, best single stop_010, best
 pair stop_110, stop_frozen and original five. Do not infer a win yet.
 

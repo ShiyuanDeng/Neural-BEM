@@ -337,13 +337,40 @@ def worker(args):
     return rss(), errors
 
 
+def verification_cases(root, split):
+    if split == 'regression':
+        return cases('validation')
+    assert split == 'new'
+    import csv
+    import hashlib
+    seed = 20270131
+    with (root/'contours/manifest.csv').open() as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows)==len({r['sha256'] for r in rows})==160
+    prior = set()
+    for name in ('fresh_dev','fresh_smoke_checked','fresh_validation','repair_new'):
+        prior.update(r['sha256'] for r in read(ROOT/('2027-01-01_'+name)/'cases.json'))
+    for i,row in enumerate(rows):
+        src = root/'contours'/row['geometry_file']
+        assert row['split']=='validation' and int(row['seed'])==seed and int(row['index'])==i
+        assert digest(src)==row['sha256'] and row['sha256'] not in prior
+        rng = np.random.default_rng([seed,3,i])
+        row.update(case_id=hashlib.sha256(('fresh:'+row['sha256']).encode()).hexdigest()[:16],
+                   source=str(src),radius=rng.uniform(.055,.075),offset=rng.uniform(.022,.038),
+                   theta=rng.uniform(0,2*np.pi),rotation=rng.uniform(0,2*np.pi))
+    return rows
+
+
 def run(batch, split, methods):
     root = folder(batch, split)
     root.mkdir(parents=True,exist_ok=True)
     state = root/'state.json'
     state.touch(exist_ok=False)
-    assert split in ('dev','smoke')
-    rows = cases(split)
+    if batch == 'locked':
+        rows = verification_cases(root, split)
+    else:
+        assert split in ('dev','smoke')
+        rows = cases(split)
     draws = 1 if split == 'smoke' else 2
     write(root/'cases.json',rows)
     info = dict(status='running',started=N.utc(),pid=os.getpid(),methods=methods,limit=LIMIT,draws=draws,

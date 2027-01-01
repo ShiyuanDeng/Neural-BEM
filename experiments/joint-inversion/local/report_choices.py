@@ -45,7 +45,7 @@ def report(root, candidate):
     print(f'# {n} shapes × {draws} draws · [State](../../../../{root}/state.json)')
     print(f'\nWall {state["wall_seconds"]:.2f} s including setup {state["setup_seconds"]:.2f} s. Peak worker {state["peak_worker_kib"]/1024:.0f} MiB. '
           'Means unless marked. Loss is one minus IoU, lower is better. Invalid or late returns get one. '
-          'Intervals resample paired shapes 5,000 times after averaging draws. Exploratory, no multiplicity correction. '
+          'Intervals resample paired shapes 5,000 times after averaging draws. Exploratory 95% intervals are unadjusted. Primary comparisons below use 97.5% when specified. '
           'A zero observed difference in failures cannot establish a rare event bound.')
     table('Method | Loss | Median / p90 | Failed / invalid | Material | Boundary p95 mm | Pairs / reads / calls | Mean s | Median / p90 s | Fit / choose s | Factors / RHS | Deadline stops / late')
     loss, fail, times, paths = {}, {}, {}, {}
