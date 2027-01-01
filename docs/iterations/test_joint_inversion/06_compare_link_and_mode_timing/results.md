@@ -32,7 +32,7 @@ stopped on time on all eight, averaging 3.75 placements and 18.75
 readings. Its losses reflect less acquired data as well as location.
 
 One CPU thread on CPU 6, code `85d44b8ed`, draw 0 from 04. Batch
-wall time 49.36 s. Early and late have equal caps but differ in the
+wall time 49.38 s. Early and late have equal caps but differ in the
 number of refits. These results concern the deployed schedules only.
 
 **Inconclusive.** Repeat all controls unchanged on [fresh noise](../07_repeat_on_paired_noise/plan.md)
