@@ -16,3 +16,4 @@ errors and 8,722 versus estimated 3,500 factors as historical claims only.
 | --- | --- | --- | --- | --- | --- | --- |
 | [R00 local](02_check_local_solver/results.md) | 01 | First three smoke cases, one circle fit | — | — | One crossing | Revise the checkpoint assertion in 03 |
 | [R00 fallback](03_check_invalid_endpoint/results.md) | 02 | Same saved trace, 2.29 s wall | — | — | Invalid endpoint kept | Keep fallback, charge 4 links. R01 main cap next, about 75 s |
+| [R01 five links](04_time_paired_fits/results.md) | 03 | Eight smoke shapes, uniform terminal vs adaptive. Wall 63.34 s | 0.0109 [−0.0146, 0.0409] | 2.43 | 0 | Keep controls, freeze T5 0.9265184944088105 s. R02 saved actions about 5 s then matched timing and order |
