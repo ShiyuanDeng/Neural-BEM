@@ -63,3 +63,13 @@ bash experiments/joint-inversion/local/cpu.sh timing.py --pairs 5
 [Cases](../../../../results/joint_inversion/2027-01-01_time_paired_fits/cases.csv) ·
 [Methods](../../../../results/joint_inversion/2027-01-01_time_paired_fits/methods.json) ·
 [Output](../../../../results/joint_inversion/2027-01-01_time_paired_fits/)
+
+## Priority subset registered before the first launch
+
+The coordinator relayed “when i wake up i expect to see clear improvements
+on either harder shapes we simulated or publicly available datasets which
+should be mentioned in the report you predecessor got”. Report C shape,
+hook, cross and star separately from the full eight. Keep all five paths,
+settings, metrics and analyses above unchanged. Show individual paired
+results in follow-ups and repeat on new noise. No per-shape tuning.
+Keep both reserve shapes sealed. No external data in this assignment.
