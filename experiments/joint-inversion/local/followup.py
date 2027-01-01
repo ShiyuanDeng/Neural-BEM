@@ -12,7 +12,11 @@ from release import LIMIT, path
 from ring import DOC, FIRST, L, M, N, ROOT, S, Simulator, digest, key, read, rss, setup, write
 from timing import HARD, HERE, evaluate, summarize
 
+RIVALS = ['000','fixed','fixed_hold','adaptive','001','111','fixed_quarter_freq','fixed_quarter']
 BATCHES = {
+    14: ('recheck_nonuniform_layout', [10,11,12,13], RIVALS, 'fixed_quarter'),
+    15: ('test_half_time', [10,11], RIVALS, 'fixed_quarter'),
+    16: ('test_double_time', [10,11], RIVALS, 'fixed_quarter'),
     13: ('cross_position_order_and_frequency', [8,9],
          [f'{i:03b}' for i in range(8)]+['fixed','fixed_hold','adaptive','fixed_quarter','frozen'], '111'),
     8: ('check_late_on_fresh_noise', [2,3,4,5],
@@ -90,6 +94,12 @@ def run(root, cases, methods, draws, candidate, batch, resume, cap, limit):
                 sim = simulator(case)
                 if draw:
                     sim.case += f':{draw}'
+                if batch in (15,16):
+                    prior = read(ROOT/('2027-01-01_'+BATCHES[14][0])/folder.name/ident/'block.json')
+                    for a in prior['acquisitions']:
+                        sim.cache[key(a['pair'])] = {
+                            k: np.array([complex(x['real'],x['imag']) for x in v])
+                            if k in ('data','noise','clean') else v for k,v in a.items()}
                 paths = {}
                 for method in order:
                     paths[method] = r = {}
@@ -161,7 +171,7 @@ if __name__=='__main__':
     root = ROOT/('2027-01-01_'+name)
     cases = [o for o in setup() if o['shape'] in HARD]
     cap = {10:4,11:6}.get(args.batch,5)
-    limit = LIMIT
+    limit = LIMIT*{15:.5,16:2.}.get(args.batch,1.)
     if cap!=5:
         clocks = read(ROOT/'2027-01-01_calibrate_four_and_six_links'/'state.json')
         assert clocks['status']=='complete' and not clocks[f'fixed_{cap}']['provisional']

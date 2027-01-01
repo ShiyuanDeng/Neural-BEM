@@ -61,12 +61,12 @@ def path(method, reveal, driver, out, *, cap=5, limit=LIMIT):
     all_fixed = method.startswith('fixed')
     adaptive = method=='adaptive'
     sites = FIRST if adaptive else uniform(cap)
-    if method=='fixed_quarter':
+    if method.startswith('fixed_quarter'):
         sites = [(a,a) for a in (0.,90.,180.,270.,45.)]
-    joint = method=='frozen' or (len(method)==3 and method.isdigit() and method!='000')
+    joint = method in ('frozen','fixed_quarter_freq') or (len(method)==3 and method.isdigit() and method!='000')
     if joint:
         import decisions as policy
-    pos, order, freq = (x=='1' for x in ('111' if method=='frozen' else method if joint else '000'))
+    pos, order, freq = (x=='1' for x in ('111' if method=='frozen' else '001' if method=='fixed_quarter_freq' else method if joint else '000'))
     selected = tuple(FREQ[:1] if freq else FREQ)
     bands = list(driver.BANDS)
     if order:
