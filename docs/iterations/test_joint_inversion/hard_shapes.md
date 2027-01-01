@@ -18,10 +18,10 @@ and 0.927 seconds online.
 
 | Mean shape loss | Uniform fixed | Uniform in stages | Adaptive positions | Four quadrants plus 45° |
 |---|---:|---:|---:|---:|
-| Hook | 5.51% | 6.42% | 10.09% | **4.40%** |
+| Hook | 5.51% | 6.42% | 10.08% | **4.40%** |
 | Star | 17.00% | 6.95% | 8.51% | **5.34%** |
-| Cross | 6.05% | 6.18% | 8.78% | **6.01%** |
-| C shape | **2.74%** | 2.95% | 4.11% | 3.46% |
+| Cross | 6.05% | 6.18% | 8.78% | **6.00%** |
+| C shape | **2.74%** | 2.94% | 4.11% | 3.46% |
 | **Four shapes** | 7.82% | 5.63% | 7.87% | **4.80%** |
 | Mean seconds | 0.522 | 0.832 | 0.879 | 0.494 |
 | Mean readings | 25 | 22.19 | 21.88 | 25 |

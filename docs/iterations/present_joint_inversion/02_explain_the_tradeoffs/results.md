@@ -35,7 +35,7 @@ measurements. We already saw a large gain without moving a sensor.”
 **A simpler fixed layout also helped the hook.** In a [separate comparison](../../test_joint_inversion/14_recheck_nonuniform_layout/results.md)
 we put four pairs at quarter turns and a fifth at 45°. Mean loss fell
 from 7.87% with adaptive positions to 4.80% with that layout. The hook
-improved from 10.09% to 4.40%. The layout took 0.494 s against 0.879 s,
+improved from 10.08% to 4.40%. The layout took 0.494 s against 0.879 s,
 using 25 readings against 21.88 on average.
 
 Compared with fixed staging on these same draws, the new layout
