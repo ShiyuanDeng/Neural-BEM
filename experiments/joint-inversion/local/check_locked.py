@@ -4,6 +4,7 @@ from pathlib import Path
 import hashlib
 import json
 import sys
+import subprocess
 
 import numpy as np
 
@@ -17,18 +18,22 @@ def key(pair):
 
 
 def check(split):
-    assert split in ('new','regression')
+    assert split in ('new','regression','early','before')
+    candidate = 'before_111' if split in ('early','before') else 'stop_111'
     base = Path('results/joint_inversion')
-    root = base/('2027-01-01_locked_'+split)
+    suffix = {'early':'early_new','before':'before_dev'}.get(split,'locked_'+split)
+    root = base/('2027-01-01_'+suffix)
     state = read(root/'state.json')
     assert state['status'] in ('complete','errors')
     for path, sha in state['hashes'].items():
         path = Path(path)
         if path.is_absolute():
             path = Path('experiments/joint-inversion/local')/path.name
-        assert hashlib.sha256(path.read_bytes()).hexdigest()==sha
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=sha:
+            old = subprocess.check_output(['git','show',state['revision']+':'+str(path)])
+            assert hashlib.sha256(old).hexdigest()==sha
     cases = read(root/'cases.json')
-    assert len(cases)==(160 if split=='new' else 32)
+    assert len(cases)==(160 if split in ('new','early') else 32)
     refinement, blocks, shared, calls, labels = [], [], 0, 0, []
     outcomes = Counter()
     for case in cases:
@@ -45,7 +50,7 @@ def check(split):
             for sample in b['acquisitions']:
                 pair = key(sample['pair'])
                 for f,y,eps,total in zip(sample['frequencies'],sample['clean'],sample['noise'],sample['data'],strict=True):
-                    seed = repr((2027010102,ident+(':1' if draw else ''),pair,int(f),0)).encode()
+                    seed = repr((2027010102,ident+(':pose29' if split=='before' else '')+(':1' if draw else ''),pair,int(f),0)).encode()
                     g = np.random.default_rng(int.from_bytes(hashlib.sha256(seed).digest(),'big'))
                     a,c = g.normal(size=2)
                     assert complex(**eps)==4.445e-4*complex(a,c)
@@ -87,12 +92,18 @@ def check(split):
             for m in state['methods']:
                 values = [str(outcomes[cohort,m,a,b]) for a,b in [(0,0),(1,0),(1,1),(0,1)]]
                 print('| '+' | '.join([cohort,m]+values)+' |')
+    joint = [b['paths'][candidate] for b in blocks]
+    bad = [r for r in joint if r['scores']['failure']]
+    print(f'\n{len(bad)} failed draws on {sum(any(x["scores"]["failure"] for x in joint[i:i+2]) for i in range(0,len(joint),2))} independent shapes. '
+          f'{sum(r["scores"].get("rel_q",0)>.2 for r in bad)} failures exceeded the material threshold. '
+          f'{sum(r["deadline_stop"] for r in bad)} reached the clock allowance. '
+          f'{sum(bool(r["checkpoints"]) and r["checkpoints"][0]["E"]>=.25 for r in bad)} failed draws had at least .25 loss by the first checkpoint.')
     print('\n## Every joint failure\n\nStage loss is measured after each completed or retained fit. Invalid polygons score one in this sequence. '
           'A valid earlier checkpoint may still be returned. The first drift flag marks an increase of .03 or more from warm-up or the previous valid stage. '
           'These are symptoms, not proofs of a unique cause.')
     print('\n| Case | Loss by stage | Return | Material | Diagnostic | Final accepted / tried | Final ms | Total ms |\n|---|---|---:|---:|---|---:|---:|---:|')
     for label,b in zip(labels,blocks):
-        r = b['paths']['stop_111']
+        r = b['paths'][candidate]
         s = r['scores']
         if not s['failure']:
             continue

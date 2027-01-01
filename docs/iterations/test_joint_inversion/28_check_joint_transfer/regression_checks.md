@@ -21,6 +21,8 @@
 | repair_validation | stop_frozen | 57 | 2 | 0 | 5 |
 | repair_validation | stop_111 | 56 | 2 | 0 | 6 |
 
+6 failed draws on 3 independent shapes. 6 failures exceeded the material threshold. 2 reached the clock allowance. 6 failed draws had at least .25 loss by the first checkpoint.
+
 ## Every joint failure
 
 Stage loss is measured after each completed or retained fit. Invalid polygons score one in this sequence. A valid earlier checkpoint may still be returned. The first drift flag marks an increase of .03 or more from warm-up or the previous valid stage. These are symptoms, not proofs of a unique cause.
