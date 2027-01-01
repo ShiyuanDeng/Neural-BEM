@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Star recovery, fixed and adaptive</title>
+<meta name="claude:search" content="Explainer with a side-by-side player of two fits to the same simulated star in the same time limit. Left: five sensor links fixed from the start. Right: three crossed links, then links chosen one at a time. Shows who hears whom, the score of each new link, loss, runtime and iterations at every saved update, all four noise draws, what the same method costs on a hook, a cross and a C shape, and what the result can and cannot support.">
+<style>
+/*FONTS*/
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111417);--ink:light-dark(#0b0b0b,#f1f2f3);--soft:light-dark(#52514e,#b3b7bc);--line:light-dark(#d9d8d3,#33383e);--spine:light-dark(#b9b8b2,#525a63);--amber:light-dark(#e29a00,#f2b430);--violet:light-dark(#7a46c9,#b08cf0);--tx:#eb6834;--rx:#1baf7a;--wrong:light-dark(#f3b3c4,#8a3350);--dot:light-dark(#3d5170,#a9c4e6);--pale:light-dark(#e6effa,#18222e);--deep:light-dark(#0a2f63,#0c2747);--good:light-dark(#0f7a54,#4cc79a);--bad:light-dark(#b3261e,#ff8a80);--track:light-dark(#e3e6ea,#2a3036);--mark:light-dark(#fdf0cf,#3a2f14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(16px,calc((100vw - 1240px)/2),4vw)}
+h1,h2,h3,.big-n{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px);max-width:24ch}h2{font-size:clamp(26px,3vw,36px);max-width:28ch}h3{font-size:20px;line-height:1.25}
+p{margin:0;max-width:70ch}.lead{font-size:18px;margin:14px 0 20px}.intro{margin-bottom:20px}.lead{margin-bottom:0}@media(min-width:1000px){.intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:end}.lead{margin:0}}.soft{color:var(--soft)}.small{font-size:14px}
+button,select{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+select{font-size:16px;padding:0 8px}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+svg{display:block;width:100%}svg text{font:400 13px Inter,system-ui,sans-serif;fill:var(--ink)}svg .s{fill:var(--soft)}svg .b{font-weight:600}
+
+/* player */
+.player{--w:min(100vw - 32px,1500px);width:var(--w);margin-left:calc((100% - var(--w))/2);background:var(--bg)}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-top:2px solid var(--ink);padding:8px 0}
+.top b{font:700 20px/1.2 "Inter Tight",Inter,sans-serif;margin-right:auto}.top label{font-size:14px;display:inline-flex;gap:7px;align-items:center}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(12px,2.6vw,40px);position:relative}
+.sides::after{content:"";position:absolute;inset:0 auto 0 50%;border-left:1px solid var(--line)}
+.side{container-type:inline-size}
+.cells{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:4px 18px;grid-template-areas:"head head" "ring score" "loss loss"}
+.head{grid-area:head;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:end}.ring{grid-area:ring}.score{grid-area:score}.loss{grid-area:loss}
+.head h3{font-size:clamp(17px,2vw,25px)}.head p{font-size:14px;line-height:1.35;color:var(--soft)}
+.now{grid-column:1/3;font-size:14px;line-height:1.35;min-height:1.35em}
+.stat{display:flex;gap:0 18px;font-variant-numeric:tabular-nums;text-align:right}.stat>div{flex:none}.stat span{display:block;font-size:13px;line-height:1.3;color:var(--soft)}.stat b{display:block;font:700 25px/1.1 "Inter Tight",Inter,sans-serif;color:var(--ink);white-space:nowrap}
+.ring svg{aspect-ratio:1}.score svg{aspect-ratio:1/1.02}.loss svg{height:150px}
+.result{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;line-height:1.25}.result b{font:700 34px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}.result span{font-size:14px}.result small{flex-basis:100%;font-size:13px;color:var(--soft);min-height:2.6em}
+.cap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;line-height:1.25}.cap b{font-size:15px}.cap strong{font:700 clamp(13px,3.7cqi,21px)/1.15 "Inter Tight",Inter,sans-serif;white-space:nowrap;min-height:1.15em;flex-basis:100%}.sub{font-size:13px;line-height:1.35;color:var(--soft);min-height:2.7em}
+.score .sub+svg+.sub{min-height:4.05em}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.controls{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:8px 0}.slide{display:flex;align-items:center;gap:10px;flex:1 1 260px}.slide input{flex:1;height:44px;margin:0;accent-color:var(--ink)}.chips{justify-content:space-between}#full{order:1}
+#clock{font-variant-numeric:tabular-nums;font-size:14px;min-width:104px}#play{min-width:82px}.key{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:14px;max-width:none;margin-top:6px}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:2px}
+label.tick{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px}label.tick input{width:20px;height:20px;accent-color:var(--ink)}
+.bad{color:var(--bad)}.good{color:var(--good)}
+@container (max-width:470px){.cells{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "ring" "score" "loss";gap:8px}.head{grid-template-columns:minmax(0,1fr);align-content:start}.stat{text-align:left;justify-content:space-between;gap:0 8px;margin-top:4px}.stat b{font-size:20px}.now{grid-column:1;min-height:2.7em}.result b{font-size:30px}.cap strong{font-size:19px}}
+@container (max-width:560px){.head p:not(.now){min-height:2.7em}}
+@container (max-width:250px){.stat b{font-size:18px}.cap strong{font-size:17px}.head p,.now{min-height:4.05em}.head p:not(.now){min-height:2.7em}.result small{min-height:5.2em}.sub{min-height:4.05em}.score .sub+svg+.sub{min-height:6.75em}}
+@container (max-width:172px){.now{min-height:5.4em}.stat b{font-size:17px}.cap strong{font-size:16px}.sub{min-height:5.4em}.result{gap:0 6px}.result b{font-size:25px}.result span{font-size:13px}}
+/* full screen: the outlines and the maps take whatever height is left */
+.player.full{position:fixed;inset:0;z-index:9;margin:0;width:100vw;height:100dvh;padding:4px 16px;overflow:auto;display:flex;flex-direction:column}.full .sides{flex:1 0 auto}.full .key{display:none}.full .controls{padding:4px 0}
+@media(min-width:1000px) and (min-height:501px),(max-height:500px) and (orientation:landscape){.full .sides{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}.full .side{height:100%}.full .cells{height:100%;grid-template-rows:auto minmax(0,1fr) auto}.full :is(.ring,.score){display:flex;flex-direction:column;min-height:0}.full :is(.ring,.score) svg{flex:1;height:0;min-height:0;aspect-ratio:auto}.full .loss svg{height:clamp(92px,16dvh,190px)}.full .result small{min-height:1.3em}}
+@media(max-height:500px) and (orientation:landscape){.player.full{padding:2px 8px}.full .cells{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head head head" "ring score loss";gap:2px 8px}.full .head{grid-template-columns:minmax(0,1fr) auto}.full .head :is(h3,p){min-height:0}.full .now{grid-column:1/3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.full .loss svg{height:100%}.full .stat{text-align:right;gap:0 10px;margin:0}.full .stat b{font-size:17px}.full .stat span{font-size:13px}.full .result{flex-wrap:nowrap}.full .result b{font-size:22px}.full .cap b{font-size:13px}.full .cap strong{font-size:12.5px;letter-spacing:-.02em}.full :is(.top,.chips,.sub,.result small,.head p:not(.now)){display:none}.full .controls{flex-wrap:nowrap;padding:2px 0}}
+
+/* sections */
+.pale{background:var(--pale)}.deep{background:var(--deep);color:#fff}.deep .soft{color:#dbe7f6}
+.draws{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:8px clamp(8px,1.8vw,26px);margin-top:24px;align-items:center}
+.draws>b{font-size:15px;line-height:1.25}.draws .col{text-align:center}.mini{min-height:0;padding:0;border:0;background:none;display:block;width:100%;color:inherit;text-align:center;border-radius:8px}.mini svg{overflow:visible}.mini:hover{background:var(--track)}.mini span{display:block;font:700 clamp(18px,2.4vw,30px)/1.2 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:12px;margin-top:24px;max-width:1000px}.bars div{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 18px;align-items:center}.bars p{line-height:1.3}.bars p small{display:block;font-size:14px;opacity:.85}.bars span{display:flex;align-items:center;gap:10px;font:700 22px/1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}.bars i{height:30px;border-radius:0 4px 4px 0;background:#9cc7f2}.bars .ours i{background:var(--amber)}
+.two{display:grid;gap:22px 56px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:24px}.two>div{display:grid;gap:10px;align-content:start}
+.three{display:grid;gap:26px clamp(18px,3vw,48px);grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px}.three .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.three .pair small{display:block;font-size:14px;color:var(--soft);font-weight:400;font-family:Inter,sans-serif;line-height:1.3}
+ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:70ch}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 0 8px 10px;border-top:1px solid var(--line);vertical-align:top}th:first-child,td:first-child{text-align:left;padding-left:0;font-weight:600}thead th{border:0;font-weight:600;vertical-align:bottom}
+tr.hit{background:var(--mark)}td.best{font-weight:700;color:var(--good)}.scroll{overflow-x:auto}
+.ledgers{display:grid;gap:26px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));margin-top:18px}.ledgers table{font-size:14px}
+@media(max-width:600px){.controls button{flex:1 1 auto;padding:0 8px}#play{min-width:68px}.slide{order:2;flex-basis:100%}.chips #chips button{padding:0 10px;font-size:14px}
+.wide tr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);padding:5px 0}.ledgers .wide tr{grid-template-columns:.9fr 1fr 1.15fr 1.35fr .9fr 1.1fr}.wide :is(th,td){border:0;padding:1px 2px}.wide :is(th,td):first-child{grid-column:1/-1;font-size:14px}.wide thead :first-child{display:none}}
+@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:minmax(0,1fr)}.draws{grid-template-columns:repeat(4,minmax(0,1fr))}.draws>b:not(.col){grid-column:1/-1;margin-top:8px}.draws>.corner{display:none!important}table,.ledgers table{font-size:13px}th,td{padding-left:5px}.top b{flex-basis:100%}button{padding:0 11px}}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+</style></head><body>
+<section class="band">
+<div class="intro"><h1>Same star, same time limit: 32% shape loss fixed, 3.6% adaptive</h1>
+<p class="lead">Two fits of one simulated star, side by side on one slowed clock. <b>This is noise draw 4, the largest gap of the four we ran.</b> Star improved on all four, but the other three shapes got worse on average, and most of the gain came before any link was chosen.</p></div>
+
+<div class="player" id="player">
+<div class="top"><b id="what"></b><label>Shape <select id="shape"></select></label><label>Noise draw <select id="draw"></select></label></div>
+<div class="sides" id="sides"></div>
+<div class="row controls"><button id="play">Play</button><button id="prev" aria-label="Previous update">Back</button><button id="next" aria-label="Next update">Next</button><button id="full">Full screen</button><span class="slide"><input type="range" id="scrub" min="0" step="0.01" value="0" aria-label="Position on the clock"><span id="clock"></span></span></div>
+<div class="row chips"><span class="row" id="chips" role="group" aria-label="Jump to"></span><label class="tick"><input type="checkbox" id="hold"> Stop at every update</label></div>
+<p class="key" id="key"></p>
+
+</div>
+</section>
+
+<section class="band pale">
+<h2>Star improved on all four noise draws</h2>
+<p class="soft" style="margin-top:10px">Shape loss is the part of the combined area that only one of the two outlines covers. Lower is better. Select an outline to open that run in the player.</p>
+<div class="draws" id="draws"></div>
+</section>
+
+<section class="band deep">
+<h2>Most of the gain came before the first choice</h2>
+<div class="bars" id="bars"></div>
+<div class="two">
+<p>The right side starts with three <b>crossed</b> links: each receiver hears a transmitter 120° away. Nobody chose them. With those three links alone, star was already at <span data-v="three"></span> on average. The chosen links then brought it to <span data-v="adaptive"></span>.</p>
+<p>The fixed places do about as well without any choosing, if they are added later: <span data-v="late"></span>. And the chosen places are close to them. Link 4 landed within <span data-v="near4"></span> of the fixed 72° on every star draw, and link 5, where there was one, within <span data-v="near5"></span> of 216°. <b>So this result does not show that choosing places is what helps.</b></p>
+</div>
+</section>
+
+<section class="band">
+<h2>The other three shapes got worse on average</h2>
+<p class="soft" style="margin-top:10px">The outlines are from draw 4. The large numbers are means of the four draws. Adaptive positions had the lower shape loss in <span data-v="wins"></span> of these 12 runs.</p>
+<div class="three" id="others"></div>
+<p style="margin-top:22px">Choosing takes time. All 16 adaptive runs hit the time limit, and together they used <span data-v="meanlinks"></span> links on average. The fixed runs always had all five, and hit the limit only on star, <span data-v="fixedstops"></span> times.</p>
+</section>
+
+<section class="band pale">
+<h2>Adding the fixed links later was best over all four shapes</h2>
+<div class="scroll"><table id="five" class="wide" style="margin-top:18px"></table></div>
+<p class="small soft" style="margin-top:12px">Mean shape loss of four noise draws. A failure is a shape loss of 25% or more, or a contrast more than 20% off. “Fixed links added later” starts with three of the same five places and adds the rest one at a time. “Simpler for longer” holds back outline detail until 0.6 GHz is fitted. The slides call adding later “staging”.</p>
+<p style="margin-top:20px"><b>Since then, a simpler fixed layout did better than adaptive positions on all four shapes.</b> It puts four links a quarter turn apart and a fifth at 45°. On four other noise draws, 10 to 13, its mean shape loss was 4.8% against 7.9%, and on star 5.3% against 8.5%. Those runs are separate and are not on this page.</p>
+</section>
+
+<section class="band">
+<h2>What this supports</h2>
+<div class="two">
+<div><h3>You can say</h3><ul>
+<li>On this star, adaptive positions beat the fixed start on all four new noise draws: <span data-v="fixed"></span> to <span data-v="adaptive"></span> on average, with the same limits on time, links and readings.</li>
+<li>Draw 4 did it with four links and 20 readings. The fixed side used five links and 25.</li>
+<li>Over all four shapes the mean fell from <span data-v="allfixed"></span> to <span data-v="alladaptive"></span>, and failures from 3 to 0 in 16 runs.</li></ul></div>
+<div><h3>You cannot say yet</h3><ul>
+<li>That adaptive positions are better in general, or the best option. The 95% interval for the mean gain runs from −2.9 to +14.9 points, so it includes zero, and three of four shapes got worse.</li>
+<li>That choosing the places made the difference. The start and the timing of the links differ too.</li>
+<li>Anything about measured data. These readings are simulated, and we had seen all four shapes before.</li></ul></div>
+</div>
+</section>
+
+<section class="band pale">
+<h2>Every saved update of the run in the player</h2>
+<p class="soft" style="margin-top:10px">Times in seconds. The marked row is the one on screen. “Not saved” means that the time limit cut the stage off and the run did not keep the count.</p>
+<div class="ledgers" id="ledgers"></div>
+<div class="two" style="margin-top:36px">
+<div><h3>How the runs were made</h3><ul>
+<li>Simulated readings at 0.4, 0.6, 0.8, 1.0 and 1.2 GHz on a ring of 300 mm radius, with noise. One link gives 5 complex readings. True contrast 4.</li>
+<li>Every fit starts from one circle in the centre, 65 mm in radius, contrast 2. It adds one frequency at a time.</li>
+<li>The time limit is 0.927 s for fitting and choosing on one CPU core. A run stops 0.05 s before it. Taking the readings is not counted.</li>
+<li>The fits use our boundary solver: nodal, with 48 nodes. The warm-up at 0.4 GHz uses the modal Müller solver with the slider.</li></ul></div>
+<div><h3>How to read the panels</h3><ul>
+<li><b>Loss</b> is how far the predictions are from the readings, per value. Lower is better, and noise alone gives about 1. It was saved at the end of a stage only, and not after the warm-up. A triangle marks a value below the chart.</li>
+<li><b>The score</b> says how much a new link should tell us about the current fit. The run searched from one starting place and kept one score.</li>
+<li><b>The map</b> was worked out afterwards for this page, from the saved fit, with the same score. It gives the saved score at the chosen link. The run never saw it, and its time is in no clock.</li>
+<li>If the last outlines cross themselves, the run returns the last one that does not.</li></ul></div>
+</div>
+</section>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const NAMES={star:'Star',hook:'Hook',cross:'Cross',c_shape:'C shape'},SHAPES=Object.keys(NAMES),DRAWS=D.draws;
+const SIDES=[{m:'fixed',name:'Fixed from start',note:'five links, all read before the fit'},{m:'adaptive',name:'Adaptive positions',note:'three crossed links, then one at a time'}];
+const small=(v,n)=>v<.01?'&lt;0.01':v.toFixed(v<10?2:n),pct=(v,n=1)=>(100*v).toFixed(n)+'%',sec=v=>v.toFixed(3)+' s',deg=a=>Math.round(a)%360+'°',G=D.ghz.map(v=>v.toFixed(1)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const INTRO=7,RUN=28,LENGTH=INTRO+RUN,LIMIT=D.limit;             // seconds of playback
+const at=t=>INTRO+RUN*t/LIMIT,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---- geometry: an outline is its saved Fourier coefficients, in mm ---- */
+const memo=new Map();
+function points(c){let z=memo.get(c);if(z)return z;const K=(c.length-1)/2,N=480;z=[];for(let i=0;i<N;i++){const s=2*Math.PI*i/N;let x=0,y=0;c.forEach(([a,b],k)=>{const u=Math.cos((k-K)*s),v=Math.sin((k-K)*s);x+=a*u-b*v;y+=a*v+b*u});z.push([x,y])}memo.set(c,z);return z}
+const path=(c,f)=>'M'+points(c).map(p=>{const [x,y]=f(p);return x.toFixed(1)+' '+y.toFixed(1)}).join('L')+'Z';
+const reach={};for(const s of SHAPES){let r=65;const see=c=>points(c).forEach(([x,y])=>{r=Math.max(r,Math.hypot(x,y))});see(D.truth[s]);for(const d of DRAWS)for(const {m} of SIDES)for(const q of D.runs[s][d][m].steps)if(q.c)see(q.c);reach[s]=r}
+function overlay(truth,c,f,w=2.5){const t=path(truth,f),q=c&&path(c,f);return`${q?`<path d="${t}${q}" fill="var(--wrong)" fill-rule="evenodd"/><path d="${q}" fill="none" stroke="var(--amber)" stroke-width="${w}" stroke-linejoin="round"/>`:''}<path d="${t}" fill="none" stroke="var(--ink)" stroke-width="${w*.68}" stroke-dasharray="5 4"/>`}
+
+/* ---- state of the player ---- */
+let shape='star',draw=4,p=0,playing=false,runs,events,idx=[-2,-2],box={};
+const words=q=>({start:'Start: a circle',warm:`Warm-up at ${G[0]} GHz`,stage:q.j>1?`Fit at ${G[0]} to ${G[q.j-1]} GHz`:`Fit at ${G[0]} GHz`,choose:`Choose link ${q.n}`,pair:`Fit with link ${q.n}`,nochoice:`Choose link ${q.n}`,unread:`Choose link ${q.n}`,nofit:q.what==='nofit'&&q.n>3?`Fit with link ${q.n}`:`Fit at ${G[0]} to ${G[(q.j||1)-1]} GHz`}[q.what]);
+/* -1: the sensors alone. A number: the last saved update. 'end': what the run returned. */
+const spot=(r,p)=>p<INTRO-1e-6?-1:p>=INTRO+RUN-1e-6?'end':r.steps.findLastIndex(q=>at(q.t)<=p+1e-6);
+function open(s,d,to){shape=s;draw=+d;runs=SIDES.map(x=>D.runs[s][d][x.m]);
+ const stops=[...new Set(runs.flatMap(r=>r.steps.map(q=>q.t)))].sort((a,b)=>a-b).map(at);events=[0,...stops,INTRO+RUN];
+ $('what').textContent=`${NAMES[s]}, noise draw ${d}`;$('shape').value=s;$('draw').value=d;
+ const r=runs[1],three=r.steps.filter(q=>q.what==='stage').at(-1),first=r.steps.find(q=>q.what==='choose'||q.what==='unread');
+ const marks=[['Who hears whom',0],['Start',INTRO],['Three links fitted',at(three.t)],...(first?[['Link 4 chosen',at(first.t)]]:[]),['Result',INTRO+RUN]];
+ $('chips').innerHTML=marks.map(([n,t])=>`<button data-p="${t}">${n}</button>`).join('');
+ ledgers();idx=[-2,-2];go(to??0)}
+
+/* ---- panels ---- */
+const polar=(a,r,o)=>[o+r*Math.cos(a*Math.PI/180),o-r*Math.sin(a*Math.PI/180)];
+function ring(r,i,lit){const svg=box[i].ring;if(!svg.clientWidth||!svg.clientHeight)return;const S=Math.min(svg.clientWidth,svg.clientHeight)||300,W=svg.clientWidth,H=svg.clientHeight,m=Math.max(8,Math.min(13,S/32)),R=S/2-2.15*m-1,o=S/2,inner=R-1.1*m,k=inner/reach[shape],f=([x,y])=>[o+k*x,o-k*y];
+ const end=i=>idx[i]==='end',q=end(i)?r.final:idx[i]<0?null:lastLook(r,idx[i]),n=links(r,idx[i]),truth=D.truth[shape],mid=f([mean(points(truth).map(v=>v[0])),mean(points(truth).map(v=>v[1]))]);
+ let s=`<circle cx="${o}" cy="${o}" r="${R}" fill="none" stroke="var(--spine)" stroke-width="1.5"/>`;
+ const shown=r.links.slice(0,n),hot=idx[i]>=0&&r.steps[idx[i]].what==='choose'?n-1:lit;
+ shown.map((v,j)=>[v,j]).sort((u,v)=>(u[1]===hot)-(v[1]===hot)).forEach(([[t,x],j])=>{const a=polar(t,R-m,o),b=polar(x,R-m,o),on=j===hot,same=Math.abs(t-x)<1;s+=`<path d="M${a}L${mid}${same?'':'L'+b}" fill="none" stroke="${on?'var(--violet)':'var(--line)'}" stroke-width="${on?3:1.5}" stroke-linejoin="round"/>`});
+ s+=`<path d="${path(truth,f)}" fill="var(--bg)"/>`+overlay(truth,q&&q.c,f,S>260?3:2.2);
+ shown.forEach(([t,x],j)=>{const on=j===hot,w=on?'var(--ink)':'var(--bg)',a=polar(t,R+m*.95,o),b=polar(x,R-m*.95,o),z=m*.88,d=m<10?11:13;
+  s+=`<g stroke="${w}" stroke-width="1.6"><circle cx="${a[0]}" cy="${a[1]}" r="${m}" fill="var(--tx)"/><rect x="${b[0]-z}" y="${b[1]-z}" width="${2*z}" height="${2*z}" rx="2" fill="var(--rx)"/></g><g text-anchor="middle" style="fill:#0b0b0b;font-weight:600"><text x="${a[0]}" y="${a[1]+d*.36}" style="font-size:${d}px;fill:#0b0b0b;font-weight:600">${j+1}</text><text x="${b[0]}" y="${b[1]+d*.36}" style="font-size:${d}px;fill:#0b0b0b;font-weight:600">${j+1}</text></g>`});
+ const L=50*k,y=S-5;s+=`<path d="M${S-4} ${y}h${-L}M${S-4} ${y-4}v8M${S-4-L} ${y-4}v8" stroke="var(--ink)" stroke-width="1.5"/><text x="${S-4}" y="${y-8}" text-anchor="end">50 mm</text>`;
+ svg.setAttribute('viewBox',`${(S-W)/2} ${(S-H)/2} ${W} ${H}`);svg.innerHTML=s;box[i].zoom=k/(R/D.ring)}
+const links=(r,k)=>k===-1?r.first:k==='end'?r.links.length:r.steps[k].links;
+const lastLook=(r,k)=>{while(k>=0&&!r.steps[k].c)k--;return k<0?null:r.steps[k]};
+
+const images=new Map(),low=[242,248,254],ramp=[[242,248,254],[156,199,242],[42,120,214],[18,58,107],[10,22,40]];
+const shade=v=>{const x=v*(ramp.length-1),k=Math.min(ramp.length-2,Math.floor(x));return ramp[k].map((a,j)=>a+(ramp[k+1][j]-a)*(x-k))};
+function image(map){if(images.has(map))return images.get(map);const n=360/D.cell,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n),b=atob(map.cells);for(let t=0;t<n;t++)for(let x=0;x<n;x++){const k=4*((n-1-x)*n+t),q=shade(b.charCodeAt(t*n+x)/255);d.data.set([...q,255],k)}g.putImageData(d,0,0);const u=c.toDataURL();images.set(map,u);return u}
+function score(r,i){const svg=box[i].score;if(svg.clientWidth<70||svg.clientHeight<60)return;const W=svg.clientWidth,H=svg.clientHeight,l=50,S=Math.min(W-l-4,H-36),x0=Math.max(l,(W-S-l)/2+l),f=a=>x0+a/360*S,g=a=>4+S-a/360*S;
+ const k=idx[i],done=k==='end'?r.steps:k<0?[]:r.steps.slice(0,k+1),pick=done.findLast(q=>q.map),none=done.find(q=>q.what==='nochoice'),n=links(r,k);
+ let s='',title='',under='',foot='';
+ const side=()=>`<text class="s" transform="translate(${x0-39} ${4+S/2}) rotate(-90)" text-anchor="middle">receiver</text>`;
+ const axes=()=>(S<125?[0,180]:[0,90,180,270]).map(a=>`<path d="M${f(a)} ${4+S}v4M${x0-4} ${g(a)}h4" stroke="var(--spine)"/><text class="s" x="${f(a)}" y="${S+20}" text-anchor="middle">${a}°</text>${a||S>150?`<text class="s" x="${x0-6}" y="${g(a)+4}" text-anchor="end">${a}°</text>`:''}`).join('')+`<text class="s" x="${x0+S/2}" y="${S+34}" text-anchor="middle">transmitter</text>${side()}`;
+ const spots=a=>a.map(([t,x])=>`<circle cx="${f(t)}" cy="${g(x)}" r="5" fill="#fff" stroke="#0b0b0b" stroke-width="1.6"/>`).join('');
+ if(k===-1){const c=r.first,q=S/c;title=`${c} links`;under='Column sends, row listens.';
+  const sites=i?[0,120,240]:r.links.map(v=>v[0]);
+  for(let a=0;a<c;a++)for(let b=0;b<c;b++){const j=r.links.findIndex((v,j)=>j<c&&v[0]===sites[a]&&v[1]===sites[b]);s+=`<rect x="${x0+a*q+1.5}" y="${4+S-(b+1)*q+1.5}" width="${q-3}" height="${q-3}" fill="${j<0?'var(--track)':i?'var(--violet)':'var(--dot)'}"/>${j<0?'':`<text x="${x0+(a+.5)*q}" y="${4+S-(b+.5)*q+5}" text-anchor="middle" style="fill:var(--bg);font-weight:600">${q>38?'link ':''}${j+1}</text>`}`}
+  sites.forEach((v,j)=>{s+=`<text class="s" x="${x0+(j+.5)*q}" y="${S+20}" text-anchor="middle">${q>26?v+'°':j%2||j===c-1?'':v}</text><text class="s" x="${x0-5}" y="${4+S-(j+.5)*q+4}" text-anchor="end">${v}°</text>`});
+  s+=`<text class="s" x="${x0+S/2}" y="${S+34}" text-anchor="middle">transmitter</text>${side()}`;
+  foot=i?'Each receiver hears a transmitter 120° away.':'Each receiver hears only the transmitter beside it.';box[i].name.textContent='Sensor grid'}
+ else{box[i].name.textContent='Score of the new link';const empty=t=>`<rect x="${x0}" y="4" width="${S}" height="${S}" fill="none" stroke="var(--spine)"/>${t}`;
+  if(!i){under='This side never chooses.';foot='All five places were fixed before the fit, so no link has a score.';s=empty(spots(r.links))+axes()}
+  else if(!pick){const cut=none&&k!==-1;title=cut?`Link ${none.n}: none`:'';under=cut?'The time limit cut the search off.':'No score yet.';foot=cut?'So this link has no score, and it was never read.':'The first choice comes after the fit with three links.';s=empty(spots(r.links.slice(0,n)))+axes()}
+  else{const m=pick.map,[a,b]=m.pair,after=n===pick.n&&k!=='end'&&r.steps[k]===pick;title=`Link ${pick.n}: ${deg(a)} → ${deg(b)}`;under=`Score ${m.score.toFixed(1)}. Map from ${m.low.toFixed(1)}, light, to ${m.high.toFixed(1)}, dark.`;
+   foot=pick.what==='unread'?'Chosen, but the time was up before it was read.':none&&done.includes(none)?`Link ${none.n} has no score: the time limit cut its search off.`:`The search began at ${deg(m.seed[0])} → ${deg(m.seed[1])} and climbed to a peak nearby.`;
+   s=`<image href="${image(m)}" x="${x0}" y="4" width="${S}" height="${S}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`+spots(r.links.slice(0,m.after))+`<path d="M${f(m.seed[0])} ${g(m.seed[1])}L${f(a)} ${g(b)}" stroke="#fff" stroke-width="2"/><circle cx="${f(a)}" cy="${g(b)}" r="9" fill="none" stroke="#0b0b0b" stroke-width="5.5"/><circle cx="${f(a)}" cy="${g(b)}" r="9" fill="none" stroke="#fff" stroke-width="2.5"/>`+axes()}}
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;box[i].pair.textContent=title;box[i].under.textContent=under;box[i].foot.textContent=foot}
+
+function loss(r,i){const svg=box[i].loss;if(svg.clientWidth<70||svg.clientHeight<50)return;const W=svg.clientWidth,H=svg.clientHeight,l=44,rr=8,b=H-34,t0=10,f=t=>l+(W-l-rr)*t/LIMIT,lo=-1,hi=2,g=v=>t0+(b-t0)*(hi-Math.log10(Math.max(v,.1)))/(hi-lo);
+ const k=idx[i],done=k==='end'?r.steps:k<0?[]:r.steps.slice(0,k+1),pts=done.filter(q=>q.loss);
+ let s=[.1,1,10,100].map(v=>`<path d="M${l} ${g(v)}H${W-rr}" stroke="${v===1?'var(--ink)':'var(--line)'}" ${v===1?'stroke-dasharray="4 4"':''}/><text class="s" x="${l-5}" y="${g(v)+4}" text-anchor="end">${v}</text>`).join('');
+ s+=`<text x="12" y="${(t0+b)/2}" transform="rotate(-90 12 ${(t0+b)/2})" text-anchor="middle" class="b">Loss</text>`;
+ s+=(W>300?[0,.2,.4,.6,.8]:W>150?[0,.4,.8]:[0,.8]).map(t=>`<text class="s" x="${f(t)}" y="${H-3}" text-anchor="middle">${t?t.toFixed(1):0}${t?' s':''}</text>`).join('')+`<path d="M${f(LIMIT)} ${t0}V${b+12}" stroke="var(--bad)" stroke-width="1.5"/>${W>300?`<text x="${f(LIMIT)-4}" y="${t0+10}" text-anchor="end" style="fill:var(--bad)">limit</text>`:''}`;
+ s+=`<rect x="${l}" y="${b+4}" width="${f(LIMIT)-l}" height="9" fill="var(--track)"/>`+done.slice(1).map((q,j)=>{const a=done[j].t,c=/ch|unread/.test(q.what);return`<rect x="${f(a)}" y="${b+4}" width="${Math.max(1,f(q.t)-f(a)-1)}" height="9" fill="${c?'var(--violet)':'var(--amber)'}"/>`}).join('');
+ s+=`<path d="M${pts.map(q=>f(q.t)+' '+g(q.loss)).join('L')||'0 0'}" fill="none" stroke="var(--dot)" stroke-opacity=".45" stroke-width="2"/>`+pts.map((q,j)=>{const x=f(q.t),y=g(q.loss),r=j===pts.length-1?6:4;return q.loss<.1?`<path class="dot" d="M${x-r} ${y-r-2}h${2*r}l${-r} ${r+4}z" fill="var(--dot)"/>`:`<circle class="dot" cx="${x}" cy="${y}" r="${r}" fill="var(--dot)"/>`}).join('');
+ const e=pts.at(-1);if(e){const right=W>200&&f(e.t)<l+44;s+=`<text class="b halo" x="${f(e.t)+(right?10:-8)}" y="${Math.max(14,g(e.loss)-10)}" ${right?'':'text-anchor="end"'}>${small(e.loss,1)}</text>`}
+ s+=`<path class="hand" d="M0 ${t0}V${b+13}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;box[i].hand=svg.querySelector('.hand');box[i].f=f}
+
+function text(r,i){const k=idx[i],e=box[i],end=k==='end',q=k===-1?null:end?r.steps.at(-1):r.steps[k],look=end?r.final:q&&lastLook(r,k),next=end||k===-1?null:r.steps[k+1],n=links(r,k);
+ e.time.textContent=sec(end?r.seconds:q?q.t:0);e.its.textContent=q?q.its+(q.all===false?' +':''):0;e.links.textContent=n;
+ const unsaved=q&&q.all===false;
+ e.now.innerHTML=k===-1?`Before the fit: ${n} links, ${5*n} readings`:end?`<b>${r.stopped?'Stopped by the time limit.':'Finished.'}</b> ${unsaved?'The last stage did not save its iterations.':''}`:`<b>${words(q)}${q.cut?', cut off':''}.</b> ${next?`Next: ${words(next).toLowerCase().replace('ghz','GHz')}`:unsaved?'Its iterations were not saved':'This clock has stopped'}`;
+ const fail=end&&r.failed;
+ e.E.textContent=!look||look.crossed?'–':pct(look.E);e.E.className=end?fail?'bad':'good':'';
+ e.what.textContent=look?'shape loss':'no outline yet';
+ e.more.textContent=!look?`Dashed: the true ${NAMES[shape].toLowerCase()}. The fit never sees it.`:look.crossed?'This outline crosses itself, so it has no shape loss.':end&&r.back?`Returned from ${G[r.back-1]} GHz. The later outlines cross themselves.${fail?' Counted as a failure.':''}`:`Contrast ${look.contrast.toFixed(2)}, true 4.00.${fail?' Counted as a failure.':''}`}
+
+/* ---- drawing and moving ---- */
+function side(i,force){const r=runs[i],k=spot(r,p),lit=k===-1&&!CALM?Math.floor(p/INTRO*r.first):-1;
+ if(force||k!==idx[i]||lit!==box[i].lit){const moved=force||k!==idx[i];idx[i]=k;box[i].lit=lit;ring(r,i,lit);if(moved){score(r,i);loss(r,i);text(r,i);mark(i)}}
+ const own=k==='end'?r.seconds:Math.min(r.seconds,Math.max(0,(p-INTRO)/RUN*LIMIT));box[i].hand?.setAttribute('transform',`translate(${box[i].f(own)} 0)`)}
+function go(x,force){p=Math.max(0,Math.min(LENGTH,x));side(0,force);side(1,force);$('scrub').value=p;const t=Math.max(0,Math.min(LIMIT,(p-INTRO)/RUN*LIMIT));$('clock').textContent=p<INTRO?'before the fit':p>=INTRO+RUN?'time limit':`clock ${t.toFixed(3)} s`;
+ const j=events.findLastIndex(v=>v<=p+1e-6);$('prev').disabled=p<=0;$('next').disabled=j>=events.length-1;
+ const chips=[...$('chips').children],on=chips.findLast(c=>+c.dataset.p<=p+1e-6);chips.forEach(c=>c.setAttribute('aria-pressed',c===on))}
+function play(on){playing=on;$('play').textContent=on?'Pause':'Play';if(on){if(p>=LENGTH)go(0);let was=performance.now();const tick=now=>{if(!playing)return;let x=p+Math.max(0,Math.min(.1,(now-was)/1000));was=now;if($('hold').checked){const stop=events.find(v=>v>p+1e-6);if(stop!==undefined&&x>=stop){go(stop);play(false);return}}go(x);if(p>=LENGTH)play(false);else requestAnimationFrame(tick)};requestAnimationFrame(tick)}}
+const step=d=>{play(false);const j=events.findLastIndex(v=>v<=p+1e-6);go(d>0?events[Math.min(events.length-1,j+1)]:p>events[j]+1e-6?events[j]:events[Math.max(0,j-1)])};
+$('sides').innerHTML=SIDES.map(s=>`<section class="side" aria-label="${s.name}"><div class="cells"><div class="head"><div><h3>${s.name}</h3><p>${s.note}</p></div><div class="stat"><div><span>Runtime</span><b data-e="time"></b></div><div><span>Iterations</span><b data-e="its"></b></div><div><span>Links</span><b data-e="links"></b></div></div><p class="now" data-e="now"></p></div>
+<div class="ring"><svg data-e="ring" role="img" aria-label="Sensor ring with the true outline, dashed, and the fitted outline"></svg><p class="result"><b data-e="E"></b><span data-e="what"></span><small data-e="more"></small></p></div>
+<div class="score"><p class="cap"><b data-e="name"></b><strong data-e="pair"></strong></p><p class="sub" data-e="under"></p><svg data-e="score" role="img" aria-label="Score of each transmitter and receiver place"></svg><p class="sub" data-e="foot"></p></div>
+<div class="loss"><p class="sub" style="min-height:0"><b style="color:var(--ink)">Loss</b>: gap between predictions and readings. Lower is better, noise alone gives about 1.</p><svg data-e="loss" role="img" aria-label="Loss at each saved update against runtime"></svg></div></div></section>`).join('');
+[...$('sides').children].forEach((e,i)=>{box[i]={};e.querySelectorAll('[data-e]').forEach(x=>box[i][x.dataset.e]=x)});
+$('key').innerHTML=[['border-top:4px solid var(--amber);height:5px;vertical-align:3px','fitted outline'],['border-top:3px dashed var(--ink);height:4px;vertical-align:3px','true outline'],['background:var(--wrong)','covered by only one of them'],['background:var(--tx);border-radius:50%','transmitter'],['background:var(--rx)','receiver, same number: one link'],['background:#fff;border:2px solid #0b0b0b;border-radius:50%','link already read, no longer available'],['background:var(--amber)','time spent fitting'],['background:var(--violet)','time spent choosing']].map(([s,t])=>`<span><i style="${s}"></i>${t}</span>`).join('')+'<span class="soft">Outlines change only at saved times. Nothing is drawn in between. <span id="zoom"></span></span>';
+$('shape').innerHTML=SHAPES.map(s=>`<option value="${s}">${NAMES[s]}</option>`).join('');$('draw').innerHTML=DRAWS.map(d=>`<option>${d}</option>`).join('');$('scrub').max=LENGTH;
+
+/* ---- the table of every saved update ---- */
+function ledgers(){$('ledgers').innerHTML=runs.map((r,i)=>{let fit=0,pick=0;return`<div><h3>${SIDES[i].name}</h3><table class="wide"><thead><tr><th>Step</th><th>Fit</th><th>Choose</th><th>Runtime so far</th><th>Iterations so far</th><th>Loss</th><th>Shape loss</th></tr></thead><tbody>${r.steps.slice(1).map((q,j)=>{const a=r.steps[j],c=q.choosing-(a.choosing||0),f=q.t-a.t-c;return`<tr data-k="${j+1}"><td>${words(q)}${q.cut?', cut off':''}</td><td>${/ch|unread/.test(q.what)?'':f.toFixed(3)}</td><td>${/ch|unread/.test(q.what)?c.toFixed(3):''}</td><td>${q.t.toFixed(3)}</td><td>${q.all?q.its:q.its+' + not saved'}</td><td>${q.loss?small(q.loss,2):q.what==='warm'?'not saved':''}</td><td>${q.crossed?'crosses itself':q.E===undefined?'':pct(q.E)}</td></tr>`}).join('')}<tr data-k="end"><td>Returned</td><td>${(r.seconds-r.choosing).toFixed(3)}</td><td>${r.choosing?r.choosing.toFixed(3):'0'}</td><td>${r.seconds.toFixed(3)}</td><td>${r.all?r.its:r.its+' + not saved'}</td><td></td><td>${pct(r.E)}</td></tr></tbody></table></div>`}).join('')}
+const mark=i=>$('ledgers').children[i].querySelectorAll('tr[data-k]').forEach(e=>e.classList.toggle('hit',e.dataset.k===String(idx[i])));
+
+/* ---- sections below ---- */
+const T=D.table,E=(s,m)=>T[s][m].map(v=>v[0]),three=(s,d)=>D.runs[s][d].adaptive.steps.filter(q=>q.what==='stage').at(-1).E;
+const MINI=86,centre=s=>{const z=points(D.truth[s]),c=k=>(Math.min(...z.map(v=>v[k]))+Math.max(...z.map(v=>v[k])))/2;return[c(0),c(1)]};
+function mini(s,d,m,label){const [x,y]=centre(s);return`<button class="mini" data-s="${s}" data-d="${d}" aria-label="${label}, open in the player"><svg viewBox="${x-MINI} ${-y-MINI} ${2*MINI} ${2*MINI}" aria-hidden="true">${overlay(D.truth[s],D.runs[s][d][m].final.c,([x,y])=>[x,-y],3)}</svg>`}
+$('draws').innerHTML='<b class="corner"></b>'+DRAWS.map(d=>`<b class="col">Draw ${d}</b>`).join('')+SIDES.map(({m,name})=>`<b>${name}<br><span class="soft" style="font-weight:400">mean ${pct(mean(E('star',m)))}</span></b>`+DRAWS.map((d,j)=>`${mini('star',d,m,`Star, draw ${d}, ${name}`)}<span class="${T.star[m][j][4]?'bad':''}">${pct(T.star[m][j][0])}</span></button>`).join('')).join('');
+const top=mean(E('star','fixed')),rows=[['Fixed from start','five links, all read before the fit',top],['Three crossed links','the right side before its first choice',mean(DRAWS.map(d=>three('star',d)))],['Adaptive positions','the same runs with the chosen links',mean(E('star','adaptive')),1],['Fixed links added later','the fixed places again, three first, then one at a time',mean(E('star','late'))]];
+$('bars').innerHTML='<p class="soft">Mean shape loss on star, four noise draws</p>'+rows.map(([a,b,v,o])=>`<div class="${o?'ours':''}"><p><b>${a}</b><small>${b}</small></p><span><i style="width:${80*v/top}%"></i>${pct(v)}</span></div>`).join('');
+$('others').innerHTML=['hook','cross','c_shape'].map(s=>`<div><h3>${NAMES[s]}</h3><div class="pair">${SIDES.map(({m,name})=>`${mini(s,4,m,`${NAMES[s]}, draw 4, ${name}`)}<span>${pct(mean(E(s,m)))}<small>${name}<br>draw 4: ${pct(T[s][m][2][0])}</small></span></button>`).join('')}</div></div>`).join('');
+const FIVE={fixed:'Fixed from start',fixed_hold:'Fixed from start, simpler for longer',adaptive:'Adaptive positions',late:'Fixed links added later',late_hold:'Fixed links added later, simpler for longer'},order=Object.keys(FIVE);
+const all=m=>mean(SHAPES.map(s=>mean(E(s,m)))),best=f=>{const v=order.map(f),k=Math.min(...v.map(x=>+x.toFixed(4)));return order.filter((_,j)=>+v[j].toFixed(4)===k)};
+const cols=[...SHAPES.map(s=>[NAMES[s],m=>mean(E(s,m))]),['All four',all]].map(([n,f])=>[n,f,best(f)]);
+$('five').innerHTML=`<thead><tr><th></th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}<th>Failures in 16</th><th>Mean time</th></tr></thead><tbody>${order.map(m=>`<tr class="${m==='adaptive'?'hit':''}"><td>${FIVE[m]}</td>${cols.map(([,f,b])=>`<td class="${b.includes(m)?'best':''}">${pct(f(m))}</td>`).join('')}<td>${SHAPES.flatMap(s=>T[s][m]).filter(v=>v[4]).length}</td><td>${mean(SHAPES.flatMap(s=>T[s][m].map(v=>v[5]))).toFixed(2)} s</td></tr>`).join('')}</tbody>`;
+const near=(j,to)=>Math.max(...DRAWS.map(d=>D.runs.star[d].adaptive.links[j]).filter(Boolean).flatMap(v=>v.map(a=>Math.abs(a-to)))).toFixed(1)+'°';
+const wins=['hook','cross','c_shape'].flatMap(s=>DRAWS.map((_,j)=>T[s].adaptive[j][0]<T[s].fixed[j][0])).filter(Boolean).length;
+const V={three:pct(rows[1][2]),adaptive:pct(rows[2][2]),late:pct(rows[3][2]),fixed:pct(top),near4:near(3,72),near5:near(4,216),wins:String(wins),meanlinks:mean(SHAPES.flatMap(s=>T[s].adaptive.map(v=>v[6]))).toFixed(1),fixedstops:String(SHAPES.flatMap(s=>DRAWS.map(d=>D.runs[s][d].fixed.stopped)).filter(Boolean).length),allfixed:pct(all('fixed')),alladaptive:pct(all('adaptive'))};
+document.querySelectorAll('[data-v]').forEach(e=>{e.textContent=V[e.dataset.v]});
+
+/* ---- controls ---- */
+$('play').onclick=()=>play(!playing);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('scrub').oninput=e=>{play(false);go(+e.target.value)};
+$('chips').onclick=e=>{if(e.target.dataset.p){play(false);go(+e.target.dataset.p)}};
+$('shape').onchange=e=>{play(false);open(e.target.value,draw,INTRO+RUN)};$('draw').onchange=e=>{play(false);open(shape,e.target.value,INTRO+RUN)};
+document.addEventListener('click',e=>{const b=e.target.closest('.mini');if(b){play(false);open(b.dataset.s,b.dataset.d,INTRO+RUN);$('player').scrollIntoView({behavior:CALM?'auto':'smooth'})}});
+const player=$('player'),fill=on=>{player.classList.toggle('full',on);$('full').textContent=on?'Exit full screen':'Full screen';document.documentElement.style.overflow=on?'hidden':''};
+$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(player.classList.contains('full'))fill(false);else if(player.requestFullscreen)player.requestFullscreen().catch(()=>fill(true));else fill(true)};
+document.addEventListener('fullscreenchange',()=>fill(document.fullscreenElement===player));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement)fill(false);if(/SELECT|INPUT|BUTTON/.test(e.target.tagName)&&e.key===' ')return;if(/SELECT|INPUT/.test(e.target.tagName))return;const k={ArrowRight:()=>step(1),ArrowLeft:()=>step(-1),' ':()=>play(!playing)}[e.key];if(k&&(player.classList.contains('full')||player.contains(document.activeElement))){e.preventDefault();k()}});
+open('star',4,INTRO+RUN);
+new ResizeObserver(()=>{go(p,true);$('zoom').textContent=`Object drawn ${box[0].zoom.toFixed(1)} times larger than the ring, the same on both sides.`}).observe($('sides'));
+window.Player={go,open,events:()=>events,state:()=>({p,idx:[...idx],shape,draw}),INTRO,RUN,LIMIT};
+}
+</script>
+</body></html>
