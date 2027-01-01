@@ -2,6 +2,14 @@
 
 1 January 2027 · [Open the slides with speaker notes](Recovering_a_star.pptx) · [Show just the comparison](figures/star_comparison.png) · [Full report](../../test_joint_inversion/hard_shapes.md)
 
+[Private replay](https://claude.ai/artifact/X234NGWiD7ZGGUJdrM1kFT) · [Offline replay](../01_show_star_recovery/page/index.html) · [Replay checks](../01_show_star_recovery/results.md)
+
+**For a live demo**, open the offline file in Chrome. It starts on
+the result for star draw 4. Select **Who hears whom**, then **Play**.
+Pause at **Three links fitted** to show how much of the outline was
+already visible before the first choice. The online link is private
+to your account.
+
 **If you have one minute, use slides 3–5.** Start with the outlines.
 Use the four repeats to show how much the result depended on noise.
 End with what happened on the other shapes.
@@ -96,7 +104,7 @@ data or reserved shapes are in this presentation.
   over union. The replay's fitting loss measures data mismatch instead.
 - [Six pairs, draws 6–7](../../test_joint_inversion/11_compare_at_six_links/results.md)
   at `3421c0f89`. The clock and noise draws changed. Compare methods
-  within each budget. The [replay](../01_show_star_recovery/plan.md)
+  within each budget. The [replay](../01_show_star_recovery/results.md)
   uses the five-pair study.
 - [Plan](plan.md). No new fit. From the repository root run the gf5
   Python interpreter on [extract.py](extract.py) and redirect stdout

@@ -7,6 +7,10 @@ shapes we simulated or publicly available datasets”.
 [Meeting slides](../present_joint_inversion/02_explain_the_tradeoffs/Recovering_a_star.pptx) ·
 [One-minute pitch and fitted outlines](../present_joint_inversion/02_explain_the_tradeoffs/results.md)
 
+[Private replay of the star comparison](https://claude.ai/artifact/X234NGWiD7ZGGUJdrM1kFT) ·
+[Offline file](../present_joint_inversion/01_show_star_recovery/page/index.html) ·
+[Player checks and limits](../present_joint_inversion/01_show_star_recovery/results.md)
+
 ## A simpler five-pair layout improved the hook and the star
 
 **Put one pair at each quarter turn and a fifth at 45°.** This fixed
