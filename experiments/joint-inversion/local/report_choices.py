@@ -182,7 +182,7 @@ def report(root, candidate):
     print('\n## Matched variants\n\nWarm state drift is the maximum absolute difference in each coordinate group over all cases. '
           'Gains are paired means. Positive is better. New failures count previously passing cases.')
     table('Reference | Method | Loss gain [95%] | New fails | Saved s [95%] | Warm centre or radius mm | Warm log material | Changed links / ladder')
-    for ref,m in [('cache_five','light_five'),('cache_111','light_111'),('detail_111','early_111'),
+    for ref,m in [('early_111','jump_111'),('early_111','stop_111'),('jump_111','both_111'),('stop_111','both_111'),('cache_five','light_five'),('cache_111','light_111'),('detail_111','early_111'),
                   ('cache_111','detail_111'),('light_111','early_111'),('light_five',candidate),('cache_111',candidate)]:
         if ref not in methods or m not in methods or ref==m:
             continue
@@ -192,6 +192,15 @@ def report(root, candidate):
             line(ref,m,ci(loss[ref]-loss[m]),sum(fail[m]>fail[ref]),ci(times[ref]-times[m]),
                  f'{diff[:,:3].max()*1000:.5g}',f'{diff[:,-1].max():.5g}',
                  f'{sum(a["links"]!=b["links"] for a,b in pairs)} / {sum(a["frequencies"]!=b["frequencies"] for a,b in pairs)}')
+    if 'stop_111' in methods:
+        table('Method | Plateau stops | Final trials | Final ms | Tiny accepts | Time saved s [95%] vs matched no stop')
+        for m, ref in [('stop_111','early_111'),('both_111','jump_111')]:
+            if m not in methods or ref not in methods:
+                continue
+            stages = [s for r in paths[m] for s in r['stages'] if s['count']==5 and 'trace' in s]
+            trials = [t for s in stages for t in s['trace']]
+            line(m,sum(s.get('plateau',False) for s in stages),len(trials),round(np.mean([s['seconds'] for s in stages])*1000,2),
+                 sum('q' in t and t['cost']>.999*t['before'] for t in trials),ci(times[ref]-times[m]))
     print('\n## Paired shape loss\n\nAn asterisk marks a failure. Links include all trial traces and measured times.')
     table('Shape / draw | '+' | '.join(methods))
     for i,label in enumerate(labels):

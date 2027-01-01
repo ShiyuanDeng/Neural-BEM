@@ -22,7 +22,7 @@ from ring import Work, a4_fields, polygon, timely, noise
 METHODS = ['five'] + [format(i, '03b') for i in range(8)] + ['frozen']
 
 
-def frequencies(q, links):
+def frequencies(q, links, cautious):
     rows = policy.design(MENU, q, links)
     h = policy.precision(rows[:3:2])
     selected, scores = list(DEFAULT[:2]), []
@@ -30,11 +30,12 @@ def frequencies(q, links):
         v = rows[i:i+2]
         full = h + v.transpose(0, 2, 1) @ v
         gain = policy.volume(full) - policy.volume(h)
-        best = int(gain.argmax())
+        utility = gain / np.sqrt([1., 2.]) if cautious and i==3 else gain
+        best = int(utility.argmax())
         selected.append(MENU[i+best])
         scores.append(gain)
         h = full[best]
-    return dict(frequencies=tuple(selected), gains=scores)
+    return dict(frequencies=tuple(selected), gains=scores, cautious=cautious)
 
 
 def release_order(active, q, pairs, data, base, higher, threshold):
@@ -50,7 +51,7 @@ def release_order(active, q, pairs, data, base, higher, threshold):
 
 
 @contextmanager
-def trace(active, stage, check, steps, reuse=False):
+def trace(active, stage, check, steps, reuse=False, plateau=False):
     """Track damped proposals and actual acceptances, including unfinished stages."""
     step, evaluate = active.step, active.evaluate
     start = perf_counter()
@@ -59,6 +60,11 @@ def trace(active, stage, check, steps, reuse=False):
 
     def propose(x, values, damping):
         check()
+        if plateau and not damping and trials and 'fine_seconds' not in stage:
+            t = trials[-1]
+            if 'q' in t and t['cost']>.999*t['before']:
+                stage['plateau'] = True
+                return None, 0.
         if damping:
             trials.append(dict(before=values[1], damping=damping, at=perf_counter()-start))
         move, drop = step(x, values, damping)
@@ -126,14 +132,18 @@ def fit(method, reveal):
     out = dict(actions=actions, stages=stages, checkpoints=checkpoints, links=links,
                selection_seconds=0., deadline_stop=False)
     variant, _, method = method.rpartition('_')
-    reuse = variant in ('cache', 'short', 'light', 'detail', 'early')
-    cutoff = 12 if variant in ('light','early') else T.TRACE_CUTOFF
+    assert variant in ('', 'cache', 'short', 'light', 'detail', 'early', 'jump', 'stop', 'both', 'direct')
+    reuse = bool(variant)
+    earlier = variant in ('detail','early','jump','stop','both')
+    cautious = variant in ('jump','both')
+    plateau = variant in ('stop','both')
+    cutoff = 12 if variant in ('light','early','jump','stop','both','direct') else T.TRACE_CUTOFF
     out['cutoff'] = cutoff
     warm_steps = 3 if variant == 'short' else 6
     fixed = method == 'five'
     pos, order, freq = [x == '1' for x in ('000' if fixed else '111' if method == 'frozen' else method)]
     selected = DEFAULT
-    bands = list(M.BANDS)
+    bands = [6,12,22,28,28] if variant=='direct' else list(M.BANDS)
     driver = N.private(M)
     driver.BANDS = bands
 
@@ -209,7 +219,7 @@ def fit(method, reveal):
             if j == 3 and not fixed:
                 state = checkpoints[0]['q'] if method == 'frozen' else q
                 if freq:
-                    selected = choose('frequency', frequencies, state, links)['frequencies']
+                    selected = choose('frequency', frequencies, state, links, cautious)['frequencies']
                 pair = FIVE[-1]
                 if pos:
                     pair = choose('position', policy.select_position, selected, state, links, pair)['pair']
@@ -225,11 +235,11 @@ def fit(method, reveal):
                 if order and 2 <= j <= 4:
                     bands[j-1] = choose('order_'+str(j), release_order, active, q, pairs, y,
                                         M.BANDS[j-1], M.BANDS[j],
-                                        .05 if j==3 and variant in ('detail','early') else .2)['free']
+                                        .05 if j==3 and earlier else .2)['free']
                 stage.update(free=bands[j-1])
                 work.phase = 'stage_'+str(j)
                 try:
-                    with work.instrument(), trace(active, stage, check, 6, reuse):
+                    with work.instrument(), trace(active, stage, check, 6, reuse, plateau and j==5):
                         end = N.stage(driver, q, pairs, y)
                 except Deadline:
                     last = next((t for t in reversed(stage['trace']) if 'q' in t), None)
@@ -238,7 +248,7 @@ def fit(method, reveal):
                     raise
                 assert len(stage['trace']) == end['trials']
                 assert sum('q' in t for t in stage['trace']) == end['steps']
-                stage.update(stop=end['stop'], fine=end['M_fine'], passes=end['passes'])
+                stage.update(stop='plateau' if stage.get('plateau') else end['stop'], fine=end['M_fine'], passes=end['passes'])
                 q = np.array(end['q'])
                 checkpoint(q, end['M'], False)
     except Deadline:
@@ -367,4 +377,7 @@ def run(batch, split, methods):
 
 if __name__ == '__main__':
     extra = ['cache_five','cache_111','short_five','short_111'] if sys.argv[1]=='reuse' else []
-    run(sys.argv[1],sys.argv[2],sys.argv[3:] or METHODS+extra)
+    defaults = METHODS+extra
+    if sys.argv[1]=='jump':
+        defaults = ['five','light_five','direct_five','early_111','jump_111','stop_111','both_111']
+    run(sys.argv[1],sys.argv[2],sys.argv[3:] or defaults)
