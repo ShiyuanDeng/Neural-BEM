@@ -15,3 +15,4 @@ errors and 8,722 versus estimated 3,500 factors as historical claims only.
 | Batch | Parent | Split and comparison | Gain in shape loss | Time ratio | Added failures | Decision and next |
 | --- | --- | --- | --- | --- | --- | --- |
 | [R00 local](02_check_local_solver/results.md) | 01 | First three smoke cases, one circle fit | — | — | One crossing | Revise the checkpoint assertion in 03 |
+| [R00 fallback](03_check_invalid_endpoint/results.md) | 02 | Same saved trace, 2.29 s wall | — | — | Invalid endpoint kept | Keep fallback, charge 4 links. R01 main cap next, about 75 s |
