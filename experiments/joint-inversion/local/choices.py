@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 import numpy as np
 import decisions as policy
+import early_pair
 from fresh import cases, geometry, evaluate, Fresh, D, FIRST, L, M, N, ROOT, S, T, LIMIT, MENU, read, write, digest, key, rss, HERE
 from menu import DEFAULT, model
 from release import Deadline, RESERVE
@@ -132,18 +133,19 @@ def fit(method, reveal):
     out = dict(actions=actions, stages=stages, checkpoints=checkpoints, links=links,
                selection_seconds=0., deadline_stop=False)
     variant, _, method = method.rpartition('_')
-    assert variant in ('', 'cache', 'short', 'light', 'detail', 'early', 'jump', 'stop', 'both', 'direct', 'directstop', 'independent')
+    assert variant in ('', 'cache', 'short', 'light', 'detail', 'early', 'jump', 'stop', 'both', 'direct', 'directstop', 'independent', 'before')
+    before = variant == 'before'
     reuse = bool(variant)
-    earlier = variant in ('detail','early','jump','stop','both')
+    earlier = before or variant in ('detail','early','jump','stop','both')
     cautious = variant in ('jump','both')
-    plateau = variant in ('stop','both','directstop','independent')
-    cutoff = 12 if variant in ('light','early','jump','stop','both','direct','directstop','independent') else T.TRACE_CUTOFF
+    plateau = before or variant in ('stop','both','directstop','independent')
+    cutoff = 12 if before or variant in ('light','early','jump','stop','both','direct','directstop','independent') else T.TRACE_CUTOFF
     out['cutoff'] = cutoff
     warm_steps = 3 if variant == 'short' else 6
     fixed = method == 'five'
     pos, order, freq = [x == '1' for x in ('000' if fixed else '111' if method == 'frozen' else method)]
     selected = DEFAULT
-    bands = [6,12,22,28,28] if variant in ('direct','directstop') else list(M.BANDS)
+    bands = [6,12,22,28,28] if (before and not order) or variant in ('direct','directstop') else list(M.BANDS)
     driver = N.private(M)
     driver.BANDS = bands
 
@@ -192,6 +194,12 @@ def fit(method, reveal):
     try:
         for pair in FIVE[:5 if fixed else 4]:
             acquire(pair, selected if fixed else selected[:2])
+        if before:
+            y0 = np.array([[s[f] for s in data] for f in DEFAULT[:2]])
+            fifth = FIVE[-1]
+            if pos:
+                fifth = choose('position', early_pair.select, links, y0, fifth)['pair']
+            acquire(fifth, DEFAULT[:2])
         work.phase = 'warmup'
         operations = D._Warmup.operations
 
@@ -221,11 +229,12 @@ def fit(method, reveal):
                 if freq:
                     selected = choose('frequency', frequencies, state, links, cautious)['frequencies']
                 pair = FIVE[-1]
-                if pos:
+                if pos and not before:
                     pair = choose('position', policy.select_position, selected, state, links, pair)['pair']
                 for link in links:
                     acquire(link, selected[2:])
-                acquire(pair, selected)
+                if not before:
+                    acquire(pair, selected)
             prefix = selected[:j]
             pairs = S.AnglePairs(links)
             y = np.array([[s[f] for s in data] for f in prefix])
@@ -320,7 +329,8 @@ def worker(args):
         assert diff < .1
         for draw in range(draws):
             order = random.Random(20270123+draw*100+int(row['index'])).sample(methods,len(methods))
-            sim = Fresh(ring, ident+(':1' if draw else ''))
+            tag = ':pose29' if root.name=='2027-01-01_before_dev' else ''
+            sim = Fresh(ring, ident+tag+(':1' if draw else ''))
             paths = {m:fit(m,sim.reveal) for m in order}
             tic = perf_counter()
             for m, path in paths.items():
@@ -343,13 +353,15 @@ def verification_cases(root, split):
     assert split == 'new'
     import csv
     import hashlib
-    seed = 20270131
+    seed = 20270201 if root.name=='2027-01-01_early_new' else 20270131
     with (root/'contours/manifest.csv').open() as f:
         rows = list(csv.DictReader(f))
     assert len(rows)==len({r['sha256'] for r in rows})==160
     prior = set()
     for name in ('fresh_dev','fresh_smoke_checked','fresh_validation','repair_new'):
         prior.update(r['sha256'] for r in read(ROOT/('2027-01-01_'+name)/'cases.json'))
+    if seed==20270201:
+        prior.update(r['sha256'] for r in read(folder('locked','new')/'cases.json'))
     for i,row in enumerate(rows):
         src = root/'contours'/row['geometry_file']
         assert row['split']=='validation' and int(row['seed'])==seed and int(row['index'])==i
@@ -366,17 +378,23 @@ def run(batch, split, methods):
     root.mkdir(parents=True,exist_ok=True)
     state = root/'state.json'
     state.touch(exist_ok=False)
-    if batch == 'locked':
+    if batch in ('locked','early'):
         rows = verification_cases(root, split)
     else:
         assert split in ('dev','smoke')
         rows = cases(split)
     draws = 1 if split == 'smoke' else 2
+    if batch=='before':
+        assert split=='dev'
+        for i,row in enumerate(rows):
+            rng = np.random.default_rng([20270129,2,i])
+            row.update(radius=rng.uniform(.055,.075),offset=rng.uniform(.022,.038),
+                       theta=rng.uniform(0,2*np.pi),rotation=rng.uniform(0,2*np.pi))
     write(root/'cases.json',rows)
     info = dict(status='running',started=N.utc(),pid=os.getpid(),methods=methods,limit=LIMIT,draws=draws,
                 revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),numpy=np.__version__,
                 hashes={str(p):digest(p) for p in [root/'cases.json',*[HERE/(n+'.py') for n in
-                        ['choices','repair','fresh','release','ring','decisions','menu']]]})
+                        ['choices','early_pair','repair','fresh','release','ring','decisions','menu']]]})
     write(state,info)
     try:
         M.W.one_thread()
@@ -409,4 +427,6 @@ if __name__ == '__main__':
         defaults = ['five','light_five','direct_five','early_111','jump_111','stop_111','both_111']
     if sys.argv[1]=='separate':
         defaults = ['five','stop_five','directstop_five','independent_110'] + ['stop_'+m for m in METHODS[1:]]
+    if sys.argv[1]=='before':
+        defaults = ['directstop_five','stop_111'] + ['before_'+m for m in METHODS[1:]]
     run(sys.argv[1],sys.argv[2],sys.argv[3:] or defaults)

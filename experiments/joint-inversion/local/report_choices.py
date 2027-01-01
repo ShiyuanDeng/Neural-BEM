@@ -67,7 +67,8 @@ def report(root, candidate):
     print('\nCalls count separately requested sweeps. Simulation time is excluded. '
           'Gain and seconds saved are reference minus method. Failure change is method minus reference.')
     table('Reference | Method | Loss gain [95%] | Relative | Added failures [95%] | Saved s [95%] | Relative time saved')
-    for m,ref in [(m,'five') for m in methods if m!='five']+[(candidate,m) for m in methods if m not in ('five',candidate)]:
+    baseline = 'five' if 'five' in methods else 'directstop_five'
+    for m,ref in [(m,baseline) for m in methods if m!=baseline]+[(candidate,m) for m in methods if m not in (baseline,candidate)]:
         line(ref,m,ci(loss[ref]-loss[m]),f'{1-loss[m].mean()/loss[ref].mean():.1%}',ci(fail[m]-fail[ref]),
              ci(times[ref]-times[m]),f'{1-times[m].mean()/times[ref].mean():.1%}')
     if all(format(i,'03b') in loss for i in range(8)):
@@ -90,7 +91,7 @@ def report(root, candidate):
              *[round(sum(s.get(k,0) for s in stages)*1000/len(runs),2) for k in ('duplicate_seconds','fine_seconds')],
              f'{np.mean(change):+.5f} / {len(change)}' if change else '—',round(np.mean(first)*1000,1) if any(first) else '—',round(np.median(residual),3))
     table('Method | Stage | Accept / tried | Small | No accept with trials | Mean ms | Last accept tiny | Rejected tail trials')
-    for m in dict.fromkeys(['five',candidate]):
+    for m in dict.fromkeys([baseline,candidate]):
         for j in range(1,6):
             stages = [s for r in paths[m] for s in r['stages'] if s['count']==j and 'trace' in s]
             if not stages:
@@ -114,11 +115,11 @@ def report(root, candidate):
     print('\n## Failures and paired examples\n\nEach row shows the available stage losses, final residual per real value and relative material error. '
           'High residual with all stages complete suggests that the fit stalled or the model missed detail. It cannot identify a unique cause.')
     table('Case | Method | Reason to inspect | Stage losses | Residual | Material | Steps / trials | Online s | Interrupted')
-    delta = loss['five']-loss[candidate]
+    delta = loss[baseline]-loss[candidate]
     picks = {delta.argmin():'worst',np.abs(delta-np.median(delta)).argmin():'typical',delta.argmax():'win'}
     for i,label in enumerate(labels):
         for m in methods:
-            if not fail[m][i] and not (i in picks and m in ('five',candidate)):
+            if not fail[m][i] and not (i in picks and m in (baseline,candidate)):
                 continue
             r = paths[m][i]
             a = r['answer']
@@ -130,7 +131,7 @@ def report(root, candidate):
     table('Family | Method | Mean loss | Fail | Median s | p90 s')
     for family in sorted({c['family'] for c in cases}):
         mask = np.repeat([c['family']==family for c in cases],draws)
-        for m in dict.fromkeys(['five',candidate]):
+        for m in dict.fromkeys([baseline,candidate]):
             line(family,m,round(loss[m][mask].mean(),5),fail[m][mask].sum(),*np.round(np.quantile(times[m][mask],[.5,.9]),4))
 
     if 'cache_five' in methods and 'cache_111' in methods and '111' in methods:
@@ -160,6 +161,8 @@ def report(root, candidate):
                     continue
                 action = a['action']
                 j = int(action[-1]) if action.startswith('order') else 3
+                if action=='position' and a['checkpoint']==-1:
+                    j = 1
                 if not any(k in a for k in ('pair','free','frequencies')):
                     continue
                 decided += 1
@@ -192,7 +195,7 @@ def report(root, candidate):
             line(ref,m,ci(loss[ref]-loss[m]),sum(fail[m]>fail[ref]),ci(times[ref]-times[m]),
                  f'{diff[:,:3].max()*1000:.5g}',f'{diff[:,-1].max():.5g}',
                  f'{sum(a["links"]!=b["links"] for a,b in pairs)} / {sum(a["frequencies"]!=b["frequencies"] for a,b in pairs)}')
-    if 'stop_111' in methods:
+    if 'early_111' in methods and 'stop_111' in methods:
         table('Method | Plateau stops | Final trials | Final ms | Tiny accepts | Time saved s [95%] vs matched no stop')
         for m, ref in [('stop_111','early_111'),('both_111','jump_111')]:
             if m not in methods or ref not in methods:
@@ -230,6 +233,31 @@ def report(root, candidate):
             upper = beta.ppf(.95,k+1,n-k) if k<n else 1.
             line(m,f'{d.mean():.5f} [{lo:.5f}, {hi:.5f}]',f'{sd:.5f}',int(4*np.ceil((3.1*sd/(.05*loss[m].mean()))**2/4)),
                  k,f'{upper:.2%}',f'{(diff<0).sum()} / {(diff>0).sum()}')
+    if 'before_111' in methods:
+        print('\n## Early acquisition checks\n\nThe fifth pair precedes the fit. Feedback from fitted order to position is structurally absent. '
+              'Check that the scored location enters the warm-up and that every completed fifth stage uses all 25 readings.')
+        table('Method | Warm median loss | Stage one over .25 | Changed Tx/Rx | Distinct frequency lists | Stage five plateau stops | Mean final ms')
+        for m in methods:
+            runs = paths[m]
+            for r in runs:
+                if m.startswith('before_') and r['checkpoints']:
+                    assert r['checkpoints'][0]['links']==5
+                if r['answer'] and r['answer']['count']==5:
+                    assert r['reads']==25
+            last = [s for r in runs for s in r['stages'] if s['count']==5 and 'seconds' in s]
+            line(m, round(np.median([r['warmup']['E'] for r in runs if 'warmup' in r]),4),
+                 sum(not r['checkpoints'] or r['checkpoints'][0]['E']>=.25 for r in runs),
+                 sum(len(r['links'])==5 and r['links'][-1]!=[288.,48.] for r in runs),
+                 len({tuple(r['frequencies']) for r in runs}),sum(s.get('plateau',False) for s in last),
+                 round(1000*np.mean([s['seconds'] for s in last]),2))
+        if 'before_000' in methods:
+            paired = [(a,b) for a,b in zip(paths['directstop_five'],paths['before_000']) if
+                      not (a['deadline_stop'] or b['deadline_stop'] or 'error' in a or 'error' in b)]
+            assert all(a['scores']==b['scores'] for a,b in paired)
+            print(f'\nAll {len(paired)} uninterrupted all-off scores exactly matched direct fixed.')
+            for f in ('0','1'):
+                print('\nPosition × order interaction for frequency switch '+f+' is '+
+                      ci(loss['before_10'+f]+loss['before_01'+f]-loss['before_00'+f]-loss['before_11'+f])+'.')
     print('\n## Paired shape loss\n\nAn asterisk marks a failure. Links include all trial traces and measured times.')
     table('Shape / draw | '+' | '.join(methods))
     for i,label in enumerate(labels):
