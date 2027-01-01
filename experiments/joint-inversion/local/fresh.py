@@ -29,7 +29,7 @@ MANIFEST = {'smoke':'e8dc6c3dda6093636e4178b2f44bbac5c81fcebe3b373b14d9feffb9ae5
 
 
 def folder(split):
-    return ROOT/('2027-01-01_fresh_'+split)
+    return ROOT/('2027-01-01_fresh_'+split+('_checked' if split=='smoke' else ''))
 
 
 def cases(split):
@@ -121,7 +121,7 @@ def worker(job):
                     responsive.BANDS=M.BANDS
                     driver=responsive
                 paths[m]=r={}
-                path(m,sim.reveal,driver,r)
+                path(m,sim.reveal,driver,r,bound_warmup=True)
             stamp=perf_counter()
             for r in paths.values():
                 r['scores']=evaluate(r,b)

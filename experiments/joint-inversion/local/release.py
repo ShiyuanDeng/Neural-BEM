@@ -52,7 +52,7 @@ def guard(model, check, retained):
         model.evaluate, model.step, physics.solve = evaluate, step, original
 
 
-def path(method, reveal, driver, out, *, cap=5, limit=LIMIT):
+def path(method, reveal, driver, out, *, cap=5, limit=LIMIT, bound_warmup=False):
     start = perf_counter()
     acquisition = 0.
     links, data, cp, actions = [], [], [], []
@@ -120,7 +120,22 @@ def path(method, reveal, driver, out, *, cap=5, limit=LIMIT):
         tic = perf_counter()
         work.phase = 'warmup'
         with work.instrument():
-            warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))
+            if bound_warmup:
+                from unittest.mock import patch
+                from ring import a4_fields
+                factor = a4_fields.lu_factor
+
+                def timed_factor(*args, **kwargs):
+                    check()
+                    return factor(*args, **kwargs)
+
+                try:
+                    with patch.object(a4_fields,'lu_factor',timed_factor):
+                        warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))
+                finally:
+                    out['warmup_seconds'] = perf_counter()-tic
+            else:
+                warm = M.warmup(M.initial(),S.AnglePairs(links),np.column_stack(data))
         q = warm['q']
         out.update(warmup=warm,warmup_seconds=perf_counter()-tic)
         j = 1
