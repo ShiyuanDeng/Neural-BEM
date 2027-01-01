@@ -17,7 +17,7 @@ draws. Check it on fresh noise and retain adaptive X and late.
 | Quadrants plus 45° | .05080 | .05363 | .00960 | 0 | .576 |
 | Frequency only (001) | .06794 | .07199 | .00608 | 0 | .833 |
 | Full (111) | .17166 | .20089 | .02783 | 2 | .848 |
-| Frozen position input | .17223 | .20151 | .02936 | 2 | .844 |
+| Frozen position input | .17223 | .20151 | .02936 | 2 | .843 |
 
 The nonuniform layout gained 44.1% vs late, .04010 [−.00065, .11127].
 It beat late on both C shape, hook and star draws, losing on cross

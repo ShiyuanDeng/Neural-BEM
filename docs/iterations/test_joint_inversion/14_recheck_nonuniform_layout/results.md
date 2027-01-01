@@ -20,10 +20,10 @@ the same 25 readings, and had slightly higher material error.
 | Fixed held | .08232 | .08943 | .01187 | 0 | .622 | 25 |
 | Late | .05625 | .05780 | .00979 | 0 | .832 | 22.19 |
 | Adaptive X | .07872 | .08291 | .01170 | 0 | .879 | 21.88 |
-| Late with frequency choice | .05786 | .05958 | .00906 | 0 | .822 | 22.50 |
+| Late with frequency choice | .05786 | .05958 | .00906 | 0 | .821 | 22.50 |
 | Joint | .16897 | .22581 | .04272 | 5 | .867 | 20.62 |
 | Quadrants plus 45° | .04802 | .05005 | .00878 | 0 | .494 | 25 |
-| Same with frequency choice | .04769 | .04971 | .00907 | 0 | .500 | 25 |
+| Same with frequency choice | .04769 | .04971 | .00907 | 0 | .499 | 25 |
 
 | Mean loss | Fixed uniform | Late | X | Quadrants plus 45° | Same with frequency choice |
 |---|---:|---:|---:|---:|---:|

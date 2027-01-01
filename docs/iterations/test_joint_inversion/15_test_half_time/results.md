@@ -4,7 +4,7 @@
 
 **Keep the nonuniform layout.** It beat late by .18082 [.04266, .36469]
 and X by .08349 [.02380, .17089] with no failures, meeting both
-development targets here. At most 5 links, 25 reads and .46325924720440525 s.
+development targets here. At most 5 links, 25 reads and .46325924720440526 s.
 Late exposed 3.12 links on average. X never acquired a fourth.
 This compares deployable schedules with different amounts of data.
 
@@ -14,10 +14,10 @@ This compares deployable schedules with different amounts of data.
 | Fixed held | .09767 | .10579 | .01346 | 0 | .403 |
 | Late | .24856 | .33937 | .04847 | 4 | .415 |
 | X | .15122 | .18561 | .03736 | 2 | .417 |
-| Late with frequency choice | .25250 | .34360 | .04794 | 4 | .415 |
+| Late with frequency choice | .25250 | .34360 | .04794 | 4 | .416 |
 | Joint | .29988 | .42380 | .07988 | 5 | .415 |
 | Quadrants plus 45° | .06774 | .07211 | .01233 | 0 | .398 |
-| Same with frequency choice | .06660 | .07093 | .01235 | 0 | .401 |
+| Same with frequency choice | .06660 | .07093 | .01235 | 0 | .402 |
 
 The independent combination narrowly led again. Its extra .00114
 reduction vs the same fixed layout was below 5% and unresolved.
