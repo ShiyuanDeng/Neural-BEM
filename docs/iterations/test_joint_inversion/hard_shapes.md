@@ -4,6 +4,36 @@
 produced any fit. The user asked for “clear improvements on either harder
 shapes we simulated or publicly available datasets”.
 
+## Five placements and 25 readings, before enforcing equal time
+
+**The star accounted for almost the entire gain from fitting in stages.**
+On exactly the same fixed readings, the final star outline from the
+all-at-once fit crossed itself. Its last valid estimate had 14.94%
+loss. Fitting in stages returned 4.19%. Both took longer than the
+0.927 s limit derived from this timing run.
+
+| Shape | Fixed, all at once | Same readings in stages | Adaptive positions |
+|---|---:|---:|---:|
+| C shape | 2.27% | 2.27% | 3.09% |
+| Hook | 3.44% | 3.44% | 6.09% |
+| Cross | 7.21% | 7.21% | 6.21% |
+| Star | 14.94% | 4.19% | 5.62% |
+| **Mean shape loss, four** | **6.97%** | **4.28%** | **5.25%** |
+| Mean shape loss, all eight | 6.30% | 5.05% | 5.21% |
+| Mean area error, four | 7.41% | 4.38% | 5.36% |
+| Mean material error, four | 0.77% | 0.47% | 1.01% |
+| Mean online seconds, four | 0.639 | 0.959 | 1.280 |
+| Full runs inside 0.927 s, four | 3 of 4 | 2 of 4 | 0 of 4 |
+
+No returned estimate failed the scoring criteria. The adaptive method
+improved cross but lost ground on C shape and hook. Replaying its
+readings with the same fitting schedule reproduced every checkpoint.
+The [full tables](04_time_paired_fits/tables.md) include every shape,
+the replay controls and paired intervals. Both eight-shape intervals
+against the all-at-once fit include zero. This first draw establishes
+the [timing budget](../../../results/joint_inversion/2027-01-01_time_paired_fits/state.json).
+It leaves the equal-time comparison open.
+
 ## What counts as an improvement
 
 Report **C shape, hook, cross and star** together and one by one. These
