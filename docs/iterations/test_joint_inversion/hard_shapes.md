@@ -11,6 +11,19 @@ shapes we simulated or publicly available datasets”.
 [Offline file](../present_joint_inversion/01_show_star_recovery/page/index.html) ·
 [Player checks and limits](../present_joint_inversion/01_show_star_recovery/results.md)
 
+## New geometries changed the result
+
+[32 fresh validation shapes](19_check_fresh_shapes/results.md) ·
+[Comparison figure](19_check_fresh_shapes/figures/validation.png) ·
+[32 development shapes](18_screen_new_shapes/results.md)
+
+Under the same five-pair limit, the crossed start gave 26.28% loss
+against 57.09% with uniform fixed pairs. It failed 20 of 64 times.
+Only two fits acquired another pair. The starting geometry matters,
+and these runs cannot isolate the benefit of choosing later pairs.
+Joint adaptation gave 67.55% loss. The earlier TG-002 results below
+use different objects, poses and CPU conditions.
+
 ## A simpler five-pair layout improved the hook and the star
 
 **Put one pair at each quarter turn and a fifth at 45°.** This fixed

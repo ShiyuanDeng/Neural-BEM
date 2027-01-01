@@ -41,3 +41,4 @@ the first smoke pass. These screens use parallel CPUs and new poses.
 |---|---|---|---|---|---|
 | [17](17_test_supplied_contours/results.md) | 16 | Eight supplied smoke shapes, 48 fits per pass | Uniform 87.50% to crossed start 3.42% on repeat | 7 to 0 | Repair warm-up deadline, repeat all. Screen dev next |
 | [18](18_screen_new_shapes/results.md) | 17 | 32 development shapes × 2 draws × 13 methods | Uniform to crossed +.24638 [.10069,.39644], time ratio 1.015 | 36 to 21 / 64 | Joint missed both controls. Check frozen methods on independent validation |
+| [19](19_check_fresh_shapes/results.md) | 18 | 32 independent validation shapes × 2 draws × 6 methods | Uniform to crossed +.30810 [.16303,.45564], time ratio 1.024 | 37 to 20 / 64 | Keep crossed start as control. Joint missed. Stop, test sealed |
