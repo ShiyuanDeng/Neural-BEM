@@ -96,6 +96,28 @@ def trace(active, stage, check, steps, reuse=False):
             stage.update(seconds=perf_counter()-start)
 
 
+@contextmanager
+def reuse_probe(active, q, pairs, stage, enabled):
+    """Scope the order probe to this prefix. The fitter never mutates field arrays."""
+    if not enabled:
+        yield
+        return
+    fields = active.fields
+    saved = []
+
+    def same(x, sites, fine=False, jacobian=False):
+        if not fine and jacobian and sites is pairs and np.array_equal(x, q):
+            if saved:
+                stage['probe_hit'] = True
+                return saved[0]
+            saved.append(fields(x, sites, jacobian=True))
+            return saved[0]
+        return fields(x, sites, fine=fine, jacobian=jacobian)
+
+    with patch.object(active, 'fields', same):
+        yield
+
+
 def fit(method, reveal):
     start = perf_counter()
     acquisition = 0.
@@ -103,6 +125,9 @@ def fit(method, reveal):
     work = Work()
     out = dict(actions=actions, stages=stages, checkpoints=checkpoints, links=links,
                selection_seconds=0., deadline_stop=False)
+    variant, _, method = method.rpartition('_')
+    reuse = variant in ('cache', 'short')
+    warm_steps = 3 if variant == 'short' else 6
     fixed = method == 'five'
     pos, order, freq = [x == '1' for x in ('000' if fixed else '111' if method == 'frozen' else method)]
     selected = DEFAULT
@@ -156,11 +181,12 @@ def fit(method, reveal):
         for pair in FIVE[:5 if fixed else 4]:
             acquire(pair, selected if fixed else selected[:2])
         work.phase = 'warmup'
-        operations, factor = D._Warmup.operations, a4_fields.lu_factor
+        operations = D._Warmup.operations
 
         def limited(*args, **kwargs):
             first = operations(*args, **kwargs)[0]
-            return [replace(first, stage=replace(first.stage, iterations=6))]
+            return [replace(first, stage=replace(first.stage, iterations=warm_steps),
+                            optimizer=replace(first.optimizer, avoid_terminal_linearization=True) if reuse else first.optimizer)]
 
         def timed(*args, **kwargs):
             check()
@@ -168,9 +194,10 @@ def fit(method, reveal):
 
         tic = clock()
         try:
-            with work.instrument(), patch.object(D._Warmup, 'operations', limited), \
-                 patch.object(a4_fields, 'lu_factor', timed):
-                warm = M.warmup(M.initial(), S.AnglePairs(links), np.array([[s[DEFAULT[0]] for s in data]]))
+            with work.instrument(), patch.object(D._Warmup, 'operations', limited):
+                factor = a4_fields.lu_factor
+                with patch.object(a4_fields, 'lu_factor', timed):
+                    warm = M.warmup(M.initial(), S.AnglePairs(links), np.array([[s[DEFAULT[0]] for s in data]]))
         finally:
             out['warmup_seconds'] = clock()-tic
         out['warmup'] = warm
@@ -192,14 +219,14 @@ def fit(method, reveal):
             y = np.array([[s[f] for s in data] for f in prefix])
             stage = dict(count=j, frequencies=prefix, links=len(links), at=clock())
             stages.append(stage)
-            with policy.stage_context(prefix) as active:
+            with policy.stage_context(prefix) as active, reuse_probe(active, q, pairs, stage, reuse and order and 2 <= j <= 4):
                 if order and 2 <= j <= 4:
                     bands[j-1] = choose('order_'+str(j), release_order, active, q, pairs, y,
                                         M.BANDS[j-1], M.BANDS[j])['free']
                 stage.update(free=bands[j-1])
                 work.phase = 'stage_'+str(j)
                 try:
-                    with work.instrument(), trace(active, stage, check, 6):
+                    with work.instrument(), trace(active, stage, check, 6, reuse):
                         end = N.stage(driver, q, pairs, y)
                 except Deadline:
                     last = next((t for t in reversed(stage['trace']) if 'q' in t), None)
@@ -245,6 +272,8 @@ def offline(path, truth, sim):
     if obs:
         clean, eps = (np.linalg.norm([rec[name][i] for rec, i in obs]) for name in ('clean','noise'))
         path['snr_db'] = 20*np.log10(clean/eps)
+    if 'warmup' in path:
+        assert any(w['kind']=='modal_factor' and w['count']>0 for w in path['work'])
     for name in ('factors','rhs'):
         assert path[name] == sum(w['count'] for w in path['work'] if w['kind'].endswith(name.rstrip('s') if name=='factors' else name))
     def score(x):
@@ -334,4 +363,5 @@ def run(batch, split, methods):
 
 
 if __name__ == '__main__':
-    run(sys.argv[1],sys.argv[2],sys.argv[3:] or METHODS)
+    extra = ['cache_five','cache_111','short_five','short_111'] if sys.argv[1]=='reuse' else []
+    run(sys.argv[1],sys.argv[2],sys.argv[3:] or METHODS+extra)

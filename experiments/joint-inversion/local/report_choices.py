@@ -126,6 +126,59 @@ def report(root, candidate):
             line(label,m,('failed ' if fail[m][i] else '')+picks.get(i,''),' → '.join(f'{c["E"]:.3f}' for c in r['checkpoints']),
                  f'{a["loss"]/(2*a["count"]*a["links"]):.2f}' if a else '—',round(r['scores'].get('rel_q',-1),4),
                  f'{sum("q" in t for t in tr)} / {len(tr)}',round(r['seconds'],4),r.get('interrupted_phase','—'))
+    print('\n## Shape families')
+    table('Family | Method | Mean loss | Fail | Median s | p90 s')
+    for family in sorted({c['family'] for c in cases}):
+        mask = np.repeat([c['family']==family for c in cases],draws)
+        for m in dict.fromkeys(['five',candidate]):
+            line(family,m,round(loss[m][mask].mean(),5),fail[m][mask].sum(),*np.round(np.quantile(times[m][mask],[.5,.9]),4))
+
+    if 'cache_five' in methods and 'cache_111' in methods and '111' in methods:
+        print('\n## Matched reuse\n\nExclude pairs interrupted by the clock from exact path checks only. '
+              'The primary tables above include every return.')
+        table('Base | Uninterrupted pairs | Exactly equal accepted paths | Mean factors saved | Mean s saved [95%], all pairs')
+        for m in ('five','111'):
+            other = 'cache_'+m
+            pairs = [(a,b) for a,b in zip(paths[m],paths[other]) if not (a['deadline_stop'] or b['deadline_stop'] or 'error' in a or 'error' in b)]
+            def trajectory(r):
+                return [r['warmup']['q'], r['links'], r['frequencies'], [t['q'] for s in r['stages'] for t in s.get('trace',[]) if 'q' in t]]
+            line(m,len(pairs),sum(trajectory(a)==trajectory(b) for a,b in pairs),
+                 round(np.mean([a['factors']-b['factors'] for a,b in pairs]),2),ci(times[m]-times[other]))
+    print('\n## Decision execution\n\nCounts of returned decisions, consumed choices and duplicate exposures. '
+          'A position or frequency choice is consumed when its data enter the next fit. An order choice is consumed on stage entry.')
+    table('Method | Decided | Consumed | Duplicate exposures | Invalid final polygons | Reused probes')
+    for m,runs in paths.items():
+        decided = used = dup = invalid = probes = 0
+        for r in runs:
+            seen = set()
+            for a in r['actions']:
+                if a['action']=='reveal':
+                    for f in a['frequencies']:
+                        k = tuple(a['pair']),f
+                        dup += int(k in seen)
+                        seen.add(k)
+                    continue
+                action = a['action']
+                j = int(action[-1]) if action.startswith('order') else 3
+                if not any(k in a for k in ('pair','free','frequencies')):
+                    continue
+                decided += 1
+                for s in r['stages']:
+                    if s['count']!=j or 'entry_loss' not in s:
+                        continue
+                    if action.startswith('order'):
+                        assert a['free']==s['free']
+                    elif action=='frequency':
+                        assert a['frequencies']==r['frequencies'] and list(a['frequencies'][:j])==s['frequencies']
+                    else:
+                        assert np.max(np.abs(np.array(a['pair'])-r['links'][-1]))<1.e-6
+                    used += 1
+            invalid += int(bool(r['checkpoints']) and not r['checkpoints'][-1]['valid'])
+            probes += sum(s.get('probe_hit',False) for s in r['stages'])
+            if len(r['links'])==5 and r['reads']==25:
+                assert all((tuple(l),f) in seen for l in r['links'] for f in r['frequencies'])
+            assert len(seen)==r['reads']<=25 and r['pairs']<=5
+        line(m,decided,used,dup,invalid,probes)
     print('\n## Paired shape loss\n\nAn asterisk marks a failure. Links include all trial traces and measured times.')
     table('Shape / draw | '+' | '.join(methods))
     for i,label in enumerate(labels):
