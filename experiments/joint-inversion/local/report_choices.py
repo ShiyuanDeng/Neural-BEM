@@ -201,6 +201,35 @@ def report(root, candidate):
             trials = [t for s in stages for t in s['trace']]
             line(m,sum(s.get('plateau',False) for s in stages),len(trials),round(np.mean([s['seconds'] for s in stages])*1000,2),
                  sum('q' in t and t['cost']>.999*t['before'] for t in trials),ci(times[ref]-times[m]))
+    if all('stop_'+format(i,'03b') in methods for i in range(8)):
+        print('\n## Did the switches affect one another?\n\nCompare the paired cases with the same frequency switch. '
+              'Release is compared at stage three, the first fit using the extra pair. '
+              'A changed decision does not establish an accuracy gain.')
+        table('Frequency switch | Position × order gain [95%] | Earlier order changed last pair | Earlier order changed ladder | Position changed stage three release | Position changed stage four release')
+        for f in ('0','1'):
+            m00,m10,m01,m11 = ['stop_'+k+f for k in ('00','10','01','11')]
+            def changed(left,right,fn):
+                return sum(fn(a)!=fn(b) for a,b in zip(paths[left],paths[right]) if len(a['stages'])>=4 and len(b['stages'])>=4)
+            line(f,ci(loss[m10]+loss[m01]-loss[m00]-loss[m11]),
+                 changed(m10,m11,lambda r:r['links'][-1]),changed(m10,m11,lambda r:r['frequencies']),
+                 *[changed(m01,m11,lambda r:r['stages'][j].get('free')) for j in (2,3)])
+    if 'independent_110' in methods:
+        print('\n## Paired comparisons with the full joint fit\n\nLoss intervals here use 97.5% for two primary rivals. '
+              'Other contrasts are descriptive. Planning N uses the observed paired SD and 5% of the reference mean, rounded up to four shapes. '
+              'New failures count independent shapes with any newly failed draw. The one-sided 95% exact upper bound for this event conservatively bounds excess failure rate.')
+        from scipy.stats import beta
+        table('Reference | Gain [97.5%] | SD | Planning N | Newly failing shapes | Upper bound | Fixed old failures / new failures in draws')
+        for m in methods:
+            if m==candidate:
+                continue
+            d = (loss[m]-loss[candidate]).reshape(n,draws).mean(1)
+            sd = d.std(ddof=1)
+            lo,hi = np.quantile(d[ix].mean(1),[.0125,.9875])
+            diff = fail[candidate]-fail[m]
+            k = int((diff.reshape(n,draws)>0).any(axis=1).sum())
+            upper = beta.ppf(.95,k+1,n-k) if k<n else 1.
+            line(m,f'{d.mean():.5f} [{lo:.5f}, {hi:.5f}]',f'{sd:.5f}',int(4*np.ceil((3.1*sd/(.05*loss[m].mean()))**2/4)),
+                 k,f'{upper:.2%}',f'{(diff<0).sum()} / {(diff>0).sum()}')
     print('\n## Paired shape loss\n\nAn asterisk marks a failure. Links include all trial traces and measured times.')
     table('Shape / draw | '+' | '.join(methods))
     for i,label in enumerate(labels):

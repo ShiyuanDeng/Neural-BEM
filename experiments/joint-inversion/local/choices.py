@@ -132,18 +132,18 @@ def fit(method, reveal):
     out = dict(actions=actions, stages=stages, checkpoints=checkpoints, links=links,
                selection_seconds=0., deadline_stop=False)
     variant, _, method = method.rpartition('_')
-    assert variant in ('', 'cache', 'short', 'light', 'detail', 'early', 'jump', 'stop', 'both', 'direct')
+    assert variant in ('', 'cache', 'short', 'light', 'detail', 'early', 'jump', 'stop', 'both', 'direct', 'directstop', 'independent')
     reuse = bool(variant)
     earlier = variant in ('detail','early','jump','stop','both')
     cautious = variant in ('jump','both')
-    plateau = variant in ('stop','both')
-    cutoff = 12 if variant in ('light','early','jump','stop','both','direct') else T.TRACE_CUTOFF
+    plateau = variant in ('stop','both','directstop','independent')
+    cutoff = 12 if variant in ('light','early','jump','stop','both','direct','directstop','independent') else T.TRACE_CUTOFF
     out['cutoff'] = cutoff
     warm_steps = 3 if variant == 'short' else 6
     fixed = method == 'five'
     pos, order, freq = [x == '1' for x in ('000' if fixed else '111' if method == 'frozen' else method)]
     selected = DEFAULT
-    bands = [6,12,22,28,28] if variant=='direct' else list(M.BANDS)
+    bands = [6,12,22,28,28] if variant in ('direct','directstop') else list(M.BANDS)
     driver = N.private(M)
     driver.BANDS = bands
 
@@ -380,4 +380,6 @@ if __name__ == '__main__':
     defaults = METHODS+extra
     if sys.argv[1]=='jump':
         defaults = ['five','light_five','direct_five','early_111','jump_111','stop_111','both_111']
+    if sys.argv[1]=='separate':
+        defaults = ['five','stop_five','directstop_five','independent_110'] + ['stop_'+m for m in METHODS[1:]]
     run(sys.argv[1],sys.argv[2],sys.argv[3:] or defaults)
