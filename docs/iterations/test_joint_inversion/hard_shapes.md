@@ -4,6 +4,53 @@
 produced any fit. The user asked for “clear improvements on either harder
 shapes we simulated or publicly available datasets”.
 
+## Matched limits on two noise draws
+
+**Star improved on both draws when we added fixed links later.** We
+started with links at 0°, 144° and 288° on the fixed ring and
+worked through the frequency stages before adding the remaining links
+one at a time. The improvement came largely from star. C shape and
+cross barely changed, and hook improved on only one draw.
+
+Each run had at most 0.927 seconds, five placements and 25 complex
+readings. All 112 runs met these limits. Each cell below gives
+shape loss on the original and second noise draws, in that order.
+Lower is better.
+
+| Shape | Fixed from start | Adaptive positions | Fixed links added later |
+|---|---:|---:|---:|
+| Star | 14.94% / 33.72% | 7.40% / 4.55% | **5.04% / 2.80%** |
+| Hook | 3.44% / 5.75% | 6.08% / 7.62% | 3.18% / 5.75% |
+| Cross | 7.21% / 4.54% | 10.35% / 9.44% | 7.21% / 4.54% |
+| C shape | 2.27% / 3.66% | 6.48% / 3.74% | 2.27% / 3.66% |
+
+For star the 95th-percentile boundary distance fell from 10.22 to
+2.39 mm and from 20.97 to 1.17 mm. The later schedule used four
+links on the first draw and five on the second. The all-at-once
+fit failed the shape threshold on the second draw.
+
+| Method | Mean loss, hard four | Mean loss, all eight | Area error, hard four | Material error, hard four | Mean seconds, hard four |
+|---|---:|---:|---:|---:|---:|
+| Fixed from start | 9.44% | 7.09% | 10.47% | 1.03% | 0.566 |
+| Adaptive positions | 6.96% | 7.10% | 7.19% | 1.10% | 0.879 |
+| Early fourth link, delayed detail | 7.26% | 5.96% | 7.72% | 0.76% | 0.746 |
+| Fixed from start, delayed detail | 5.93% | 5.34% | 6.27% | 0.89% | 0.608 |
+| Later links, delayed detail | 4.56% | 4.80% | 4.68% | 0.75% | 0.856 |
+| Later links, usual detail | **4.31%** | **4.51%** | **4.40%** | **0.59%** | 0.832 |
+
+The preselected early fourth link with delayed detail missed the
+target against adaptive positions. The best observed schedule used
+fixed locations and more time than the original fixed fit. We selected
+it after comparing the results. Its 54.4% mean reduction against the
+original fixed fit has a paired 95% interval for the absolute gain
+that includes zero. Two noise draws still represent only four hard
+objects. Neither a general advantage nor a benefit from choosing
+positions adaptively follows from these results.
+
+[First draw](06_compare_link_and_mode_timing/results.md) ·
+[Second draw](07_repeat_on_paired_noise/results.md) ·
+[All seven methods and paired intervals](07_repeat_on_paired_noise/combined.md)
+
 ## Five placements and 25 readings, before enforcing equal time
 
 **The star accounted for almost the entire gain from fitting in stages.**
