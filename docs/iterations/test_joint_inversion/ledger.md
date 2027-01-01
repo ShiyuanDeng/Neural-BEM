@@ -29,3 +29,14 @@ errors and 8,722 versus estimated 3,500 factors as historical claims only.
 | [R04 nonuniform repeat](14_recheck_nonuniform_layout/results.md) | 13 | Hard four, fresh draws 10–13, late to quadrants plus 45°, wall 170.65 s | +.00824 [−.00171, .01818], +.03070 vs X | .593 | 0 | Keep layout. Independent frequency version narrowly lowest at .04769, joint failed 5/16. Half time in 15, about 55 s |
 | [R04 half time](15_test_half_time/results.md) | 14 | Hard four, draws 10–11, late to quadrants plus 45°, wall 33.00 s | +.18082 [.04266, .36469], +.08349 vs X | .959 | −4 of 8 | Keep nonuniform layout, frequency version narrowly lowest. X reached three links only. Double clock in 16, about 100 s |
 | [R04 double time](16_test_double_time/results.md) | 14, 15 | Hard four, draws 10–11, late to quadrants plus 45°, wall 61.59 s | −.00842 [−.03046, .01031], +.02707 vs X | .531 | 0 | Keep late at double time. All methods bought all five links. Stop at evidence limits, reserve sealed |
+
+## 1 January 2027 · New geometry request
+
+User “do the new geometries now” and “do it quick” expands the TG-only
+scope above to fresh simulated contours. Coordinator owns these blocks.
+No test, shifted or TG reserve data. Methods and plans frozen before
+the first smoke pass. These screens use parallel CPUs and new poses.
+
+| Batch | Parent | Comparison | Mean loss change | Failures | Decision |
+|---|---|---|---|---|---|
+| [17](17_test_supplied_contours/results.md) | 16 | Eight supplied smoke shapes, 48 fits per pass | Uniform 87.50% to crossed start 3.42% on repeat | 7 to 0 | Repair warm-up deadline, repeat all. Screen dev next |
